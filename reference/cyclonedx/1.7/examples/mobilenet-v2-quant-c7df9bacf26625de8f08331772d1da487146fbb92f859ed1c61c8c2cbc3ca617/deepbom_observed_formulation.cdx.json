@@ -16,12 +16,12 @@
         {
           "type": "application",
           "name": "deepbom",
-          "version": "2.6.0+git.2a148de33353.bundle.8007e51b492d",
-          "bom-ref": "deepbom-analyzer-deepbom-2.6.0-2a148de3335364f3cbc78798d90d4b2a658e0ff2",
+          "version": "2.6.1+git.2a148de33353.bundle.e645bb2f4b8d",
+          "bom-ref": "deepbom-analyzer-deepbom-2.6.1-2a148de3335364f3cbc78798d90d4b2a658e0ff2",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "8007e51b492db1fac8dd24e7f7753ba3769cde179d47e00871ded891dd341c0e"
+              "content": "e645bb2f4b8d93ce0cdc288e46fe0ec3d506723d7e0969abc383ed1e8ef5503e"
             }
           ],
           "externalReferences": [
@@ -44,7 +44,7 @@
             },
             {
               "name": "deepbom:analyzer:semanticVersion",
-              "value": "2.6.0"
+              "value": "2.6.1"
             },
             {
               "name": "deepbom:analyzer:buildCommit",
@@ -146,7 +146,7 @@
               }
             ],
             "tools": [
-              "deepbom-analyzer-deepbom-2.6.0-2a148de3335364f3cbc78798d90d4b2a658e0ff2"
+              "deepbom-analyzer-deepbom-2.6.1-2a148de3335364f3cbc78798d90d4b2a658e0ff2"
             ]
           }
         ]
@@ -427,7 +427,7 @@
         },
         {
           "name": "deepbom:analyzer:semanticVersion",
-          "value": "2.6.0"
+          "value": "2.6.1"
         },
         {
           "name": "deepbom:analyzer:buildVersion",
@@ -450,7 +450,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "2a8c46018d7c8da052b1c076790126b8e05211cc3bca53e53a1b951023cc3f5a"
+              "content": "fa4677eb055ff30870b17e3701766ad43de761f5e326225b4671b723ad0373ff"
             }
           ]
         },
@@ -461,7 +461,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "0a5fb29b87020231c2f9c7c9189da6949e7c09f59018efc1b5b1299e82b04728"
+              "content": "55dccf8e90184a9cdcad44b1e59d23a84b6d98ad6bde4b58e6d5115aab2c4150"
             }
           ]
         },
@@ -472,7 +472,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "b0728d398ec57950468514d785b29435a5ea221832fb166647b2ad464de0852b"
+              "content": "419e4e8152ac33ac4384d7621db0f2e07c60bf8425158829a714f3558d06bb64"
             }
           ]
         }

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {validateStandardBom} from "../web/lib/bom-input.js";
 import { spawnSync } from "node:child_process";
 import { dirname, isAbsolute, resolve } from "node:path";
 import process from "node:process";
@@ -14,6 +16,12 @@ const environment = { ...process.env, DEEPBOM_MCP_ALLOWED_ROOTS: allowedRoot };
 
 const listed = unwrap(runInspector("tools/list"));
 assert.deepEqual(listed.tools?.map((tool) => tool.name), [
+  "deepbom_bom_input_template",
+  "deepbom_export_bom",
+  "deepbom_model_hierarchy",
+  "deepbom_evidence_workflow",
+  "deepbom_optimization_report",
+  "deepbom_export_optimization_report",
   "deepbom_capabilities",
   "deepbom_audit",
   "deepbom_diff",
@@ -51,6 +59,16 @@ const explanation = unwrap(runInspector("tools/call", "deepbom_explain_rule", { 
 assert.notEqual(explanation.isError, true, JSON.stringify(explanation));
 assert.match(explanation.content?.[0]?.text || "", /EA-SER-0002/);
 
+const template=unwrap(runInspector("tools/call","deepbom_bom_input_template",{path:fixture}));
+assert.notEqual(template.isError,true);
+assert.equal(template.structuredContent.schema,"deepbom.bom_input.v1");
+assert.match(template.content.find(row=>row.type==='resource').resource.text,/```deepbom-bom-input/);
+const exported=unwrap(runInspector("tools/call","deepbom_export_bom",{path:fixture}));
+assert.notEqual(exported.isError,true);
+const bytes=Buffer.from(exported.content.find(row=>row.type==='resource').resource.blob,'base64');
+assert.equal(createHash('sha256').update(bytes).digest('hex'),exported.structuredContent.file_sha256);
+validateStandardBom(JSON.parse(bytes),'cyclonedx-1.7');
+
 const outside = unwrap(runInspector("tools/call", "deepbom_audit", {
   path: outsidePath,
   output_format: "summary",
@@ -59,7 +77,7 @@ const outside = unwrap(runInspector("tools/call", "deepbom_audit", {
 assert.equal(outside.isError, true, `Outside-root path was not rejected: ${JSON.stringify(outside)}`);
 assert.match(outside.content?.[0]?.text || "", /outside DEEPBOM_MCP_ALLOWED_ROOTS/i);
 
-console.log(`Official MCP Inspector ${inspectorVersion} passed (four runtime tool calls, annotations, and outside-root rejection; entry ${entry}).`);
+console.log(`Official MCP Inspector ${inspectorVersion} passed (six runtime tool calls including native BOM file verification, annotations, and outside-root rejection; entry ${entry}).`);
 
 function runInspector(method, toolName = null, toolArguments = null, { allowedStatuses = [0] } = {}) {
   const invocation = resolveNpmCommand([

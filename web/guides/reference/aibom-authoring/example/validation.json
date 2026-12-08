@@ -1,10 +1,10 @@
 {
   "schema": "deepbom.aibom_authoring_example_validation.v1",
-  "generated_at": "2026-12-08T00:30:20.011Z",
+  "generated_at": "2026-12-08T00:50:45.195Z",
   "fixture_only": true,
   "standard": "CycloneDX 1.7",
-  "analyzer_version": "2.6.0",
-  "cli_source_sha256": "7a142ccdd5b20b69196bf52c33281bfd3dbba247a73ef8d049432eb4ae4f2e05",
+  "analyzer_version": "2.6.1",
+  "cli_source_sha256": "dc3a20654c810199ff0b66a5ed98ee690d6f6474fe429e1727cde86acfb5994b",
   "wasm_sha256": "8093e58c6b22ff9a4ccb8b63d2c9dff756e25ece8fe9728a19467b17c50625dc",
   "checks": {
     "template_identity": "pass",

@@ -72,8 +72,8 @@ const dist = path.resolve("dist");
 // Immutable compatibility 0.58.6 adds 135,582 bytes; corrected engine/JS brings dist to 98.72 MiB.
 // Add 160 KiB for preserved history; startup and per-file ceilings are unchanged.
 // Immutable 0.58.7 adds about 133 KiB; reserve 160 KiB, keeping startup/per-file ceilings.
-// Authoring panels bundle native validators for three standards; measured 100.37 MiB.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 100.5);
+// Authoring panels bundle native validators for three standards; and retain immutable catalog history.
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 100.875);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {
