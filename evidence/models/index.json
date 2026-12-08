@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.model_evidence_history.v1",
-  "latest": "2026-12-08-approved-models",
+  "latest": "2026-12-08-meta-access",
   "runs": [
     {
       "id": "2026-12-08-initial",
@@ -37,6 +37,24 @@
       },
       "changed_models": 5,
       "metadata_sha256": "3e1f2b196d8e7243067dd657001f9f701bb698666ef07cc44631a8e3cb228325"
+    },
+    {
+      "id": "2026-12-08-meta-access",
+      "title": "Approved Meta model inspection update",
+      "observed_date": "2026-12-08",
+      "recorded_through": "2026-12-08T04:32:17.597Z",
+      "source_commit": "3a3b97c86e3049d440afcc53b524f3bbafb891dd",
+      "models": 79,
+      "publishers": 19,
+      "status_counts": {
+        "structure_verified": 53,
+        "full_file_verified": 22,
+        "access_restricted": 1,
+        "selected_artifacts_verified": 2,
+        "input_limit": 1
+      },
+      "changed_models": 3,
+      "metadata_sha256": "a36b3bf699d8a9861688bf7c7aec1ec446f4d97d4cb3e52c76931d7f98e2d2e4"
     }
   ]
 }

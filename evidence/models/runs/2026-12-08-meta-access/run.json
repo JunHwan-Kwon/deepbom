@@ -1,0 +1,61 @@
+{
+  "schema": "deepbom.model_evidence_snapshot.v1",
+  "report_version": 1,
+  "id": "2026-12-08-meta-access",
+  "title": "Approved Meta model inspection update",
+  "previous_id": "2026-12-08-approved-models",
+  "observed_date": "2026-12-08",
+  "recorded_through": "2026-12-08T04:32:17.597Z",
+  "source_commit": "3a3b97c86e3049d440afcc53b524f3bbafb891dd",
+  "source_path": "corpus/major-model-evidence-2026-12-08",
+  "changes": [
+    {
+      "repository": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "previous_revision": "92f3b1597a195b523d8d9e5700e57e4fbb8f20d3",
+      "revision": "92f3b1597a195b523d8d9e5700e57e4fbb8f20d3",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    },
+    {
+      "repository": "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+      "previous_revision": "73d14711bcc77c16df3470856949c3764056b617",
+      "revision": "73d14711bcc77c16df3470856949c3764056b617",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    },
+    {
+      "repository": "meta-llama/Llama-Prompt-Guard-2-22M",
+      "previous_revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+      "revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    }
+  ],
+  "files": [
+    {
+      "file": "summary.json",
+      "sha256": "20ab25633030d645c4be0de1dd84a8f8cb74f6de56569d84eac4d37fb1d300e8",
+      "bytes": 52366
+    },
+    {
+      "file": "evidence.json.gz",
+      "sha256": "ec13b084c6ec8722ede69395181972f83a7f929263b96475b35bf551a1c88dca",
+      "bytes": 286163
+    },
+    {
+      "file": "manifest.json.gz",
+      "sha256": "9380daec772dd8ab62b1507ffa93ee68a93f524a6104023cd5b68eca41a65071",
+      "bytes": 95182
+    },
+    {
+      "file": "bom-examples.zip",
+      "sha256": "178ac1def8d011780bb1a7a8d1a2e4ec7ff40d44f775d6058ab53dba567bbb70",
+      "bytes": 3717550
+    },
+    {
+      "file": "checksums.json",
+      "sha256": "c08ae9a1ea0ed425dfb9f6317b68de3b5d834d3f2a93c6cb301383dd7cf429b0",
+      "bytes": 581
+    }
+  ]
+}

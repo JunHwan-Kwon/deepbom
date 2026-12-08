@@ -1,0 +1,80 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "bom-ref": "example-product",
+      "name": "Example product \u2014 replace with your actual product",
+      "version": "0.0.0-example",
+      "description": "Synthetic integration example; the model relationship is illustrative, not an observed deployment."
+    }
+  },
+  "components": [
+    {
+      "type": "machine-learning-model",
+      "bom-ref": "example-model",
+      "name": "Qwen/Qwen4-35B-A3B",
+      "version": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d",
+      "description": "Inventory from pinned repository declarations and recorded static checks. Inspection status is explicit. Native checksums contain only locally verified complete-file hashes; upstream digests of unscanned files remain declarations. No inferred runtime dependencies, training provenance, accuracy, performance, license conclusions or publisher authentication.",
+      "externalReferences": [
+        {
+          "type": "vcs",
+          "url": "https://huggingface.co/Qwen/Qwen4-35B-A3B/tree/e45bb9529f2e6c3f4c2c91984926a3e1619f296d"
+        },
+        {
+          "type": "bom",
+          "url": "https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/180150d313e234bfa78066fbcd414405ab0248d1/evidence/models/boms/2026-12-08-approved-models/Qwen--Qwen4-35B-A3B-93d5c888/cyclonedx-1.7.json",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "c4cab7af6863cfe5bddbc2c157d92ce8cc22bdae7434a204a2a3c90c1fdfe116"
+            }
+          ]
+        },
+        {
+          "type": "evidence",
+          "url": "https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/180150d313e234bfa78066fbcd414405ab0248d1/evidence/models/boms/2026-12-08-approved-models/Qwen--Qwen4-35B-A3B-93d5c888/evidence.json",
+          "hashes": [
+            {
+              "alg": "SHA-256",
+              "content": "2e7c3be44e20ef49530f6d9ed79e34b6e4a8970d01fae59eb303c5c64cf159e6"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        {
+          "name": "deepbom:inspection_status",
+          "value": "structure_verified"
+        },
+        {
+          "name": "deepbom:inventory_scope",
+          "value": "declared_file_inventory_with_recorded_static_checks"
+        },
+        {
+          "name": "deepbom:receipt_inventory",
+          "value": "{\"schema\":\"deepbom.receipt_model_inventory.v1\",\"snapshot_id\":\"2026-12-08-approved-models\",\"repository\":\"Qwen/Qwen4-35B-A3B\",\"revision\":\"e45bb9529f2e6c3f4c2c91984926a3e1619f296d\",\"inspection_status\":\"structure_verified\",\"inventory_scope\":\"declared_file_inventory_with_recorded_static_checks\",\"license_declaration\":\"apache-2.0\",\"evidence_url\":\"https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/evidence/models/boms/2026-12-08-approved-models/Qwen--Qwen4-35B-A3B-93d5c888/evidence.json\",\"evidence_sha256\":\"2e7c3be44e20ef49530f6d9ed79e34b6e4a8970d01fae59eb303c5c64cf159e6\",\"interpretation\":\"Inventory from pinned repository declarations and recorded static checks. Inspection status is explicit. Native checksums contain only locally verified complete-file hashes; upstream digests of unscanned files remain declarations. No inferred runtime dependencies, training provenance, accuracy, performance, license conclusions or publisher authentication.\"}"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "example-product",
+      "dependsOn": [
+        "example-model"
+      ]
+    }
+  ],
+  "compositions": [
+    {
+      "aggregate": "incomplete",
+      "assemblies": [
+        "example-product"
+      ]
+    }
+  ]
+}

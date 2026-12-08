@@ -1,0 +1,488 @@
+{
+  "schema": "deepbom.model_bom_consumer_check.v1",
+  "snapshot_id": "2026-12-08-meta-access",
+  "checked_at": "2026-12-08T04:37:53.316563+00:00",
+  "tool": {
+    "name": "CycloneDX CLI",
+    "version": "0.33.1+b3cfa4b0edc356dad07e0b6e7ab6da0a94af0246",
+    "sha256": "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746",
+    "download_url": "https://github.com/CycloneDX/cyclonedx-cli/releases/download/v0.33.1/cyclonedx-linux-x64"
+  },
+  "scope": "CycloneDX 1.7 schema validation and JSON conversion roundtrip. Does not demonstrate every consumer or verify model claims.",
+  "models": [
+    {
+      "repository": "Qwen/Qwen4-35B-A3B",
+      "bom_sha256": "ad00bc944ca7865d37d08890c84ee6c07f5e257428949c44f6547e56d61a9d1f",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen4-35B-A3B-FP8",
+      "bom_sha256": "fb810effbb70a4a2a11701610456aa8fada285717a16a462b621e706ae87aaea",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen3.8-27B",
+      "bom_sha256": "b5ce4f7527050f8ebc6f349f010ed86f876a86907772bba8ada5e866bb43f5ba",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen3.8-27B-FP8",
+      "bom_sha256": "27ea880dcc53807cf4b4dd0ef0cdc899ea07138c8472053498d1103efffc18ae",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen3.5-0.8B",
+      "bom_sha256": "c779108aab90d08dd3b534b3270087b32f57618e4d555b1291918ec7676f23b8",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen3.5-2B",
+      "bom_sha256": "98e988fa60bdc9a7b0dc1415a07e487ca5be7fee80ba548751c982e690d12996",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen3-Embedding-0.6B",
+      "bom_sha256": "736f56fa23610b0d2e5ba9b487142e0fd96b6648f70d33f9084086bfcc164584",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen-Image-2.1-Turbo",
+      "bom_sha256": "9452b320adb0e9760ca86e4b7050747e00bc2f95f0d6169b4d51df1173cd7e25",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen3-ASR-0.6B-hf",
+      "bom_sha256": "3fdb39bef477e908fef51ceccc11fe8bfd3eb21a668f1e660782949e9e0f2e1a",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "bom_sha256": "61d9c4a92b56b9a93462cb23199707241555faa391ca9cc8634bcf065d35e2d6",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/gemma-4-E2B-it",
+      "bom_sha256": "1b8112ad306f6f3c275dff41ef232b5cc5265e36feaf0c67c0b8a20275b612c8",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/gemma-4-E4B-it",
+      "bom_sha256": "f05958c8ccf86db4fcb293c8cca69218e54ef2d542e908103479e8baea5e2f15",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/gemma-4-12B-it",
+      "bom_sha256": "bbeb6e762e942af4d66263c91c7cd0e43414ee6a4ac17fdc9080f7328e22753f",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/gemma-4-26B-A4B-it",
+      "bom_sha256": "68e394e0d60fc673d195a460d2e235a46353d34c9acc123727725aab816aaa31",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/gemma-4-31B-it",
+      "bom_sha256": "e87c01699478484f8b6365b968a8f8ccb8bc4cfec62508f0aac0721db192aa0a",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/medgemma-2-E4B-it",
+      "bom_sha256": "162b4fe81638c76514265b033bfa73c3dfd22b22ad7f3d5b2f94c4de7869487f",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/medgemma-2-26B-A4B-it",
+      "bom_sha256": "d35dafad427976af3c21743bbc64d7852cd22444ed2f119f8e6d21466a53b956",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/embeddinggemma-2",
+      "bom_sha256": "9785fefbf305dfa41cbec2f41c10fe1333ca21ecbca4f304c9d16d19401a894b",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/timesfm-3.0-pytorch",
+      "bom_sha256": "3d2cac43f358d3250d91b8696d7d3aa1c2c0640d8b6844648d0fcef365c09faa",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "google/gemma-4-E4B-it-qat-q4_0-gguf",
+      "bom_sha256": "eaf81e06a2e06e886205a6138602ac3b3ff06cb8e2e4f335d86e8bde723e0e59",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "bom_sha256": "69462dcd240d45c19c20e3a1a1c1d0821e5f421fc5c047939888ab9ea927c936",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+      "bom_sha256": "21c7446293326cb37edfb5f808416bfffc1238bdbab57193ea7503ae219e6a8c",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "meta-llama/Llama-3.2-1B-Instruct",
+      "bom_sha256": "c1cf4298f7517315003697440dc438c90f2b5791394fc92ac016e75336512da0",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "meta-llama/Llama-Prompt-Guard-2-22M",
+      "bom_sha256": "d07c5456582f4f3efecaa1ee303f522e51544f0e057dc63245d81f9cd5ba1132",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "microsoft/Phi-4-mini-instruct",
+      "bom_sha256": "8a8e717a03156fb1590240fab655ad1e9be16cbc354d1c27437dc7e8e145ed59",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "microsoft/Phi-4-reasoning-vision-15B",
+      "bom_sha256": "10ce5e459ba125c4c86f4fe2510c3695b167f2b362af1c11310cadbfd3bc2b0c",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "microsoft/Sico-GUI-0.8B",
+      "bom_sha256": "bceba578e1e215a076677175f229318fced1ad377846c985d84d5d7df2d7ec39",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "microsoft/Sico-GUI-2B",
+      "bom_sha256": "c82911e98652895261bc57e87828d9e541a32c2b13cbc02fd18d5372c92aab07",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "bom_sha256": "e310fe406e9657482fca98899ab7838e779f6c439e15fd200eae2ed623cf09d3",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "bom_sha256": "ac4ddf63e538d1b73f9ca4785fa3793bcacbe2a6f2685bcf4fcd4e28f7f18011",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-OCR",
+      "bom_sha256": "3e3e9e0838a7015d24884f14463c4b64c3f4e1d483dce0b0edc76a6361b8509e",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "mistralai/Mistral-Large-4-1T-A52B",
+      "bom_sha256": "709a038dae9e41935b7c87f17f2bbfdfef30ad5b2c14fef42befc3dc6b51cd26",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "mistralai/Mistral-Large-4-1T-A52B-NVFP4",
+      "bom_sha256": "5e37065c55c13755f0651252cba467fda2f9f01fa47d554daa0f29d34fb8ba7f",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "mistralai/Mistral-Multimodal-Embed-1B",
+      "bom_sha256": "6ec6c73181dc54e746219233ae5f9e1ef403fa9ceb7d04f3a0dd8b76ef151425",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "mistralai/Timestral-5M",
+      "bom_sha256": "7fd739eb9d9f85b3b2e208f6b1518108ba8502217786bd2967fc41b65171f845",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "mistralai/Timestral-123M",
+      "bom_sha256": "7bfa814db51ffb9554f216a26bdcba106455601d07ca0ec294b135b5079443e3",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+      "bom_sha256": "a0a1d29b9a039d033cd4c3d68e9def73c318d6bde347b348607a70303a6aea8f",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "openai/gpt-oss-20b",
+      "bom_sha256": "ca65620417d63047a720e0d02a2afb47e509d603e9fac6146e7ea6abd41309c6",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "openai/gpt-oss-120b",
+      "bom_sha256": "f27a7461b38c63b2b8207f8372fa2faded4e49a46e706a3d5264bc3734acc2cb",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "openai/privacy-filter",
+      "bom_sha256": "7b221e02aca234e0e901ab02c8e9565a384aec4278fad7b0de37f36d1dacfc07",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "openai/whisper-large-v3-turbo",
+      "bom_sha256": "5860c2c11ef0b06ec61fd7f57030036388a53ddffbf9cbe724ee5c0e3915c5ec",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "openai/whisper-base",
+      "bom_sha256": "0b5b93c35cf22ff7318575a47edb4bef9c8633a6b9afe6d248d81b6b3d38ef19",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "openai/clip-vit-base-patch32",
+      "bom_sha256": "34484b3555a9116918c8ee56d076ee8716313b229f577e799799cf130d0c1dd0",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+      "bom_sha256": "d5b3cc8193f22d4d4cee7c807e39917cd8e5dd002230393bcaddb1ccad9f93e4",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+      "bom_sha256": "707d8b1fe975c1a6f759124457ed16770e85d70dc240945c1525ad7c8b90a1d0",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "nvidia/NVIDIA-Nemotron-Parse-2.0",
+      "bom_sha256": "e70da630a1e5837855055847081640d5ef859b36c361939a451a55a5542f6f4c",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "bom_sha256": "a5326d5a92ab497a7875a913e413c296751c3cceb7bc03d85086394f01a337e6",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "HuggingFaceTB/SmolLM3-3B",
+      "bom_sha256": "420b745a813c30cd465f4ebed71ab0c7c385ce490d8bef53c177a79b10279b7e",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "bom_sha256": "bc7bfbeb5cd1840baa54f2d3ef0d04b06446f88655d8d32d67d4c75d18573e4a",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "bom_sha256": "544d39454c6ae905015948c18c511893bc5f73579cfc5030b99190dc7045ee7a",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "HuggingFaceTB/nanowhale-100m-base",
+      "bom_sha256": "8327c8b58ceacf5bfa9a2c6bcc11327446d6a2d18b0a32ce6c6976b62f8d8ac6",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "allenai/Molmo3-8B",
+      "bom_sha256": "941597bcb10dd3526d27712606a147848b9701e92acb4006d9fb44dcb42c33fd",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "allenai/DR-Tulu2-4B",
+      "bom_sha256": "192d38cb00edee9523c416f452ba755ca69d5c009b365503b6ebf2ca6a0784e8",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "allenai/OLMo-2-0425-1B",
+      "bom_sha256": "5c99d0afbf941cce03877bf4c64f519635c688d625531f43a900044af2efc143",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "BAAI/bge-m3",
+      "bom_sha256": "730fa53a9eaba2062bc3ebde33716cb040f847f0c8d1ac90d100c70f4e5d8e7d",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "BAAI/bge-small-en-v1.5",
+      "bom_sha256": "f75e66a019f75b18a36cc51a83bd50e6515e8ab92debf453432a048eb4aa9753",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "BAAI/bge-reranker-v2-m3",
+      "bom_sha256": "0482f219d681b4cbf6bde6007fb97c94e43a395c36d4cc3a4da3b1c364ed8b93",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "sentence-transformers/all-MiniLM-L6-v2",
+      "bom_sha256": "964d142f11039e5c3057e0d3f51bc7e3ee234d16eb3e219638ac957d5f3821de",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "bom_sha256": "d34311e7311686936a0a23fbd57bfe9bbe865e7014a1cee1855d1ab0fa53971c",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "sentence-transformers/merged-mpnet-base",
+      "bom_sha256": "aebca1acbfa28aa1278ca6cba99857b3b5f884ed14fd0cde715afaa061b7b10e",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "timm/emo_1m.in1k",
+      "bom_sha256": "02c5b9cd15c049e6c69ad642f1c6045f4235d75afadb7ccb144421427f9e508b",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "timm/emo_6m.in1k",
+      "bom_sha256": "93a5493e211f2e38065fb5d998d9fd8d5aa8f4271dac409b121fb96fa07af519",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "timm/vit_small_patch14_dinov2.lvd142m",
+      "bom_sha256": "e2b1a991ff9819eb09225705b2b8370c8644a4ebd3ef29487c2ed13c4bbd73b7",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "timm/resnet18.a1_in1k",
+      "bom_sha256": "4b35b6543b42e7931d391d684ad0942884320f521c21579a74a8a0b0e2676fce",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "black-forest-labs/flux-3-image-klein",
+      "bom_sha256": "ea49d246c77d5754d65e137c734131e4962965403e08deb77a74c588c8037a8a",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "black-forest-labs/FLUX.2-klein-4b-fp8",
+      "bom_sha256": "78987b112f15089b168691dc91f9cc20437659152366f3fb1d05d82a9ff9b17b",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "stabilityai/stable-audio-3-optimized",
+      "bom_sha256": "c30968ce740e5fafee504fb6c51087e41a41ee55e28392de0a70c6c13b91effc",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "stabilityai/stable-diffusion-3.5-medium",
+      "bom_sha256": "afdf31139dd6a9b155cd3506ef67ae4d6dd1fa1603ada3ae2f3683ce4df08893",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "CohereLabs/cohere-transcribe-2.0-nano",
+      "bom_sha256": "abd339bae7eab61f0505649f62e1c5d265fbd9e80c801aeeb8c13c2b29ce68f7",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "CohereLabs/cohere-transcribe-2.0",
+      "bom_sha256": "f3c95bba10bc4fe82927a6db0d3f3e3fe01a6bee5efbce5d66410bf225ad13b2",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "CohereLabs/tiny-aya-global",
+      "bom_sha256": "7b28c6d9e2e4642c603af912529a26967e9dcc34321c97869c993dea82573f9a",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "zai-org/GLM-5.3",
+      "bom_sha256": "e1ea911c56d1a1a0389327cee0d329db1ea143a4f7f98dca59078e53306d2801",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "zai-org/GLM-5.3-Flash",
+      "bom_sha256": "906a8a5f4852d2271595e48737a0f022e40858956e522cf51a8fba8e77fe94fa",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "zai-org/GLM-OCR",
+      "bom_sha256": "01d8bf958a299d91cb447c943387b768a1f7dfd7dd23550831bba0d1abdbbf34",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "moonshotai/Kimi-K3.1-Pro",
+      "bom_sha256": "dba97063ec8fc90ba728cb37de220d48d62a97ae121fa9e1a400a05b9ae5087c",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "moonshotai/Kimi-K3",
+      "bom_sha256": "ed729b129b5dd886165d9b4a77c1de9823362fe112ee63a5d66b83b4076bad45",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "MiniMaxAI/MiniMax-H3",
+      "bom_sha256": "6dde154823c09eb372ee04a7cc67dcb67c562539cf0ce27c0738e66d87090517",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "MiniMaxAI/MiniMax-H3-Image",
+      "bom_sha256": "09d611e3bdff8b1b7f732c1c8af9c21758cad4b26e6fbd227932136700b1c090",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    },
+    {
+      "repository": "MiniMaxAI/MiniMax-M3.1-Flash",
+      "bom_sha256": "41e5c5051a5ca3dd5a3c861a5446d1bee58e75542c9183108495962c32e13d88",
+      "validation": "passed",
+      "roundtrip_identity_hashes_properties_relationships": "preserved"
+    }
+  ]
+}

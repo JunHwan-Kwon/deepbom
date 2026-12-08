@@ -1,0 +1,56 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "Synthetic product referencing a published model inventory",
+  "documentNamespace": "https://deepbom.org/examples/model-bom-reuse/spdx-2.3/2026-12-08-v1",
+  "creationInfo": {
+    "created": "2026-12-08T00:00:00Z",
+    "creators": [
+      "Tool: DEEPBOM-reference-example"
+    ]
+  },
+  "documentDescribes": [
+    "SPDXRef-Product"
+  ],
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-Product",
+      "name": "Example product \u2014 replace with your actual product",
+      "versionInfo": "0.0.0-example",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION",
+      "primaryPackagePurpose": "APPLICATION"
+    }
+  ],
+  "externalDocumentRefs": [
+    {
+      "externalDocumentId": "DocumentRef-Model",
+      "spdxDocument": "https://deepbom.org/model-inventory/2e7c3be44e20ef49530f6d9ed79e34b6e4a8970d01fae59eb303c5c64cf159e6/spdx-2.3",
+      "checksum": {
+        "algorithm": "SHA256",
+        "checksumValue": "044e4b7ff534249f1f82e15537932aae24f139175f8583ee704291f9dad3220d"
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-Product",
+      "relationshipType": "DEPENDS_ON",
+      "relatedSpdxElement": "DocumentRef-Model:SPDXRef-Model",
+      "comment": "Illustrative relationship only. Use only after confirming the deployed model revision and files."
+    }
+  ],
+  "annotations": [
+    {
+      "annotationDate": "2026-12-08T00:00:00Z",
+      "annotationType": "OTHER",
+      "annotator": "Tool: DEEPBOM-reference-example",
+      "comment": "{\"evidence_download_url\": \"https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/180150d313e234bfa78066fbcd414405ab0248d1/evidence/models/boms/2026-12-08-approved-models/Qwen--Qwen4-35B-A3B-93d5c888/evidence.json\", \"evidence_sha256\": \"2e7c3be44e20ef49530f6d9ed79e34b6e4a8970d01fae59eb303c5c64cf159e6\", \"model_bom_download_url\": \"https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/180150d313e234bfa78066fbcd414405ab0248d1/evidence/models/boms/2026-12-08-approved-models/Qwen--Qwen4-35B-A3B-93d5c888/spdx-2.3.json\", \"repository\": \"Qwen/Qwen4-35B-A3B\", \"revision\": \"e45bb9529f2e6c3f4c2c91984926a3e1619f296d\"}"
+    }
+  ],
+  "comment": "Synthetic linking example. The referenced inventory has its own inspection boundaries; this document does not verify a deployment or establish model quality."
+}

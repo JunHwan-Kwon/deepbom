@@ -1,0 +1,21 @@
+{
+  "schema": "deepbom.evidence_downloads.v1",
+  "files": [
+    {
+      "file": "summary.json",
+      "sha256": "20ab25633030d645c4be0de1dd84a8f8cb74f6de56569d84eac4d37fb1d300e8"
+    },
+    {
+      "file": "evidence.json.gz",
+      "sha256": "ec13b084c6ec8722ede69395181972f83a7f929263b96475b35bf551a1c88dca"
+    },
+    {
+      "file": "manifest.json.gz",
+      "sha256": "9380daec772dd8ab62b1507ffa93ee68a93f524a6104023cd5b68eca41a65071"
+    },
+    {
+      "file": "bom-examples.zip",
+      "sha256": "178ac1def8d011780bb1a7a8d1a2e4ec7ff40d44f775d6058ab53dba567bbb70"
+    }
+  ]
+}

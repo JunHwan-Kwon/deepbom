@@ -1,6 +1,6 @@
 # Official model artifact evidence
 
-[Model BOM downloads](../evidence/models/boms/2026-12-08-approved-models/README.md) · [Accumulated inspection history](../evidence/models/README.md)
+[Model BOM downloads](../evidence/models/boms/2026-12-08-meta-access/README.md) · [Accumulated inspection history](../evidence/models/README.md)
 
 The [public evidence explorer](https://deepbom.org/evaluate/models/) records a finite selection of 79 official repositories as observed on 2026-12-08. It distinguishes complete-file payload checks, bounded structure inspection, selected CLI artifacts, input limits and restricted access. It does not establish model quality or runtime performance.
 
@@ -43,9 +43,11 @@ node scripts/build-major-model-evidence.mjs \
 node scripts/check-major-model-evidence.mjs
 ```
 
-The merged download retains the initial producer identity, each additional run's producer and method, and the previous restricted receipts. Each model receipt references its actual producer digest. An approved structure inspection does not become a whole-file hash or payload-value check. The current publication includes five newly accessible repositories (29 tensor files, 11,993 tensors); four Meta repositories remain access-restricted at inspection time.
+The merged download retains the initial producer identity, each additional run's producer and method, and the previous restricted receipts. Each model receipt references its actual producer digest. An approved structure inspection does not become a whole-file hash or payload-value check. The latest recheck includes eight accessible gated repositories (135 tensor files, 14,389 tensors). Llama 4 Scout, Llama 4 Maverick and Llama Prompt Guard 2 became accessible in the third snapshot, adding 106 tensor files and 2,396 serialized tensors. Llama-3.2-1B-Instruct still returned HTTP 403. Earlier snapshots preserve the original restriction results.
 
 ## Download and import
+
+[Use the evidence in your own BOM](MODEL_BOM_REUSE.md) for pinned links, hash verification, standard reference examples and the current product-merge boundary.
 
 The explorer provides summary JSON, compressed full receipts and manifests, SHA-256 checksums, and a ZIP containing 21 separate CycloneDX 1.7 / SPDX 2.3 / SPDX 3.0.1 artifact BOMs. Unzip and import the JSON for the standard version supported by the consumer. These artifact BOMs do not by themselves describe a complete product. No model weights are redistributed.
 
@@ -72,6 +74,6 @@ Every named model has a CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 **file-inventory 
 
 The inventory includes declared repository files and the precise checks performed on each file. Only verified complete-file digests enter native standard checksum fields. Upstream digests and header-only hashes remain labeled evidence. Model-level hashes, supplier authenticity, license conclusions, training provenance and runtime dependencies are not invented. Files not inspected retain `not_inspected`; restricted or input-limit models have explicitly labeled declaration-only inventories. SPDX 3.0.1 uses Core, Software and SimpleLicensing rather than claiming an AI profile with missing mandatory publisher declarations.
 
-The [independent consumer receipt](../evidence/models/consumer-checks/2026-12-08-approved-models.json) records official CycloneDX CLI 0.33.1 validation and JSON conversion for all 79 model BOMs. Model identity, components, verified hashes, properties and relationships survived the roundtrip. SPDX documents are checked against their pinned official schemas and local semantic constraints; compatibility with every downstream consumer is not claimed.
+The [independent consumer receipt](../evidence/models/consumer-checks/2026-12-08-meta-access.json) records official CycloneDX CLI 0.33.1 validation and JSON conversion for all 79 model BOMs. Model identity, components, verified hashes, properties and relationships survived the roundtrip. SPDX documents are checked against their pinned official schemas and local semantic constraints; compatibility with every downstream consumer is not claimed.
 
 The [Model evidence and BOMs workflow](https://github.com/JunHwan-Kwon/deepbom/actions/workflows/model-evidence.yml) runs these checks on relevant pushes and pull requests. It can also be started manually; its [definition](../.github/workflows/model-evidence.yml) is versioned with the evidence.
