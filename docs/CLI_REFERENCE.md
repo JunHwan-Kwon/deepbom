@@ -60,10 +60,10 @@ commit, a Google Cloud Storage object generation, or an HTTPS SHA-256.
 ## Executable help
 
 The following block is the normalized stdout of `deepbom --help` for version
-`2.6.2`:
+`2.6.3`:
 
 ```console
-DEEPBOM 2.6.2
+DEEPBOM 2.6.3
 
 Usage:
   deepbom audit <artifact-or-package> [options]
@@ -225,7 +225,8 @@ NVIDIA accelerator observation:
   --include-device-identifiers
                           Include raw GPU UUID and PCI bus ID; hashes are always emitted
 
-Remote immutable artifact input:
+Remote artifact input (Hugging Face links resolve to a fixed commit):
+  https://huggingface.co/owner/repo/blob/main/model.onnx
   hf://owner/repo@<40-hex-commit>/path
   gs://bucket/object#generation=<generation>
   https://host/path#sha256=<64-hex>

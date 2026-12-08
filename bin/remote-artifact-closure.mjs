@@ -21,8 +21,12 @@ const HUGGING_FACE_SAFETENSORS_OPTIONAL_SIDECARS = Object.freeze([
 ]);
 
 export async function resolveHuggingFaceSafeTensorsClosure(spec, primary, options = {}) {
-  const source = parseArtifactSource(spec, options.expectedSha256 || "");
-  if (source.kind !== "huggingface" || !source.file.toLowerCase().endsWith(".safetensors.index.json")) return primary;
+  const source = parseArtifactSource(primary?.acquisition?.source?.canonical_locator || spec, options.expectedSha256 || "");
+  if (source.kind !== "huggingface" || !/\.safetensors(?:\.index\.json)?$/i.test(source.file)) return primary;
+  if (source.file.toLowerCase().endsWith(".safetensors")) {
+    return resolveHuggingFaceClosure(source, primary,
+      HUGGING_FACE_SAFETENSORS_OPTIONAL_SIDECARS.map(([relativePath, role]) => ({ relativePath, role, required: false })), options);
+  }
   const metadata = await stat(primary.path);
   if (!metadata.isFile() || metadata.size > MAX_INDEX_BYTES) throw new Error(`SafeTensors shard index exceeds ${MAX_INDEX_BYTES} bytes.`);
   const manifest = parseStrictJson(await readFile(primary.path, "utf8"), "remote SafeTensors shard index");
@@ -46,7 +50,7 @@ export async function resolveHuggingFaceSafeTensorsClosure(spec, primary, option
 }
 
 export async function resolveHuggingFaceOnnxExternalDataClosure(spec, primary, locations, options = {}) {
-  const source = parseArtifactSource(spec, options.expectedSha256 || "");
+  const source = parseArtifactSource(primary?.acquisition?.source?.canonical_locator || spec, options.expectedSha256 || "");
   const rows = [...new Set((locations || []).map((value) => safeRelativePath(value, "ONNX external_data location")))].sort();
   if (source.kind !== "huggingface" || !rows.length) return primary;
   if (rows.length > MAX_COMPANIONS) throw new Error(`ONNX external_data exceeds ${MAX_COMPANIONS} files.`);
@@ -94,11 +98,12 @@ async function resolveHuggingFaceClosure(source, primary, companions, options) {
     byte_length: row.acquisition.file.byte_length.decimal,
   })))).digest("hex");
   const kind = source.file.toLowerCase().endsWith(".safetensors.index.json")
-    ? "huggingface_safetensors_shards" : "huggingface_onnx_external_data";
+    ? "huggingface_safetensors_shards" : source.file.toLowerCase().endsWith(".safetensors")
+      ? "huggingface_safetensors_repository" : "huggingface_onnx_external_data";
   return {
     path: primary.path,
     acquisition: primary.acquisition,
-    virtual_bundle_members: kind === "huggingface_safetensors_shards" ? members.map((row) => ({
+    virtual_bundle_members: kind.startsWith("huggingface_safetensors_") ? members.map((row) => ({
       role: row.role,
       path: row.path,
       resolved_path: row.resolved_path,

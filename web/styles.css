@@ -11536,3 +11536,12 @@ body.consent-only-modal #accountProfileStatus { display: none; }
   .format-capability-table .capability-scope-detail { display: block; }
   .format-runtime-actions .secondary-action { min-height: 44px; flex: 1 1 132px; }
 }
+
+.hf-model-input { margin: 1rem 0; padding: 1rem; border: 1px solid var(--border, #8886); border-radius: .6rem; }
+.hf-model-input summary { cursor: pointer; font-weight: 600; }
+.hf-model-input label { display: block; margin: .65rem 0 .3rem; }
+.hf-model-input-row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.hf-model-input input { flex: 1 1 16rem; min-width: 0; padding: .6rem; }
+.hf-model-input select { max-width: 100%; width: 100%; margin-bottom: .65rem; padding: .6rem; }
+.hf-model-input pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hf-model-input [hidden] { display: none !important; }

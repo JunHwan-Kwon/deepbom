@@ -87,11 +87,11 @@ const TOOLS = Object.freeze([
   {
     name: "deepbom_audit",
     title: "Audit a deployed model artifact",
-    description: "Audit one local or immutable remote model artifact and return local static evidence. Request section=model_summary for the common operation/storage table derived from Model IR; it does not infer framework trainability or runtime order. Supported remote identities are hf:// with a full commit, gs:// with an object generation, and HTTPS with SHA-256. Remote bytes may be downloaded into a content-addressed local cache but are never uploaded by DEEPBOM. Findings distinguish artifact_defect, caution, and evidence_gap; an evidence_gap is not a defect. The result never establishes executed accelerator assignment, latency, energy, accuracy, or device fit.",
+    description: "Audit one local or immutable remote model artifact and return local static evidence. Request section=model_summary for the common operation/storage table derived from Model IR; it does not infer framework trainability or runtime order. Hugging Face model/file links resolve to a fixed commit before download. Other remote identities are hf:// with a full commit, gs:// with an object generation, and HTTPS with SHA-256. Remote bytes may be downloaded into a content-addressed local cache but are never uploaded by DEEPBOM. Findings distinguish artifact_defect, caution, and evidence_gap; an evidence_gap is not a defect. The result never establishes executed accelerator assignment, latency, energy, accuracy, or device fit.",
     inputSchema: {
       type: "object",
       properties: {
-        path: { type: "string", description: "Local artifact/package path under DEEPBOM_MCP_ALLOWED_ROOTS, or an immutable hf://, gs://, or hash-pinned HTTPS source." },
+        path: { type: "string", description: "Local artifact/package path under DEEPBOM_MCP_ALLOWED_ROOTS, a Hugging Face model/file link, or an immutable hf://, gs://, or hash-pinned HTTPS source." },
         output_format: {
           type: "string",
           enum: [...AUDIT_OUTPUT_FORMATS],
@@ -562,7 +562,7 @@ function requiredRuleId(value) {
 function requiredArtifactSource(value, field, roots, expectedSha256 = "") {
   const source = requiredText(value, field);
   if (/^https:\/\//i.test(source)) {
-    if (!/#sha256=[a-f0-9]{64}(?:$|&)/i.test(source) && !expectedSha256) {
+    if (!/^https:\/\/huggingface\.co\//i.test(source) && !/#sha256=[a-f0-9]{64}(?:$|&)/i.test(source) && !expectedSha256) {
       throw new Error(`The ${field} HTTPS source must include #sha256=<64-hex> or expected_sha256.`);
     }
     return source;

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-analysis-depth="deep">
 <head>
-  <meta name="deepbom-release" content="2.6.2" />
+  <meta name="deepbom-release" content="2.6.3" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta id="themeColor" name="theme-color" content="#fffefa" />
@@ -53,7 +53,7 @@
           "applicationSubCategory": "Machine Learning Tool",
           "operatingSystem": "Web Browser",
           "url": "https://deepbom.org/",
-          "softwareVersion": "2.6.2",
+          "softwareVersion": "2.6.3",
           "identifier": "https://doi.org/10.5281/zenodo.21834508",
           "sameAs": [
             "https://github.com/JunHwan-Kwon/deepbom",
@@ -484,6 +484,19 @@
               <button class="secondary-action" id="trySampleModel" type="button">Run verified example</button>
               <small id="sampleModelFocus" aria-live="polite"></small>
             </div>
+            <details class="hf-model-input" id="huggingFacePicker">
+              <summary>Analyze a Hugging Face model</summary>
+              <p>Paste a public model or file link, then choose the artifact to analyze. Downloads go directly to your browser. For private models, select a local download.</p>
+              <label for="huggingFaceUrl">Model link or model ID</label>
+              <div class="hf-model-input-row"><input id="huggingFaceUrl" data-hf-input type="text" placeholder="https://huggingface.co/onnxmodelzoo/mnist-8" autocomplete="off" spellcheck="false"><button data-hf-lookup type="button" class="secondary-action">Find model files</button><button data-hf-cancel type="button" class="secondary-action" hidden>Cancel</button></div>
+              <div data-hf-choices hidden>
+                <label for="huggingFaceFile">Model file</label><select id="huggingFaceFile" data-hf-select></select>
+                <button data-hf-load type="button" class="secondary-action">Download and analyze</button>
+                <p>Browser downloads: up to 256 MiB including companion files. For larger models, use the CLI or select downloaded files.</p>
+                <details><summary>Use the local CLI</summary><pre><code data-hf-command></code></pre><button data-hf-copy type="button" class="secondary-action">Copy command</button><p>Install with <code>npm install -g deepbom</code>. The command uses a fixed model version.</p></details>
+              </div>
+              <p data-hf-status role="status" aria-live="polite"></p><button data-hf-receipt type="button" class="secondary-action" hidden>Download source receipt</button>
+            </details>
             <details class="advanced-artifact-inputs">
               <summary>More input options</summary>
               <label class="file-button file-button-formats package-picker" title="Select a Core ML .mlpackage, a SafeTensors repository, or a TensorFlow SavedModel directory">

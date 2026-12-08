@@ -1,3 +1,4 @@
+import { installHuggingFacePicker } from "./lib/huggingface-picker.js";
 import { initializeNumericalWasm } from "./lib/numerical-wasm.js";
 await initializeNumericalWasm();
 import { installWorkflowContinuation } from "./lib/workflow-continuation.js";
@@ -1325,7 +1326,26 @@ function loadTfliteAnalyzer() {
   }
 }
 
+const huggingFacePicker = installHuggingFacePicker({
+  root: document.getElementById("huggingFacePicker"),
+  inspectOnnx: async file => {
+    const { analyzeOnnxModel } = await import("./onnx.js");
+    const analysis = analyzeOnnxModel(new Uint8Array(await file.arrayBuffer()), file.name);
+    return (analysis.onnx_external_data?.tensors || []).map(row => row.normalized_location).filter(Boolean);
+  },
+  onArtifact: async loaded => {
+    if (loaded.kind === "bundle") await stageArtifactBundle(loaded.files);
+    else {
+      await stageModelFile(loaded.file);
+      if (loaded.sidecars.length) await stageExternalDataSelection(loaded.sidecars);
+    }
+    if (runAudit.disabled) throw new Error("The downloaded model could not be prepared. Review the input message above.");
+    runAudit.click();
+  },
+});
+
 fileInput.addEventListener("change", async (event) => {
+  huggingFacePicker?.cancel();
   const file = event.target.files?.[0];
   if (file) {
     await stageModelFile(file);
@@ -1365,6 +1385,7 @@ conversionReceiptInput?.addEventListener("change", async (event) => {
 });
 
 artifactBundleInput?.addEventListener("change", async (event) => {
+  huggingFacePicker?.cancel();
   const files = [...(event.target.files || [])];
   event.target.value = "";
   if (files.length) await stageArtifactBundle(files);
@@ -1413,6 +1434,7 @@ sampleLibraryController = installPublicSampleLibrary({
   runButton: trySampleModel,
   digestArtifact: sha256Hex,
   onArtifact: async (file, sample, companions) => {
+    huggingFacePicker?.cancel();
     await stageModelFile(file, { publicSample: sample, publicSampleCompanions: companions });
     if (!runAudit.disabled) runAudit.click();
   },
@@ -1589,6 +1611,7 @@ for (const name of ["dragleave", "drop"]) {
 }
 
 dropzone.addEventListener("drop", async (event) => {
+  huggingFacePicker?.cancel();
   const files = [...(event.dataTransfer?.files || [])];
   if (!files.length) return;
   const includesSafeTensor = files.some((candidate) => /\.safetensors$/i.test(candidate.webkitRelativePath || candidate.name));

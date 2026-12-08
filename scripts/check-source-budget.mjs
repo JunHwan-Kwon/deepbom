@@ -55,7 +55,8 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Preserve immutable 0.58.6 (135,582 bytes); measured docs 9.33 MiB. Add 160 KiB only to docs.
 // Preserve immutable 0.58.7 for declaration observation protection; add 160 KiB only to docs.
 // Retain the immutable 0.58.8–0.58.10 compatibility snapshots (about 384 KiB).
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10176);
+// Retain immutable 0.58.11 (about 128 KiB) and the Hugging Face input guide.
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10336);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.

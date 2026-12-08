@@ -120,7 +120,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.6.2";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.6.3";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -324,10 +324,10 @@ async function main(argv) {
   const artifact = input.kind === "file"
     ? { ...(await identifyCliFile(input)), format }
     : packageIdentity(analysis, format, filename);
-  if (parsed.expectedSha256 && artifact.sha256 !== parsed.expectedSha256) {
+  if (parsed.expectedSha256 && !resolvedSource.acquisition && artifact.sha256 !== parsed.expectedSha256) {
     throw new Error(`Artifact SHA-256 mismatch: expected ${parsed.expectedSha256}, observed ${artifact.sha256}.`);
   }
-  if (resolvedSource.acquisition && resolvedSource.closure?.kind !== "huggingface_safetensors_shards"
+  if (resolvedSource.acquisition && !resolvedSource.virtual_bundle_members
       && artifact.sha256 !== resolvedSource.acquisition.file.sha256) {
     throw new Error("Analyzed artifact SHA-256 differs from the remote acquisition receipt.");
   }
@@ -1090,10 +1090,10 @@ async function analyzeDiffArtifact(spec, parsed, targetBinding, { expectedSha256
   const artifact = input.kind === "file"
     ? { ...(await identifyCliFile(input)), format }
     : packageIdentity(analysis, format, input.filename);
-  if (expectedSha256 && artifact.sha256 !== expectedSha256) {
+  if (expectedSha256 && !source.acquisition && artifact.sha256 !== expectedSha256) {
     throw new Error(`Artifact SHA-256 mismatch: expected ${expectedSha256}, observed ${artifact.sha256}.`);
   }
-  if (source.acquisition && source.closure?.kind !== "huggingface_safetensors_shards"
+  if (source.acquisition && !source.virtual_bundle_members
       && artifact.sha256 !== source.acquisition.file.sha256) {
     throw new Error("Analyzed artifact SHA-256 differs from the remote acquisition receipt.");
   }
@@ -3017,7 +3017,7 @@ function printHelp(command) {
   process.stdout.write("\nSnapshot, provenance, evaluation and change review: deepbom evidence-workflow --help\n");
   process.stdout.write("\nSaved optimization reports: deepbom optimization-report <report.json> --help\n");
   process.stdout.write("\nNVIDIA accelerator observation:\n  deepbom accelerator collect nvidia [--device <index>] [--json|--compact]\n  --device <index>        Collect one NVIDIA device index (default: all devices)\n  --include-device-identifiers\n                          Include raw GPU UUID and PCI bus ID; hashes are always emitted\n");
-  process.stdout.write("\nRemote immutable artifact input:\n  hf://owner/repo@<40-hex-commit>/path\n  gs://bucket/object#generation=<generation>\n  https://host/path#sha256=<64-hex>\n  --expected-sha256 <hex> Add an independent content digest requirement\n  --cache-dir <directory> Use a content-addressed cache directory\n  --offline               Refuse network access and require a verified cache receipt\n  --max-download-gib <n>  Bound one remote download (default: 50, maximum: 1024)\n");
+  process.stdout.write("\nRemote artifact input (Hugging Face links resolve to a fixed commit):\n  https://huggingface.co/owner/repo/blob/main/model.onnx\n  hf://owner/repo@<40-hex-commit>/path\n  gs://bucket/object#generation=<generation>\n  https://host/path#sha256=<64-hex>\n  --expected-sha256 <hex> Add an independent content digest requirement\n  --cache-dir <directory> Use a content-addressed cache directory\n  --offline               Refuse network access and require a verified cache receipt\n  --max-download-gib <n>  Bound one remote download (default: 50, maximum: 1024)\n");
   process.stdout.write("\nBounded scan policy:\n  --scan <mode>           auto, structure, integrity, or full\n  GGUF/SafeTensors use range reads; auto selects structure above 10 GiB and streamed integrity above 2 GiB.\n  Monolithic TFLite/ONNX/ExecuTorch files above 1 GiB fail before full-file allocation.\n");
   process.stdout.write("\nRepeat-review policy:\n  --review-policy <json> Bind required analysis coverage, finding threshold, and identity-scoped expiring exceptions\n  --policy-output <path> Write the deterministic policy decision JSON\n  --policy, --gate, --review-policy, and --fail-on are mutually exclusive policy sources.\n");
   process.stdout.write("\nOutput format selection:\n  --output-format <kind>  Preferred unambiguous spelling for --format\n  --format <kind>         Backward-compatible alias; retained for existing automation\n");

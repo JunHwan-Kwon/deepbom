@@ -64,6 +64,8 @@ export function buildCliCapabilities(version, { defaultTarget, deltaTargets } = 
       },
       remote_sources: {
         huggingface: "full_commit_required",
+        huggingface_links: "model_or_file_url_resolved_to_commit_before_download",
+        huggingface_single_safetensors: "same_directory_configuration_bound",
         gcs: "object_generation_required",
         https: "sha256_required",
         kaggle: "not_yet_available_use_verified_local_or_https_sha256",

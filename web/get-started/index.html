@@ -91,6 +91,7 @@ snap run deepbom-desktop</code></pre></div>
       <p>Use the CLI for repeatable audits, complete evidence exports, and supported package or sidecar workflows. Choose one installation method. Versions are published separately: npm and the local Claude Desktop extension use 2.5.0; Python and Cargo currently publish 1.103.0.</p>
       <div class="split-layout"><div><h3>Run with npx</h3><p>Requires Node.js 20 or newer. The first run downloads the pinned package.</p>
         <div class="code-block"><button type="button" class="copy-button" data-copy="npx-command" aria-label="Copy npx audit command" hidden>Copy</button><pre><code id="npx-command">npx -y deepbom@2.5.0 audit "./model.onnx" --summary --offline</code></pre></div>
+        <p>For public models, use the <a href="/#huggingFacePicker">Hugging Face link picker</a> or read the <a href="/guides/reference/formats/#hugging-face">Hub input guide</a>.</p>
         <p>Replace <code>./model.onnx</code> with your file. <code>--offline</code> controls the analyzer's remote-source access; npx may still download the software.</p></div>
         <div><h3>Install a command</h3><details class="setup-detail" open><summary>npm · Node.js 20+</summary><div class="detail-body"><div class="code-block"><button type="button" class="copy-button" data-copy="npm-install" aria-label="Copy npm installation commands" hidden>Copy</button><pre><code id="npm-install">npm install -g deepbom@2.5.0
 deepbom self-test --compact

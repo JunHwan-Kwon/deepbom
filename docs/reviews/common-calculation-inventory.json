@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 676,
+  "source_file_count": 678,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -49,7 +49,7 @@
     },
     {
       "file": "bin/deepbom-automation.mjs",
-      "sha256": "abf33e76e4f58d58a041fe7ada90ed3332d249f71c49ae3aedbc663f882183fb",
+      "sha256": "d67b5c3d4ccc3e6bab79884ada205020ac64ae2a35491e6e933a732f982af40e",
       "language": "mjs",
       "role": "runtime",
       "functions": 35,
@@ -65,7 +65,7 @@
     },
     {
       "file": "bin/deepbom-mcp.mjs",
-      "sha256": "a3c8cb5248a0db7224a0446d442a93005dd54e37bcb2a932d6c690bbc19422bc",
+      "sha256": "d395185e9e3623588c7780086e504d84cc1643a1bc5ee57fc4ec2f8feebff63d",
       "language": "mjs",
       "role": "runtime",
       "functions": 60,
@@ -97,7 +97,7 @@
     },
     {
       "file": "bin/deepbom.mjs",
-      "sha256": "479ff9dae6c6e5188af41f92141621ed21bf4fc1ca5fba69d66b57204160188c",
+      "sha256": "39d3953b93432f1429f75db0cdc986ff26773846d2d9c2ac8425df7eb4b93dd0",
       "language": "mjs",
       "role": "runtime",
       "functions": 207,
@@ -145,18 +145,18 @@
     },
     {
       "file": "bin/remote-artifact-closure.mjs",
-      "sha256": "d0815b0e147f2d1f4dfa1c182ff5322b722f760558f92b92ec88cfc9af717b0a",
+      "sha256": "697503b9654372168be541bf6a43c072b75a25862b78909d230f1ee6858a39c1",
       "language": "mjs",
       "role": "runtime",
-      "functions": 15,
+      "functions": 16,
       "calculation_candidates": 0
     },
     {
       "file": "bin/remote-artifact-resolver.mjs",
-      "sha256": "8f8c3f2422a73a4cf590587caa7226d30d559cfbc7c46c86afe8df4437ac855e",
+      "sha256": "45feb3aa1abada967de78ba97b1b9f9d8b945b558158d58a64342990b38ddfcd",
       "language": "mjs",
       "role": "runtime",
-      "functions": 22,
+      "functions": 24,
       "calculation_candidates": 1
     },
     {
@@ -185,7 +185,7 @@
     },
     {
       "file": "channels/python/src/deepbom/__init__.py",
-      "sha256": "565a97c96458e0f12bca07ce45571dc6d7522958a686b0fb75f0eb9a2984c0f1",
+      "sha256": "2dc7cebef7e677867bd7bf7e08667efac2a90fa9242936ebd1ec027af7e0984d",
       "language": "py",
       "role": "runtime",
       "functions": 1,
@@ -1369,10 +1369,10 @@
     },
     {
       "file": "web/app.js",
-      "sha256": "d530e2c8e3536a8afbf1a1a4ebdb50dddef2c3dc8e612e02bf740e7e3649f52c",
+      "sha256": "2f8d0ee28125b746ce70f8ec8aada62353709569d04755c6e33060e347d1ee03",
       "language": "js",
       "role": "runtime",
-      "functions": 597,
+      "functions": 600,
       "calculation_candidates": 13
     },
     {
@@ -1593,7 +1593,7 @@
     },
     {
       "file": "web/lib/app-config.js",
-      "sha256": "ece715e0cbea8e35dfe353fc5822f30c54507bc4c57df74e8faec7d65903b14a",
+      "sha256": "04bd12ae70b9d4d58c200314c8cc104b2c1e9c49027942d106932ac6e358a5f4",
       "language": "js",
       "role": "runtime",
       "functions": 15,
@@ -2033,7 +2033,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "105de461948475c7d0bc24090620a8aefd778b43e1cf5bff67aee72acd779502",
+      "sha256": "fdce94e06200e107d5eb0bdd1c6f768f8a64d3b4f361bfcdedcbdd45797bc666",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2886,6 +2886,22 @@
       "role": "runtime",
       "functions": 55,
       "calculation_candidates": 4
+    },
+    {
+      "file": "web/lib/huggingface-input.js",
+      "sha256": "8ac292a10a4f8fbd874228522427806cbe513750d24d675db55bb3c182de905a",
+      "language": "js",
+      "role": "runtime",
+      "functions": 18,
+      "calculation_candidates": 0
+    },
+    {
+      "file": "web/lib/huggingface-picker.js",
+      "sha256": "fa2ac366c97aacb1d91969a5626f7b20b4bdfc6d4bfbc026a194b84fb05c391e",
+      "language": "js",
+      "role": "runtime",
+      "functions": 24,
+      "calculation_candidates": 0
     },
     {
       "file": "web/lib/influence.js",

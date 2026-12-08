@@ -88,6 +88,7 @@ const CHECKS = [
   "scripts/check-browser-delivery-boundary.mjs",
   "scripts/check-nvidia-accelerator-profile.mjs",
   "scripts/check-remote-artifact-resolver.mjs",
+  "scripts/check-huggingface-input.mjs",
   "scripts/check-artifact-ir.mjs",
   "scripts/check-common-ir-semantics.mjs",
   "scripts/audit-common-rules.mjs",

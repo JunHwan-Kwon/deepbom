@@ -22,6 +22,13 @@
 <h2 id="missing">Evidence the file cannot establish</h2>
 <ul><li>Actual training data, preprocessing, author identity or license conclusions from an unverified embedded label.</li><li>Task accuracy, measured latency, energy, production device fit or runtime provider assignment without corresponding execution evidence.</li><li>A full runtime graph from weight names in a graphless container.</li><li>Payload values from absent, invalid or unsupported storage ranges.</li></ul>
 <p>Use <a href="/guides/reference/provenance/">Provenance IR</a> for explicit lineage and supporting files, and <a href="/guides/numerical-evidence/">Weight/Activation IR</a> for optional numeric payload inspection and explicit captures.</p>
+<h2 id="hugging-face">Analyze a Hugging Face model</h2>
+<p>In the <a href="/#huggingFacePicker">workspace</a>, open <strong>Analyze a Hugging Face model</strong>, paste a model or file link, choose the file and select <strong>Download and analyze</strong>. Public files are downloaded directly to your browser. The picker fixes the repository revision before downloading, checks available file digests and saves a source receipt. SafeTensors configuration and index-bound shards are included; ONNX external weights are resolved from the same revision.</p>
+<p>Browser downloads are limited to 256 MiB across the selected files. Larger models have a copyable CLI command. Private or gated repositories require a local download or the local CLI with <code>HF_TOKEN</code>; do not paste credentials into the website.</p>
+<p>From CLI 2.6.3, an ordinary Hugging Face file link resolves to an immutable revision automatically. Repository links work when there is one model file; otherwise the CLI lists choices rather than guessing a variant.</p>
+<pre><code>deepbom audit "https://huggingface.co/onnxmodelzoo/mnist-8/blob/main/mnist-8.onnx" --summary
+deepbom audit "https://huggingface.co/adrahmana/NanoFable-1M-fp16/blob/main/model.safetensors" --output-format cyclonedx -o model.cdx.json</code></pre>
+<p>For reproducible reruns and offline cache use, retain the fixed <code>hf://owner/repo@commit/file</code> source from the receipt. A hash identifies bytes; it does not authenticate training or publisher claims. Framework checkpoints keep the limited inspection scope listed above.</p>
 <h2 id="inspect">Inspect the installed capabilities</h2>
 <pre><code>deepbom --version
 deepbom capabilities --compact

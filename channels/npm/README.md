@@ -26,7 +26,7 @@ one-file format, native standard selection, product integration and signing hand
 The Node/TypeScript SDK is available from version **2.1.0**:
 
 ```sh
-npm install deepbom@2.6.2
+npm install deepbom@2.6.3
 ```
 
 Follow the [integration walkthrough](https://github.com/JunHwan-Kwon/deepbom/blob/main/examples/integrations/README.md)
@@ -71,10 +71,10 @@ For a local Codex or Claude Code project, preview and install the bundled Agent
 Skill without operating an analysis server:
 
 ```console
-npx -y deepbom@2.6.2 integrate codex
-npx -y deepbom@2.6.2 integrate codex --apply
-npx -y deepbom@2.6.2 integrate claude-code
-npx -y deepbom@2.6.2 integrate claude-code --apply
+npx -y deepbom@2.6.3 integrate codex
+npx -y deepbom@2.6.3 integrate codex --apply
+npx -y deepbom@2.6.3 integrate claude-code
+npx -y deepbom@2.6.3 integrate claude-code --apply
 ```
 
 ```console
@@ -92,10 +92,10 @@ npx deepbom explore model.tflite --target-profile target-profile.json
 npx deepbom audit model.pte --executorch-build deepbom.executorch-build.json --compact
 npx deepbom capabilities --format agent-json
 npx deepbom capabilities --format agent-text
-npx -y deepbom@2.6.2 mcp
+npx -y deepbom@2.6.3 mcp
 ```
 
-Claude Desktop can install the version-matched `deepbom-2.6.2.mcpb` asset
+Claude Desktop can install the version-matched `deepbom-2.6.3.mcpb` asset
 from the corresponding GitHub Release as a local desktop extension.
 
 ChatGPT developer-mode users can connect `https://deepbom.org/mcp` for one

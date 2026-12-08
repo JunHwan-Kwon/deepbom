@@ -1,3 +1,4 @@
+import { discoverHuggingFace, parseHuggingFaceInput, hfLocator } from "../web/lib/huggingface-input.js";
 import { exactInteger as exact } from "../web/lib/exact-integer.js";
 import { createHash, randomUUID } from "node:crypto";
 import { createReadStream, createWriteStream } from "node:fs";
@@ -26,12 +27,36 @@ export async function resolveArtifactSource(spec, {
   idleTimeoutMs = IDLE_TIMEOUT_MS,
   downloadTimeoutMs = DOWNLOAD_TIMEOUT_MS,
 } = {}) {
+  let discoveredSha256 = "";
+  if (/^https:\/\/huggingface\.co\//i.test(String(spec))) {
+    const requested = parseHuggingFaceInput(spec);
+    const fragment = new URL(spec).hash.replace(/^#(?:sha256=)?/i, "");
+    if (fragment && !SHA256.test(fragment)) throw new Error("Invalid Hugging Face SHA-256 fragment.");
+    if (fragment && expectedSha256 && fragment !== String(expectedSha256).toLowerCase()) throw new Error("Conflicting expected SHA-256 values.");
+    expectedSha256 ||= fragment;
+    if (HF_COMMIT.test(requested.revision) && requested.file) {
+      spec = hfLocator(requested.repository, requested.revision, requested.file);
+    } else {
+      if (offline) throw new Error("Offline analysis requires the pinned hf:// source from a previous receipt; a branch link cannot be resolved offline.");
+      const token = String(environment.HF_TOKEN || environment.HUGGING_FACE_HUB_TOKEN || "").trim();
+      const catalog = await discoverHuggingFace(spec, { fetchImpl, headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      const selected = catalog.selected || (catalog.models.length === 1 ? catalog.models[0].path : null);
+      if (!selected) throw new Error(`Choose a model file from this repository:\n${catalog.models.slice(0, 12).map(row => hfLocator(catalog.repository, catalog.revision, row.path)).join("\n")}\nPaste a file link or use the Hugging Face picker at https://deepbom.org/.`);
+      const file = catalog.files.find(row => row.path === selected);
+      if (expectedSha256 && file.sha256 && String(expectedSha256).toLowerCase() !== file.sha256) throw new Error("Expected SHA-256 conflicts with the Hugging Face file digest.");
+      discoveredSha256 = file.sha256 || "";
+      spec = hfLocator(catalog.repository, catalog.revision, selected);
+    }
+  }
   const source = parseArtifactSource(spec, expectedSha256);
   if (source.kind === "local") return { path: source.path, acquisition: null };
   const sourceKey = sha256Text(source.cache_identity);
   const receiptPath = path.join(cacheDir, "sources", `${sourceKey}.json`);
   const cached = await readCachedReceipt(cacheDir, receiptPath, source);
-  if (cached) return cached;
+  if (cached) {
+    if (discoveredSha256 && cached.acquisition.file.sha256 !== discoveredSha256) throw new Error("Cached SHA-256 conflicts with the Hugging Face file digest.");
+    return cached;
+  }
   if (offline) throw new Error(`Verified remote artifact is unavailable in offline cache: ${source.canonical_locator}`);
   await mkdir(path.join(cacheDir, "incoming"), { recursive: true });
   const temporary = path.join(cacheDir, "incoming", `${sourceKey}.${process.pid}.${randomUUID()}.partial`);
@@ -49,8 +74,9 @@ export async function resolveArtifactSource(spec, {
     const observed = await streamResponse(response.body, temporary, {
       maximumBytes, declared, progress, label: source.display_name, controller, idleTimeoutMs, downloadTimeoutMs,
     });
-    if (source.expected_sha256 && observed.sha256 !== source.expected_sha256) {
-      throw new Error(`Remote artifact SHA-256 mismatch: expected ${source.expected_sha256}, observed ${observed.sha256}.`);
+    const expectedDigest = source.expected_sha256 || discoveredSha256;
+    if (expectedDigest && observed.sha256 !== expectedDigest) {
+      throw new Error(`Remote artifact SHA-256 mismatch: expected ${expectedDigest}, observed ${observed.sha256}.`);
     }
     if (request.generation && response.headers.get("x-goog-generation")
       && response.headers.get("x-goog-generation") !== request.generation) throw new Error("GCS response generation differs from the pinned generation.");
