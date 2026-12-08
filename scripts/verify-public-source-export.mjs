@@ -153,7 +153,7 @@ async function collectFiles(directory, rootDirectory = directory) {
 }
 
 function isLocalOnlyPath(file) {
-  return /^(?:\.git|node_modules|\.local-validation)(?:\/|$)/.test(file);
+  return /^(?:\.git|node_modules|\.local-validation)(?:\/|$)/.test(file) || /(?:^|\/)__pycache__(?:\/|$)/.test(file);
 }
 
 function isForbidden(file) {

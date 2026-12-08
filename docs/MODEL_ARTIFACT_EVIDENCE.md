@@ -6,6 +6,10 @@ The [public evidence explorer](https://deepbom.org/evaluate/models/) records a f
 
 The published receipts retain their original producer versions and source hashes. The public inspection scripts used for the initial corpus are retained at `channels-v2.6.4`; subsequent harness changes do not rewrite those receipts.
 
+## Full payload inspection
+
+The new [full payload workflow](FULL_PAYLOAD_INSPECTION.md) removes the survey size cutoff, preserves architecture-independent structure and unfiltered quantization declarations, and records resumable complete-file scans. Original receipts below remain historical.
+
 ## Reproduce the public selection
 
 Install the repository's Node dependencies, Python 3 and NumPy. The exact commits and files are in `corpus/major-model-evidence-2026-12-08.manifest.json`. Allow approximately 20 GiB for selected complete files and supplemental graph artifacts, plus working space. The structure pass uses bounded ranges for much larger repositories.

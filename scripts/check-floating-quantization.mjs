@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {buildSafeTensorsQuantizationContract as build} from '../web/lib/safetensors-quantization-contract.js';
+const t=(name,dtype,shape)=>({name,dtype,shape,byte_length:shape.reduce((n,v)=>n*v,1)*(dtype==='F32'?4:1)});
+const cfg={quantization_config:{quant_method:'fp8',weight_block_size:[128,128]}};
+const weights=[t('model.proj.weight','F8_E4M3',[256,384]),t('model.proj.weight_scale_inv','F32',[2,3])];
+assert.equal(build(cfg,weights).status,'assessed');assert.equal(build(cfg,weights).logical_weight_element_count,'98304');
+assert.equal(build(cfg,[weights[0],t('model.proj.weight_scale_inv','F32',[3,2])]).status,'fail');
+assert.equal(build({...cfg,quantization_config:{...cfg.quantization_config,scale_fmt:'ue8m0'}},weights).status,'partial');
+const mx={model_type:'gpt_oss',quantization_config:{quant_method:'mxfp4'}};
+const blocks=[t('model.experts.gate_up_proj_blocks','U8',[2,64,4,16]),t('model.experts.gate_up_proj_scales','U8',[2,64,4])];
+const c=build(mx,blocks);assert.equal(c.status,'assessed');assert.equal(c.logical_weight_element_count,'16384');assert.equal(c.modules[0].payload_values_assessed,false);
+assert.equal(build(mx,[blocks[0]]).status,'fail');assert.equal(build({...mx,model_type:'unknown'},blocks).status,'partial');
+console.log('Source-pinned FP8 and GPT-OSS MXFP4 ownership, shape, code capacity, missing scales and producer-variant boundaries passed.');

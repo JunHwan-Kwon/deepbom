@@ -1,3 +1,4 @@
+import { serializedStructureEvidence } from "./serialized-structure-evidence.js";
 import { buildCanonicalDecoderProjection, buildCanonicalGatedDecoderProjection, buildKvStateProjection } from "./transformer-architecture-projection.js";
 import { buildHybridJambaComputeProjection, buildSparseMoeDecoderProjection, buildSsmLinearComputeProjection, buildSsmRecurrentStateProjection } from "./llm-specialized-projection.js";
 
@@ -760,6 +761,11 @@ function specializedSuccess(modelType, architectureKind, fields, provenance, iss
 }
 
 export function buildHfSafeTensorsContract(config, tensors) {
+  const contract = buildRegisteredContract(config, tensors);
+  return { ...contract, semantic_status: contract.status, observed_structure: serializedStructureEvidence(config, tensors) };
+}
+
+function buildRegisteredContract(config, tensors) {
   if (!config || typeof config !== "object" || Array.isArray(config)) throw new Error("Hugging Face config.json must be an object");
   const modelType = typeof config.model_type === "string" ? config.model_type : null;
   const registry = modelType ? ARCHITECTURES[modelType] : null;

@@ -68,8 +68,8 @@ try {
     || desktop.valueContrast < 4.5) {
     throw new Error(`SafeTensors quantization viewer desktop contract failed: ${JSON.stringify(desktop)}`);
   }
-  await page.locator('[data-artifact-panel="safetensors-quantization"] summary').click();
-  const opened = await page.locator('[data-artifact-panel="safetensors-quantization"] details').evaluate((node) => node.open);
+  await page.locator('[data-artifact-panel="safetensors-quantization"] summary').filter({hasText:'Complete module ledger'}).click();
+  const opened = await page.locator('[data-artifact-panel="safetensors-quantization"] details').filter({has:page.locator('summary').filter({hasText:'Complete module ledger'})}).evaluate((node) => node.open);
   if (!opened) throw new Error("Complete packed-module ledger disclosure did not open.");
   await page.screenshot({ path: path.join(OUTPUT, "desktop-dark.png"), fullPage: true });
 
@@ -94,7 +94,7 @@ async function inspect(page) {
     const panel = document.querySelector('[data-artifact-panel="safetensors-quantization"]');
     const title = panel?.querySelector("h3");
     const value = panel?.querySelector("dd");
-    const details = panel?.querySelector("details");
+    const details = [...(panel?.querySelectorAll("details") || [])].find(d => d.querySelector("summary")?.textContent.includes("Complete module ledger"));
     const contrast = (node) => {
       if (!node) return 0;
       const foreground = rgb(getComputedStyle(node).color);

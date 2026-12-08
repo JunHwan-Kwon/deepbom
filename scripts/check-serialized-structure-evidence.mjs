@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {serializedStructureEvidence,quantizationObservation} from '../web/lib/serialized-structure-evidence.js';
+import {buildHfSafeTensorsContract} from '../web/lib/hf-safetensors-contract.js';
+import {buildSafeTensorsQuantizationContract} from '../web/lib/safetensors-quantization-contract.js';
+const tensors=[{name:'custom.0.weight',shape:[2,3],dtype:'F8_E4M3',byte_length:6,shard_path:'part-1'},{name:'custom.0.scale',shape:[1],dtype:'F32',byte_length:4,shard_path:'part-2'}];
+const config={model_type:'unregistered_future_arch',architectures:['Future'],quantization_config:{quant_method:'future-quant',future:{zero:0,off:false,nil:null,array:[3,1]}},vision_config:{quantization_config:{method:'different'}}};
+const a=buildHfSafeTensorsContract(config,tensors);
+assert.equal(a.semantic_status,'not_assessed_unregistered_architecture');assert.equal(a.observed_structure.status,'observed');assert.equal(a.observed_structure.serialized_elements_decimal,'7');assert.deepEqual(a.observed_structure.configuration,config);
+const q=buildSafeTensorsQuantizationContract(config,tensors,{sidecars:{quant_config:{path:'quant_config.json',document:{unknown:['a']}}}});
+assert.equal(q.observed_quantization.raw_declarations.length,3);assert.deepEqual(q.observed_quantization.raw_declarations[0].value,config.quantization_config);assert.equal(q.observed_quantization.candidate_tensors[0].semantic_role_verified,false);
+config.quantization_config.future.zero=99;assert.equal(q.observed_quantization.raw_declarations[0].value.future.zero,0);
+const large=serializedStructureEvidence(null,[{name:'x',shape:[2**30,2**30],dtype:'U8',byte_length:0}]);assert.equal(large.serialized_elements_decimal,'1152921504606846976');
+assert.equal(serializedStructureEvidence(null,[tensors[0],tensors[0]]).status,'observed_with_issues');
+assert.equal(quantizationObservation(null,tensors).observed_dtypes.length,2);
+console.log('Unknown architectures, nested and unsupported quantization declarations, shard identities, exact integer totals and immutable copies passed.');

@@ -354,7 +354,8 @@ export function serializedFormatEvidenceMarkdown(analysis) {
       hf.schema ? "### Hugging Face Canonical Tensor Binding" : "",
       hf.schema ? markdownTable(["Field", "Value"], [
         ["Config binding", `${safe.hf_config_status || "not assessed"}${safe.hf_config_path ? `; ${code(safe.hf_config_path)}` : ""}`],
-        ["Status / model type", `${hf.status || "not assessed"} / ${hf.model_type || "not declared"}`],
+        ["Observed serialized structure", hf.observed_structure ? `${hf.observed_structure.status}; ${formatNumber(hf.observed_structure.tensor_count)} tensors; ${hf.observed_structure.storage_bytes_decimal} bytes; independent of architecture registration` : "See complete tensor inventory"],
+        ["Architecture-specific semantic validation / model type", `${hf.semantic_status || hf.status || "not assessed"} / ${hf.model_type || "not declared"}`],
         ["Canonical module layout", hf.architecture_kind === "sparse_moe_decoder"
           ? `${hf.tensor_layout_id || "not registered"}; ${hfFields.num_local_experts || "?"} serialized experts, top-${hfFields.num_experts_per_tok || "?"} active per token; router and expert tensors source-bound`
           : hf.architecture_kind === "hybrid_attention_ssm_moe"

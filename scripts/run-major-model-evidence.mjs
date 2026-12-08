@@ -12,7 +12,8 @@ const args=process.argv.slice(2), option=(name,fallback)=>{const at=args.indexOf
 const root=option('--work-dir','.local-validation/major-model-evidence-20261208');
 const manifestPath=option('--manifest','corpus/major-model-evidence-2026-12-08.manifest.json');
 const cache=path.join(root,'cache'), receipts=path.join(root,'receipts');await mkdir(receipts,{recursive:true});
-const fullLimit=Number(option('--max-full-gib','16'))*1024**3, fullPerModel=2*1024**3;
+const fullLimit=Number(option('--max-full-gib','16'))*1024**3, fullPerModel=Number(option('--max-full-per-model-gib','2'))*1024**3;
+if(!Number.isFinite(fullPerModel)||fullPerModel<0)throw Error('Invalid full per-model budget');
 const fullEnabled=args.includes('--full');const selectedRepo=option('--repository',null);
 const approvedGated=args.includes('--include-approved-gated');
 if(approvedGated)await(await import('./major-model-evidence-auth.mjs')).installApprovedHubFetch();
@@ -37,7 +38,7 @@ if(args.includes('--prepare')){
  await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
 }else manifest=JSON.parse(await readFile(manifestPath,'utf8'));
 
-const producerFiles=['web/lib/metadata-model-adapters.js','web/lib/tensor-numerical-integrity.js','web/lib/hf-safetensors-contract.js','web/lib/safetensors-quantization-contract.js','web/lib/scalar-types.generated.js','scripts/major-model-evidence-lib.mjs','scripts/major-model-evidence-oracle.py','scripts/run-major-model-evidence.mjs',...(approvedGated?['scripts/major-model-evidence-auth.mjs']:[])];
+const producerFiles=['web/lib/serialized-structure-evidence.js','web/lib/floating-quantization-contract.js','web/lib/metadata-model-adapters.js','web/lib/tensor-numerical-integrity.js','web/lib/hf-safetensors-contract.js','web/lib/safetensors-quantization-contract.js','web/lib/scalar-types.generated.js','scripts/major-model-evidence-lib.mjs','scripts/major-model-evidence-oracle.py','scripts/run-major-model-evidence.mjs',...(approvedGated?['scripts/major-model-evidence-auth.mjs']:[])];
 const producer={version:JSON.parse(await readFile('release/version.json','utf8')).base_version,files:await Promise.all(producerFiles.map(async file=>({path:file,sha256:sha256(await readFile(file))})))};
 const producerHash=sha256(Buffer.from(JSON.stringify(producer)));
 const plans=[];
@@ -68,6 +69,7 @@ for(const plan of [...plans].sort((a,b)=>bytes(a)-bytes(b))){
   plan.full=true;fullBytes+=size;
  }
 }
+if(fullEnabled&&plans.some(p=>!p.skip&&!p.error&&!p.full))console.warn('Bounded legacy collection leaves some payloads unscanned. Use scripts/prepare-full-payload-plan.py and scripts/scan-model-payloads.py for complete streaming verification without a model-size cutoff.');
 console.log(JSON.stringify({models:plans.length,full_models:plans.filter(p=>p.full).length,full_bytes:fullBytes,header_models:plans.filter(p=>!p.skip&&!p.error&&!p.full).length,restricted:plans.filter(p=>p.skip==='access_restricted').length}));
 await writeFile(path.join(root,'plan.json'),JSON.stringify(plans.map(p=>({repository:p.model.repository,files:p.files.map(f=>f.path),bytes:bytes(p),full:p.full,skip:p.skip,error:p.error})),null,2)+'\n');
 

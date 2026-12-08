@@ -13,6 +13,7 @@ export function safeTensorsQuantizationMarkdown(analysis) {
       "## SafeTensors Packed-weight Quantization Contract",
       `**NOT ASSESSED: ${normalized(contract.status)}.** ${contract.reason || "No supported source-bound packed-weight declaration was selected."}`,
       "> Absence of a supported declaration is not evidence that the checkpoint is unquantized.",
+      contract.observed_quantization ? `Complete declarations and observed encodings (semantic interpretation may remain unassessed):\n\n\`\`\`json\n${JSON.stringify(contract.observed_quantization, null, 2)}\n\`\`\`` : "",
     ].join("\n\n");
   }
   const source = contract.source || {};
@@ -43,6 +44,7 @@ export function safeTensorsQuantizationMarkdown(analysis) {
       ["Pinned implementation", source.commit ? `${source.repository}@${source.commit}; ${source.path}; ${source.layout}; SHA-256 ${code(source.sha256 || "not bound")}` : "not bound"],
       ["Evidence boundary", contract.boundary || "not declared"],
     ]),
+    contract.observed_quantization ? `### Complete Quantization Observations\n\n\`\`\`json\n${JSON.stringify(contract.observed_quantization, null, 2)}\n\`\`\`` : "",
     issueRows.length ? "### Packed-layout Issues" : "",
     issueRows.length ? markdownTable(["Scope", "Issue", "Binding"], issueRows) : "",
     modules.length ? "### Complete Packed-module Ledger" : "",

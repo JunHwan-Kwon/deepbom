@@ -3,10 +3,10 @@ name: Model evidence and BOMs
 on:
   push:
     branches: [main]
-    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml", "scripts/*payload*", "scripts/*pytorch*", "scripts/*model-observations*", "scripts/*serialized-structure*", "scripts/*floating-quantization*", "web/lib/*quantization*", "web/lib/*safetensors-contract*", "web/lib/serialized-structure-evidence.js", "config/payload-decoder-sources.json", "examples/integrations/requirements-full-payload.txt"]
   pull_request:
     branches: [main]
-    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml", "scripts/*payload*", "scripts/*pytorch*", "scripts/*model-observations*", "scripts/*serialized-structure*", "scripts/*floating-quantization*", "web/lib/*quantization*", "web/lib/*safetensors-contract*", "web/lib/serialized-structure-evidence.js", "config/payload-decoder-sources.json", "examples/integrations/requirements-full-payload.txt"]
   workflow_dispatch:
 
 permissions:
@@ -30,8 +30,17 @@ jobs:
           python-version: '3.12'
       - name: Install pinned schema validators
         run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install numeric validation dependencies
+        run: python -m pip install -r examples/integrations/requirements-full-payload.txt
       - name: Verify recorded artifacts and standard BOM schemas
         run: |
+          python scripts/check-payload-numerics.py
+          python scripts/check-pytorch-payload.py
+          python scripts/check-full-payload-snapshots.py
+          node scripts/build-payload-checkpoint-boms.mjs --check
+          node scripts/check-serialized-structure-evidence.mjs
+          node scripts/check-floating-quantization.mjs
+          node scripts/check-model-observations.mjs
           node scripts/check-major-model-evidence.mjs
           node scripts/model-evidence-boms.mjs check
           node scripts/check-bom-variants.mjs

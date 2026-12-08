@@ -15,6 +15,17 @@ try{
  assert.equal(await page.locator('#modelRows a[href$=".standard.json"]').count(),79*3);
  assert.equal(await page.locator('#modelRows a[href$=".extended.json"]').count(),79*3);
  assert.equal(await page.locator('h1').textContent(),'Inspect the model. Retain the evidence.');
+ const inspection=JSON.parse(await readFile('web/evaluate/models/inspection-progress.json','utf8'));
+ assert.equal(await page.locator('#modelRows a').filter({hasText:'Download complete structure'}).count(),inspection.models.length);
+ assert.equal(await page.locator('#modelRows a').filter({hasText:'Full payload receipt:'}).count(),inspection.models.reduce((n,m)=>n+m.payload_files.length,0));
+ assert.equal(await page.locator('#modelRows a[href*="/payload-checks/"][href$=".standard.json"]').count(),inspection.models.filter(m=>m.bom_directory).length*3);
+ const complete=inspection.models.find(m=>m.payload_status==='complete');
+ await page.locator('#modelSearch').fill(complete.repository);
+ const currentText=await page.locator('#modelRows').textContent();
+ assert(currentText.includes('Every selected weight file scanned'));
+ assert(!currentText.includes('Payload values not scanned'));
+ await page.locator('#modelSearch').fill('');
+
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.locator('#modelSearch').fill('Qwen4');assert.equal(await page.locator('#modelRows tr').count(),2);
  await page.locator('#modelSearch').fill('');await page.locator('#modelFilter').selectOption('access_restricted');

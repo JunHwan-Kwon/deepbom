@@ -16,6 +16,11 @@ export function safeTensorsQuantizationPanel(analysis, { element, panel, panelSt
     node.append(emptyState("No SafeTensors packed-weight quantization contract was emitted."));
     return node;
   }
+  const observed = contract.observed_quantization;
+  if (observed) {
+    node.append(element("p", "", `${formatNumber(observed.declaration_count)} complete declaration(s) recorded; ${formatNumber(observed.candidate_tensors.length)} named companion candidate(s). Semantic validation is reported separately.`));
+    node.append(evidenceDisclosure("Complete quantization declarations and observed encodings", JSON.stringify(observed, null, 2), { contentLabel: "Unfiltered quantization observations, including unsupported methods" }));
+  }
   const assessed = contract.status === "assessed" || contract.status === "fail" || contract.method === "bitsandbytes" && contract.module_count > 0;
   if (!assessed) {
     panelStatus(node, normalizedStatus(contract.status), "NOT ASSESSED");

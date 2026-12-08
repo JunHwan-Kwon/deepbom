@@ -239,7 +239,7 @@ export function isCorpusEvidenceSourcePath(relativePath) {
 }
 
 export function isGeneratedRuntimeDataPath(relativePath) {
-  if(relativePath.startsWith("web/lib/bom-validators/"))return true;
+  if(relativePath.startsWith("web/lib/bom-validators/") || relativePath === "web/evaluate/models/inspection-progress.json")return true;
   const normalized = normalizePath(relativePath.trim());
   return GENERATED_RUNTIME_DATA_PATHS.has(normalized)
     || /^web\/guides\/evidence-ir\/standards\/(?:catalog\/[^/]+|examples\/[^/]+|support|verification)\.json$/.test(normalized);
@@ -255,7 +255,7 @@ export function isIgnoredSourceFile(relativePath) {
   // Generated, immutable downloads have independent byte limits and hash/schema
   // checks in model-evidence-history.mjs, model-evidence-boms.mjs and
   // check-model-variant-budget.mjs / model-evidence-variants.mjs.
-  return /^evidence\/models\/(?:runs|boms|consumer-checks|variants)\/.+\.(?:json|md)$/.test(normalized)
+  return /^evidence\/models\/(?:runs|boms|consumer-checks|variants|observations|payload-checks)\/.+\.(?:json|md)$/.test(normalized)
     || DEFAULT_IGNORED_FILES.has(normalized)
     || normalized.endsWith("/package-lock.json")
     || DEFAULT_IGNORED_FILE_SUFFIXES.some((suffix) => normalized.endsWith(suffix));

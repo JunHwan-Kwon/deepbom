@@ -1,0 +1,29 @@
+{
+  "commit": "7bd8282c37fcd9c4d7236106d664761a23318f18",
+  "files": [
+    {
+      "path": "quants.py",
+      "sha256": "2c927a1b3d9f0920dcf4007fb686e1b0999333e9f65ce43dcc689900c0beae8b",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/gguf-py/gguf/quants.py",
+      "local_path": "gguf/quants.py"
+    },
+    {
+      "path": "constants.py",
+      "sha256": "a53ee7f534b27ba62cb70da9801eec5d4373f814be6705e255fc6252bc731bb8",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/gguf-py/gguf/constants.py",
+      "local_path": "gguf/constants.py"
+    },
+    {
+      "path": "lazy.py",
+      "sha256": "ec35541320443e1bdc293e39c699fa5d1adb7fb594f3f87af093b4c756a4ebe2",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/gguf-py/gguf/lazy.py",
+      "local_path": "gguf/lazy.py"
+    },
+    {
+      "path": "LICENSE",
+      "local_path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/LICENSE",
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    }
+  ]
+}

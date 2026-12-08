@@ -1,3 +1,4 @@
+import { serializedStructureEvidence } from "./serialized-structure-evidence.js";
 import { compareCanonicalText } from "./report-utils.js";
 import { readCoreMlModelFile, refreshCoreMlDerivedEvidence } from "./coreml-metadata-adapter.js";
 import { scanCoreMlBlobFile } from "./coreml-blob.js";
@@ -621,6 +622,7 @@ async function analyzeSafeTensorsShards(plan, onProgress, scanMode = "full") {
       status: "not_assessed_config_not_selected",
       evidence_class: "NOT_ASSESSED",
       reason: "Select config.json with the SafeTensors repository to derive a registered architecture contract.",
+      observed_structure: serializedStructureEvidence(null, tensors),
     },
     quantization_contract: buildSafeTensorsQuantizationContract(plan.config, tensors, { sidecars: plan.llmSidecars }),
   };

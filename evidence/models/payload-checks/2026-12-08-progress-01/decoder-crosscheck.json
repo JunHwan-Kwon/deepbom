@@ -1,0 +1,169 @@
+{
+  "schema": "deepbom.full_payload_decoder_crosscheck.v1",
+  "files": 23,
+  "tensors": 8441,
+  "rows": [
+    {
+      "repository": "Qwen/Qwen3.5-0.8B",
+      "path": "model.safetensors-00001-of-00001.safetensors",
+      "verified_file_sha256": "04b1c301231dd422b8860db31311ab2721511346a32cb1e079c4c4e5f1fe4696",
+      "tensors": 488,
+      "status": "passed"
+    },
+    {
+      "repository": "Qwen/Qwen3-Embedding-0.6B",
+      "path": "model.safetensors",
+      "verified_file_sha256": "0437e45c94563b09e13cb7a64478fc406947a93cb34a7e05870fc8dcd48e23fd",
+      "tensors": 310,
+      "status": "passed"
+    },
+    {
+      "repository": "Qwen/Qwen3-ASR-0.6B-hf",
+      "path": "model.safetensors",
+      "verified_file_sha256": "d3f212dd20abecd315d830bc54ae3865e56ebfc3276484e57b771288ba27fd35",
+      "tensors": 611,
+      "status": "passed"
+    },
+    {
+      "repository": "google/embeddinggemma-2",
+      "path": "model.safetensors",
+      "verified_file_sha256": "197a32965d4b1105faf060417baa899e193fb73cd401f42ec9295234d5553d79",
+      "tensors": 1376,
+      "status": "passed"
+    },
+    {
+      "repository": "google/timesfm-3.0-pytorch",
+      "path": "model.safetensors",
+      "verified_file_sha256": "a7592b0a8432baee54483254e5647856911ce69e09d09a9bb65904b2d98f17da",
+      "tensors": 445,
+      "status": "passed"
+    },
+    {
+      "repository": "microsoft/Sico-GUI-0.8B",
+      "path": "model.safetensors",
+      "verified_file_sha256": "e6387662a189dab15478ea3c4185cb4bda4ae8f7cd347d3b814a4a1bfd575281",
+      "tensors": 473,
+      "status": "passed"
+    },
+    {
+      "repository": "mistralai/Timestral-5M",
+      "path": "model.safetensors",
+      "verified_file_sha256": "7ace108c4987e7f2a99a75a445240019d1d31c2117139d1bd05ffdfd25aca738",
+      "tensors": 75,
+      "status": "passed"
+    },
+    {
+      "repository": "mistralai/Timestral-123M",
+      "path": "model.safetensors",
+      "verified_file_sha256": "599fafa73cadbbc800b5a346ca900fa741ee3e5fd22e3b4a4430e151e74f4bc2",
+      "tensors": 171,
+      "status": "passed"
+    },
+    {
+      "repository": "openai/whisper-large-v3-turbo",
+      "path": "model.safetensors",
+      "verified_file_sha256": "542566a422ae4f3fd23f1ba11add198fca01bbf82e66e6a2857b3f608b1eb9d1",
+      "tensors": 587,
+      "status": "passed"
+    },
+    {
+      "repository": "openai/whisper-base",
+      "path": "model.safetensors",
+      "verified_file_sha256": "07cadb9f25677c8d50df603e66a98fbd842cce45047139baeb16e6219a1e807b",
+      "tensors": 245,
+      "status": "passed"
+    },
+    {
+      "repository": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "path": "model.safetensors",
+      "verified_file_sha256": "b9bfd456c9472c0acd5719d6e514c4b859891af205ee1a736552fd3497b8b0c3",
+      "tensors": 489,
+      "status": "passed"
+    },
+    {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "path": "model.safetensors",
+      "verified_file_sha256": "5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c",
+      "tensors": 272,
+      "status": "passed"
+    },
+    {
+      "repository": "HuggingFaceTB/nanowhale-100m-base",
+      "path": "model.safetensors",
+      "verified_file_sha256": "50b1afd7059d1f1e0be6513ebbb88030deb1de10d200f392c7b736d37f2fb532",
+      "tensors": 270,
+      "status": "passed"
+    },
+    {
+      "repository": "BAAI/bge-small-en-v1.5",
+      "path": "model.safetensors",
+      "verified_file_sha256": "3c9f31665447c8911517620762200d2245a2518d6e7208acc78cd9db317e21ad",
+      "tensors": 200,
+      "status": "passed"
+    },
+    {
+      "repository": "sentence-transformers/all-MiniLM-L6-v2",
+      "path": "model.safetensors",
+      "verified_file_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+      "tensors": 104,
+      "status": "passed"
+    },
+    {
+      "repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "path": "model.safetensors",
+      "verified_file_sha256": "eaa086f0ffee582aeb45b36e34cdd1fe2d6de2bef61f8a559a1bbc9bd955917b",
+      "tensors": 200,
+      "status": "passed"
+    },
+    {
+      "repository": "sentence-transformers/merged-mpnet-base",
+      "path": "model.safetensors",
+      "verified_file_sha256": "b486afa7b9869d4ea8a8184fbb7fde61d0fe3b4552eba4304ad8f7c6b8f81ad1",
+      "tensors": 199,
+      "status": "passed"
+    },
+    {
+      "repository": "timm/emo_1m.in1k",
+      "path": "model.safetensors",
+      "verified_file_sha256": "dd83af41b84a74a9ce356786122eedab1eafa93fb06ecddac3b4aec5e485e601",
+      "tensors": 217,
+      "status": "passed"
+    },
+    {
+      "repository": "timm/emo_6m.in1k",
+      "path": "model.safetensors",
+      "verified_file_sha256": "c335ec46f64d60d8d842553451f07f50e8024261a0e2132aaeb41ee2ee382612",
+      "tensors": 258,
+      "status": "passed"
+    },
+    {
+      "repository": "timm/vit_small_patch14_dinov2.lvd142m",
+      "path": "model.safetensors",
+      "verified_file_sha256": "04d27f3400d059fc0cfd7d17dd1909a75bf3ea8fb3eeb48b97cb99e57ee20081",
+      "tensors": 174,
+      "status": "passed"
+    },
+    {
+      "repository": "timm/resnet18.a1_in1k",
+      "path": "model.safetensors",
+      "verified_file_sha256": "80c49dee3da4822c009c5a7fe591e9223c5a2cfcf95a4067ca4dfb5a7b89c612",
+      "tensors": 122,
+      "status": "passed"
+    },
+    {
+      "repository": "CohereLabs/cohere-transcribe-2.0-nano",
+      "path": "fp8_scales.safetensors",
+      "verified_file_sha256": "c9241910132bba4a35efcb6ec7e179f65612d5d4264157b91808810d5b32979e",
+      "tensors": 216,
+      "status": "passed"
+    },
+    {
+      "repository": "CohereLabs/cohere-transcribe-2.0-nano",
+      "path": "model.safetensors",
+      "verified_file_sha256": "4b59b6cec716eb988ac7e2e519293d42c5ddd6c615f58914849508f6d2bedc14",
+      "tensors": 939,
+      "status": "passed"
+    }
+  ],
+  "checks": "Every tensor payload SHA-256; exact decoded counts and extrema; mean/L2/RMS against the independent JavaScript exact-moments implementation (relative tolerance 1e-11, absolute 1e-12). Earlier unavailable moments stay unassessed."
+}

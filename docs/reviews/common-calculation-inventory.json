@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 680,
+  "source_file_count": 682,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -1409,10 +1409,10 @@
     },
     {
       "file": "web/evaluate/models/models.js",
-      "sha256": "6905b3c5a70ae356b72487fb82cc474c125836cb045ba762fea2df577a665169",
+      "sha256": "69a80e9eb9ac61f1240100affbb371390d7410cc87dedd9d8df4ecde5c65756f",
       "language": "js",
       "role": "runtime",
-      "functions": 4,
+      "functions": 10,
       "calculation_candidates": 0
     },
     {
@@ -1649,7 +1649,7 @@
     },
     {
       "file": "web/lib/artifact-bundle.js",
-      "sha256": "add2634cf044fc949f68d5f5161602aa952fb2f5cd06dd253fdda6ada73e154d",
+      "sha256": "53ab58cd80cac3c33097f1c575fd4b840e3d2ccf86c2c9196d96ac3491c2e27e",
       "language": "js",
       "role": "runtime",
       "functions": 100,
@@ -2728,6 +2728,14 @@
       "calculation_candidates": 0
     },
     {
+      "file": "web/lib/floating-quantization-contract.js",
+      "sha256": "300c0a36697e7e1c93e85efc34079dbfc9a48d42257298d1b21fe712c9d5c3a7",
+      "language": "js",
+      "role": "runtime",
+      "functions": 18,
+      "calculation_candidates": 4
+    },
+    {
       "file": "web/lib/format-audit-tabs.js",
       "sha256": "e3ef92a6a956350e7dd4c846d6fff941cebbf89cac597d4c94d98fed4648cd70",
       "language": "js",
@@ -2897,10 +2905,10 @@
     },
     {
       "file": "web/lib/hf-safetensors-contract.js",
-      "sha256": "f012dbb373e022c44567045ca9a9bc745a8d4803cf647493225e6bec760027e3",
+      "sha256": "1addd4e4d79e02cf117cc4ff14b3663554e1bb5dbffb027970a5b587b62bb437",
       "language": "js",
       "role": "runtime",
-      "functions": 55,
+      "functions": 56,
       "calculation_candidates": 4
     },
     {
@@ -4457,7 +4465,7 @@
     },
     {
       "file": "web/lib/report-engineering-safetensors-quantization.js",
-      "sha256": "7a21e4c44905e01bf129cde9a49c4183a4fff0afb4fae0ce05269d5a97246762",
+      "sha256": "24eaac97079d8c47b456189046f6659042e06d8309f1675e31f3921427befd05",
       "language": "js",
       "role": "runtime",
       "functions": 12,
@@ -4465,7 +4473,7 @@
     },
     {
       "file": "web/lib/report-engineering-serialized.js",
-      "sha256": "878fb677d2987524f2b00c42abbd04bd06764313102748ce3eeed8993b6dcbe7",
+      "sha256": "dc39913396eae551964d044b694f44c9b1d24b2b62e0aabd946f25767cfaa045",
       "language": "js",
       "role": "runtime",
       "functions": 43,
@@ -4841,11 +4849,11 @@
     },
     {
       "file": "web/lib/safetensors-quantization-contract.js",
-      "sha256": "9b8edb06c73afb68511e8b9254fb592e898cefcc7d0b636cd3909acec1f4dae3",
+      "sha256": "3b4cee4fad72d86956a9ef083daa5c672eafafeddbf70f0c01564eaa9b8d3b4c",
       "language": "js",
       "role": "runtime",
-      "functions": 155,
-      "calculation_candidates": 14
+      "functions": 156,
+      "calculation_candidates": 15
     },
     {
       "file": "web/lib/safetensors-quantization-export.js",
@@ -4857,7 +4865,7 @@
     },
     {
       "file": "web/lib/safetensors-quantization-view.js",
-      "sha256": "1290619e31c1d075a2249517d6eb84060bd2918cf3f11cef7016b3b3e47ec703",
+      "sha256": "6d81efb7581b8800c4c9ae3094592c50808f97b72d24fe15fec511a8af480ecf",
       "language": "js",
       "role": "runtime",
       "functions": 6,
@@ -4910,6 +4918,14 @@
       "role": "runtime",
       "functions": 62,
       "calculation_candidates": 5
+    },
+    {
+      "file": "web/lib/serialized-structure-evidence.js",
+      "sha256": "e7f7cb87884d4171674d6d9f4804733726180a9974ef2736cf6f3b862fc21d9c",
+      "language": "js",
+      "role": "runtime",
+      "functions": 10,
+      "calculation_candidates": 1
     },
     {
       "file": "web/lib/serialized-tensor-view.js",

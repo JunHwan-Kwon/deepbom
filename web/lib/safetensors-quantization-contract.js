@@ -1,3 +1,5 @@
+import { buildFloatingQuantizationContract, FLOATING_QUANTIZATION_SOURCES } from "./floating-quantization-contract.js";
+import { quantizationObservation } from "./serialized-structure-evidence.js";
 import { BITSANDBYTES_SOURCE, BITSANDBYTES_AUXILIARY_SOURCES, hasBitsandbytesState, buildBitsandbytesContract } from "./bitsandbytes-quantization-contract.js";
 export const SAFETENSORS_QUANTIZATION_SOURCES = Object.freeze({
   bitsandbytes: BITSANDBYTES_SOURCE,
@@ -60,6 +62,11 @@ export const SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA = "deepbom.safetensors_qua
 const FIELDS = Object.freeze(["method", "bits", "group_size", "zero_point", "sym", "version", "desc_act", "checkpoint_format"]);
 
 export function buildSafeTensorsQuantizationContract(config, tensors, { sidecars = {} } = {}) {
+  const contract = buildKnownQuantizationContract(config, tensors, { sidecars });
+  return { ...contract, semantic_status: contract.status, observed_quantization: quantizationObservation(config, tensors, sidecars) };
+}
+
+function buildKnownQuantizationContract(config, tensors, { sidecars = {} } = {}) {
   const declarations = quantizationDeclarations(config, sidecars);
   if (hasBitsandbytesState(tensors) || declarations.some(row => row.value.quant_method === "bitsandbytes")) {
     return buildBitsandbytesContract(declarations, tensors, SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA);
@@ -67,6 +74,7 @@ export function buildSafeTensorsQuantizationContract(config, tensors, { sidecars
   if (!declarations.length) return unavailable("not_applicable_no_quantization_declaration", "No supported quantization declaration was selected with the SafeTensors repository.");
   const normalized = declarations.map(normalizeDeclaration);
   const declaredMethods = unique(normalized.map((row) => row.method).filter(Boolean));
+  if (declaredMethods.length === 1 && FLOATING_QUANTIZATION_SOURCES[declaredMethods[0]]) return buildFloatingQuantizationContract(declaredMethods[0], declarations, tensors, config, SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA);
   if (declaredMethods.length !== 1 || !SAFETENSORS_QUANTIZATION_SOURCES[declaredMethods[0]]) {
     return unavailable("not_assessed_unsupported_or_conflicting_method", `Expected one supported quantization method; observed ${declaredMethods.join(", ") || "none"}.`, { declarations: normalized });
   }
