@@ -3,7 +3,7 @@
   "source_commit": "2a148de3335364f3cbc78798d90d4b2a658e0ff2",
   "source_state": "dirty",
   "license": "Apache-2.0",
-  "file_count": 2183,
+  "file_count": 2186,
   "files": [
     {
       "path": ".codex-plugin/plugin.json",
@@ -577,8 +577,8 @@
     },
     {
       "path": "config/public-source-files.v1.txt",
-      "byte_length": 119036,
-      "sha256": "5909a47e150467e3c0219744dc21d664e8dc1c515e27bdf30b4bb72762103497"
+      "byte_length": 119150,
+      "sha256": "a60f48ed830f6a479f068447c32bac3afc465910af194f33d05239df747adf7f"
     },
     {
       "path": "config/scalar-types.v1.json",
@@ -1084,6 +1084,11 @@
       "path": "docs/MEASUREMENT_ORACLE_GATE.md",
       "byte_length": 857,
       "sha256": "9f2b2171f335e7e040fd3861676fee36bae93104cb44644feec702266b450322"
+    },
+    {
+      "path": "docs/MODEL_ARTIFACT_EVIDENCE.md",
+      "byte_length": 2840,
+      "sha256": "f9c7a704b1a978f0667e9e8db98fac0845f31105c16aa69fa776c1609fbf4445"
     },
     {
       "path": "docs/MODEL_DEVELOPMENT_WORKFLOW.md",
@@ -5291,6 +5296,11 @@
       "sha256": "9922cb3d25e8bc12313d556a1680f727c5953c347e8aae048d84ecc3a75667b1"
     },
     {
+      "path": "scripts/check-major-model-evidence-auth.mjs",
+      "byte_length": 1681,
+      "sha256": "1ebec6244d29a5af76a5eca88daec68444cd4cd998cf5db49ca0c4fda4528c90"
+    },
+    {
       "path": "scripts/check-major-model-evidence-browser.mjs",
       "byte_length": 2741,
       "sha256": "f74c8f6e0ffbb1bd36e9fa42fe8d1bedf3fd58b8d7a5713dfedd86338a16a387"
@@ -6596,6 +6606,11 @@
       "sha256": "4bf99e32012af69a09d8081dc2f4d9b9bc32fdded737f0645850b8b22ae1594c"
     },
     {
+      "path": "scripts/major-model-evidence-auth.mjs",
+      "byte_length": 2037,
+      "sha256": "425daa2b494c603e5669731943905009cdcf93a5d28e7aa4194eb4340e70d7ff"
+    },
+    {
       "path": "scripts/major-model-evidence-lib.mjs",
       "byte_length": 7128,
       "sha256": "33cfa31893f8dab30f03e4923f7cd7c4fe4206147295b16beb30f12137fa6759"
@@ -6747,8 +6762,8 @@
     },
     {
       "path": "scripts/run-major-model-evidence.mjs",
-      "byte_length": 14130,
-      "sha256": "75e3f59de0ddbdbbe6920282ed5e1ec512a6f0e93afb7feff92b2ed01f896e5b"
+      "byte_length": 14648,
+      "sha256": "90186547f105d1dade3b7026a97f42e48ec1349377172ac683ccfd9edbe2f94f"
     },
     {
       "path": "scripts/run-major-model-graph-evidence.mjs",

@@ -213,6 +213,7 @@ docs/DEPENDENCY_SECURITY.md
 docs/EXTERNAL_REVIEW_TRIAGE.md
 docs/KNOWN_ISSUES.md
 docs/MEASUREMENT_ORACLE_GATE.md
+docs/MODEL_ARTIFACT_EVIDENCE.md
 docs/MODEL_DEVELOPMENT_WORKFLOW.md
 docs/MODEL_FREE_BUG_REPORTING.md
 docs/MODEL_IR_V1.md
@@ -1045,6 +1046,7 @@ scripts/check-landscape-math.mjs
 scripts/check-litert-runtime-assets.mjs
 scripts/check-live-product.mjs
 scripts/check-live-sw.mjs
+scripts/check-major-model-evidence-auth.mjs
 scripts/check-major-model-evidence-browser.mjs
 scripts/check-major-model-evidence.mjs
 scripts/check-managed-analysis.py
@@ -1306,6 +1308,7 @@ scripts/html-utils.mjs
 scripts/huggingface-community-corpus-lib.mjs
 scripts/interface-quantization-contracts.mjs
 scripts/list-huggingface-community-corpus.mjs
+scripts/major-model-evidence-auth.mjs
 scripts/major-model-evidence-lib.mjs
 scripts/major-model-evidence-oracle.py
 scripts/measure-affine-interface-mismatch.py

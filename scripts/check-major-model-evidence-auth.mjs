@@ -1,0 +1,21 @@
+import assert from 'node:assert/strict';
+import {approvedHubFetch,readApprovedHubToken} from './major-model-evidence-auth.mjs';
+const calls=[],token='test-credential-not-real';
+const request=approvedHubFetch(async(url,options)=>{
+ calls.push({url:String(url),headers:new Headers(options.headers)});
+ if(calls.length===1)return new Response(null,{status:302,headers:{Location:'https://cdn.example.test/signed-file'}});
+ return new Response('ok');
+},token);
+assert.equal(await(await request('https://huggingface.co/owner/repo/resolve/commit/model.safetensors',{headers:{Range:'bytes=0-7'}})).text(),'ok');
+assert.equal(calls[0].headers.get('Authorization'),`Bearer ${token}`);
+assert.equal(calls[1].headers.get('Authorization'),null);
+assert.equal(calls[1].headers.get('Range'),'bytes=0-7');
+assert(calls.every(call=>!call.url.includes(token)));
+let external;
+await approvedHubFetch(async(url,options)=>{external=options;return new Response('ok');},token)('https://other.example.test/file',{});
+assert.equal(new Headers(external.headers).get('Authorization'),null);
+await assert.rejects(approvedHubFetch(async()=>new Response(null,{status:302,headers:{Location:'http://huggingface.co/file'}}),token)('https://huggingface.co/file'),/Untrusted/);
+await assert.rejects(readApprovedHubToken({HF_TOKEN:'bad\ncredential'}),/Invalid HF/);
+await assert.rejects(readApprovedHubToken({HF_TOKEN_PATH:'/tmp/deepbom-nonexistent-approved-token-file'}),/authentication is absent/);
+assert.equal(await readApprovedHubToken({HF_TOKEN:token}),token);
+console.log('Approved Hub auth: opt-in environment/cache lookup, no token in URLs, cross-origin redirect stripping and downgrade rejection passed.');

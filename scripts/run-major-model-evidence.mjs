@@ -14,6 +14,8 @@ const manifestPath=option('--manifest','corpus/major-model-evidence-2026-12-08.m
 const cache=path.join(root,'cache'), receipts=path.join(root,'receipts');await mkdir(receipts,{recursive:true});
 const fullLimit=Number(option('--max-full-gib','16'))*1024**3, fullPerModel=2*1024**3;
 const fullEnabled=args.includes('--full');const selectedRepo=option('--repository',null);
+const approvedGated=args.includes('--include-approved-gated');
+if(approvedGated)await(await import('./major-model-evidence-auth.mjs')).installApprovedHubFetch();
 if(!Number.isFinite(fullLimit)||fullLimit<0||fullLimit>64*1024**3)throw Error('Full transfer budget must be 0..64 GiB');
 
 let manifest;
@@ -35,13 +37,13 @@ if(args.includes('--prepare')){
  await writeFile(manifestPath,JSON.stringify(manifest,null,2)+'\n');
 }else manifest=JSON.parse(await readFile(manifestPath,'utf8'));
 
-const producerFiles=['web/lib/metadata-model-adapters.js','web/lib/tensor-numerical-integrity.js','web/lib/hf-safetensors-contract.js','web/lib/safetensors-quantization-contract.js','web/lib/scalar-types.generated.js','scripts/major-model-evidence-lib.mjs','scripts/major-model-evidence-oracle.py','scripts/run-major-model-evidence.mjs'];
+const producerFiles=['web/lib/metadata-model-adapters.js','web/lib/tensor-numerical-integrity.js','web/lib/hf-safetensors-contract.js','web/lib/safetensors-quantization-contract.js','web/lib/scalar-types.generated.js','scripts/major-model-evidence-lib.mjs','scripts/major-model-evidence-oracle.py','scripts/run-major-model-evidence.mjs',...(approvedGated?['scripts/major-model-evidence-auth.mjs']:[])];
 const producer={version:JSON.parse(await readFile('release/version.json','utf8')).base_version,files:await Promise.all(producerFiles.map(async file=>({path:file,sha256:sha256(await readFile(file))})))};
 const producerHash=sha256(Buffer.from(JSON.stringify(producer)));
 const plans=[];
-for(const model of manifest.models.filter(m=>!selectedRepo||m.repository===selectedRepo)){
+for(const model of manifest.models.filter(m=>(!selectedRepo||m.repository===selectedRepo)&&(!args.includes('--only-gated')||m.gated))){
  const plan={model,files:[],metadata:[],full:false};
- if(model.gated){plan.skip='access_restricted';plans.push(plan);continue;}
+ if(model.gated&&!approvedGated){plan.skip='access_restricted';plans.push(plan);continue;}
  try{
   const metas=model.files.filter(f=>f.path.endsWith('.json'));
   plan.metadata=await mapLimit(metas,3,async descriptor=>{const file=await smallFile(model,descriptor,cache);return {identity:file.identity,document:parseStrictJson(file.bytes.toString('utf8'),descriptor.path)};});
@@ -55,7 +57,7 @@ for(const model of manifest.models.filter(m=>!selectedRepo||m.repository===selec
   }
   if(!plan.files.length)plan.skip='no_selected_inspectable_weights';
   if(plan.files.length>1024)throw Error('More than 1024 selected model files');
- }catch(error){plan.error=String(error.message||error);}
+ }catch(error){plan.error=String(error.message||error);if(model.gated&&/HTTP (401|403)\b/.test(plan.error))plan.skip='access_restricted';}
  plans.push(plan);
 }
 let fullBytes=0;
@@ -77,7 +79,7 @@ const rows=await mapLimit(plans,3,async(plan,index)=>{
  const row={repository:model.repository,revision:model.revision,task:model.task,created_at:model.created_at,license_declaration:model.license_declaration,
   producer_sha256:producerHash,requested_full:plan.full,source:'https://huggingface.co/'+model.repository+'/tree/'+model.revision,
   status:plan.skip||(plan.error?'failed':'running'),error:plan.error??null,files:[],metadata:plan.metadata.map(m=>m.identity),
-  model_execution:false,performance_or_accuracy_measured:false,
+  model_execution:false,performance_or_accuracy_measured:false,approved_access_requested:approvedGated&&Boolean(model.gated),
   installed_bundle_index_limit_exceeded:plan.metadata.some(m=>m.identity.path.endsWith('.safetensors.index.json')&&m.identity.size_bytes>16*1024**2)};
  if(!plan.skip&&!plan.error){
   try{
@@ -131,7 +133,7 @@ const rows=await mapLimit(plans,3,async(plan,index)=>{
    }else row.architecture={status:'not_assessed_no_single_config_bound_model'};
    row.status=plan.full?'full_file_verified':'structure_verified';
    row.selected_file_count=row.files.length;row.selected_bytes=bytes(plan);row.tensor_count=row.files.reduce((n,f)=>n+f.tensor_count,0);
-  }catch(error){row.status='failed';row.error=String(error.stack||error).replaceAll(process.cwd()+'/','');}
+  }catch(error){row.status=model.gated&&/HTTP (401|403)\b/.test(String(error.message||error))?'access_restricted':'failed';row.error=String(error.stack||error).replaceAll(process.cwd()+'/','');}
  }
  row.completed_at=new Date().toISOString();await writeFile(out,JSON.stringify(row,null,2)+'\n');console.log(`[${index+1}/${plans.length}] ${model.repository}: ${row.status}${row.error?' — '+row.error.split('\n')[0]:''}`);return row;
 });
