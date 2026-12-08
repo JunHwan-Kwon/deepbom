@@ -206,10 +206,10 @@ try {
       await page.locator('[data-workflow-step="output"]').click();
       if (await page.locator("[data-evidence-stage] [aria-current='step']").evaluate((node) => node.closest("[data-evidence-stage]")?.dataset.evidenceStage) !== "release") throw new Error("Release evidence stage did not become current.");
       const exportCount = await page.locator('[data-module-tab="export_contracts"] em').textContent();
-      if (exportCount !== "7 docs + pack") throw new Error(`Machine export count is not bound to the seven generated documents: ${exportCount}`);
+      if (exportCount !== "8 docs + pack") throw new Error(`Machine export count is not bound to the eight generated documents: ${exportCount}`);
       const exportInventory = await page.locator(".export-document-inventory li").allTextContents();
-      if (exportInventory.length !== 7 || !exportInventory.some((item) => item.includes("Interface contract ledger"))) {
-        throw new Error(`Machine export inventory does not expose the exact seven-document set: ${JSON.stringify(exportInventory)}`);
+      if (exportInventory.length !== 8 || !exportInventory.some((item) => item.includes("Interface contract ledger"))) {
+        throw new Error(`Machine export inventory does not expose the exact eight-document set: ${JSON.stringify(exportInventory)}`);
       }
       await page.locator('[data-module-tab="engineering_report"]').click();
       if (await page.locator("#printPublicReport").isVisible()) {

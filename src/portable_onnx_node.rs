@@ -358,6 +358,10 @@ pub(crate) fn run(v: &Value) -> R<Value> {
                 json!({"status":"invalid","outputs":[],"reason":"conv_input_weight_rank_mismatch","details":{"input_rank":rank(x),"weight_rank":rank(w)}}),
             );
         }
+        if op != "ConvTranspose" && rank(w).is_some()
+            && !crate::portable_shape::conv_attributes_valid(&spatial(n), &w["shape"]) {
+            return Ok(json!({"status":"invalid","outputs":[],"reason":"conv_spatial_attributes_invalid"}));
+        }
         let s = if rank(w).is_none() {
             Value::Null
         } else {
@@ -401,6 +405,9 @@ pub(crate) fn run(v: &Value) -> R<Value> {
         let k = attr_ints(n, "kernel_shape");
         if k.is_empty() || k.iter().any(|n| safe(n).is_none_or(|n| n <= 0)) {
             return Ok(unresolved("pool_shape_contract_unresolved"));
+        }
+        if !crate::portable_shape::spatial_attributes_valid(&spatial(n), k.len()) {
+            return Ok(json!({"status":"invalid","outputs":[],"reason":"pool_spatial_attributes_invalid"}));
         }
         let ds = if rank(x).is_some() {
             dimensions(x)

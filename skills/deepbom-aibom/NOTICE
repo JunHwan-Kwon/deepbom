@@ -1,0 +1,12 @@
+DEEPBOM AI BOM authoring skill
+Copyright 2026 Jun-Hwan Kwon
+
+The DEEPBOM-authored instructions, source-profile template, field map and
+manifest helper in this archive are licensed under Apache-2.0. See LICENSE.
+This explicit license applies to these files, including modifications and
+redistribution under its terms. It does not license other hosted implementation
+components or documents and artifacts supplied by a user.
+
+Links to CycloneDX and SPDX identify their respective specifications. Their
+names and trademarks remain with their owners; no endorsement is claimed.
+This archive does not contain the upstream guides, schemas or validator code.

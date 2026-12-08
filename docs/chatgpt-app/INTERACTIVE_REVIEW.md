@@ -212,8 +212,12 @@ are shown initially, with additional actions under More questions. Page actions
 retain filters/cursors; selected-subject actions use the actual selected row,
 including a tensor other than the first returned tensor. Widget controls and
 suggested-question labels use English regardless of host/browser locale. Chat
-replies default to English and honor an explicit response-language request in
-the conversation, including an earlier Korean preference, until changed. Every
+replies honor explicit response-language requests for their stated scope,
+including an ongoing preference until changed. Otherwise they follow the latest
+substantive user-authored question. Short or ambiguous mixed-language messages
+retain the established user language; English is the fallback when none can be
+established. Automatically generated follow-ups, app actions, filenames, code,
+model metadata and host/browser locale do not set or change that language. Every
 MCP tool result and explicit widget chat handoff carries the same policy from
 `conversation-language.js`. The widget does not inspect private conversation
 text or translate evidence identifiers. This is presentation guidance, not a

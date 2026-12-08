@@ -9631,6 +9631,18 @@ tr.clickable-row:hover {
 .product-about-scope, .product-about-resources { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: .5rem; }
 .product-about-scope li { max-width: 90ch; margin-bottom: .75rem; }
 @media (max-width: 720px) { .product-about { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+
+.product-use-case-nav { display: flex; flex-wrap: wrap; gap: 0 1.25rem; margin-top: .3rem; }
+.product-use-case-nav a { display: inline-flex; align-items: center; min-height: 44px; color: var(--blue); font-size: .8rem; text-underline-offset: 3px; }
+.product-use-case-nav a:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.product-use-cases { grid-column: 1 / -1; border-top: 1px solid var(--line); padding-top: 1.5rem; scroll-margin-top: 1rem; }
+.product-use-case-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.product-use-case { min-width: 0; display: flex; flex-direction: column; padding: 1.1rem; border: 1px solid var(--line); border-radius: 12px; scroll-margin-top: 1rem; }
+.product-use-case h3 { margin: 0; color: var(--ink); font-size: 1rem; line-height: 1.4; }
+.product-use-case p { margin: .65rem 0 1rem; }
+.product-use-case > a { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; font-size: .8rem; }
+@media (max-width: 1000px) { .product-use-case-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .product-use-case-grid { grid-template-columns: minmax(0, 1fr); } }
 @media print { .product-about { display: none; } }
 
 /* ── Explorer insight strips (Est-µs Pareto + XNNPACK segment map) ─────────── */

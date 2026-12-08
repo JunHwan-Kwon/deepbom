@@ -1,3 +1,6 @@
+import { onnxSemantic } from "./onnx-portable.js";
+import { ONNX_ORT_EXTENSION_SHAPE_SOURCE } from "./onnx-ort-extension-shape-inference.js";
+import { effectiveOnnxOpsetMap } from "./onnx-opset-imports.js";
 import { ANALYZER_METADATA } from "./report-metadata.js";
 import { validateNormalizerRowAgainstEvidence } from "./onnx-ml-normalizer-conformance.js";
 import { validateScalerRowAgainstEvidence } from "./onnx-ml-scaler-conformance.js";
@@ -79,6 +82,17 @@ export function registerOnnxConformance({
         && engineeringReportText.includes(item.status)
         && engineeringReportText.includes(item.operator_cross_check_status)),
     "Engineering Report must render every main-graph ONNX TensorAnnotation contract and its pinned source/scope boundary.", ["/evidence/static_analysis/onnx_quantization_binding", "/engineering_report.md"]);
+    const declarations = staticAnalysis?.onnx_serialized_declarations;
+    if (declarations) {
+      check("CF-ONNX-DECLARATIONS-001", declarations.schema === "deepbom.onnx_serialized_declarations.v1"
+        && declarations.evidence_class === "OBSERVED" && declarations.status === "assessed"
+        && Array.isArray(declarations.training_info) && Array.isArray(declarations.device_configurations)
+        && Array.isArray(declarations.scopes)
+        && new Set(declarations.scopes.map(row => `${row.kind}:${row.scope}`)).size === declarations.scopes.length
+        && declarations.scopes.every(row => typeof row.scope === "string" && typeof row.doc_string === "string")
+        && engineeringReportText.includes(declarations.schema) && engineeringReportText.includes(declarations.boundary),
+        "Serialized training, device and scoped documentation declarations must remain observed, separately scoped, and explicitly bounded in the report.", ["/evidence/static_analysis/onnx_serialized_declarations"]);
+    }
     const metadata = staticAnalysis?.metadata_presence || {};
     const metadataProperties = metadata.metadata_properties || [];
     const metadataTextBytes = [
@@ -2241,9 +2255,9 @@ export function registerOnnxConformance({
         : op.row_working_set_ratio_status === op.row_working_set_status)), "ONNX L1 row-working-set ratio must conserve the assessed byte numerator and target L1 denominator or remain null with a matching status.", ["/evidence/static_analysis/ops", "/evidence/static_analysis/target_profile/l1_data_bytes"]);
     const customDomainOps = (staticAnalysis?.ops || []).filter((op) => op.domain !== "ai.onnx");
     check("CF-DOMAIN-001", customDomainOps.every((op) => op.standard_domain === false
-      && op.macs_status === "not_assessed" && op.macs === null
       && op.quantized_compute_path === false && op.row_working_set_bytes === null
-      && String(op.macs_reason || "").includes("is not an ai.onnx operator")), "Custom-domain operators must not inherit standard ONNX shape, MAC, quantized-compute, or row-working-set semantics from an op-name collision.", ["/evidence/static_analysis/ops"]);
+      && (op.macs_status === "not_assessed" ? op.macs === null && op.macs_decimal === null && Boolean(String(op.macs_reason || "").trim())
+        : contribMacConserves(op, staticAnalysis))), "Custom-domain MACs require a pinned, revalidated ORT contrib schema and exact cost; unregistered semantics remain unassessed and do not inherit quantized-compute or row-working-set claims.", ["/evidence/static_analysis/ops"]);
     const live = staticAnalysis?.tensor_liveness || {};
     const liveNonDenseValues = live.non_dense_values || [];
     const liveResidualCount = Number(live.unassessed_tensor_count || 0) + Number(live.non_dense_value_count || 0);
@@ -2507,4 +2521,25 @@ export function registerOnnxConformance({
       && reportText.includes(`${numberFormat.format(expectedAvailableElements)} stored values/indices element(s)`),
     "Engineering report does not distinguish ONNX initializer declarations, embedded payloads, and verified available payload coverage.", ["/evidence/static_analysis/size_breakdown", "/engineering_report.md"]);
 
+}
+
+function contribMacConserves(op, analysis) {
+  if (op.domain !== "com.microsoft" || !["FusedMatMul", "MatMulNBits", "MatMulBnb4"].includes(op.name)
+    || op.onnx_imported_opset !== 1 || effectiveOnnxOpsetMap(analysis.opsets).get(op.domain) !== 1
+    || op.onnx_model_local_function === true || Boolean(op.onnx_overload)
+    || (analysis.onnx_domain_analysis?.functions || []).some(fn => fn.domain === op.domain && fn.name === op.name)
+    || op.onnx_contrib_cost_source?.rule !== `com.microsoft::${op.name}-1`
+    || op.onnx_contrib_cost_source?.commit !== ONNX_ORT_EXTENSION_SHAPE_SOURCE.commit
+    || JSON.stringify(op.onnx_contrib_cost_source?.documents) !== JSON.stringify(ONNX_ORT_EXTENSION_SHAPE_SOURCE.documents)) return false;
+  const attributes = (op.onnx_attributes || []).map(a => [a.name, { type:a.type, i:a.int_value, f:a.float_value, s:a.string_value, ints:a.int_values,
+    valueTypesPresent:({1:[1],2:[2],3:[3],7:[7]})[a.type] }]);
+  const tensors = Object.fromEntries((analysis.tensors || []).map(t => [t.name, {...t,
+    shapeDeclared:t.shape_declared, valueKind:t.value_kind, typeProto:t.type_proto,
+    contractStatus:t.contract_status, contractConflict:t.contract_conflict,
+    staticValues:t.static_values, staticValuesComplete:t.static_values_complete }]));
+  try {
+    const result=onnxSemantic("ort_contraction", {node:{domain:op.domain,opType:op.name,inputs:op.input_names,outputs:op.output_names,attributes},tensors,imported_opset:1});
+    return result.status === "assessed" && op.macs_status === "assessed" && result.value_decimal === op.macs_decimal
+      && JSON.stringify(result.packing_contract) === JSON.stringify(op.onnx_contrib_packing);
+  } catch { return false; }
 }

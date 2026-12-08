@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BOM tool integration | DEEPBOM Documentation</title><meta name="description" content="Add model artifact evidence to an existing CycloneDX product BOM, download it from Web or MCP, and connect it to Dependency-Track."><link rel="canonical" href="https://deepbom.org/guides/reference/bom-integration/"><link rel="stylesheet" href="/evaluate/evaluation.css"></head><body class="agent-guide"><main class="brief-main">
+<p class="eyebrow">BOM standards / Tool integration</p><h1>Use model evidence in your product BOM</h1>
+<p class="lede">Bring an existing software BOM, add a statically inspected model, and download native CycloneDX JSON for your BOM management tool.</p>
+<p><strong>Channel availability:</strong> the web and hosted MCP support this workflow. Published npm <code>deepbom@2.5.0</code> and its local MCP do not include <code>--merge-bom</code> or <code>deepbom_export_bom</code>. The CLI/local-MCP examples below require a build that advertises them. <a href="/guides/reference/versions/#bom-channels">Compare channels</a>.</p>
+<h2 id="workflow">Web: choose, merge, download</h2>
+<ol><li>Analyze the model in the <a href="/">workspace</a>.</li><li>Open <strong>Report → Export → Add this model to your product BOM</strong>.</li><li>Select <strong>Choose product BOM</strong> and provide CycloneDX JSON 1.4, 1.5, 1.6 or 1.7. Each input is limited to 8 MiB. A small <a href="software-example.cdx.json">example product BOM</a> is available for trying the workflow.</li><li>Keep <strong>Inventory component</strong>, or explicitly choose <strong>Declared product dependency</strong>. Inventory inclusion alone does not establish a runtime dependency.</li><li>Download the merged CycloneDX 1.7 BOM or the integration ZIP. The ZIP contains the merged BOM, original model BOM, merge receipt, README and optional upload script.</li></ol>
+<p>Processing stays in your browser. The integration panel does not contact a BOM server. Publisher declaration input is a separate optional feature for adding externally supplied facts to a standalone model BOM.</p>
+<h2 id="preservation">What the merge preserves</h2>
+<p>The product remains <code>metadata.component</code>; the model is added to <code>components[]</code>. Existing product components and relationships are retained. Imported model identifiers and references are namespaced together, including annotation subjects, vulnerability targets and dependency edges. Ordinary descriptions and property values are not rewritten as references.</p>
+<p>The original model BOM is preserved in full as JSON text in the model component property <code>deepbom:integration:sourceBom</code>. Native component fields, model-card fields, properties, attached evidence and supported document sections also remain available in the merged output. The receipt records canonical SHA-256 identities, original product headers, changed metadata, reference mappings and the declared relationship. This is reproducible preservation, not publisher authentication or verification of imported claims.</p>
+<p>The merged document has a new document identity, timestamp and version 1. The original product document's version is not the product release version. Keep the original product BOM; its prior headers and metadata changes are recorded in the receipt.</p>
+<p>Duplicate model hashes, duplicate or unresolved references, invalid schema fields, unsafe JSON numbers, conflicting global declarations and signed inputs are rejected. A signed source needs an unsigned working copy; sign the completed result separately. Inputs with identifiers that cannot be placed without changing their meaning fail instead of silently dropping them. No model execution, source URL retrieval or inferred package identifier is performed.</p>
+<p>Consumer check: CycloneDX CLI 0.33.1 accepts these merged documents but omits <code>modelCard.properties</code> during JSON re-export. DEEPBOM also copies these extension properties to the model component properties, and retains the complete source BOM, so that consumer path preserves the information. This is not a guarantee for every consumer.</p>
+<h2 id="tools">Connect to existing BOM tools</h2>
+<table><thead><tr><th>Tool</th><th>Use</th><th>Boundary</th></tr></thead><tbody><tr><td><a href="https://github.com/anchore/syft">Syft</a></td><td>Generate the application's CycloneDX software inventory.</td><td>DEEPBOM contributes model artifact evidence; it does not replace dependency scanning.</td></tr><tr><td><a href="https://github.com/CycloneDX/cyclonedx-cli">CycloneDX CLI</a></td><td>Independently validate the resulting CycloneDX 1.7 document.</td><td>Use a release supporting 1.7. Format conversion can lose fields.</td></tr><tr><td><a href="https://dependencytrack.org/news/dependency-track-5-1/">Dependency-Track 5.1+</a></td><td>Import the combined 1.7 JSON into the selected product project.</td><td>Ingestion does not guarantee that every model-card field or attachment is displayed or retained on re-export.</td></tr></tbody></table>
+<pre><code>syft dir:. -o cyclonedx-json=software.cdx.json
+deepbom audit model.onnx --output-format cyclonedx \
+  --merge-bom software.cdx.json -o product.cdx.json
+cyclonedx-cli validate --input-file product.cdx.json \
+  --input-version v1_7 --fail-on-errors</code></pre>
+<p>Read <code>deepbom capabilities --compact</code> and the installed help first: the installed release must expose <code>bom_integration</code> and <code>--merge-bom</code>. Web and remote MCP deployment can precede npm/Python package publication. <a href="/guides/reference/versions/">Version scope</a>.</p>
+<h2 id="dependency-track">Dependency-Track upload</h2>
+<p>Use the UI's BOM upload action or the <a href="https://docs.dependencytrack.org/usage/cicd/">documented API</a>. Set the API server base URL, a BOM-upload API key and the destination project UUID in your environment. The integration ZIP's script requires HTTPS and sends only <code>product.cdx.json</code>.</p>
+<pre><code>sh upload-dependency-track.sh</code></pre>
+<p>The script expects <code>DTRACK_URL</code>, <code>DTRACK_API_KEY</code> and <code>DTRACK_PROJECT_UUID</code>. Review the destination and complete product inventory before sending. A BOM import updates the chosen project's inventory; do not upload an isolated model BOM to a project whose software inventory you need to retain. Keep keys in your local environment or CI secrets, outside BOMs and shared files.</p>
+<p>Wait for BOM processing to complete, then check the model name, type and SHA-256 in the inventory. HTTP acceptance alone does not prove a successful import. Keep the original evidence package: a consumer may ignore extensions or omit them from a re-export.</p>
+<h2 id="mcp">MCP: request a downloadable BOM</h2>
+<p><strong>Local MCP:</strong> call <code>deepbom_export_bom</code> with the local model path and optional product BOM path. It returns file metadata and an embedded file resource, without overwriting user files or uploading anything. Saving the file depends on your MCP host.</p>
+<pre><code>{
+  "path": "/workspace/model.onnx",
+  "product_bom": "/workspace/software.cdx.json",
+  "output_format": "cyclonedx",
+  "relationship": "inventory"
+}</code></pre>
+<p>Optional <code>expected_sha256</code> pins the model; <code>expected_bom_sha256</code> pins the original product BOM's exact file bytes. Paths must be under <code>DEEPBOM_MCP_ALLOWED_ROOTS</code>. The default MCP response limit is 4 MiB including transport encoding; use the CLI for larger exports. Without <code>product_bom</code>, the tool also exports standalone SPDX 2.3 or SPDX 3.0.1.</p>
+<p><strong>ChatGPT remote MCP:</strong> request <code>deepbom_export_bom</code> with the authorized model attachment and optional <code>product_bom</code> attachment. The panel analyzes and merges locally. If no product BOM attachment is supplied, choose it in the panel. Use <strong>Save via ChatGPT</strong> and <strong>Send link to chat</strong> on the prepared file for a downloadable chat link. This explicitly shares the generated BOM, not the model file.</p>
+<p><strong>Claude remote MCP:</strong> <code>deepbom_export_bom</code> opens the local file-picker app. Select the model and then the product BOM. It cannot automatically read Claude attachments. Download availability depends on the host; use the local MCP or web workspace if the host blocks downloads.</p>
+<p>Example request: “Analyze this model, add its evidence to my product BOM, and give me the merged CycloneDX JSON.” Opening a panel is not a completed export; the file must finish preparation. Reconnect a connector if its cached tool list does not yet show the new tool.</p>
+<h2 id="sdk">SDK and CI</h2>
+<pre><code>// Node SDK
+const bom = await audit("model.onnx", {
+  output: "cyclonedx", mergeBom: "software.cdx.json",
+  bomRelationship: "inventory"
+});</code></pre>
+<pre><code># Python SDK
+bom = deepbom.audit("model.onnx", output="cyclonedx",
+                    merge_bom="software.cdx.json",
+                    bom_relationship="inventory")</code></pre>
+<p>In CI, generate the software BOM, run DEEPBOM with <code>--merge-bom</code>, validate the result, then run the reviewed upload script with CI secrets. Pin your analyzer and consumer versions and retain the model SHA-256, product BOM, receipt and source evidence as build artifacts.</p>
+<p>For publisher documents, per-claim source records and a signing manifest, use the <a href="/guides/reference/aibom-authoring/">AI BOM authoring workflow</a>.</p>
+<h2 id="scope">Supported scope</h2>
+<p>Product BOM merging currently accepts CycloneDX JSON 1.4–1.7 and emits 1.7. SPDX 2.3 and SPDX 3.0.1 remain standalone export choices; this feature does not claim SPDX merge support. Static artifact evidence cannot establish training data, task accuracy, measured latency, runtime dependencies or license conclusions without separate evidence.</p>
+<p><a href="/guides/reference/exports/">Export contracts</a> · <a href="/guides/evidence-ir/standards/">Field support by standard version</a> · <a href="/guides/reference/bom-input/">Optional publisher declaration input</a></p>
+</main></body></html>

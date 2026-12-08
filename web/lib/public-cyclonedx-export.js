@@ -19,7 +19,7 @@ import {
   artifactContentVersion,
   cycloneDxSerialNumber,
 } from "./cyclonedx-identity.js";
-import { artifactComponentMetadata } from "./cyclonedx-component-metadata.js";
+import { artifactComponentMetadata, artifactModelParameters } from "./cyclonedx-component-metadata.js";
 import { safeTensorsQuantizationPropertyEntries } from "./safetensors-quantization-export.js";
 import {
   interfaceCorpusValidationExternalReference,
@@ -239,6 +239,7 @@ export function buildPublicCycloneDx17ArtifactContract(analysis = {}, options = 
     modelCard: {
       "bom-ref": `${bomRef}-model-card`,
       modelParameters: {
+        ...artifactModelParameters(analysis),
         inputs: ledger.parameters.filter((row) => row.direction === "input").map(modelCardParameter),
         outputs: ledger.parameters.filter((row) => row.direction === "output").map(modelCardParameter),
       },

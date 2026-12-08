@@ -330,17 +330,23 @@ fn reshape(v: &Value) -> Value {
 fn ints(v: &Value) -> Option<Vec<i64>> {
     v.as_array()?.iter().map(signed).collect()
 }
-fn padded(v: &Value, len: usize, fallback: i64, zero: bool) -> Vec<i64> {
-    let values = ints(v).unwrap_or_default();
-    (0..len)
-        .map(|i| {
-            values
-                .get(i)
-                .copied()
-                .filter(|x| if zero { *x >= 0 } else { *x > 0 })
-                .unwrap_or(fallback)
-        })
-        .collect()
+// Defaults apply only to absent attributes. Invalid serialized values must
+// never be repaired into apparently exact dimensions or contraction costs.
+pub(crate) fn spatial_attributes_valid(a: &Value, rank: usize) -> bool {
+    let mode = a.get("auto_pad").map(|v| v.as_str()).unwrap_or(Some("NOTSET"));
+    matches!(mode, Some("NOTSET" | "VALID" | "SAME_UPPER" | "SAME_LOWER"))
+        && strict(a, "strides", rank, 1, false, true).is_some()
+        && strict(a, "dilations", rank, 1, false, true).is_some()
+        && strict(a, "pads", rank * 2, 0, true, true).is_some()
+        && (mode == Some("NOTSET") || a.get("pads").is_none())
+}
+pub(crate) fn conv_attributes_valid(a: &Value, weight: &Value) -> bool {
+    let Some(w) = ints(weight) else { return false; };
+    if w.len() < 3 || !spatial_attributes_valid(a, w.len() - 2) {
+        return false;
+    }
+    a.get("kernel_shape").is_none() || strict(a, "kernel_shape", w.len() - 2, 0, false, false)
+        .is_some_and(|k| k.iter().zip(&w[2..]).all(|(k, w)| *w < 0 || k == w))
 }
 fn floor(n: i128, d: i128) -> i128 {
     n.div_euclid(d)
@@ -354,9 +360,10 @@ fn spatial(input: &[Dim], kernels: &[i64], attrs: &Value) -> Option<Vec<Dim>> {
     if rank != kernels.len() || kernels.iter().any(|k| *k <= 0) {
         return None;
     }
-    let strides = padded(&attrs["strides"], rank, 1, false);
-    let dilations = padded(&attrs["dilations"], rank, 1, false);
-    let mut pads = padded(&attrs["pads"], rank * 2, 0, true);
+    if !spatial_attributes_valid(attrs, rank) { return None; }
+    let strides = strict(attrs, "strides", rank, 1, false, true)?;
+    let dilations = strict(attrs, "dilations", rank, 1, false, true)?;
+    let mut pads = strict(attrs, "pads", rank * 2, 0, true, true)?;
     let auto = attrs["auto_pad"].as_str().unwrap_or("NOTSET");
     if !["NOTSET", "VALID", "", "SAME_UPPER", "SAME_LOWER"].contains(&auto) {
         return None;
@@ -494,6 +501,7 @@ fn conv(v: &Value, transpose: bool) -> Option<Vec<Dim>> {
         return None;
     }
     if !transpose {
+        if !conv_attributes_valid(a, &v["weight"]) { return None; }
         if x[1]
             .number()
             .is_some_and(|n| n as i128 != w[1] as i128 * group as i128)

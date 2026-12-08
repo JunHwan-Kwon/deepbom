@@ -28,7 +28,8 @@
       "bounded follow-up query pages, selected static profiles and rule references, source-bound layer details, coverage and consistency digests; no server model or query-session storage"
     ],
     "server_persistence": "none for model bytes or submitted analysis results",
-    "usage_statistics": "Daily aggregate MCP counts without identifiers; separate opt-in widget event records with keyed-hash browser IDs for up to 90 days, followed by daily deletion. Withdrawal, browser-record deletion, test exclusion, and aggregate administrator exports are described at /privacy. No model contents, filenames, artifact hashes, or conversation text enter usage records."
+    "usage_statistics": "Daily aggregate MCP counts without identifiers; separate opt-in widget event records with keyed-hash browser IDs for up to 90 days, followed by daily deletion. Withdrawal, browser-record deletion, test exclusion, and aggregate administrator exports are described at /privacy. No model contents, filenames, artifact hashes, or conversation text enter usage records.",
+    "bom_authoring": "Optional completed SOURCES.md or declaration JSON text is sent as a tool argument to the MCP service and passed to the browser. Final BOM validation and composition happen in the browser. Requested chat delivery uploads the generated file through the host and returns its actual download URL; publisher declarations remain unverified."
   },
   "evidence_boundary": "Static serialized-artifact evidence does not establish runtime placement, measured latency or energy, task accuracy, clinical validity, safety, or regulatory compliance.",
   "identity_note": "The descriptive listing title distinguishes this AI deployment-artifact analyzer; this profile is not a trademark-clearance determination.",
@@ -73,5 +74,5 @@
       "unknown_and_not_assessable_are_not_coerced_to_absence_or_zero"
     ]
   },
-  "engine_version_at_validation": "2.5.0"
+  "engine_version_at_validation": "2.6.0"
 }

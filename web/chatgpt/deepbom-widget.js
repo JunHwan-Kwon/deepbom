@@ -1,3 +1,5 @@
+import {mountBomAuthoring} from '../lib/bom-authoring-view.js';
+import {mountBomIntegration} from '../lib/bom-integration-view.js';
 import { withConversationLanguage } from "../lib/conversation-language.js";
 import { initializeNumericalWasm } from "../lib/numerical-wasm.js";
 await initializeNumericalWasm();
@@ -123,7 +125,7 @@ async function start() {
 
   setStatus("Computing artifact identity", `${remote.name} · ${format.toUpperCase()} · ${formatBytes(remote.size)}. SHA-256 may require reading the complete attachment.`);
   const sha256 = await sha256FileHex(remote, RANGE_CHUNK_BYTES);
-  if (inspection && (!/^[a-f0-9]{64}$/.test(input.expected_sha256 || "") || sha256 !== input.expected_sha256)) {
+  if ((inspection || input.expected_sha256) && (!/^[a-f0-9]{64}$/.test(input.expected_sha256 || "") || sha256 !== input.expected_sha256)) {
     throw new Error("The attachment SHA-256 differs from the requested model. Query cancelled; analyze the intended attachment before continuing.");
   }
   if (inspection?.target && format !== "tflite") throw new Error("CPU planning targets currently apply to TFLite; this artifact was not analyzed under the requested target.");
@@ -169,6 +171,7 @@ async function start() {
   });
 
   const result = compactForConversation(summary, artifactIrContext.model_summary);
+  result.artifact.artifact_set_sha256=envelope.artifact_set?.artifact_set_sha256||null;
 
   setStatus("Returning the bounded result", "Only the evidence summary below is sent to the conversation; model bytes remain outside the DEEPBOM service.");
   const returned = inspection ? result : await publishConversationResult(openai, result);
@@ -176,11 +179,20 @@ async function start() {
   const reportDelivery = inspection ? null : createReportDelivery(openai, resultFollowUpPrompt(returned));
   let weightEvidence = null;
   const exportActions = {
+    bomEnvelope:()=>envelope,
+    bomInput:input.bom_input||null,
+    bomExportRequested:Boolean(input.bom_export),
+    bomOutputFormat:input.output_format||null,
+    bomDelivery:input.delivery||'panel',
+    buildBom:(standard,declared)=>standard==='cyclonedx-1.7'?buildPublicCycloneDx17ArtifactContract(analysisView,{hash:sha256,fileSizeBytes:remote.size,artifactIr:artifactIrContext.artifact_ir}):buildSpdxArtifactDocument(envelope,{version:standard.slice(5),aiPackageDeclaration:declared?.ai_package}),
+    bomRelationship: input.relationship || 'inventory',
+    productBom: input.product_bom ? () => readAuthorizedProductBom(openai,input.product_bom) : null,
     copyResult: () => ({ ...returned, context: { scan_policy: analysis.cli_scan_policy, evidence_envelope_sha256: envelope.envelope_sha256 } }),
     cyclonedx: () => buildPublicCycloneDx17ArtifactContract(analysisView, {
       hash: sha256, fileSizeBytes: remote.size, artifactIr: artifactIrContext.artifact_ir,
     }),
     spdx: () => buildSpdxArtifactDocument(envelope),
+    spdx3: () => buildSpdxArtifactDocument(envelope, {version:"3.0.1"}),
     modelIr: () => artifactIrContext.model_ir,
     weightIr: shareEvidenceTask(async () => {
       if (weightEvidence) return weightEvidence;
@@ -431,6 +443,18 @@ class RemoteArtifactFile {
   }
 }
 
+async function readAuthorizedProductBom(openai,supplied) {
+  const file=await resolveOpenAiFile(openai,supplied),limit=8*1024*1024;
+  const response=await fetch(file.download_url,{cache:'no-store',credentials:'omit'});
+  if(!response.ok)throw Error('Product BOM download failed with HTTP '+response.status);
+  if(Number(response.headers.get('content-length'))>limit){await response.body?.cancel();throw Error('Product BOM exceeds 8 MiB');}
+  const reader=response.body?.getReader();if(!reader)throw Error('Product BOM download did not provide a bounded stream');
+  const chunks=[];let length=0;
+  try{while(true){const {done,value}=await reader.read();if(done)break;length+=value.length;if(length>limit){await reader.cancel();throw Error('Product BOM exceeds 8 MiB');}chunks.push(value);}}
+  finally{reader.releaseLock();}
+  return new File(chunks,file.file_name||'product.cdx.json',{type:'application/json'});
+}
+
 async function resolveOpenAiFile(openai, supplied) {
   let downloadUrl = supplied.download_url || "";
   if (!downloadUrl && supplied.file_id && typeof openai.getFileDownloadUrl === "function") {
@@ -502,8 +526,11 @@ function authorizedFileInput(openai) {
   return {
     openai,
     input: {
+      ...(response?._meta?.["deepbom/bomOptions"]||{}),
+      bom_export:Boolean(response?._meta?.["deepbom/bomExport"]),
       ...input,
       analysis_depth: input.analysis_depth || output.analysis_depth,
+      product_bom: input.product_bom || response?._meta?.['openai/productBom'] || null,
       ...(input.query || output.query ? { query: input.query || output.query, expected_sha256: input.expected_sha256 || output.expected_sha256 } : {}),
     },
     supplied,
@@ -707,6 +734,7 @@ function markReportRequested(control) {
 }
 
 function appendModelIrVisualization(container, result, openai, modelIr, exports, hierarchy) {
+  if(openai?.toolResponseMetadata?.["deepbom/bomExport"]){const disclosure=container.closest(".model-visual-details");if(disclosure)disclosure.open=true;}
   const section = element("section", "visualization");
   section.dataset.modelIrSha256 = String(modelIr.model_ir_sha256 || "");
 
@@ -768,7 +796,8 @@ function appendModelIrVisualization(container, result, openai, modelIr, exports,
   actions.append(downloadSvg, downloadPng, downloadBundle);
   const downloadCycloneDx = visualAction("CycloneDX 1.7 JSON", "download-cyclonedx");
   const downloadSpdx = visualAction("SPDX 2.3 JSON", "download-spdx");
-  actions.append(downloadCycloneDx, downloadSpdx);
+  const downloadSpdx3 = visualAction("SPDX 3.0.1 JSON-LD", "download-spdx3");
+  actions.append(downloadCycloneDx, downloadSpdx, downloadSpdx3);
   const downloadModelIr = visualAction("Model IR JSON", "download-model-ir");
   const downloadWeightIr = visualAction("Analyze weights · JSON", "download-weight-ir");
   actions.append(downloadModelIr, downloadWeightIr);
@@ -794,7 +823,7 @@ function appendModelIrVisualization(container, result, openai, modelIr, exports,
   let uploadedImageIds = [];
   let uploadedDownload = null;
   const preparedDownloads = new Map();
-  const offerDownload = (filename, blob, exportKind) => {
+  const offerDownload = async (filename, blob, exportKind) => {
     const old = preparedDownloads.get(filename);
     if (old) { URL.revokeObjectURL(old.url); old.row.remove(); }
     const url = URL.createObjectURL(blob);
@@ -823,6 +852,8 @@ function appendModelIrVisualization(container, result, openai, modelIr, exports,
       const href = String(response?.downloadUrl || response?.download_url || "");
       if (!/^https:\/\//i.test(href)) throw new Error("ChatGPT did not return an HTTPS file download URL. Retry Save via ChatGPT.");
       record.downloadUrl = new URL(href).href;
+      const fileSha=await sha256FileHex(blob,RANGE_CHUNK_BYTES);
+      if(typeof openai?.setWidgetState==='function')updateWidgetState(openai,result.artifact.sha256,{modelContent:{completed_file:{filename,file_id:record.fileId,download_url:record.downloadUrl,file_sha256:fileSha,byte_length:blob.size,declarations_verified:false}}});
       chatLink.hidden = typeof openai?.sendFollowUpMessage !== "function";
       if (inChat || typeof openai?.openExternal !== "function") {
         const file = { file_id: record.fileId, filename, mime_type: blob.type, byte_length: blob.size, download_url: record.downloadUrl, artifact_sha256: result.artifact.sha256 };
@@ -843,18 +874,31 @@ function appendModelIrVisualization(container, result, openai, modelIr, exports,
     downloads.append(row);
     preparedDownloads.set(filename, record);
     usage.track("export_prepared", { format: usageFormat, detail: exportKind });
-    link.click();
-    status.textContent = `${filename} prepared. If no local file appears, select Save via ChatGPT.`;
+    if(exports.bomDelivery==='chat'&&['cyclonedx','spdx'].includes(exportKind)){
+      if(!canSave||typeof openai?.sendFollowUpMessage!=='function')throw Error('This host cannot return a chat file link. Use the visible local download or Save via ChatGPT action.');
+      await saveThroughChatGpt(true);
+    }else{link.click();status.textContent = `${filename} prepared. If no local file appears, select Save via ChatGPT.`;}
+
   };
-  exports.offerDownload = (blob, name) => {
-    const kind = name.endsWith(".cdx.json") ? "cyclonedx" : name.endsWith(".svg") ? "svg" : name.endsWith(".png") ? "png" : "evidence_package";
-    offerDownload(name, blob, kind);
+  exports.offerDownload = async (blob, name) => {
+    const kind = name.endsWith(".cdx.json") ? "cyclonedx" : /spdx.*\.json(?:ld)?$/.test(name) ? "spdx" : name.endsWith(".svg") ? "svg" : name.endsWith(".png") ? "png" : "evidence_package";
+    await offerDownload(name, blob, kind);
     // Query exports share this handoff. Reveal it even when the initial
     // structure/export disclosure was never opened.
     const disclosure = downloads.closest(".model-visual-details");
     if (disclosure) disclosure.open = true;
     downloads.scrollIntoView({ block: "nearest" });
   };
+  const authoringHost=document.createElement('section');section.append(authoringHost);
+  const authoring=mountBomAuthoring(authoringHost,{getEnvelope:exports.bomEnvelope,buildDocument:exports.buildBom,deliver:exports.offerDownload,initialInput:exports.bomInput});
+  for(const [key,standard]of [['cyclonedx','cyclonedx-1.7'],['spdx','spdx-2.3'],['spdx3','spdx-3.0.1']])exports[key]=()=>authoring.exportDocument(standard);
+  if(exports.bomOutputFormat)authoringHost.querySelector('select').value={cyclonedx:'cyclonedx-1.7',spdx:'spdx-2.3','spdx-3.0.1':'spdx-3.0.1'}[exports.bomOutputFormat];
+  const bomIntegration = document.createElement('section');
+  bomIntegration.setAttribute('aria-label','Product BOM integration');
+  section.append(bomIntegration);
+  const integration=mountBomIntegration(bomIntegration,{getModelDocument:exports.cyclonedx,deliver:exports.offerDownload,relationship:exports.bomRelationship});
+  if(exports.productBom)void authoring.ready.then(ok=>ok&&integration.loadFile(exports.productBom())).then(ok=>ok&&integration.prepare(false));
+  else if(exports.bomExportRequested)void authoring.ready.then(ok=>ok&&authoring.download());
   window.addEventListener("pagehide", () => {
     for (const { url } of preparedDownloads.values()) URL.revokeObjectURL(url);
   }, { once: true });
@@ -959,13 +1003,14 @@ function appendModelIrVisualization(container, result, openai, modelIr, exports,
   for (const [button, key, suffix] of [
     [downloadCycloneDx, "cyclonedx", "cyclonedx_1_7.cdx.json"],
     [downloadSpdx, "spdx", "spdx_2_3.spdx.json"],
+    [downloadSpdx3, "spdx3", "spdx_3_0_1.spdx.jsonld"],
     [downloadModelIr, "modelIr", "model-ir.json"],
     [downloadWeightIr, "weightIr", "weight-evidence.json"],
   ]) {
     button.addEventListener("click", () => runVisualAction(button, "Preparing JSON…", status, async () => {
       const document = await exports[key]();
-      offerDownload(artifactFilename(result.artifact.filename, suffix), new Blob([`${JSON.stringify(document, null, 2)}\n`], { type: "application/json" }), ["modelIr", "weightIr"].includes(key) ? "evidence_package" : key);
-      status.textContent = `${({ spdx: "SPDX 2.3 artifact inventory", cyclonedx: "CycloneDX 1.7 artifact evidence", modelIr: "Model IR", weightIr: "Weight IR and advanced analysis (see per-feature coverage)" })[key]} prepared. If no local file appears, select Save via ChatGPT above. This shares the generated JSON, not the model file.`;
+      await offerDownload(artifactFilename(result.artifact.filename, suffix), new Blob([`${JSON.stringify(document, null, 2)}\n`], { type: key === "spdx3" ? "application/ld+json" : "application/json" }), ["modelIr", "weightIr"].includes(key) ? "evidence_package" : key === "spdx3" ? "spdx" : key);
+      status.textContent = `${({ spdx3: "SPDX 3.0.1 artifact evidence", spdx: "SPDX 2.3 artifact inventory", cyclonedx: "CycloneDX 1.7 artifact evidence", modelIr: "Model IR", weightIr: "Weight IR and advanced analysis (see per-feature coverage)" })[key]} prepared. If no local file appears, select Save via ChatGPT above. This shares the generated JSON, not the model file.`;
     }));
   }
 

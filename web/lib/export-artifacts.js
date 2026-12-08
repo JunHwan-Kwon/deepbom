@@ -32,6 +32,22 @@ export const TEXT_EXPORT_ARTIFACTS = {
     ensureHash: true,
     raw: true,
   },
+  spdxArtifactInventory: {
+    permissionLabel: "SPDX artifact inventory",
+    suffix: "artifact_inventory.spdx.json",
+    type: "application/spdx+json",
+    requireModelBytes: true,
+    ensureHash: true,
+    raw: true,
+  },
+  spdx30ArtifactInventory: {
+    permissionLabel: "SPDX 3.0.1 artifact inventory",
+    suffix: "artifact_inventory.spdx3.jsonld",
+    type: "application/ld+json",
+    requireModelBytes: true,
+    ensureHash: true,
+    raw: true,
+  },
   observedFormulation: {
     permissionLabel: "Observed formulation BOM",
     suffix: "observed_formulation.cdx.json",

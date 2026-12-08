@@ -59,7 +59,7 @@ for (const format of ["gguf", "safetensors", "hdf5", "pytorch_checkpoint"]) asse
 assert.equal(catalog.mappings.find(row => row.id === "provenance-tea").status, "proposed");
 assert.equal(nodes.get("output-spdx").contract, "SPDX-2.3");
 assert(catalog.mappings.find(row => row.id === "managed-training-analysis").implementation.includes("channels/python/src/deepbom/training/session.py"), "Monitor lifecycle owner must be included in the source-pinned managed route");
-assert(!nodes.has("output-spdx3"));
+assert.equal(nodes.get("output-spdx-3.0.1").contract, "SPDX-3.0.1");
 const invalid = structuredClone(catalog); invalid.mappings[0].status = "certified"; assert.equal(validate(invalid), false);
 
 // Check concrete identity and storage mappings against a real ONNX artifact.

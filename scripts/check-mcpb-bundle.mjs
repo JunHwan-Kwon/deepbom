@@ -26,6 +26,12 @@ assert.equal(manifest.server.mcp_config.env.DEEPBOM_MCP_ALLOWED_ROOTS, "${user_c
 assert.deepEqual(manifest.privacy_policies, ["https://deepbom.org/privacy"]);
 assert.deepEqual(manifest.compatibility.platforms, ["darwin", "win32"]);
 assert.deepEqual(manifest.tools.map((tool) => tool.name), [
+  "deepbom_model_hierarchy",
+  "deepbom_evidence_workflow",
+  "deepbom_optimization_report",
+  "deepbom_export_optimization_report",
+  "deepbom_bom_input_template",
+  "deepbom_export_bom",
   "deepbom_capabilities",
   "deepbom_audit",
   "deepbom_diff",
@@ -42,6 +48,13 @@ assert.deepEqual(entries, [
   "server/bin/deepbom.mjs",
   "server/pkg/release-manifest.json",
   "server/pkg/tflite_wasm_audit_bg.wasm",
+  "skills/deepbom-aibom/LICENSE",
+  "skills/deepbom-aibom/NOTICE",
+  "skills/deepbom-aibom/SKILL.md",
+  "skills/deepbom-aibom/assets/SOURCES.md",
+  "skills/deepbom-aibom/references/field-map.md",
+  "skills/deepbom-aibom/scripts/manifest.mjs",
+
 ]);
 for (const relative of [
   "bin/deepbom.mjs",
@@ -75,7 +88,7 @@ if (!process.argv.includes("--offline")) {
   assert.equal(validation.status, 0, `${validation.stdout}\n${validation.stderr}`);
 }
 
-console.log(`MCPB bundle passed (${process.argv.includes("--offline") ? "local manifest contract" : "official manifest validation"}, exact npm-member hashes, local self-test, and four-tool declaration).`);
+console.log(`MCPB bundle passed (${process.argv.includes("--offline") ? "local manifest contract" : "official manifest validation"}, exact npm-member hashes, local self-test, and declared tool inventory with the authoring skill).`);
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");

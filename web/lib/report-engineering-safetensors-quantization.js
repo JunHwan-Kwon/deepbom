@@ -8,7 +8,7 @@ export function safeTensorsQuantizationMarkdown(analysis) {
   if (!contract || contract.schema !== SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA) {
     return "## SafeTensors Packed-weight Quantization Contract\n\nNOT ASSESSED: no packed-weight quantization contract was emitted.";
   }
-  if (!["assessed", "fail"].includes(contract.status)) {
+  if (!["assessed", "fail"].includes(contract.status) && !(contract.method === "bitsandbytes" && contract.module_count)) {
     return [
       "## SafeTensors Packed-weight Quantization Contract",
       `**NOT ASSESSED: ${normalized(contract.status)}.** ${contract.reason || "No supported source-bound packed-weight declaration was selected."}`,
@@ -19,7 +19,7 @@ export function safeTensorsQuantizationMarkdown(analysis) {
   const issueRows = [
     ...(contract.declaration_conflicts || []).map((row) => ["declaration", row.field, `${(row.values || []).join(" / ")} at ${(row.paths || []).join(", ")}`]),
     ...(contract.config_issues || []).map((issue) => ["configuration", issue, "declared repository contract"]),
-    ...(contract.modules || []).flatMap((module) => (module.issues || []).map((issue) => ["module", issue, code(module.name)])),
+    ...(contract.modules || []).flatMap((module) => [...(module.issues || []), ...(module.residuals || [])].map((issue) => ["module", issue, code(module.name)])),
   ];
   const modules = Array.isArray(contract.modules) ? contract.modules : [];
   const activations = Array.isArray(contract.activation_quantization_contracts) ? contract.activation_quantization_contracts : [];

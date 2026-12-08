@@ -409,9 +409,8 @@ pub(crate) fn run(v: &Value) -> R<Value> {
         "container" => crate::portable_onnx_container::run(v),
         "attribute" => Ok(attribute(&v["value"], v["allow_reference"] == true)),
         "schema" => Ok(schema(v)),
-        "ort_registry" | "ort_can" | "ort_standard" | "ort_schema" | "ort_infer" => {
-            crate::portable_onnx_ort::run(v)
-        }
+        "ort_registry" | "ort_can" | "ort_standard" | "ort_schema" | "ort_infer"
+        | "ort_contraction" => crate::portable_onnx_ort::run(v),
         _ => Err("Unknown ONNX semantic operation.".into()),
     }
 }

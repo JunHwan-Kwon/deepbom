@@ -4,6 +4,8 @@ import { float16ToNumber as float16, bfloat16ToNumber as bfloat16 } from "./scal
 import { Sha256Accumulator } from "./sha256-sync.js";
 import { ggufCodebookByte, ggufCodebookEntry } from "./gguf-codebooks.generated.js";
 
+import { ExactMoments } from "./numerical-ir/exact-moments.js";
+
 const DEFAULT_CHUNK_BYTES = 1024 * 1024;
 const MAX_DISTINCT_VALUES = 4096;
 export const GGUF_DEQUANTIZATION_SOURCE = Object.freeze({
@@ -198,10 +200,7 @@ class NumericAccumulator {
     this.negativeCount = 0;
     this.minimum = Number.POSITIVE_INFINITY;
     this.maximum = Number.NEGATIVE_INFINITY;
-    this.sum = 0;
-    this.sumCompensation = 0;
-    this.squareScale = 0;
-    this.scaledSquareSum = 1;
+    this.moments = new ExactMoments();
     this.firstValue = undefined;
     this.constant = true;
     this.distinct = new Set();
@@ -244,24 +243,12 @@ class NumericAccumulator {
       this.distinct.add(Object.is(value, -0) ? "-0" : value);
       if (this.distinct.size > MAX_DISTINCT_VALUES) { this.distinctOverflow = true; this.distinct.clear(); }
     }
-    const adjusted = value - this.sumCompensation;
-    const next = this.sum + adjusted;
-    this.sumCompensation = next - this.sum - adjusted;
-    this.sum = next;
-    const absolute = Math.abs(value);
-    if (absolute !== 0) {
-      if (this.squareScale < absolute) {
-        this.scaledSquareSum = 1 + this.scaledSquareSum * (this.squareScale / absolute) ** 2;
-        this.squareScale = absolute;
-      } else {
-        this.scaledSquareSum += (absolute / this.squareScale) ** 2;
-      }
-    }
+    this.moments.add(value);
   }
 
   finish() {
     const allFinite = this.count === this.finiteCount;
-    const l2Norm = this.squareScale === 0 ? 0 : this.squareScale * Math.sqrt(this.scaledSquareSum);
+    const moments = this.moments.finish(this.finiteCount);
     return {
       representation: this.representation,
       value_count: this.count,
@@ -275,9 +262,9 @@ class NumericAccumulator {
       negative_value_count: this.negativeCount,
       minimum_finite: this.finiteCount ? this.minimum : null,
       maximum_finite: this.finiteCount ? this.maximum : null,
-      arithmetic_mean_finite: this.finiteCount ? this.sum / this.finiteCount : null,
-      l2_norm_finite: this.finiteCount ? l2Norm : null,
-      rms_finite: this.finiteCount ? l2Norm / Math.sqrt(this.finiteCount) : null,
+      arithmetic_mean_finite: Number.isFinite(moments.mean) ? moments.mean : null,
+      l2_norm_finite: Number.isFinite(moments.l2) ? moments.l2 : null,
+      rms_finite: Number.isFinite(moments.rms) ? moments.rms : null,
       exact_zero_fraction: this.count ? this.zeroCount / this.count : null,
       all_zero: this.count > 0 && allFinite && this.zeroCount === this.count,
       constant_finite: this.count > 0 && allFinite && this.constant,
@@ -296,9 +283,10 @@ class NumericAccumulator {
       decoded_values_status: this.collectValues ? "complete_binary_value_decoding" : "not_retained_above_small_tensor_limit",
       decoded_values: this.collectValues ? this.decodedValues : [],
       ...(this.semanticTracker ? { quantization_metadata_integrity: this.semanticTracker.finish() } : {}),
-      aggregation: "full_payload; compensated_sum; scaled_sum_of_squares; IEEE-754 round-to-nearest JS Number",
+      aggregation: "full_payload; exact_binary64_moments; independently rounded mean, L2 and RMS; unrepresentable results are null",
     };
   }
+  free() { this.moments.free(); }
 }
 
 function safeTensorsQuantMetadataTracker(tensor, format) {
@@ -1066,7 +1054,10 @@ async function scanTensor(source, analysis, tensor, decoder, { chunkBytes, onPro
   const unitBytes = decoder.layout.bytes;
   if ((range.end - range.start) % unitBytes !== 0) throw new Error(`tensor ${tensor.name} byte length is not aligned to decoder unit ${unitBytes}`);
   const expectedValueCount = expectedTensorValueCount(tensor);
-  const collectValues = decoder.kind === "scalar" && expectedValueCount <= 64;
+  // QuantState is a small serialized JSON byte vector, not a weight sample.
+  const quantState = analysis.format === "safetensors" && tensor.dtype === "U8"
+    && /\.quant_state\.bitsandbytes__(nf4|fp4)$/.test(tensor.name) && expectedValueCount <= 16384;
+  const collectValues = decoder.kind === "scalar" && (expectedValueCount <= 64 || quantState);
   const exactInteger = decoder.kind === "scalar" && ["bigint", "biguint"].includes(decoder.layout.kind);
   const semanticTracker = safeTensorsQuantMetadataTracker(tensor, analysis.format);
   const accumulator = exactInteger
@@ -1078,48 +1069,52 @@ async function scanTensor(source, analysis, tensor, decoder, { chunkBytes, onPro
       collectValues,
       semanticTracker,
     });
-  const digest = new Sha256Accumulator();
-  const alignedChunk = Math.max(unitBytes, Math.floor(chunkBytes / unitBytes) * unitBytes);
-  let cursor = range.start;
-  while (cursor < range.end) {
-    const end = Math.min(range.end, cursor + alignedChunk);
-    const bytes = await readRange(source, cursor, end);
-    if (bytes.length !== end - cursor) throw new Error(`tensor ${tensor.name} payload read was truncated`);
-    digest.update(bytes);
-    if (decoder.kind === "scalar") decodeScalarChunk(bytes, decoder.layout, accumulator, decoder.littleEndian);
-    else if (decoder.kind === "safe_packed") decodeSafePackedChunk(bytes, decoder.layout, accumulator);
-    else for (let offset = 0; offset < bytes.length; offset += unitBytes) decodeGgufBlock(bytes.subarray(offset, offset + unitBytes), tensor.dtype, accumulator, decoder.littleEndian);
-    cursor = end;
-    onProgress?.({ phase: "tensor_payload", index, count, tensor: tensor.name, bytes_read: cursor - range.start, tensor_bytes: range.end - range.start });
+  try {
+    const digest = new Sha256Accumulator();
+    const alignedChunk = Math.max(unitBytes, Math.floor(chunkBytes / unitBytes) * unitBytes);
+    let cursor = range.start;
+    while (cursor < range.end) {
+      const end = Math.min(range.end, cursor + alignedChunk);
+      const bytes = await readRange(source, cursor, end);
+      if (bytes.length !== end - cursor) throw new Error(`tensor ${tensor.name} payload read was truncated`);
+      digest.update(bytes);
+      if (decoder.kind === "scalar") decodeScalarChunk(bytes, decoder.layout, accumulator, decoder.littleEndian);
+      else if (decoder.kind === "safe_packed") decodeSafePackedChunk(bytes, decoder.layout, accumulator);
+      else for (let offset = 0; offset < bytes.length; offset += unitBytes) decodeGgufBlock(bytes.subarray(offset, offset + unitBytes), tensor.dtype, accumulator, decoder.littleEndian);
+      cursor = end;
+      onProgress?.({ phase: "tensor_payload", index, count, tensor: tensor.name, bytes_read: cursor - range.start, tensor_bytes: range.end - range.start });
+    }
+    const metrics = accumulator.finish();
+    if (metrics.value_count !== expectedValueCount) {
+      throw new Error(`tensor ${tensor.name} decoder emitted ${metrics.value_count}/${expectedValueCount} logical values`);
+    }
+    const decoderName = decoder.kind === "gguf_block"
+      ? "source_pinned_ggml_dequantization"
+      : decoder.kind === "safe_packed"
+        ? "source_pinned_safetensors_pytorch_packed_float"
+        : analysis.format === "safetensors" && String(decoder.layout.kind).startsWith("f8_")
+          ? "source_pinned_safetensors_pytorch_float8"
+          : "declared_scalar_dtype";
+    return {
+      schema: "deepbom.tensor_numerical_integrity.tensor.v1",
+      status: "assessed_full_payload",
+      evidence_class: "OBSERVED/DERIVED",
+      tensor_index: tensor.index,
+      tensor_name: tensor.name,
+      dtype: tensor.dtype,
+      shape: tensor.shape,
+      byte_offset_absolute: range.start,
+      byte_length: range.end - range.start,
+      payload_sha256: digest.digestHex(),
+      serialized_endianness: analysis.format === "gguf" ? analysis.gguf.endianness : "little",
+      decoder: decoderName,
+      expected_logical_value_count: expectedValueCount,
+      value_count_conservation_status: "complete",
+      ...metrics,
+    };
+  } finally {
+    accumulator.free?.();
   }
-  const metrics = accumulator.finish();
-  if (metrics.value_count !== expectedValueCount) {
-    throw new Error(`tensor ${tensor.name} decoder emitted ${metrics.value_count}/${expectedValueCount} logical values`);
-  }
-  const decoderName = decoder.kind === "gguf_block"
-    ? "source_pinned_ggml_dequantization"
-    : decoder.kind === "safe_packed"
-      ? "source_pinned_safetensors_pytorch_packed_float"
-      : analysis.format === "safetensors" && String(decoder.layout.kind).startsWith("f8_")
-        ? "source_pinned_safetensors_pytorch_float8"
-        : "declared_scalar_dtype";
-  return {
-    schema: "deepbom.tensor_numerical_integrity.tensor.v1",
-    status: "assessed_full_payload",
-    evidence_class: "OBSERVED/DERIVED",
-    tensor_index: tensor.index,
-    tensor_name: tensor.name,
-    dtype: tensor.dtype,
-    shape: tensor.shape,
-    byte_offset_absolute: range.start,
-    byte_length: range.end - range.start,
-    payload_sha256: digest.digestHex(),
-    serialized_endianness: analysis.format === "gguf" ? analysis.gguf.endianness : "little",
-    decoder: decoderName,
-    expected_logical_value_count: expectedValueCount,
-    value_count_conservation_status: "complete",
-    ...metrics,
-  };
 }
 
 function summary(records, analysis, sourceBytes) {

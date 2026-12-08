@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BOM declaration input | DEEPBOM Documentation</title><meta name="description" content="Import artifact-bound publisher, supplier, license, dataset and AI declarations into CycloneDX 1.7 or SPDX 2.3 / 3.0.1 exports."><link rel="canonical" href="https://deepbom.org/guides/reference/bom-input/"><link rel="stylesheet" href="/evaluate/evaluation.css"></head><body class="agent-guide"><main class="brief-main"><p class="eyebrow">Standards / Declaration input</p><h1>BOM declaration input</h1><p class="lede">Combine observed artifact evidence with explicit native declarations, retaining the source of each imported claim.</p>
+<p><a href="/guides/reference/aibom-authoring/">Use the AI BOM authoring skill</a> to prepare declarations from one editable publisher source profile.</p>
+<p><strong>One-file authoring:</strong> download <code>SOURCES.md</code> after analysis and let your agent complete its <code>deepbom-bom-input</code> JSON block. Import that Markdown file in the workspace or use <code>--bom-input SOURCES.md</code>. Each supplied native field needs a resolvable source record; missing evidence remains explicit. <a href="/guides/reference/aibom-authoring/">Authoring instructions and downloadable skill</a>.</p>
+<h2 id="workflow">Workspace workflow</h2>
+<ol><li>Audit the model in the <a href="/">workspace</a> and open <strong>Report → Export</strong>.</li><li>Under <strong>Add information to a BOM</strong>, select CycloneDX 1.7, SPDX 2.3 or SPDX 3.0.1 and download the input template.</li><li>Fill <code>source.name</code>, optionally <code>source.uri</code>, and the native fields in <code>subject</code> or <code>document</code>. Keep the generated artifact hashes.</li><li>Import the edited JSON. The workspace validates the completed BOM before accepting it.</li><li>Download the matching standalone BOM. A different version or artifact requires matching input; clear the input to export without declarations.</li></ol>
+<p>Files stay in the browser. Input is limited to 2 MiB, 100,000 JSON nodes and 64 nesting levels. Duplicate keys, unsafe integers, conflicting observations and invalid references are rejected. Imported declarations apply to standalone exports; clear them before exporting a deployment contract pack.</p>
+<h2 id="contract">Input contract</h2>
+<p><a href="/schemas/deepbom-bom-input-v1.schema.json">Download the input JSON Schema</a>. This envelope is <code>deepbom.bom_input.v1</code>; it is not an arbitrary third-party BOM import. Copy relevant native fields from a publisher manifest, release record, license review or existing BOM into this structure. Standard versions are explicit, and no cross-standard conversion is inferred.</p>
+<pre><code>{
+  "schema": "deepbom.bom_input.v1",
+  "standard": "cyclonedx-1.7",
+  "artifact_sha256": "COPY_FROM_THE_GENERATED_TEMPLATE",
+  "artifact_set_sha256": null,
+  "source": {"name": "Publisher release declaration", "uri": "https://example.org/releases/model"},
+  "subject": {"supplier": {"name": "Example publisher"}},
+  "document": {}
+}</code></pre>
+<p>The SHA-256 shown above is a placeholder. Use the actual template; a package with verified external members also requires its artifact-set digest. The importer checks both values.</p>
+<table><thead><tr><th>Input section</th><th>CycloneDX 1.7</th><th>SPDX 2.3</th><th>SPDX 3.0.1</th></tr></thead><tbody>
+<tr><td><code>subject</code></td><td><code>metadata.component</code></td><td>Primary artifact package</td><td>Primary Software Package or AI Package</td></tr>
+<tr><td><code>document</code></td><td>Top-level fields, components, dependencies, services, declarations</td><td>Top-level fields, packages, files, snippets, relationships</td><td>Additional JSON-LD elements in <code>@graph</code></td></tr>
+<tr><td><code>ai_package</code></td><td>Not accepted</td><td>Not accepted</td><td>Required release/supplier declarations to select AI Package output</td></tr>
+</tbody></table>
+<p>Fields retain the selected standard's exact spelling, type and allowed values. Added objects must include mandatory companion fields. Arrays append unique values; existing observed values cannot be replaced. Identifiers must remain unique. A schema condition is a validation rule, not an additional field to import.</p>
+<h2 id="evidence">What information should a producer supply?</h2>
+<table><thead><tr><th>Information</th><th>Useful source</th><th>Native destination examples</th></tr></thead><tbody>
+<tr><td>Supplier, release time, download URL</td><td>Publisher release manifest</td><td>CDX supplier / externalReferences; SPDX package supplier/download fields; SPDX 3 AI declaration</td></tr>
+<tr><td>License conclusions and copyright</td><td>Explicit license review with source</td><td>SPDX 2 <code>licenseConcluded</code>; SPDX 3 license expression and relationship</td></tr>
+<tr><td>Training or evaluation datasets</td><td>Dataset record and lineage declaration</td><td>CDX modelCard datasets plus data components; SPDX 3 DatasetPackage plus trainedOn/testedOn relationships</td></tr>
+<tr><td>Task, intended use, limitations, measurements</td><td>Model card or evaluation report</td><td>CDX modelCard; SPDX 3 AI profile fields</td></tr>
+<tr><td>Dependencies, vulnerabilities, build evidence</td><td>Existing SBOM, scanner or build record</td><td>Native components/packages, relationships, vulnerability or build objects</td></tr>
+</tbody></table>
+<p>Import validates structure and selected semantic constraints. It does not verify publisher authenticity, measurement truth, license conclusions, complete build history or compliance. Hashes in additional declared components remain declarations; they are not recomputed from unavailable files.</p>
+<h2 id="examples">Executed examples</h2>
+<p>These complete input files are bound to the <a href="/guides/evidence-ir/standards/examples/observable.onnx">included small ONNX test artifact</a>. They demonstrate explicit fixture declarations, not real publisher or dataset assertions. Audit that file to try them unchanged. For your own model, start with its generated template and copy only applicable declarations.</p>
+<ul><li><a href="/guides/evidence-ir/standards/examples/cyclonedx-1.7.input.json">CycloneDX 1.7: supplier, model task, dataset and dependency</a></li><li><a href="/guides/evidence-ir/standards/examples/spdx-2.3.input.json">SPDX 2.3: supplier, download, license conclusion and related package</a></li><li><a href="/guides/evidence-ir/standards/examples/spdx-3.0.1.input.json">SPDX 3.0.1: AI Package, dataset, producer, trainedOn and license relationship</a></li></ul>
+<h2 id="references">References and protected evidence</h2>
+<p>Use these exact symbolic values where a native reference is required. The importer resolves them after constructing the artifact's BOM:</p>
+<ul><li><code>urn:deepbom:subject</code>: primary model identifier.</li><li><code>urn:deepbom:document</code>: generated document identifier.</li><li><code>urn:deepbom:creation-info</code>: SPDX 3 CreationInfo identifier.</li><li><code>urn:deepbom:creator</code>: SPDX 3 exporter agent. This identifies DEEPBOM, not the publisher of imported data; create a separate agent for that role.</li></ul>
+<p>The analyzed subject's identity, checksum, type, creation information and observed I/O cannot be overwritten. Properties named <code>deepbom:*</code> and the known <code>mlbom:*</code> artifact-observation properties (including MAC counts and quantization classifications) are reserved. Publisher declarations cannot introduce competing values under these names, even when no observation is available. SPDX 2 NOASSERTION placeholders for download location, concluded license and copyright can be filled explicitly. In SPDX 3, a new license relationship may replace an automatically generated NOASSERTION target; an observed declared license cannot be replaced.</p>
+<p>Copied signatures are rejected because they do not sign the newly composed document. Sign the final downloaded BOM using your signing workflow.</p>
+<h2 id="ai">SPDX 3.0.1 AI Package</h2>
+<p>Add this section to a template with <code>standard: spdx-3.0.1</code>. Use actual release evidence; a serialized model version, when present, must match.</p>
+<pre><code>"ai_package": {
+  "source": "Publisher release declaration",
+  "releaseTime": "2026-12-01T00:00:00Z",
+  "packageVersion": "1.0",
+  "downloadLocation": "https://example.org/models/release-1",
+  "suppliedBy": {"type": "Organization", "name": "Example publisher"}
+}</code></pre>
+<p>Additional native AI fields go in <code>subject</code>; datasets, license objects and relationships go in <code>document.@graph</code>. AI Packages require exactly one declared-license and one concluded-license relationship, targeting AnyLicenseInfo. Default unknown targets remain explicit until supplied. Dataset packages require their own origin agent, dates, type and download location.</p>
+<h2 id="cli">CLI and SDK</h2>
+<pre><code>deepbom audit "model.onnx" --output-format spdx-3.0.1 --bom-input-template -o "declaration.json"
+# Edit source, ai_package and native fields in declaration.json.
+deepbom audit "model.onnx" --output-format spdx-3.0.1 --bom-input "declaration.json" -o "model.spdx.json"</code></pre>
+<pre><code>// Node SDK
+await audit("model.onnx", {output: "spdx-3.0.1", bomInput: "declaration.json"});
+
+# Python SDK
+result = deepbom.audit("model.onnx", output="spdx-3.0.1", bom_input="declaration.json")</code></pre>
+<p>These options describe this source/web build. Published npm <code>deepbom@2.5.0</code> does not support declaration input or SPDX output. Use the web workflow above, or a CLI build that explicitly advertises these options. <a href="/guides/reference/versions/#bom-channels">Check feature availability by channel</a>. Template output is a declaration input, not a completed BOM.</p>
+<h2 id="receipt">Preservation and validation evidence</h2>
+<p>Each export preserves the complete original input, its canonical SHA-256, source, artifact binding, imported paths and <code>DECLARED_UNVERIFIED</code> classification. CycloneDX stores the receipt in <code>deepbom:bomInput</code>; SPDX 2 uses an Annotation comment; SPDX 3 uses an Annotation statement. No declaration is relabeled as an observed measurement.</p>
+<p>Offline validators use pinned official schemas. Additional checks cover unique IDs, local references, SPDX class cardinalities, AI license targets and SPDX 2 analyzed-package constraints. This is not universal OWL/SHACL, cryptographic signature or legal conformance certification. <a href="/guides/evidence-ir/standards/">The field matrix</a> separates automatic output from native declaration input.</p>
+<p>Executed import examples and source hashes are recorded in the <a href="/guides/evidence-ir/standards/verification.json">verification JSON</a>. Passing examples cover their recorded values and roles, not every legal input.</p>
+</main></body></html>

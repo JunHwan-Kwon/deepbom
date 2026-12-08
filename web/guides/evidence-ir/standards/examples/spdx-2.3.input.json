@@ -1,0 +1,37 @@
+{
+  "schema": "deepbom.bom_input.v1",
+  "standard": "spdx-2.3",
+  "artifact_sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+  "artifact_set_sha256": "846c0e4fa85bfe642c5e5ee04dd2495eb7dc83afa19ee514bf9b15a9c454977d",
+  "source": {
+    "name": "Fixture publisher declaration",
+    "uri": "https://example.invalid/declaration"
+  },
+  "subject": {
+    "supplier": "Organization: Fixture supplier",
+    "downloadLocation": "https://example.invalid/model",
+    "licenseConcluded": "MIT",
+    "copyrightText": "Copyright fixture"
+  },
+  "document": {
+    "packages": [
+      {
+        "SPDXID": "SPDXRef-DeclaredData",
+        "name": "Declared dataset",
+        "downloadLocation": "https://example.invalid/data",
+        "filesAnalyzed": false,
+        "licenseConcluded": "NOASSERTION",
+        "licenseDeclared": "CC0-1.0",
+        "copyrightText": "NOASSERTION"
+      }
+    ],
+    "relationships": [
+      {
+        "spdxElementId": "urn:deepbom:subject",
+        "relationshipType": "OTHER",
+        "relatedSpdxElement": "SPDXRef-DeclaredData",
+        "comment": "Publisher-declared training dataset; unverified"
+      }
+    ]
+  }
+}

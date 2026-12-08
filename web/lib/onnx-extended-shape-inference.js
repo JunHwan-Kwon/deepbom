@@ -62,7 +62,7 @@ export function inferOnnxShapesWithReachableScopes(graph, tensorMap, model, tens
     sequenceMapRows: [],
   };
   const evidence = executeGraph(graph, tensorMap, context.modelOpsets, "main_graph", context, [], false);
-  const mainGraphIntrinsicCost = intrinsicCostAssessor ? intrinsicCostAssessor(graph, tensorMap) : null;
+  const mainGraphIntrinsicCost = intrinsicCostAssessor ? intrinsicCostAssessor(graph, tensorMap, { opsets: context.modelOpsets, functions }) : null;
   const scopeRows = [...context.scopeExecution.rows.values()]
     .map(finalizeScopeRow)
     .sort((left, right) => left.scope.localeCompare(right.scope) || left.scope_class.localeCompare(right.scope_class));
@@ -141,7 +141,7 @@ function executeGraph(graph, tensorMap, opsets, scope, context, callStack, recor
     context.domainAnalysis,
     options,
   );
-  const intrinsicCost = context.intrinsicCostAssessor ? context.intrinsicCostAssessor(graph, tensorMap) : null;
+  const intrinsicCost = context.intrinsicCostAssessor ? context.intrinsicCostAssessor(graph, tensorMap, { opsets, functions: context.functions }) : null;
   if (recordScope) recordScopeExecution(context.scopeExecution, scope, scopeClass, graph?.nodes?.length || 0, evidence, intrinsicCost, Boolean(context.intrinsicCostAssessor));
   return evidence;
 }

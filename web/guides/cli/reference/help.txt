@@ -1,4 +1,4 @@
-DEEPBOM 2.5.0
+DEEPBOM 2.6.0
 
 Usage:
   deepbom audit <artifact-or-package> [options]
@@ -49,7 +49,7 @@ Options:
                           Bind that config to model-source/component digests
   --llm-memory-profile <json>
                           Evaluate serialized layer/state lower bounds against declared CPU and accelerator pools
-  --output-format <kind> summary, json, json-compact, envelope, cyclonedx, or sarif
+  --output-format <kind> summary, json, json-compact, envelope, cyclonedx, spdx, spdx-3.0.1, or sarif
   --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output
   --weight-baseline <artifact>
                           Compare aligned weight values against this original artifact
@@ -217,6 +217,16 @@ TensorRT optimized-engine option:
 ExecuTorch selected-build option:
   --executorch-build <json>
                           Bind backend/operator inventories and runtime binary digests to a PTE audit
+
+Product BOM integration (audit/gguf --output-format cyclonedx):
+  --merge-bom <json>            Add this model to an existing CycloneDX 1.4–1.7 BOM
+  --bom-relationship <kind>     inventory (default) or explicitly declared dependency
+  --expected-bom-sha256 <hex>   Verify the original product BOM file digest
+  --mcp-bom-export             Return generated BOM file data for the MCP transport
+
+BOM declarations (audit/gguf with CycloneDX or SPDX output):
+  --bom-input-template   Create artifact-bound declaration JSON; fill source.name
+  --bom-input <file>     Import declaration JSON or completed SOURCES.md with claim records
 
 Artifact reconciliation and baseline capture:
   deepbom verify <artifact> --bom <cyclonedx-1.7.json> [--component-ref <bom-ref>]

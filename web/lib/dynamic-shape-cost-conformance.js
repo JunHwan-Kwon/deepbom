@@ -1,6 +1,6 @@
 const ONNX_SCHEMA = "deepbom.dynamic_shape_cost_contract.v2.2";
 const TFLITE_SCHEMA = "deepbom.dynamic_shape_cost_contract.v2";
-import { isOnnxMacBearingOperation } from "./onnx-operation-cost.js";
+import { requiresOnnxMacAssessment } from "./onnx-operation-cost.js";
 import { onnxDimensionExpressionDependencies, parseOnnxDimensionExpression } from "./onnx-dimension-expression.js";
 import { parseOnnxEinsumEquation } from "./onnx-einsum-contract.js";
 import { compactMlBomEvidencePointerValid } from "./report-conformance-common.js";
@@ -432,6 +432,7 @@ function expectedGuardedConvTranspose(op, input, weight, output, symbols, fallba
 }
 
 function onnxMacFormula(op, byIndex, symbols, fallbackByIndex) {
+  if (op.standard_domain === false) return null;
   const input = tensorAt(byIndex, op?.inputs?.[0]);
   const weightInput = ["QLinearConv", "QLinearMatMul"].includes(op?.name) ? op?.inputs?.[3] : op?.inputs?.[1];
   const weight = tensorAt(byIndex, weightInput);
@@ -658,7 +659,7 @@ function expectedOpEvidence(analysis, format, symbols) {
   const unresolved = [];
   for (const op of analysis?.ops || []) {
     const eligible = format === "onnx"
-      ? isOnnxMacBearingOperation(op?.name, op?.standard_domain !== false)
+      ? requiresOnnxMacAssessment(op?.name, op?.standard_domain !== false)
       : TFLITE_MAC_OPS.has(op?.name);
     if (!eligible || !opHasDynamicTensor(op, byIndex, format)) continue;
     const value = format === "onnx"
@@ -689,7 +690,7 @@ function expectedTotalMacs(analysis, format, opEvidence) {
   let guarded = false;
   for (const op of analysis?.ops || []) {
     const eligible = format === "onnx"
-      ? isOnnxMacBearingOperation(op?.name, op?.standard_domain !== false)
+      ? requiresOnnxMacAssessment(op?.name, op?.standard_domain !== false)
       : TFLITE_MAC_OPS.has(op?.name);
     if (!eligible) continue;
     if (dynamicByIndex.has(Number(op.index))) {

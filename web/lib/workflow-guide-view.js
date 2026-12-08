@@ -1,4 +1,5 @@
 import { guideWorkflows } from "./workflow-catalog.js";
+import { workflowDocumentationUrl } from "./documentation-links.js";
 
 export function mountWorkflowGuide(container, { format, openai, inspect }) {
   const details = document.createElement("details"); details.dataset.testid = "workflow-guide";
@@ -10,10 +11,12 @@ export function mountWorkflowGuide(container, { format, openai, inspect }) {
   commands.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere";
   const run = document.createElement("button"); run.type = "button"; run.textContent = "Inspect here"; run.dataset.action = "workflow-inspect";
   const link = document.createElement("a"); link.target = "_blank"; link.rel = "noopener noreferrer"; link.style.marginLeft = "12px"; link.dataset.action = "workflow-web";
+  const documentation = document.createElement("a"); documentation.target = "_blank"; documentation.rel = "noopener noreferrer"; documentation.dataset.action = "workflow-docs"; documentation.style.marginLeft = "12px"; documentation.textContent = "Read the documentation ↗";
   const privacy = document.createElement("p"); privacy.className = "detail"; privacy.textContent = "Web continuation opens the selected workspace after you select your model and run its audit. No attachment or result is transferred; compare SHA-256 with your conversation. CLI commands are templates for your local terminal.";
   let current;
   const update = () => {
     current = guide.workflows.find(row => row.id === select.value);
+    documentation.href = workflowDocumentationUrl(current.id);
     description.textContent = current.description; boundary.textContent = current.limits;
     run.hidden = !current.chat.section;
     link.href = current.url; link.textContent = current.web ? "Continue on deepbom.org ↗" : "Open CLI Handbook ↗";
@@ -26,12 +29,12 @@ export function mountWorkflowGuide(container, { format, openai, inspect }) {
     catch (error) { status.textContent = `Could not complete this request: ${error.message}`; }
     finally { run.disabled = false; }
   });
-  link.addEventListener("click", event => {
+  for (const externalLink of [link, documentation]) externalLink.addEventListener("click", event => {
     if (typeof openai?.openExternal !== "function") return;
     event.preventDefault();
-    try { Promise.resolve(openai.openExternal({ href: link.href })).catch(() => { status.textContent = `Open ${link.href} in your browser to continue.`; }); }
-    catch { status.textContent = `Open ${link.href} in your browser to continue.`; }
+    try { Promise.resolve(openai.openExternal({ href: externalLink.href })).catch(() => { status.textContent = `Open ${externalLink.href} in your browser to continue.`; }); }
+    catch { status.textContent = `Open ${externalLink.href} in your browser to continue.`; }
   });
   select.addEventListener("change", update);
-  details.append(heading, select, description, boundary, run, link, status, commands, privacy); container.append(details); update();
+  details.append(heading, select, description, boundary, run, link, documentation, status, commands, privacy); container.append(details); update();
 }

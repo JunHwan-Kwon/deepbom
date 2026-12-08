@@ -49,7 +49,31 @@ const dist = path.resolve("dist");
 // preserve the 16 MiB per-file and 2,475-byte gzip startup ceilings.
 // Local exploration, shared hierarchy UI and immutable 0.57.3 measure 86882348 bytes.
 // Add 128 KiB total; preserve per-file and startup ceilings.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 82.875);
+// Public SPDX export and corrected document inventory add 6,426 bytes.
+// Measured dist is 86,901,768 bytes; reserve 16 KiB, retaining per-file/startup caps.
+// Exact artifact calculations and the appended immutable 0.57.4 catalog measure
+// 87,032,570 bytes. Add 128 KiB total; preserve per-file and startup limits.
+// Pinned ORT/BNB contracts, rebuilt WASM and immutable 0.57.5 measure
+// 87,218,786 bytes. Add 192 KiB total; retain per-file and startup ceilings.
+// Final 0.57.6 retains the immutable 0.57.5 snapshot: 87,348,362 bytes.
+// Add 128 KiB total while preserving per-file and startup ceilings.
+// SPDX 3.0.1, metadata preservation, standard-version guide and immutable 0.58.0
+// snapshots (including the custom-license binding patch) bring measured dist to 83.71 MiB; retain the 16 MiB per-file ceiling.
+// The exhaustive standard-field catalog and reproducible source evidence measure
+// 85.78 MiB in dist. Allow 2 MiB more; keep per-file and startup ceilings unchanged.
+// Unified 20-page docs shell, eight references and local section search: measured 86.12 MiB.
+// Allocate 0.35 MiB; preserve per-file and pre-interaction startup ceilings.
+// Offline standard validators (copied modules and lazy browser bundle), input docs,
+// and immutable 0.58.2–0.58.4 catalogs and executed examples: measured below 90.05 MiB; startup/per-file caps unchanged.
+// BOM integration pins validators for 1.4–1.6 and embeds them in both self-contained MCP apps.
+// Measured assembled dist: 98.25 MiB; retain the 16 MiB per-file and startup limits.
+// Full third-party terms and licensed authoring downloads measure 98.59 MiB.
+// Reserve 128 KiB for these distribution notices; startup/per-file limits stay fixed.
+// Immutable compatibility 0.58.6 adds 135,582 bytes; corrected engine/JS brings dist to 98.72 MiB.
+// Add 160 KiB for preserved history; startup and per-file ceilings are unchanged.
+// Immutable 0.58.7 adds about 133 KiB; reserve 160 KiB, keeping startup/per-file ceilings.
+// Authoring panels bundle native validators for three standards; measured 100.37 MiB.
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 100.5);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

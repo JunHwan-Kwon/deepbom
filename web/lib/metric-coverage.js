@@ -1669,7 +1669,7 @@ const SPECS = [
     evidenceClass: "OBSERVED", pointers: ["/evidence/static_analysis/file_size", "/evidence/static_analysis/model_sha256"],
     report: "## Artifact And Target", viewer: ["Overview", "Reports"], method: "Read format, byte length, and digest from the locally selected artifact." }),
   spec("artifact.metadata", "Artifact metadata and signature inventory", {
-    keys: ["metadata_presence"], status: (a) => objectStatus(a?.metadata_presence), evidenceClass: "OBSERVED",
+    keys: ["metadata_presence", "onnx_serialized_declarations"], status: (a) => objectStatus(a?.metadata_presence), evidenceClass: "OBSERVED",
     pointers: ["/evidence/static_analysis/metadata_presence"], report: "## Artifact Metadata & Signatures", viewer: ["Overview", "Reports"],
     method: "Inventory only metadata and signature structures actually embedded in the selected artifact format." }),
   spec("evidence.external_overlay", "Hash-bound external node and edge evidence overlay", {

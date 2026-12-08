@@ -11,6 +11,9 @@ import { buildCliCapabilities } from "../bin/deepbom-automation.mjs";
 import { buildAgentCapabilities } from "../bin/deepbom-agent-contract.mjs";
 import { runNode } from "./run-utils.mjs";
 import { sitemapLastmod } from "./sitemap-lastmod.mjs";
+import { buildDocumentation } from "./build-documentation.mjs";
+import { buildAibomSkill } from "./build-aibom-skill.mjs";
+import { DOCUMENTATION_PAGES } from "../web/guides/docs-catalog.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
@@ -48,6 +51,8 @@ await runNode("scripts/generate-model-hierarchy-schema.mjs", ["--check"]);
 await runNode("scripts/generate-development-analysis-schema.mjs", ["--check"]);
 await runNode("scripts/generate-evidence-ir-catalog.mjs", ["--check"]);
 await runNode("scripts/check-evidence-compatibility.mjs");
+await runNode("scripts/generate-bom-validators.mjs", ["--check"]);
+await runNode("scripts/generate-standard-field-support.mjs", ["--check"]);
 
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
@@ -65,6 +70,7 @@ await rm(path.join(dist, "web", "for-agents"), { recursive: true, force: true })
 await rm(path.join(dist, "web", "get-started"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "guides"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "reports"), { recursive: true, force: true });
+await buildDocumentation({ root, dist, buildMetadata, packageVersion: packageDocument.version });
 for (const file of deploymentExcludedWebFiles) {
   await rm(path.join(dist, "web", file), { force: true });
 }
@@ -132,7 +138,7 @@ await copyFile(
 await mkdir(path.join(dist, "schemas"), { recursive: true });
 await copyFile(path.join(root, "docs", "schemas", "deepbom-model-hierarchy-v1.schema.json"), path.join(dist, "schemas", "deepbom-model-hierarchy-v1.schema.json"));
 await copyFile(path.join(root, "docs", "schemas", "deepbom-development-analysis-v1.schema.json"), path.join(dist, "schemas", "deepbom-development-analysis-v1.schema.json"));
-for (const name of ["deepbom-evidence-workflow-v1.schema.json", "deepbom-evidence-ir-v3.schema.json", "deepbom-model-ir-v1.schema.json", "deepbom-numerical-ir-v1.schema.json", "deepbom-weight-analysis-v1.schema.json", "deepbom-provenance-ir-v1.schema.json", "deepbom-evidence-ir-v1.schema.json", "deepbom-numerical-details-v1.schema.json", "deepbom-native-evidence-v1.schema.json", "deepbom-evidence-ir-v2.schema.json", "deepbom-optimization-report-v1.schema.json", "deepbom-optimization-diff-v1.schema.json", "deepbom-optimization-report-access-v1.schema.json"]) await copyFile(path.join(root, "docs", "schemas", name), path.join(dist, "schemas", name));
+for (const name of ["deepbom-bom-input-v1.schema.json", "deepbom-evidence-workflow-v1.schema.json", "deepbom-evidence-ir-v3.schema.json", "deepbom-model-ir-v1.schema.json", "deepbom-numerical-ir-v1.schema.json", "deepbom-weight-analysis-v1.schema.json", "deepbom-provenance-ir-v1.schema.json", "deepbom-evidence-ir-v1.schema.json", "deepbom-numerical-details-v1.schema.json", "deepbom-native-evidence-v1.schema.json", "deepbom-evidence-ir-v2.schema.json", "deepbom-optimization-report-v1.schema.json", "deepbom-optimization-diff-v1.schema.json", "deepbom-optimization-report-access-v1.schema.json"]) await copyFile(path.join(root, "docs", "schemas", name), path.join(dist, "schemas", name));
 await copyFile(path.join(root, "docs", "evidence-ir", "catalog.json"), path.join(dist, "schemas", "evidence-ir-catalog.json"));
 await copyFile(path.join(root, "docs", "evidence-ir", "native-catalog.json"), path.join(dist, "schemas", "native-evidence-catalog.json"));
 await copyFile(path.join(root, "docs", "schemas", "deepbom-evidence-compatibility-v1.schema.json"), path.join(dist, "schemas", "deepbom-evidence-compatibility-v1.schema.json"));
@@ -160,6 +166,7 @@ await copyFile(
   path.join(root, "skills", "deepbom", "SKILL.md"),
   path.join(dist, "skills", "deepbom", "SKILL.md"),
 );
+await buildAibomSkill(root, dist);
 await copyProjectFile("plugin.json");
 await copyProjectFile("mcp.json");
 const webIndexHtml = await readFile(path.join(dist, "web", "index.html"), "utf8");
@@ -202,7 +209,7 @@ await writeFile(path.join(dist, "robots.txt"), [
 await writeFile(path.join(dist, "llms.txt"), [
   "# DEEPBOM",
   "",
-  "> Deployment artifact evidence for on-device AI. DEEPBOM identifies a model",
+  "> Model analysis and evidence for AI deployment. DEEPBOM identifies a model",
   "> artifact by hash, records what its serialized contracts actually state, and",
   "> keeps static derivations, target assumptions, and imported runtime",
   "> observations separate so each claim carries its own evidence class.",
@@ -214,6 +221,13 @@ await writeFile(path.join(dist, "llms.txt"), [
   "Desktop extension is the preferred path for confidential, large, or package artifacts.",
   "The remote MCP control plane serves tool metadata and validates the bounded",
   "result; it does not fetch or retain model bytes.",
+  "",
+  "## Use cases",
+  "",
+  "Deployment review, optimization review, and release comparison share the same",
+  "artifact analysis and evidence workflow. SaMD development is an application",
+  "of that workflow: https://deepbom.org/evaluate/regulatory/#samd-deployment",
+  "Technical artifact evidence does not establish clinical validity or regulatory approval.",
   "",
   "## Command line",
   "",
@@ -246,7 +260,7 @@ await writeFile(path.join(dist, "llms.txt"), [
   "Claude remote host-test endpoint: https://deepbom.org/mcp/claude",
   "",
   "Formats: .tflite, .onnx, .gguf, .safetensors, .mlmodel, .pte, .ptd.",
-  "Outputs: analysis JSON, evidence envelope, CycloneDX 1.7, SARIF 2.1.0.",
+  "Outputs in the current source: analysis JSON, evidence envelope, CycloneDX 1.7, SPDX 2.3, SPDX 3.0.1 JSON-LD, SARIF 2.1.0. Check installed capabilities for a downloaded package.",
   "Exit codes: 0 pass, 1 invocation or analysis failure, 2 policy or verification",
   "block, 3 incomplete verification binding, 4 independently supplied artifact",
   "SHA-256 mismatch.",
@@ -271,8 +285,13 @@ await writeFile(path.join(dist, "llms.txt"), [
   "- [AI agent setup](https://deepbom.org/for-agents/): local Agent Skill, npx, and stdio MCP paths",
   "- [ChatGPT integration](https://deepbom.org/chatgpt/): attached-file analysis in the ChatGPT browser sandbox",
   "- [Claude integration](https://deepbom.org/claude/): separate local Desktop and browser-local remote paths",
-  "- [Inspection guides](https://deepbom.org/guides/): problem-focused ONNX, GGUF, and artifact-diff workflows",
+  "- [Documentation](https://deepbom.org/guides/): shared navigation and local full-text search across contracts, calculations, standards, CLI/SDK and practical guides",
+  "- [Formats and extraction](https://deepbom.org/guides/reference/formats/): source facts, package closure and explicit unsupported scope",
+  "- [Calculation contracts](https://deepbom.org/guides/reference/calculations/): exact counts, partial MAC totals, logical bytes and numerical boundaries",
+  "- [Export contracts](https://deepbom.org/guides/reference/exports/): CycloneDX and SPDX output scope, preserved evidence and AI-profile requirements",
+  "- [Documentation versions](https://deepbom.org/guides/reference/versions/): independent package, build, IR, method, catalog and standard identities",
   "- [Evidence IR](https://deepbom.org/guides/evidence-ir/): common IR family, schemas, compatibility and evidence boundaries",
+  "- [BOM standard versions](https://deepbom.org/guides/evidence-ir/standards/): 1,900 schema-derived CycloneDX 1.7 and SPDX 2.3 / 3.0.1 fields, support status, normative conditions, output paths and executed examples",
   "- [Compatibility explorer](https://deepbom.org/guides/evidence-ir/compatibility/): versioned input-to-IR and IR-to-output mappings, schemas and implementation references",
   "- [Evaluate DEEPBOM](https://deepbom.org/evaluate/): choose an engineering, quality, or regulatory evaluation brief",
   "- [Regulatory brief](https://deepbom.org/evaluate/regulatory/): what the records can support in a controlled process, and where they stop",
@@ -312,10 +331,10 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "    <loc>https://deepbom.org/claude/</loc>",
   ...sitemapLastmod("web/claude/index.html", { cwd: root }),
   "  </url>",
-  ...["", "cli/", "cli/reference/", "numerical-evidence/", "omop-metadata/", "evidence-ir/", "evidence-ir/compatibility/", "inspect-onnx-quantization/", "inspect-gguf-tensor-encodings/", "compare-model-artifacts/", "jetson-orin-optimization/"].flatMap((guide) => [
+  ...DOCUMENTATION_PAGES.flatMap((guide) => [
     "  <url>",
-    `    <loc>https://deepbom.org/guides/${guide}</loc>`,
-    ...sitemapLastmod(`web/guides/${guide}index.html`, { cwd: root }),
+    `    <loc>https://deepbom.org${guide.path}</loc>`,
+    ...sitemapLastmod(`web${guide.path}index.html`, { cwd: root }),
     "  </url>",
   ]),
   ...["privacy", "terms", "support"].flatMap((page) => [
@@ -352,6 +371,7 @@ if (customDomain) {
 }
 
 const deploymentHardening = await minifyProjectAssets(dist);
+await runNode("scripts/check-documentation.mjs");
 const frontendDelivery = await measureFrontendDelivery();
 await writeFile(
   path.join(dist, "deployment-hardening.json"),
@@ -736,7 +756,7 @@ async function stampServiceWorkerBuild(file, buildContentSha256) {
   await writeFile(file, rewritten);
 }
 
-function shellHtml(indexHtml, title = "DEEPBOM | Local AI Model Analyzer") {
+function shellHtml(indexHtml, title = "DEEPBOM | Model Evidence for AI Deployment") {
   const withBase = indexHtml.includes("<base ")
     ? indexHtml
     : indexHtml.replace("<head>", '<head>\n    <base href="/web/" />');

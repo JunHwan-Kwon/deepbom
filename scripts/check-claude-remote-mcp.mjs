@@ -34,6 +34,7 @@ assert.deepEqual(tools.map((tool) => tool.name), [
   "deepbom_capabilities",
   "deepbom_publish_browser_analysis",
   "deepbom_publish_browser_error",
+  "deepbom_export_bom",
 ]);
 for (const tool of tools) {
   assert.ok(tool.title, `${tool.name}: title is required.`);

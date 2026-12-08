@@ -71,6 +71,7 @@ await copyFile(path.join(root, "channels", "npm", "README.md"), path.join(npmRoo
 await copyFile(publicLicense, path.join(npmRoot, "LICENSE"));
 await copyFile(path.join(root, "THIRD_PARTY_NOTICES.md"), path.join(npmRoot, "THIRD_PARTY_NOTICES.md"));
 await cp(path.join(root, "skills", "deepbom"), path.join(npmRoot, "skills", "deepbom"), { recursive: true });
+await cp(path.join(root, "skills", "deepbom-aibom"), path.join(npmRoot, "skills", "deepbom-aibom"), { recursive: true });
 await mkdir(path.join(npmRoot, "sdk"));
 for (const file of ["index.mjs", "index.d.mts"]) {
   await copyFile(path.join(root, "sdk", file), path.join(npmRoot, "sdk", file));
@@ -85,7 +86,7 @@ await writeFile(path.join(npmRoot, "package.json"), `${JSON.stringify({
   types: "./sdk/index.d.mts",
   exports: { ".": { types: "./sdk/index.d.mts", import: "./sdk/index.mjs" }, "./package.json": "./package.json" },
   bin: { deepbom: "bin/deepbom.mjs" },
-  files: ["bin/", "pkg/", "sdk/", "skills/deepbom/", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
+  files: ["bin/", "pkg/", "sdk/", "skills/deepbom/", "skills/deepbom-aibom/", "README.md", "LICENSE", "THIRD_PARTY_NOTICES.md"],
   engines: { node: ">=20" },
   license: "Apache-2.0",
   homepage: "https://deepbom.org",

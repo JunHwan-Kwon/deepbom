@@ -47,6 +47,9 @@ export class McpAppClient {
     return this.request("tools/call", params);
   }
 
+  downloadFile(params) { return this.request("ui/download-file", params); }
+  sendMessage(params) { return this.request("ui/message", params); }
+
   updateModelContext(params) {
     return this.request("ui/update-model-context", params);
   }
@@ -137,6 +140,8 @@ export const MCP_APP_CLIENT_CONTRACT = Object.freeze({
     "ui/notifications/tool-input",
     "tools/call",
     "ui/update-model-context",
+    "ui/download-file",
+    "ui/message",
     "ui/notifications/size-changed",
     "ui/resource-teardown",
   ]),

@@ -6,6 +6,8 @@ export const AUDIT_OUTPUT_FORMATS = Object.freeze([
   "json",
   "json-compact",
   "cyclonedx",
+  "spdx",
+  "spdx-3.0.1",
   "sarif",
 ]);
 
@@ -33,6 +35,8 @@ export const AUDIT_OUTPUT_CONTRACTS = Object.freeze({
     media_type: "application/vnd.cyclonedx+json",
     spec_version: "1.7",
   }),
+  spdx: Object.freeze({media_type:"application/spdx+json", spec_version:"2.3"}),
+  "spdx-3.0.1": Object.freeze({media_type:"application/ld+json", spec_version:"3.0.1"}),
   sarif: Object.freeze({
     media_type: "application/sarif+json",
     version: "2.1.0",

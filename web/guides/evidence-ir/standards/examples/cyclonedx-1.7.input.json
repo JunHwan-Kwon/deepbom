@@ -1,0 +1,59 @@
+{
+  "schema": "deepbom.bom_input.v1",
+  "standard": "cyclonedx-1.7",
+  "artifact_sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+  "artifact_set_sha256": "846c0e4fa85bfe642c5e5ee04dd2495eb7dc83afa19ee514bf9b15a9c454977d",
+  "source": {
+    "name": "Fixture publisher declaration",
+    "uri": "https://example.invalid/declaration"
+  },
+  "subject": {
+    "supplier": {
+      "name": "Fixture supplier",
+      "url": [
+        "https://example.invalid"
+      ]
+    },
+    "modelCard": {
+      "modelParameters": {
+        "task": "classification",
+        "datasets": [
+          {
+            "ref": "fixture-data"
+          }
+        ]
+      },
+      "considerations": {
+        "technicalLimitations": [
+          "Fixture declaration only"
+        ]
+      }
+    }
+  },
+  "document": {
+    "components": [
+      {
+        "type": "data",
+        "bom-ref": "fixture-data",
+        "name": "Declared dataset",
+        "data": [
+          {
+            "type": "dataset",
+            "name": "Fixture data",
+            "contents": {
+              "url": "https://example.invalid/data"
+            }
+          }
+        ]
+      }
+    ],
+    "dependencies": [
+      {
+        "ref": "urn:deepbom:subject",
+        "dependsOn": [
+          "fixture-data"
+        ]
+      }
+    ]
+  }
+}

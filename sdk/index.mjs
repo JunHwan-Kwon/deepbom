@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(new URL("../bin/deepbom.mjs", import.meta.url));
 const defaults = { timeoutMs: 300_000, maxOutputBytes: 64 * 1024 * 1024 };
 const limitKeys = Object.keys(defaults);
-const auditKeys = [...limitKeys, "scan", "output", "sections", "gate", "policy", "expectedSha256", "tfMetagraph"];
+const auditKeys = [...limitKeys, "scan", "output", "sections", "gate", "policy", "expectedSha256", "tfMetagraph", "bomInput", "mergeBom", "bomRelationship", "expectedBomSha256"];
 
 export class DeepBomError extends Error {
   constructor(message, { exitCode = null, document = null, cause } = {}) {
@@ -35,11 +35,15 @@ export async function capabilities(options = {}) {
 export async function audit(artifact, options = {}) {
   checkOptions(options, auditKeys);
   const sections = names(options.sections);
-  const output = choice(options.output ?? (sections.length ? "analysis" : "envelope"), "output", ["analysis", "envelope", "cyclonedx", "sarif"]);
+  const output = choice(options.output ?? (sections.length ? "analysis" : "envelope"), "output", ["analysis", "envelope", "cyclonedx", "spdx", "spdx-3.0.1", "sarif"]);
   if (sections.length && output !== "analysis") throw new TypeError("sections require output='analysis'");
   if (options.gate != null && options.policy != null) throw new TypeError("gate and policy are mutually exclusive");
   const argv = ["audit", localPath(artifact), "--scan", choice(options.scan ?? "auto", "scan", ["auto", "structure", "integrity", "full"])];
   if(options.tfMetagraph!==undefined){if(!Number.isSafeInteger(options.tfMetagraph)||options.tfMetagraph<0)throw new TypeError('tfMetagraph must be a nonnegative integer');argv.push('--tf-metagraph',String(options.tfMetagraph));}
+  if(options.mergeBom!=null){if(output!=='cyclonedx')throw new TypeError('mergeBom requires cyclonedx output');argv.push('--merge-bom',localPath(options.mergeBom));}
+  if(options.bomRelationship!=null){if(!options.mergeBom||!['inventory','dependency'].includes(options.bomRelationship))throw new TypeError('bomRelationship requires mergeBom and inventory/dependency');argv.push('--bom-relationship',options.bomRelationship);}
+  if(options.expectedBomSha256!=null){if(!options.mergeBom||!/^[a-fA-F0-9]{64}$/.test(options.expectedBomSha256))throw new TypeError('expectedBomSha256 requires mergeBom and a SHA-256');argv.push('--expected-bom-sha256',options.expectedBomSha256);}
+  if(options.bomInput!=null){if(!['cyclonedx','spdx','spdx-3.0.1'].includes(output))throw new TypeError('bomInput requires a BOM output');argv.push('--bom-input',localPath(options.bomInput));}
   if (sections.length) argv.push("--section", sections.join(","));
   if (output !== "analysis") argv.push("--output-format", output);
   argv.push("--compact");
@@ -53,7 +57,7 @@ export async function audit(artifact, options = {}) {
 }
 
 export async function inspect(artifact, options = {}) {
-  checkOptions(options, auditKeys.filter(key => !["output", "sections"].includes(key)));
+  checkOptions(options, auditKeys.filter(key => !["output", "sections", "bomInput", "mergeBom", "bomRelationship", "expectedBomSha256"].includes(key)));
   try {
     return summaryFrom(await audit(artifact, { ...options, sections: ["summary"] }));
   } catch (error) {

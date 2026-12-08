@@ -3,7 +3,7 @@ import { EVIDENCE_IR_LAYERS, PROVENANCE_INPUT_SCHEMA } from "../web/lib/evidence
 import { PUBLIC_PRODUCT_CONTRACTS } from "../web/lib/public-product-contracts.js";
 import { AUDIT_OUTPUT_CONTRACTS } from "../web/lib/audit-output-contracts.js";
 
-export const CATALOG_VERSION = "0.57.3";
+export const CATALOG_VERSION = "0.58.8";
 const native = {
   tflite: ["TFLite", "Model / SubGraph / Tensor / Buffer", "src/lib.rs", "scripts/check-artifact-ir.mjs"],
   onnx: ["ONNX", "ModelProto.graph / NodeProto / ValueInfoProto / TensorProto", "web/onnx.js", "scripts/check-model-ir-source-contracts.mjs"],
@@ -71,12 +71,11 @@ for (const layer of EVIDENCE_IR_LAYERS) {
   nodes.push(node(id, "output", `${layer.name} JSON`, layer.schema, "Complete member document when materialized; structural and semantic validation remain required.", layer.json_schema));
   map(`${layer.id}-json`, layer.id, id, "implemented", [field("(whole document)", "(whole document)")], [`web/lib/${layer.id === "artifact" ? "artifact-ir" : `${layer.id}-ir`}.js`], ["scripts/check-evidence-ir-family.mjs"], "Preserves the member schema and digest. The family schema selects one member, not a bundle. Optional members are not generated unless requested and supplied.");
 }
-const auditNames = { summary: "Audit summary", envelope: "Evidence envelope", json: "Full analysis JSON", "json-compact": "Compact analysis JSON", cyclonedx: "CycloneDX", sarif: "SARIF" };
+const auditNames = { summary: "Audit summary", envelope: "Evidence envelope", json: "Full analysis JSON", "json-compact": "Compact analysis JSON", cyclonedx: "CycloneDX", sarif: "SARIF", spdx: "SPDX 2.3", "spdx-3.0.1": "SPDX 3.0.1" };
 nodes.push(node("output-conversation-query", "output", "Conversation weight query and plot", "deepbom.evidence_query_result.v1 / SVG", "Bounded query rows and full selected-feature plots share the numerical validators; a digest alone does not validate the recorded calculations."));
 map("weight-conversation-query", "weight", "output-conversation-query", "conditional", [field("/source", "artifact identity"), field("/tensors", "validated advanced weight rows / selected plot"), field("/coverage", "inventory and page denominators")], ["web/lib/evidence-query.js", "web/lib/weight-query-visual.js", "web/lib/weight-analysis.js", "web/lib/numerical-ir/weight-math.js"], ["scripts/check-evidence-query.mjs", "scripts/check-weight-analysis.mjs"], "The advanced analysis and original Model IR are required. Validate numerical conservation, references and spectrum summaries before projecting or drawing. The returned page is not the full inventory; no execution or optimization gain is inferred.");
-for (const [id, contract] of Object.entries(AUDIT_OUTPUT_CONTRACTS)) nodes.push(node(`output-${id}`, "output", auditNames[id] || id, contract.schema || contract.derived_from || (id === "cyclonedx" ? `CycloneDX ${contract.spec_version}` : id === "sarif" ? `SARIF ${contract.version}` : contract.stability), "CLI audit output contract; projections differ in completeness."));
+for (const [id, contract] of Object.entries(AUDIT_OUTPUT_CONTRACTS)) nodes.push(node(`output-${id}`, "output", auditNames[id] || id, contract.schema || contract.derived_from || (id === "spdx" || id === "spdx-3.0.1" ? `SPDX-${contract.spec_version}` : id === "cyclonedx" ? `CycloneDX ${contract.spec_version}` : id === "sarif" ? `SARIF ${contract.version}` : contract.stability), "CLI audit output contract; projections differ in completeness."));
 nodes.push(
-  node("output-spdx", "output", "SPDX artifact inventory", "SPDX-2.3", "Web/widget FILE-purpose package inventory. Not SPDX 3 AI profile; not a CLI audit output-format."),
   node("output-numerical-details", "output", "Numerical detail", "deepbom.numerical_details.v1", "Derived distribution bounds, capture coverage and same-model run comparison; not a new IR layer or evidence of task quality.", "https://deepbom.org/schemas/deepbom-numerical-details-v1.schema.json"),
   node("output-model-summary", "output", "Model summary", "deepbom.model_summary.v1", "Operation, block or storage table / Markdown / JSON."),
   node("output-visualization", "output", "Model visualization", "deepbom.model_ir_visualization_manifest.v1", "Deterministic SVG / derivative PNG / caption and document bundle."),
@@ -88,7 +87,15 @@ map("model-numerical-details", "model", "output-numerical-details", "conditional
 for (const id of ["json", "json-compact", "envelope", "summary", "cyclonedx", "sarif"]) map(`analysis-${id}`, "analysis", `output-${id}`, "implemented", [field("artifact identity / native analysis / findings / coverage", "export-specific identity, evidence and finding fields")], [id === "cyclonedx" ? "web/lib/public-cyclonedx-export.js" : id === "envelope" ? "web/lib/artifact-evidence-envelope.js" : "bin/deepbom-automation.mjs"], ["scripts/check-cli-automation.mjs"], "Consumes analysis context. Projection is not an invertible conversion and is not proof that every Evidence IR field is exported. SARIF findings retain defect/caution/evidence-gap classification.");
 map("artifact-envelope", "artifact", "output-envelope", "conditional", [field("/graph", "graph"), field("/artifact", "identity")], ["web/lib/artifact-evidence-envelope.js"], ["scripts/check-artifact-ir-consumers.mjs"], "Canonical context supplies graph selectors; envelope also consumes analysis findings and format capabilities. Envelope schema is independent of IR schemas.");
 map("provenance-cyclonedx", "provenance", "output-cyclonedx", "conditional", [field("/nodes", "components / metadata.component.modelCard.modelParameters.datasets"), field("/relationships", "formulation.workflows / deepbom:provenance:relationships"), field("/field_ledger", "deepbom:provenance:fieldLedger"), field("/checks", "deepbom:provenance:checks"), field("/provenance_ir_sha256", "deepbom:provenance:irSha256")], ["web/lib/provenance/cyclonedx.js"], ["scripts/check-provenance.mjs"], "Requires an identity-matching CycloneDX 1.7 base. Only resolved, kind-compatible relations enter standard references; remaining meaning stays in namespaced properties. No new standard fields.");
-map("envelope-spdx", "output-envelope", "output-spdx", "implemented", [field("identity / external_files", "packages[].checksums / relationships"), field("graph / findings / envelope_sha256", "annotations[].comment")], ["web/lib/spdx-artifact-export.js"], ["scripts/check-spdx-artifact-export.mjs"], "Serialized file inventory with SHA-256. License conclusions are NOASSERTION. Rich IR and lineage semantics are not mapped into an SPDX AI profile.");
+map("envelope-spdx", "output-envelope", "output-spdx", "implemented", [field("identity / external_files", "packages[].checksums / relationships"), field("complete envelope", "annotations[].comment.evidence_envelope"), field("observed metadata.license", "licenseDeclared / hasExtractedLicensingInfos")], ["web/lib/spdx-artifact-export.js", "web/lib/spdx-license-declaration.js"], ["scripts/check-spdx-artifact-export.mjs", "scripts/check-artifact-metadata-preservation.mjs"], "SPDX 2.3 file-purpose packages. Full envelope preservation; declared licenses are not legal conclusions. Available in web, widget, CLI and SDKs.");
+map("envelope-spdx-3.0.1", "output-envelope", "output-spdx-3.0.1", "implemented", [field("identity / external_files", "software_Package / software_File / verifiedUsing / Relationship"), field("complete envelope", "Annotation.statement.evidence_envelope"), field("observed metadata.license", "hasDeclaredLicense / LicenseExpression / SimpleLicensingText"), field("explicit complete AI package declaration", "conditional ai_AIPackage")], ["web/lib/spdx-30-artifact-export.js", "web/lib/spdx-license-declaration.js"], ["scripts/check-spdx-30-artifact-export.mjs", "scripts/check-spdx-30-semantics.py", "scripts/check-artifact-metadata-preservation.mjs"], "Pinned SPDX 3.0.1 JSON-LD, Core/Software/SimpleLicensing. AI requires release time, typed supplier, download location and package version; missing values are never invented.");
+for (const [format, source, target, owners] of [
+  ["onnx", "ModelProto/GraphProto metadata, TrainingInfoProto, device configuration and scoped node/function declarations", "metadata.metadata_properties / format_extensions.onnx.serialized_declarations", ["web/onnx.js", "web/lib/onnx-serialized-declarations.js"]],
+  ["gguf", "all typed GGUF metadata key/value entries within the header limit", "metadata.metadata_properties", ["web/lib/metadata-model-adapters.js"]],
+  ["safetensors", "SafeTensors.__metadata__ string entries", "metadata.metadata_properties", ["web/lib/metadata-model-adapters.js"]],
+  ["hdf5", "root/group/dataset attributes", "format_extensions.hdf5_objects.attributes", ["web/lib/hdf5-source.js", "web/lib/hdf5-attributes.js"]],
+  ["keras", "selected weight member root/group/dataset attributes", "format_extensions.hdf5_objects.attributes / member_path", ["web/lib/hdf5-source.js", "web/lib/hdf5-attributes.js", "web/lib/safe-source-artifacts.js"]],
+]) map(`${format}-serialized-metadata-envelope`, `input-${format}`, "output-envelope", "conditional", [field(source, target)], [...owners,"web/lib/artifact-evidence-envelope.js"], ["scripts/check-artifact-metadata-preservation.mjs", ...(format === "hdf5" || format === "keras" ? ["scripts/check-hdf5-attributes.py"] : [])], "Serialized declarations only. Training graphs are separate from inference cost. Bounded HDF5 datatype/value coverage and omitted values remain explicit.");
 map("model-summary", "model", "output-model-summary", "conditional", [field("/program", "rows / deterministic display order"), field("/tensors_and_storage", "storage totals"), field("/program", "entry-region operation MAC totals"), field("/weight_bindings", "bound storage totals")], ["web/lib/model-summary.js","web/lib/portable-contracts.js","src/portable_contracts.rs"], ["scripts/check-model-ir.mjs","scripts/check-portable-contracts.mjs"], "Storage rows are used where no executable graph is serialized. Display order is not an execution schedule; unassessed counts do not become zero.");
 map("model-visualization", "model", "output-visualization", "conditional", [field("/program", "architecture and block views"), field("/architecture", "structural groups"), field("/static_runtime", "static-runtime view"), field("/observed_runtime", "observed-runtime view"), field("/model_ir_sha256", "manifest source identity")], ["web/lib/model-ir-visualization.js"], ["scripts/check-model-ir-visualization.mjs"], "Requested views retain explicit unavailable states when evidence is absent. Visual groups are not framework layers or runtime fusion; PNG is a derivative of the canonical SVG.");
 map("provenance-tea", "provenance", "output-tea", "proposed", [], ["docs/evidence-ir/TEA_REVIEW.md"], [], "Future delivery of a complete exported document. TEA artifact-file checksum, IR canonical digest and model checksum must remain different identities. No TEA endpoint or client exists in this integration.");
@@ -196,7 +203,8 @@ for (const row of rows) {
   }
   if (row.id === "onnx-artifact") {
     row.implementation.push("src/portable_onnx_type.rs", "src/portable_cost.rs", "src/portable_einsum.rs", "src/portable_contracts.rs", "src/portable_graph.rs", "src/portable_shape.rs", "web/lib/onnx-type-proto.js", "web/lib/onnx-shape-inference.js", "web/lib/onnx-dimension-expression.js", "web/lib/portable-contracts.js");
-    row.checks.push("scripts/check-portable-contracts.mjs", "scripts/check-portable-shapes.mjs", "scripts/check-onnx-operation-cost.mjs");
+    row.checks.push("scripts/check-portable-contracts.mjs", "scripts/check-portable-shapes.mjs", "scripts/check-onnx-operation-cost.mjs", "scripts/check-onnx-invalid-cost-propagation.mjs");
+    row.implementation.push("src/portable_onnx_node.rs");
   }
 }
 
@@ -229,3 +237,36 @@ for (const row of rows) {
     row.checks.push("scripts/check-wasm-onnx-semantics.mjs");
   }
 }
+
+// Artifact calculations must preserve exact moments and incomplete cost scopes.
+for (const row of rows) {
+  if (["onnx-artifact", "gguf-artifact", "safetensors-artifact"].includes(row.id)) {
+    row.checks = [...new Set([...row.checks, "scripts/check-artifact-calculation-boundaries.mjs"])];
+    const owners = row.id === "onnx-artifact"
+      ? ["web/lib/onnx-operation-cost.js", "web/lib/onnx-runtime-shape-binding.js", "web/lib/dynamic-shape-cost.js"]
+      : ["web/lib/tensor-numerical-integrity.js", "web/lib/numerical-ir/exact-moments.js"];
+    row.implementation = [...new Set([...row.implementation, ...owners])];
+  }
+}
+
+// Explicitly qualified de facto producer/runtime contracts; no name-only support.
+for (const row of rows) {
+  if (row.id === "onnx-artifact") {
+    row.implementation.push("src/portable_onnx_ort.rs", "web/lib/onnx-extended-shape-inference.js", "web/lib/report-conformance-onnx.js");
+    row.checks.push("scripts/check-onnx-contrib-cost.mjs");
+  }
+  if (row.id === "safetensors-artifact") {
+    row.implementation.push("web/lib/bitsandbytes-quantization-contract.js", "web/lib/safetensors-quantization-contract.js", "web/lib/report-conformance-serialized-containers.js");
+    row.checks.push("scripts/check-bitsandbytes-quantization.mjs");
+  }
+  row.implementation = [...new Set(row.implementation)];
+  row.checks = [...new Set(row.checks)];
+}
+
+// Native declarations are identity-bound additions, not inferred artifact facts.
+nodes.push(node('input-bom-declaration','input','BOM declaration input','deepbom.bom_input.v1','Version-specific native fields plus artifact SHA-256, optional artifact-set SHA-256 and source.','https://deepbom.org/schemas/deepbom-bom-input-v1.schema.json'));
+for(const output of ['cyclonedx','spdx','spdx-3.0.1'])map(`bom-input-${output}`,'input-bom-declaration',`output-${output}`,'conditional',[field('subject / document / source','native standard fields + DECLARED_UNVERIFIED import receipt')],['web/lib/bom-input.js','web/lib/bom-input-semantics.js'],['scripts/check-bom-input.mjs'],'Workspace, CLI and SDK standalone BOM exports. Official schema and bounded reference/cardinality checks; existing observations and identities cannot be overwritten. Imported claims are not independently verified.');
+
+// Merge existing product inventories without inferring runtime dependencies.
+nodes.push(node('input-product-bom','input','Product CycloneDX BOM','CycloneDX JSON 1.4 / 1.5 / 1.6 / 1.7','Caller-supplied inventory and claims; shape/reference checks do not establish truth.'));
+map('product-bom-integration','input-product-bom','output-cyclonedx','conditional',[field('existing inventory + analyzed model BOM','components[] + remapped references + source BOM preservation'),field('explicit relationship selection','optional declared product dependency')],['web/lib/bom-integration.js'],['scripts/check-bom-integration.mjs','scripts/check-bom-integration-mcp.mjs'],'Web, CLI, SDK and MCP. Output CycloneDX 1.7; preserve source model JSON and mirror model-card extension properties for consumer compatibility. Signed inputs, duplicate model hashes and conflicting declarations fail closed. No automatic server upload.');

@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import {bindBomInput,bomInputTemplate,applyBomInput,validateStandardBom,BOM_INPUT_LIMIT} from '../web/lib/bom-input.js';
+import { buildSpdxArtifactDocument } from "../web/lib/spdx-artifact-export.js";
 import { finishArtifactEvidenceWorkflow } from "../web/lib/artifact-evidence-workflow.js";
 import { shapeElementCount } from "../web/lib/tensor-size.js";
 import { projectModelHierarchy, queryModelHierarchy } from "../web/lib/model-hierarchy.js";
@@ -6,7 +8,7 @@ import { renderModelHierarchySvg, renderModelHierarchyTable, renderModelHierarch
 
 import { createHash } from "node:crypto";
 import { spawn } from "node:child_process";
-import { access, mkdir, readFile } from "node:fs/promises";
+import { access, mkdir, readFile, open } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
@@ -118,7 +120,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.5.0";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.6.0";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -136,10 +138,20 @@ async function main(argv) {
   await initializeNumericalWasm();
   if ((parsed.metadata || parsed.metadataTemplate || parsed.evidenceFiles) && !["audit", "gguf"].includes(parsed.command)) throw new Error("Metadata options apply only to audit or gguf.");
   if (parsed.evidenceFiles && !parsed.metadata) throw new Error("--evidence-files requires --metadata.");
+  if ((parsed.mergeBom || parsed.mcpBomExport) && (!['audit','gguf'].includes(parsed.command) || !['cyclonedx','spdx','spdx-3.0.1'].includes(parsed.outputFormat) || parsed.sections.length || parsed.pointer || parsed.listSections || parsed.tensorTable || parsed.encodingInventory || parsed.metadataTemplate || parsed.bomInputTemplate)) throw Error('BOM integration/export requires an unfiltered audit BOM output.');
+  if (parsed.mergeBom && parsed.outputFormat !== 'cyclonedx') throw Error('--merge-bom requires --output-format cyclonedx.');
+  if ((parsed.bomRelationship || parsed.expectedBomSha256) && !parsed.mergeBom) throw Error('BOM relationship/hash options require --merge-bom.');
+  if (parsed.bomRelationship && !['inventory','dependency'].includes(parsed.bomRelationship)) throw Error('--bom-relationship must be inventory or dependency.');
+  if (parsed.expectedBomSha256 && !/^[a-fA-F0-9]{64}$/.test(parsed.expectedBomSha256)) throw Error('--expected-bom-sha256 must be a SHA-256 digest.');
+  if (parsed.mergeBom && parsed.output && path.resolve(parsed.mergeBom) === path.resolve(parsed.output)) throw Error('Choose an output path different from the original product BOM.');
+  if(parsed.bomInput&&parsed.metadataTemplate)throw new Error('--bom-input cannot be combined with --metadata-template.');
+  if(parsed.bomInput&&parsed.bomInputTemplate)throw new Error('--bom-input and --bom-input-template are mutually exclusive.');
+  if((parsed.bomInput||parsed.bomInputTemplate)&&(!['audit','gguf'].includes(parsed.command)||!['cyclonedx','spdx','spdx-3.0.1'].includes(parsed.outputFormat)))throw new Error('BOM input requires audit/gguf and a CycloneDX or SPDX output format.');
+  if(parsed.bomInputTemplate&&(parsed.metadata||parsed.metadataTemplate||parsed.gate!=='none'||parsed.failOn!=='none'||parsed.policyProfile||parsed.policyOutput||parsed.reviewPolicy))throw new Error('BOM input templates cannot be combined with provenance or gate evaluation.');
   if (parsed.metadata && parsed.metadataTemplate) throw new Error("--metadata and --metadata-template are mutually exclusive.");
   if (parsed.metadataTemplate && !["omop", "generic"].includes(parsed.metadataTemplate)) throw new Error("--metadata-template must be omop or generic.");
   if (parsed.metadataTemplate && (parsed.gate !== "none" || parsed.failOn !== "none" || parsed.policyProfile || parsed.policyOutput || parsed.weightBaseline || parsed.weightOptions || parsed.weightMapping || parsed.outputFormat === "cyclonedx")) throw new Error("--metadata-template creates JSON input only; it cannot evaluate gates, compare weights or export a BOM.");
-  if ((parsed.metadata || parsed.metadataTemplate) && (parsed.tensorTable || parsed.encodingInventory || parsed.listSections || ["envelope", "sarif"].includes(parsed.outputFormat))) throw new Error("Metadata requires summary, json, json-compact or cyclonedx output without a tensor-only projection.");
+  if ((parsed.metadata || parsed.metadataTemplate) && (parsed.tensorTable || parsed.encodingInventory || parsed.listSections || ["envelope", "sarif", "spdx", "spdx-3.0.1"].includes(parsed.outputFormat))) throw new Error("Metadata requires summary, json, json-compact or cyclonedx output without a tensor-only projection.");
   if (parsed.weightBaseline || parsed.weightOptions || parsed.weightMapping) parsed.weightAnalysis = true;
   if (parsed.weightMapping && !parsed.weightBaseline) throw new Error("--weight-mapping requires --weight-baseline.");
   if (parsed.activationBaseline && !parsed.activationEvidence) throw new Error("--activation-baseline requires --activation-evidence.");
@@ -516,6 +528,9 @@ async function main(argv) {
       : parsed.gate === "defects"
         ? evaluateDefectGate(envelope)
         : parsed.failOn !== "none" ? evaluateFindingPolicy(envelope, parsed.failOn) : null;
+  const bomStandard={'cyclonedx':'cyclonedx-1.7','spdx':'spdx-2.3','spdx-3.0.1':'spdx-3.0.1'}[parsed.outputFormat];
+  if(parsed.bomInputTemplate)return emitDocument(parsed,bomInputTemplate(envelope,bomStandard),()=> '');
+  const bomInput=parsed.bomInput?bindBomInput(await readBomDeclaration(parsed.bomInput),envelope,bomStandard):null;
   let completeDocument = parsed.outputFormat === "cyclonedx"
     ? buildMlBomDocument(analysisView, {
         hash: artifactSha256,
@@ -527,12 +542,30 @@ async function main(argv) {
         } : {}),
         artifactIr: artifactIrContext.artifact_ir,
       })
+    : ["spdx", "spdx-3.0.1"].includes(parsed.outputFormat)
+      ? buildSpdxArtifactDocument(envelope, {aiPackageDeclaration:bomInput?.ai_package,version:parsed.outputFormat === "spdx" ? "2.3" : "3.0.1", generatedAt:generatedAt || new Date().toISOString()})
     : parsed.outputFormat === "envelope"
       ? envelope
       : parsed.outputFormat === "sarif"
         ? buildSarifDocument(envelope, { version: VERSION, policyResult })
         : analysis;
   if (parsed.outputFormat === "cyclonedx" && analysis.provenance_ir) completeDocument = projectProvenanceToCycloneDx(completeDocument, analysis.provenance_ir, artifactIrContext.model_ir);
+  if(bomInput)completeDocument=applyBomInput(completeDocument,bomInput,envelope);
+  let mergeReceipt = null;
+  if (parsed.mergeBom) {
+    const {mergeModelBom,BOM_MERGE_LIMIT}=await import('../web/lib/bom-integration.js');
+    const base=await readJsonSidecar(parsed.mergeBom,'product BOM',BOM_MERGE_LIMIT);
+    if(parsed.expectedBomSha256 && base.sha256!==parsed.expectedBomSha256.toLowerCase())throw Error('Product BOM SHA-256 mismatch.');
+    const merged=await mergeModelBom(base.document,completeDocument,{relationship:parsed.bomRelationship||'inventory',generatedAt:generatedAt||new Date().toISOString()});
+    completeDocument=merged.document;mergeReceipt=merged.receipt;
+  }
+  if (parsed.mcpBomExport) {
+    validateStandardBom(completeDocument,bomStandard);
+    const data=Buffer.from(JSON.stringify(completeDocument,null,2)+'\n');
+    const spdx3=parsed.outputFormat==='spdx-3.0.1';
+    completeDocument={schema:'deepbom.bom_export.v1',validation:{native_schema_and_references:'pass',declarations_verified:false},artifact_sha256:artifactSha256,format:parsed.outputFormat,filename:parsed.outputFormat==='cyclonedx'?(parsed.mergeBom?'product.cdx.json':'model.cdx.json'):spdx3?'model.spdx3.jsonld':'model.spdx.json',mime_type:parsed.outputFormat==='cyclonedx'?'application/vnd.cyclonedx+json; version=1.7':spdx3?'application/ld+json':'application/spdx+json',byte_length:data.length,file_sha256:createHash('sha256').update(data).digest('hex'),merged:Boolean(parsed.mergeBom),merge_receipt:mergeReceipt,data_base64:data.toString('base64')};
+  }
+
   const document = ["analysis", "summary"].includes(parsed.outputFormat)
     ? selectAnalysisOutput(completeDocument, parsed, reviewSummary, artifactIrContext)
     : completeDocument;
@@ -764,7 +797,7 @@ async function runBatchCommand(parsed) {
     }
     if (!/^[a-f0-9]{64}$/.test(expectedSha256)) throw new Error(`Batch artifact ${id} requires a lowercase expected_sha256.`);
     if (!["auto", "structure", "integrity", "full"].includes(scan)) throw new Error(`Batch artifact ${id} has an invalid scan policy.`);
-    if (!["analysis", "envelope", "cyclonedx", "sarif"].includes(outputFormat)) throw new Error(`Batch artifact ${id} has an invalid output kind.`);
+    if (!["analysis", "envelope", "cyclonedx", "spdx", "spdx-3.0.1", "sarif"].includes(outputFormat)) throw new Error(`Batch artifact ${id} has an invalid output kind.`);
     const artifactPath = path.resolve(root, ...relativePath.split("/"));
     const containmentPrefix = root.endsWith(path.sep) ? root : `${root}${path.sep}`;
     if (artifactPath !== root && !artifactPath.startsWith(containmentPrefix)) throw new Error(`Batch artifact ${id} escapes the manifest directory.`);
@@ -2687,6 +2720,12 @@ function parseArguments(argv) {
     else if (token === "--metadata") parsed.metadata = requiredValue(values, token);
     else if (token === "--evidence-files") parsed.evidenceFiles = requiredValue(values, token);
     else if (token === "--metadata-template") parsed.metadataTemplate = requiredValue(values, token);
+    else if (token === "--bom-input") parsed.bomInput = requiredValue(values, token);
+    else if (token === "--bom-input-template") parsed.bomInputTemplate = true;
+    else if (token === "--merge-bom") parsed.mergeBom = requiredValue(values, token);
+    else if (token === "--bom-relationship") parsed.bomRelationship = requiredValue(values, token);
+    else if (token === "--expected-bom-sha256") parsed.expectedBomSha256 = requiredValue(values, token);
+    else if (token === "--mcp-bom-export") parsed.mcpBomExport = true;
     else if (token === "--bom") parsed.bom = requiredValue(values, token);
     else if (token === "--component-ref") parsed.componentRef = requiredValue(values, token);
     else if (token === "--render") {
@@ -2937,7 +2976,13 @@ async function readJsonDocument(filePath) {
 async function readJsonSidecar(filePath, role, maximumBytes = MAX_JSON_SIDECAR_BYTES) {
   const resolved = path.resolve(filePath);
   try {
-    const bytes = await readFile(resolved);
+    const handle=await open(resolved,'r');let bytes;
+    try{
+      if(!(await handle.stat()).isFile())throw new Error('expected a regular JSON file');
+      const buffer=Buffer.alloc(maximumBytes+1);let used=0;
+      while(used<buffer.length){const {bytesRead}=await handle.read(buffer,used,buffer.length-used,null);if(!bytesRead)break;used+=bytesRead;}
+      bytes=buffer.subarray(0,used);
+    }finally{await handle.close();}
     if (bytes.byteLength > maximumBytes) throw new Error(`byte length ${bytes.byteLength} exceeds the ${maximumBytes}-byte limit`);
     const source = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
     return {
@@ -2954,7 +2999,7 @@ async function readJsonSidecar(filePath, role, maximumBytes = MAX_JSON_SIDECAR_B
 
 function printHelp(command) {
   if (command === "gguf") { printGgufHelp(); printMetadataHelp(); return; }
-  process.stdout.write(`DEEPBOM ${VERSION}\n\nUsage:\n  deepbom audit <artifact-or-package> [options]\n  deepbom gguf <artifact.gguf> [options]\n  deepbom verify <artifact> --contract <json> [options]\n  deepbom verify <artifact> --bom <cyclonedx-1.7.json> [--component-ref <bom-ref>]\n  deepbom contract capture <artifact> [-o baseline.interface-contract.json]\n  deepbom batch <manifest.json> --batch-output-dir <directory> [options]\n  deepbom diff <baseline-artifact-or-package> <candidate-artifact-or-package> [options]\n  deepbom explore <artifact.tflite> [options]\n  deepbom graph <artifact> [options]\n  deepbom visualize <artifact> [options]\n  deepbom accelerator collect nvidia [options]\n  deepbom capabilities [--json|--compact]\n\nSupported inputs:\n  Stable or existing: .tflite, .onnx, .gguf, .safetensors, .mlmodel, .pte, .ptd\n  Preview static graph: GraphDef or saved_model.pb\n  Preview safe envelope: .h5, .hdf5, .keras, .pt2, .pt, .pth, .ckpt\n  Packages: .mlpackage directories and sharded SafeTensors repository directories\n\nOptions:\n  --target <id>          TFLite target profile (default: ${DEFAULT_TARGET})\n  --target-profile <json>\n                          Bind a strict custom TFLite target profile (mutually exclusive with --target)\n  --contract <json>      Production external-interface contract for verify\n  --bom <json>           Reconcile CycloneDX 1.7 claims with the selected artifact\n  --component-ref <ref>  Explicitly select a BOM component; hash disagreements still block\n  --expected-sha256 <hex> Require the exact artifact digest before analysis\n  --summary             Compatibility alias for --output-format summary\n  --request <json>       Bound redesign request for explore\n  --external-data-dir <directory>\n                          Resolve ONNX external_data or ExecuTorch PTD sidecars from this directory\n  --context <tokens>     Declared text-token scenario for a statically derived LLM KV contract\n  --images <count>       Declared image count; requires --tokens-per-image\n  --tokens-per-image <count>\n                          Declared projector output tokens per image; never inferred\n  --batch <count>        LLM scenario batch size (default: 1)\n  --state-bits <bits>    LLM state width: 8, 16, or 32 (default: 16)\n  --memory-mib <MiB>     Compare the conditional lower bound with a declared capacity\n  --tensorrt-profile <json>\n                          Bind an ONNX TensorRT native/ORT EP build profile\n  --tensorrt-parser-evidence <json>\n                          Import identity-bound TensorRT parser/build evidence\n  --tensorrt-llm-config <json>\n                          Assess a TensorRT-LLM engine config with SafeTensors\n  --tensorrt-llm-binding <json>\n                          Bind that config to model-source/component digests\n  --llm-memory-profile <json>\n                          Evaluate serialized layer/state lower bounds against declared CPU and accelerator pools\n  --output-format <kind> summary, json, json-compact, envelope, cyclonedx, or sarif\n  --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output\n  --weight-baseline <artifact>\n                          Compare aligned weight values against this original artifact\n  --weight-options <json>\n                          Explicit axes, tensor selection and bounded analysis budgets\n  --weight-mapping <json>\n                          Explicit tensor pairs and candidate axis permutations\n  --activation-evidence <json>\n                          Import hash-bound runtime captures as Activation IR; no execution\n  --activation-baseline <json>\n                          Compare a reference capture for the same artifact; requires --activation-evidence\n  --section <names>      Emit selected analysis sections; use --list-sections to discover names\n  --pointer <pointer>    Emit one RFC 6901 JSON Pointer result with artifact identity\n  --list-sections        List selectable analysis sections for this artifact\n  --gate defects         Exit 2 only when an artifact_defect finding is present\n  --timestamp <iso>      Fixed generation timestamp; SOURCE_DATE_EPOCH is also honored\n  --fail-on <severity>   Compatibility severity gate: informational, low, medium, or high\n  --policy-output <path> Write the deterministic finding-gate decision JSON\n  --output, -o <path>    Atomically write the complete document; use - for stdout\n  --no-clobber           Refuse to replace an existing output or policy file\n  --error-format <kind>  text or json structured stderr (default: text)\n  --json                 Compatibility alias for --output-format json\n  --compact              Compatibility alias for --output-format json-compact\n  --version              Print version\n  --help                 Show this help\n\nSafe-envelope boundary:\n  Keras, HDF5, PT2, and PyTorch checkpoint previews do not construct framework objects or claim an executable graph.\n\nExit codes:\n  0 pass; 1 invocation/input/analysis/output failure; 2 policy or verification block; 3 incomplete verification binding; 4 expected SHA-256 mismatch\n`);
+  process.stdout.write(`DEEPBOM ${VERSION}\n\nUsage:\n  deepbom audit <artifact-or-package> [options]\n  deepbom gguf <artifact.gguf> [options]\n  deepbom verify <artifact> --contract <json> [options]\n  deepbom verify <artifact> --bom <cyclonedx-1.7.json> [--component-ref <bom-ref>]\n  deepbom contract capture <artifact> [-o baseline.interface-contract.json]\n  deepbom batch <manifest.json> --batch-output-dir <directory> [options]\n  deepbom diff <baseline-artifact-or-package> <candidate-artifact-or-package> [options]\n  deepbom explore <artifact.tflite> [options]\n  deepbom graph <artifact> [options]\n  deepbom visualize <artifact> [options]\n  deepbom accelerator collect nvidia [options]\n  deepbom capabilities [--json|--compact]\n\nSupported inputs:\n  Stable or existing: .tflite, .onnx, .gguf, .safetensors, .mlmodel, .pte, .ptd\n  Preview static graph: GraphDef or saved_model.pb\n  Preview safe envelope: .h5, .hdf5, .keras, .pt2, .pt, .pth, .ckpt\n  Packages: .mlpackage directories and sharded SafeTensors repository directories\n\nOptions:\n  --target <id>          TFLite target profile (default: ${DEFAULT_TARGET})\n  --target-profile <json>\n                          Bind a strict custom TFLite target profile (mutually exclusive with --target)\n  --contract <json>      Production external-interface contract for verify\n  --bom <json>           Reconcile CycloneDX 1.7 claims with the selected artifact\n  --component-ref <ref>  Explicitly select a BOM component; hash disagreements still block\n  --expected-sha256 <hex> Require the exact artifact digest before analysis\n  --summary             Compatibility alias for --output-format summary\n  --request <json>       Bound redesign request for explore\n  --external-data-dir <directory>\n                          Resolve ONNX external_data or ExecuTorch PTD sidecars from this directory\n  --context <tokens>     Declared text-token scenario for a statically derived LLM KV contract\n  --images <count>       Declared image count; requires --tokens-per-image\n  --tokens-per-image <count>\n                          Declared projector output tokens per image; never inferred\n  --batch <count>        LLM scenario batch size (default: 1)\n  --state-bits <bits>    LLM state width: 8, 16, or 32 (default: 16)\n  --memory-mib <MiB>     Compare the conditional lower bound with a declared capacity\n  --tensorrt-profile <json>\n                          Bind an ONNX TensorRT native/ORT EP build profile\n  --tensorrt-parser-evidence <json>\n                          Import identity-bound TensorRT parser/build evidence\n  --tensorrt-llm-config <json>\n                          Assess a TensorRT-LLM engine config with SafeTensors\n  --tensorrt-llm-binding <json>\n                          Bind that config to model-source/component digests\n  --llm-memory-profile <json>\n                          Evaluate serialized layer/state lower bounds against declared CPU and accelerator pools\n  --output-format <kind> summary, json, json-compact, envelope, cyclonedx, spdx, spdx-3.0.1, or sarif\n  --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output\n  --weight-baseline <artifact>\n                          Compare aligned weight values against this original artifact\n  --weight-options <json>\n                          Explicit axes, tensor selection and bounded analysis budgets\n  --weight-mapping <json>\n                          Explicit tensor pairs and candidate axis permutations\n  --activation-evidence <json>\n                          Import hash-bound runtime captures as Activation IR; no execution\n  --activation-baseline <json>\n                          Compare a reference capture for the same artifact; requires --activation-evidence\n  --section <names>      Emit selected analysis sections; use --list-sections to discover names\n  --pointer <pointer>    Emit one RFC 6901 JSON Pointer result with artifact identity\n  --list-sections        List selectable analysis sections for this artifact\n  --gate defects         Exit 2 only when an artifact_defect finding is present\n  --timestamp <iso>      Fixed generation timestamp; SOURCE_DATE_EPOCH is also honored\n  --fail-on <severity>   Compatibility severity gate: informational, low, medium, or high\n  --policy-output <path> Write the deterministic finding-gate decision JSON\n  --output, -o <path>    Atomically write the complete document; use - for stdout\n  --no-clobber           Refuse to replace an existing output or policy file\n  --error-format <kind>  text or json structured stderr (default: text)\n  --json                 Compatibility alias for --output-format json\n  --compact              Compatibility alias for --output-format json-compact\n  --version              Print version\n  --help                 Show this help\n\nSafe-envelope boundary:\n  Keras, HDF5, PT2, and PyTorch checkpoint previews do not construct framework objects or claim an executable graph.\n\nExit codes:\n  0 pass; 1 invocation/input/analysis/output failure; 2 policy or verification block; 3 incomplete verification binding; 4 expected SHA-256 mismatch\n`);
   process.stdout.write("\nAdditional command:\n  deepbom model-summary <artifact> [--level auto|operation|block|storage|source] [--format table|markdown|json|json-compact]\n");
   process.stdout.write("\nSavedModel package preview:\n  TensorFlow SavedModel directories are accepted with bounded member hashing and selected MetaGraph projection (--tf-metagraph, default 0).\n  GraphDef, Keras config, and PT2 JSON expose serialized declarative relationships only; HDF5 fixed numeric datasets and SavedModel variables have bounded numeric inspection; PyTorch checkpoints remain safe-envelope-only.\n");
   process.stdout.write("\nGGUF quick inspection:\n  --tensors              Emit a concise tensor table; add --json or --compact for deepbom.tensor_table.v1\n");
@@ -2981,6 +3026,8 @@ function printHelp(command) {
   process.stdout.write("\nFormat-neutral Keras-style model summary:\n  deepbom model-summary <artifact> --level auto --format table\n  --level <kind>          auto (hierarchy table/Markdown; stable operation/storage JSON), operation, block, storage, or source\n  --source-group <ref>    Focus and expand a source group\n  --source-query         JSON page of groups; --source-group becomes parent filter\n  --source-offset <n>    Group query offset (default 0)\n  --source-limit <n>     Group query size 1–100 (default 40)\n  --source-search <text> Filter group paths/classes (maximum 256 characters)\n  --format <kind>         table, markdown, json, or json-compact\n  Rows are projections of deepbom.model_ir.v1; storage is not relabeled as trainable parameters and display order is not runtime order.\n");
   process.stdout.write("\nTensorRT optimized-engine option:\n  --tensorrt-engine-inspector <json>\n                          Import identity-bound TensorRT optimized-engine inspector evidence\n");
   process.stdout.write("\nExecuTorch selected-build option:\n  --executorch-build <json>\n                          Bind backend/operator inventories and runtime binary digests to a PTE audit\n");
+  process.stdout.write("\nProduct BOM integration (audit/gguf --output-format cyclonedx):\n  --merge-bom <json>            Add this model to an existing CycloneDX 1.4–1.7 BOM\n  --bom-relationship <kind>     inventory (default) or explicitly declared dependency\n  --expected-bom-sha256 <hex>   Verify the original product BOM file digest\n  --mcp-bom-export             Return generated BOM file data for the MCP transport\n");
+  process.stdout.write("\nBOM declarations (audit/gguf with CycloneDX or SPDX output):\n  --bom-input-template   Create artifact-bound declaration JSON; fill source.name\n  --bom-input <file>     Import declaration JSON or completed SOURCES.md with claim records\n");
   process.stdout.write("\nArtifact reconciliation and baseline capture:\n  deepbom verify <artifact> --bom <cyclonedx-1.7.json> [--component-ref <bom-ref>]\n  deepbom contract capture <artifact> [-o baseline.interface-contract.json]\n  deepbom diff <baseline> <candidate> --tensors\n  --render markdown      Render audit, diff, or verify results as Markdown\n");
   process.stdout.write("\nAgent capability summary:\n  deepbom capabilities --format agent-text\n");
   process.stdout.write("\nAdditional exit code:\n  4 independently supplied artifact SHA-256 mismatch\n");
@@ -2998,7 +3045,8 @@ const CLI_OPTION_SPELLINGS = Object.freeze([
   "--encoding-inventory", "--error-format", "--executorch-build", "--expected-sha256", "--fail-on",
   "--format", "--gate", "--help", "--images", "--include-device-identifiers", "--json", "--level",
   "--list", "--list-sections", "--litert-qualcomm-evidence", "--llm-memory-profile", "--max-download-gib", "--manifest-version",
-  "--metadata", "--metadata-template", "--evidence-files", "--memory-mib", "--no-clobber", "--offline", "--orientation", "--output", "--output-format", "--pointer", "--policy",
+  "--merge-bom", "--bom-relationship", "--expected-bom-sha256", "--mcp-bom-export",
+  "--bom-input", "--bom-input-template", "--metadata", "--metadata-template", "--evidence-files", "--memory-mib", "--no-clobber", "--offline", "--orientation", "--output", "--output-format", "--pointer", "--policy",
   "--policy-output", "--profiles", "--render", "--request", "--review-policy", "--scan", "--section",
   "--state-bits", "--summary", "--target", "--target-profile", "--tensor-limit", "--tensor-offset", "--source-group", "--source-query", "--source-offset", "--source-limit", "--source-search",
   "--tensors", "--tensorrt-engine-inspector", "--tensorrt-llm-binding", "--tensorrt-llm-config",
@@ -3040,3 +3088,7 @@ main(process.argv.slice(2)).catch((error) => {
   process.stderr.write(renderCliError(error));
   process.exitCode = exitCodeForCliError(error);
 });
+
+async function readBomDeclaration(filename){
+  const handle=await open(filename,'r');try{const size=(await handle.stat()).size;if(size>BOM_INPUT_LIMIT)throw Error('BOM input exceeds 2 MiB');const bytes=Buffer.alloc(size+1);let offset=0;while(offset<bytes.length){const {bytesRead}=await handle.read(bytes,offset,bytes.length-offset,offset);if(!bytesRead)break;offset+=bytesRead;}if(offset!==size)throw Error('BOM input changed while reading');return new TextDecoder('utf-8',{fatal:true}).decode(bytes.subarray(0,size));}finally{await handle.close();}
+}

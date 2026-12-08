@@ -138,6 +138,7 @@ export function inferOnnxShapes(graph, tensorMap, opsets, tensorTypeName, functi
         reason_codes: ["opset_import_contract_invalid"],
         detail: `The ${domain} OperatorSetIdProto records do not contain a positive safe-integer version.`,
       });
+      markNodeOutputsInvalid(node, tensorMap, { node_index: nodeIndex, op_name: node.opType, reason: "opset_import_contract_invalid" });
       unresolvedNodes.push({ node_index: nodeIndex, op_name: node.opType, reason: "opset_import_contract_invalid" });
       continue;
     }
@@ -151,6 +152,7 @@ export function inferOnnxShapes(graph, tensorMap, opsets, tensorTypeName, functi
         reason_codes: ["standard_domain_opset_missing"],
         detail: `The ${domain} OperatorSetIdProto import is absent.`,
       });
+      markNodeOutputsInvalid(node, tensorMap, { node_index: nodeIndex, op_name: node.opType, reason: "standard_domain_opset_missing" });
       unresolvedNodes.push({ node_index: nodeIndex, op_name: node.opType, reason: "standard_domain_opset_missing" });
       continue;
     }
@@ -159,6 +161,12 @@ export function inferOnnxShapes(graph, tensorMap, opsets, tensorTypeName, functi
         ? assessOnnxOrtExtensionSchemaForm(node, importedOpset)
         : assessOnnxNodeSchemaForm(node, importedOpset)) };
       schemaFormRows.push(schemaForm);
+      if (schemaForm.status === "fail") {
+        markNodeOutputsInvalid(node, tensorMap, {
+          node_index: nodeIndex, op_name: node.opType,
+          reason: "opset_schema_form_invalid", reason_codes: [...(schemaForm.reason_codes || [])],
+        });
+      }
       if (schemaForm.status !== "pass") {
         unresolvedNodes.push({
           node_index: nodeIndex,
@@ -170,6 +178,12 @@ export function inferOnnxShapes(graph, tensorMap, opsets, tensorTypeName, functi
     } else if (ortExtensionResolvable) {
       const schemaForm = { node_index: nodeIndex, ...assessOnnxOrtExtensionSchemaForm(node, importedOpset) };
       schemaFormRows.push(schemaForm);
+      if (schemaForm.status === "fail") {
+        markNodeOutputsInvalid(node, tensorMap, {
+          node_index: nodeIndex, op_name: node.opType,
+          reason: "opset_schema_form_invalid", reason_codes: [...(schemaForm.reason_codes || [])],
+        });
+      }
       if (schemaForm.status !== "pass") {
         unresolvedNodes.push({ node_index: nodeIndex, op_name: node.opType, reason: schemaForm.status === "fail" ? "opset_schema_form_invalid" : "opset_schema_form_unresolved" });
         continue;
@@ -177,6 +191,12 @@ export function inferOnnxShapes(graph, tensorMap, opsets, tensorTypeName, functi
     } else if (mlResolvable) {
       const schemaForm = { node_index: nodeIndex, ...assessOnnxMlNodeSchemaForm(node, importedOpset) };
       schemaFormRows.push(schemaForm);
+      if (schemaForm.status === "fail") {
+        markNodeOutputsInvalid(node, tensorMap, {
+          node_index: nodeIndex, op_name: node.opType,
+          reason: "opset_schema_form_invalid", reason_codes: [...(schemaForm.reason_codes || [])],
+        });
+      }
       if (schemaForm.status !== "pass") {
         unresolvedNodes.push({ node_index: nodeIndex, op_name: node.opType, reason: "opset_schema_form_invalid" });
         continue;

@@ -679,6 +679,223 @@ fn transformer(v: &Value) -> Value {
     }
     result(out)
 }
+// A nominal cost is admitted only for the exact pinned contrib schema. Packed
+// storage capacity is checked independently of the logical contraction shape.
+fn contraction(v: &Value) -> R<Value> {
+    fn validate(v: &Value) -> R<Value> {
+        let n = &v["node"];
+        let op = string(&n["opType"]);
+        if domain(n) != "com.microsoft" || safe(&v["imported_opset"]) != Some(1) {
+            return Err("requires the pinned com.microsoft opset 1".into());
+        }
+        if v["model_local_function"] == true || truth(&n["overload"]) {
+            return Err(
+                "model-local or overloaded semantics cannot borrow the ORT cost rule".into(),
+            );
+        }
+        if !["FusedMatMul", "MatMulNBits", "MatMulBnb4"].contains(&op) {
+            return Err("no source-bound contrib contraction rule".into());
+        }
+        let verdict = schema(v);
+        if verdict["status"] != "pass" {
+            return Err(format!(
+                "invalid contrib schema: {}",
+                verdict["reason_codes"]
+            ));
+        }
+        for name in rows(&n["inputs"]).iter().chain(rows(&n["outputs"])) {
+            if !truth(name) {
+                continue;
+            }
+            let t = &v["tensors"][string(name)];
+            if t.is_null()
+                || rank(t).is_none()
+                || truth(&t["contractConflict"])
+                || string(&t["contractStatus"]).starts_with("invalid")
+            {
+                return Err(format!(
+                    "missing, non-dense or invalid tensor contract: {}",
+                    string(name)
+                ));
+            }
+        }
+        let dims = |t: &Value| -> R<Vec<u64>> {
+            rows(&t["shape"])
+                .iter()
+                .map(|d| {
+                    safe(d)
+                        .filter(|n| *n >= 0)
+                        .map(|n| n as u64)
+                        .ok_or_else(|| "unresolved tensor dimensions".to_string())
+                })
+                .collect()
+        };
+        let (x, b, y) = (
+            input(v, 0),
+            input(v, 1),
+            &v["tensors"][string(&n["outputs"][0])],
+        );
+        let (xs, bs, ys) = (dims(x)?, dims(b)?, dims(y)?);
+        let dt = dtype(x);
+        if !["FLOAT16", "FLOAT32", "FLOAT64", "BFLOAT16"].contains(&dt) || dtype(y) != dt {
+            return Err("input/output floating dtypes do not match the pinned schema".into());
+        }
+        let make = |s: Vec<u64>| json!({"shape":s,"known":true,"dense":true});
+        let mut evidence = Value::Null;
+        let (left, right) = if op == "FusedMatMul" {
+            if dtype(b) != dt || xs.is_empty() || bs.is_empty() {
+                return Err(
+                    "FusedMatMul requires matching floating dtypes and non-scalar operands".into(),
+                );
+            }
+            let tx = transform(
+                &xs.iter().map(|n| json!(n)).collect::<Vec<_>>(),
+                ai(n, "transA", 0) != 0,
+                ai(n, "transBatchA", 0) != 0,
+            );
+            let tb = transform(
+                &bs.iter().map(|n| json!(n)).collect::<Vec<_>>(),
+                ai(n, "transB", 0) != 0,
+                ai(n, "transBatchB", 0) != 0,
+            );
+            (
+                json!({"shape":tx,"known":true,"dense":true}),
+                json!({"shape":tb,"known":true,"dense":true}),
+            )
+        } else {
+            if dt == "FLOAT64"
+                || op == "MatMulBnb4" && dt == "BFLOAT16"
+                || dtype(b) != "UINT8"
+                || xs.is_empty()
+            {
+                return Err("packed matmul input/weight dtype or rank is incompatible".into());
+            }
+            let (k, count, block) = (
+                ai(n, "K", 0) as u64,
+                ai(n, "N", 0) as u64,
+                ai(n, "block_size", 0) as u64,
+            );
+            let logical = k as u128 * count as u128;
+            let groups = k.div_ceil(block);
+            let scales = input(v, 2);
+            let ss = dims(scales)?;
+            if dtype(scales) != dt {
+                return Err("scale/absmax dtype must match A".into());
+            }
+            let (bits, expected, scale_shape, contraction, features, padding) =
+                if op == "MatMulNBits" {
+                    let bits = ai(n, "bits", 4) as u64;
+                    let blob = (block as u128 * bits as u128 / 8)
+                        .try_into()
+                        .map_err(|_| "packed block exceeds representable dimensions")?;
+                    let padded = count as u128 * groups as u128 * block as u128;
+                    (
+                        bits,
+                        vec![count, groups, blob],
+                        vec![count, groups],
+                        k,
+                        count,
+                        (padded - logical) * bits as u128,
+                    )
+                } else {
+                    let bytes = logical
+                        .div_ceil(2)
+                        .try_into()
+                        .map_err(|_| "packed weight exceeds representable dimensions")?;
+                    let scales = logical
+                        .div_ceil(block as u128)
+                        .try_into()
+                        .map_err(|_| "absmax exceeds representable dimensions")?;
+                    let (inner, out) = if ai(n, "transB", 1) != 0 {
+                        (k, count)
+                    } else {
+                        (count, k)
+                    };
+                    (
+                        4,
+                        vec![bytes],
+                        vec![scales],
+                        inner,
+                        out,
+                        logical.div_ceil(2) * 8 - logical * 4,
+                    )
+                };
+            if bs != expected || ss != scale_shape {
+                return Err(format!("packed weight or scale shape mismatch: expected B={expected:?}, scale={scale_shape:?}"));
+            }
+            if xs.last() != Some(&contraction) {
+                return Err("input feature does not match logical packed matrix".into());
+            }
+            let scale_values_known = scales["staticValuesComplete"] == true;
+            if scale_values_known
+                && rows(&scales["staticValues"]).iter().any(|x| {
+                    x.as_f64().is_none_or(|x| {
+                        !x.is_finite() || if op == "MatMulNBits" { x <= 0. } else { x < 0. }
+                    })
+                })
+            {
+                return Err("scale/absmax contains an invalid observed value".into());
+            }
+            if op == "MatMulNBits" {
+                let zero = input(v, 3);
+                if !zero.is_null() {
+                    let zs = dims(zero)?;
+                    let expected = if dtype(zero) == "UINT8" {
+                        vec![count, (groups * bits).div_ceil(8)]
+                    } else if dtype(zero) == dt {
+                        vec![count, groups]
+                    } else {
+                        return Err("invalid zero-point dtype".into());
+                    };
+                    if zs != expected {
+                        return Err("zero-point shape does not match quantization groups".into());
+                    }
+                }
+                let idx = input(v, 4);
+                if !idx.is_null() {
+                    if dtype(idx) != "INT32"
+                        || dims(idx)? != vec![k]
+                        || idx["staticValuesComplete"] != true
+                    {
+                        return Err(
+                            "g_idx requires a complete observed INT32[K] group mapping".into()
+                        );
+                    }
+                    if rows(&idx["staticValues"]).len() as u64 != k
+                        || rows(&idx["staticValues"])
+                            .iter()
+                            .any(|x| safe(x).is_none_or(|x| x < 0 || x as u64 >= groups))
+                    {
+                        return Err("g_idx contains an out-of-range group index".into());
+                    }
+                }
+                let bias = input(v, 5);
+                if !bias.is_null() && (dtype(bias) != dt || dims(bias)? != vec![count]) {
+                    return Err("bias must match floating dtype and N".into());
+                }
+            }
+            evidence = json!({"schema":"deepbom.onnx_contrib_packing.v1","status":"pass","logical_weight_shape":[count,k],
+                "logical_weight_elements_decimal":logical.to_string(),"bits":bits,"block_size":block,
+                "packed_weight_shape":expected,"scale_shape":scale_shape,"padding_bits_decimal":padding.to_string(),
+                "parameter_values_status":if scale_values_known {"observed_scale_values_checked"} else {"not_assessed_runtime_or_unavailable_values"},
+                "boundary":"Validates serialized dtypes, shapes, block cardinality and padding; does not reconstruct weights or establish numerical accuracy or kernel support."});
+            (make(xs), make(vec![contraction, features]))
+        };
+        let mut result = crate::portable_cost::cost(
+            &json!({"op":"MatMul","input":left,"weight":right,"output":make(ys),"attributes":{}}),
+        )?;
+        result["source_rule"] = json!(format!("com.microsoft::{op}-1"));
+        result["packing_contract"] = evidence;
+        if result["status"] == "assessed" {
+            result["reason"]=json!(format!("Pinned ORT {op}-1 logical contraction: {}; quantization, activation, rounding and runtime kernel work are not part of nominal MACs.",string(&result["reason"])));
+        }
+        Ok(result)
+    }
+    Ok(validate(v).unwrap_or_else(
+        |reason| json!({"value":null,"value_decimal":null,"status":"not_assessed","reason":reason}),
+    ))
+}
+
 pub(crate) fn run(v: &Value) -> R<Value> {
     let n = &v["node"];
     match string(&v["operation"]) {
@@ -694,6 +911,7 @@ pub(crate) fn run(v: &Value) -> R<Value> {
         ))),
         "ort_standard" => Ok(json!(standard(n, &v["imported_opset"]))),
         "ort_schema" => Ok(schema(v)),
+        "ort_contraction" => contraction(v),
         "ort_infer" => {
             let which = v["family"].as_str().unwrap_or("extension");
             let which = if which == "extension" {

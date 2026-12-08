@@ -91,6 +91,7 @@
       <pre><code>npx deepbom self-test
 npx deepbom audit path/to/model.tflite --gate defects</code></pre>
       <p>The self-test checks the CLI engine, packaged probe, TFLite WASM guard, Artifact IR envelope, and CycloneDX 1.7 generation.</p>
+      <p>For a local AI host, follow the <a href="/for-agents/">local agent setup guide</a> and retain the analyzer version and reproduction command with the result.</p>
     </section>
 
     <section class="brief-section">
@@ -104,6 +105,17 @@ npx deepbom audit path/to/model.tflite --gate defects</code></pre>
           <tr><th>Change traceability</th><td>Release validation records source commit, toolchain versions, checks, and package digests.</td></tr>
         </tbody>
       </table>
+    </section>
+
+    <section class="brief-section">
+      <h2>Check a registered report</h2>
+      <p>If a report includes a Report Fingerprint Registry code, use the <a href="/verify">report fingerprint verifier</a> to compare the file with that record.</p>
+      <ol class="plain-list">
+        <li>Enter the registration code from the report and look up its recorded fingerprint.</li>
+        <li>Select the downloaded report file. Its SHA-256 is calculated locally in the browser.</li>
+        <li>Compare the hashes before relying on the saved copy. A mismatch means the file differs from the registered bytes.</li>
+      </ol>
+      <p>A match establishes byte integrity against the registry record. It does not prove that DEEPBOM issued the report, that its claims are correct, or that the model meets acceptance criteria.</p>
     </section>
 
     <section class="brief-section">

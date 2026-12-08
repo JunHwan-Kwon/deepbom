@@ -1,0 +1,4312 @@
+{
+  "schema": "deepbom.spdx_normative_class_cardinalities.v1",
+  "version": "3.0.1",
+  "method": "All properties table (inherited cardinalities included), or Properties for root classes.",
+  "classes": {
+    "Agent": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Agent/",
+      "html_sha256": "7b5b19a26a7cd6e20ecbe810ab9679120223c2eacb9db7f14947496762502291",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "Annotation": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Annotation/",
+      "html_sha256": "2889e17a158be68098155335ab3d7bab49f023fff95a5a17cd4e23a56a1fc2c2",
+      "fields": {
+        "annotationType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/annotationType/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "contentType": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/contentType/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "statement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/statement/"
+        },
+        "subject": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/subject/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "Bom": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Bom/",
+      "html_sha256": "186db2613a7e42f97e272ef6eb7d9c25500890a511daa567cd09d4a784a14a52",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "context": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/context/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "element": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/element/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "profileConformance": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/profileConformance/"
+        },
+        "rootElement": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/rootElement/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "Bundle": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Bundle/",
+      "html_sha256": "d9b72e16507bd59d43d6c795916d4415f92f4589ab3d8493d228de33c2d72e44",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "context": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/context/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "element": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/element/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "profileConformance": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/profileConformance/"
+        },
+        "rootElement": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/rootElement/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "CreationInfo": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/CreationInfo/",
+      "html_sha256": "8edd32bd3976e8896aa578ac04ff0c62eec52d55903d72202290011d0176541e",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "created": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/created/"
+        },
+        "createdBy": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/createdBy/"
+        },
+        "createdUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/createdUsing/"
+        },
+        "specVersion": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/specVersion/"
+        }
+      }
+    },
+    "DictionaryEntry": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/DictionaryEntry/",
+      "html_sha256": "ee5e4c14289dd2cfe8c035df54f9f06e0d6f00a876a247234614a6756478c2d9",
+      "fields": {
+        "key": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/key/"
+        },
+        "value": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/value/"
+        }
+      }
+    },
+    "ExternalIdentifier": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/ExternalIdentifier/",
+      "html_sha256": "b46364d1d10bb35b3ecd201f395586b03d4962ab39d58015ff41d5cb325ff87a",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "externalIdentifierType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifierType/"
+        },
+        "identifier": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/identifier/"
+        },
+        "identifierLocator": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/identifierLocator/"
+        },
+        "issuingAuthority": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/issuingAuthority/"
+        }
+      }
+    },
+    "ExternalMap": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/ExternalMap/",
+      "html_sha256": "9650ecd49a020b2755623a49c39181c019dacd71d3c67cf214a2df5afbfc238b",
+      "fields": {
+        "definingArtifact": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/definingArtifact/"
+        },
+        "externalSpdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalSpdxId/"
+        },
+        "locationHint": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/locationHint/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "ExternalRef": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/ExternalRef/",
+      "html_sha256": "72a376c028cb887815b99c7593bc44e23ddad7fa196a3bff3bba59c35ad8d60d",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "contentType": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/contentType/"
+        },
+        "externalRefType": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRefType/"
+        },
+        "locator": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/locator/"
+        }
+      }
+    },
+    "Hash": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Hash/",
+      "html_sha256": "896f159e1797f984f7ca0e4f6e172364af0c51474706294fbef81ed984a5124d",
+      "fields": {
+        "algorithm": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/algorithm/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "hashValue": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/hashValue/"
+        }
+      }
+    },
+    "IndividualElement": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/IndividualElement/",
+      "html_sha256": "b6197fa05ef5f55d7895b093cb3f64b561f5b99285249202835db773b059d464",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "LifecycleScopedRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/LifecycleScopedRelationship/",
+      "html_sha256": "f12c236720e47be6e854ad94ce5d2c46dda4c844b9708643ee8ff5b843c447bd",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "scope": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/scope/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "NamespaceMap": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/NamespaceMap/",
+      "html_sha256": "789b5ba9b8b473bcb932a9bd595c83e8b6edd67321edbfd69eb74ea5d5fe9b89",
+      "fields": {
+        "namespace": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/namespace/"
+        },
+        "prefix": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/prefix/"
+        }
+      }
+    },
+    "Organization": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Organization/",
+      "html_sha256": "8caab0072ab391873068f3381e98a905921c55b337ba65e8054f032bbb69bf0c",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "PackageVerificationCode": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/PackageVerificationCode/",
+      "html_sha256": "aa723bbf6559eb52d43d9e998e2561a51dccad7210ec5f2e72ae29b8917a7c1f",
+      "fields": {
+        "algorithm": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/algorithm/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "hashValue": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/hashValue/"
+        },
+        "packageVerificationCodeExcludedFile": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/packageVerificationCodeExcludedFile/"
+        }
+      }
+    },
+    "Person": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Person/",
+      "html_sha256": "9e723956156b5e657c6dcca0fea96c096c4eddeb49f620242052a2dc40f95b9e",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "PositiveIntegerRange": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/PositiveIntegerRange/",
+      "html_sha256": "b309847a3209be40bdf3aa34f20bd178552f2905646d325e3fb7a619c9aa7b1d",
+      "fields": {
+        "beginIntegerRange": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/beginIntegerRange/"
+        },
+        "endIntegerRange": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endIntegerRange/"
+        }
+      }
+    },
+    "Relationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Relationship/",
+      "html_sha256": "a5b5895bf59761bb984446c31e4643d8d417ec5b46902c444a719238a6271898",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "SoftwareAgent": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/SoftwareAgent/",
+      "html_sha256": "6d95fb8d739eeaefbab5a0d645a9e0bde015df2af0756ac5b1fd2a307738c18b",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "SpdxDocument": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/SpdxDocument/",
+      "html_sha256": "adc33c6218a619c68b86eb16e80f0f2fc1f872dc333a58fe556ba2a63240f557",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "dataLicense": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/dataLicense/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "element": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/element/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "import": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/import/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "namespaceMap": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/namespaceMap/"
+        },
+        "profileConformance": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/profileConformance/"
+        },
+        "rootElement": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/rootElement/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "Tool": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Classes/Tool/",
+      "html_sha256": "e9d77a5703ac34fb5370ef0258904675378023617943f67bd29c19d545e6200e",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "ai_AIPackage": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Classes/AIPackage/",
+      "html_sha256": "62973ccb3772d69007d33c89f270d096fe2016f9489f2151b63d6cd4f9f2d691",
+      "fields": {
+        "software_additionalPurpose": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/additionalPurpose/"
+        },
+        "software_attributionText": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/attributionText/"
+        },
+        "ai_autonomyType": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/autonomyType/"
+        },
+        "builtTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/builtTime/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "software_contentIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/contentIdentifier/"
+        },
+        "software_copyrightText": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/copyrightText/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "ai_domain": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/domain/"
+        },
+        "software_downloadLocation": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/downloadLocation/"
+        },
+        "ai_energyConsumption": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/energyConsumption/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "software_homePage": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/homePage/"
+        },
+        "ai_hyperparameter": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/hyperparameter/"
+        },
+        "ai_informationAboutApplication": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/informationAboutApplication/"
+        },
+        "ai_informationAboutTraining": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/informationAboutTraining/"
+        },
+        "ai_limitation": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/limitation/"
+        },
+        "ai_metric": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/metric/"
+        },
+        "ai_metricDecisionThreshold": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/metricDecisionThreshold/"
+        },
+        "ai_modelDataPreprocessing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/modelDataPreprocessing/"
+        },
+        "ai_modelExplainability": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/modelExplainability/"
+        },
+        "name": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "originatedBy": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/originatedBy/"
+        },
+        "software_packageUrl": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/packageUrl/"
+        },
+        "software_packageVersion": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/packageVersion/"
+        },
+        "software_primaryPurpose": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/primaryPurpose/"
+        },
+        "releaseTime": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/releaseTime/"
+        },
+        "ai_safetyRiskAssessment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/safetyRiskAssessment/"
+        },
+        "software_sourceInfo": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/sourceInfo/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "ai_standardCompliance": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/standardCompliance/"
+        },
+        "standardName": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/standardName/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "supportLevel": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/supportLevel/"
+        },
+        "ai_typeOfModel": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/typeOfModel/"
+        },
+        "ai_useSensitivePersonalInformation": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/useSensitivePersonalInformation/"
+        },
+        "validUntilTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/validUntilTime/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "ai_EnergyConsumption": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Classes/EnergyConsumption/",
+      "html_sha256": "36f94291fed62897725ca7be346b3a8eb772cbfd24f179a02b5050a6c6dd53e7",
+      "fields": {
+        "ai_finetuningEnergyConsumption": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/finetuningEnergyConsumption/"
+        },
+        "ai_inferenceEnergyConsumption": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/inferenceEnergyConsumption/"
+        },
+        "ai_trainingEnergyConsumption": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/trainingEnergyConsumption/"
+        }
+      }
+    },
+    "ai_EnergyConsumptionDescription": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Classes/EnergyConsumptionDescription/",
+      "html_sha256": "4c80550ea349aa5afcc903fb1e2da2d65b244338fb3682ef4008bd79d5245401",
+      "fields": {
+        "ai_energyQuantity": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/energyQuantity/"
+        },
+        "ai_energyUnit": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/AI/Properties/energyUnit/"
+        }
+      }
+    },
+    "build_Build": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Classes/Build/",
+      "html_sha256": "6c762d6d80e4d493886532c3ed95bb3145ad0394f8ae38a14e65957a2f53d35c",
+      "fields": {
+        "build_buildEndTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/buildEndTime/"
+        },
+        "build_buildId": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/buildId/"
+        },
+        "build_buildStartTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/buildStartTime/"
+        },
+        "build_buildType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/buildType/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "build_configSourceDigest": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/configSourceDigest/"
+        },
+        "build_configSourceEntrypoint": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/configSourceEntrypoint/"
+        },
+        "build_configSourceUri": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/configSourceUri/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "build_environment": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/environment/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "build_parameter": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Build/Properties/parameter/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "dataset_DatasetPackage": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Classes/DatasetPackage/",
+      "html_sha256": "925e5318c4a769aea567b4a9e0701a39a8cbe51978b5c58ddfe2d424d36b7660",
+      "fields": {
+        "software_additionalPurpose": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/additionalPurpose/"
+        },
+        "dataset_anonymizationMethodUsed": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/anonymizationMethodUsed/"
+        },
+        "software_attributionText": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/attributionText/"
+        },
+        "builtTime": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/builtTime/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "dataset_confidentialityLevel": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/confidentialityLevel/"
+        },
+        "software_contentIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/contentIdentifier/"
+        },
+        "software_copyrightText": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/copyrightText/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "dataset_dataCollectionProcess": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/dataCollectionProcess/"
+        },
+        "dataset_dataPreprocessing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/dataPreprocessing/"
+        },
+        "dataset_datasetAvailability": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/datasetAvailability/"
+        },
+        "dataset_datasetNoise": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/datasetNoise/"
+        },
+        "dataset_datasetSize": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/datasetSize/"
+        },
+        "dataset_datasetType": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/datasetType/"
+        },
+        "dataset_datasetUpdateMechanism": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/datasetUpdateMechanism/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "software_downloadLocation": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/downloadLocation/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "dataset_hasSensitivePersonalInformation": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/hasSensitivePersonalInformation/"
+        },
+        "software_homePage": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/homePage/"
+        },
+        "dataset_intendedUse": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/intendedUse/"
+        },
+        "dataset_knownBias": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/knownBias/"
+        },
+        "name": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "originatedBy": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/originatedBy/"
+        },
+        "software_packageUrl": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/packageUrl/"
+        },
+        "software_packageVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/packageVersion/"
+        },
+        "software_primaryPurpose": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/primaryPurpose/"
+        },
+        "releaseTime": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/releaseTime/"
+        },
+        "dataset_sensor": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Dataset/Properties/sensor/"
+        },
+        "software_sourceInfo": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/sourceInfo/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "standardName": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/standardName/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "supportLevel": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/supportLevel/"
+        },
+        "validUntilTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/validUntilTime/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_ConjunctiveLicenseSet": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/ConjunctiveLicenseSet/",
+      "html_sha256": "f755ef3d6f35427114646a4aaa63b6cca88be792f09d9e7bc405c0a7b50aa215",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "expandedlicensing_member": {
+          "min": 2,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/member/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_CustomLicense": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/CustomLicense/",
+      "html_sha256": "d2371a31b110257d1e1bf826563e91afed2d530c8fb2975b6d236500e963c1c3",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "expandedlicensing_isDeprecatedLicenseId": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isDeprecatedLicenseId/"
+        },
+        "expandedlicensing_isFsfLibre": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isFsfLibre/"
+        },
+        "expandedlicensing_isOsiApproved": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isOsiApproved/"
+        },
+        "simplelicensing_licenseText": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Properties/licenseText/"
+        },
+        "expandedlicensing_licenseXml": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/licenseXml/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "expandedlicensing_obsoletedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/obsoletedBy/"
+        },
+        "expandedlicensing_seeAlso": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/seeAlso/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "expandedlicensing_standardLicenseHeader": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/standardLicenseHeader/"
+        },
+        "expandedlicensing_standardLicenseTemplate": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/standardLicenseTemplate/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_CustomLicenseAddition": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/CustomLicenseAddition/",
+      "html_sha256": "36a8d7e0f4a0ba1c642cf5eeef873cce9cf726ae5c7fb16884d6243d593e5a93",
+      "fields": {
+        "expandedlicensing_additionText": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/additionText/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "expandedlicensing_isDeprecatedAdditionId": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isDeprecatedAdditionId/"
+        },
+        "expandedlicensing_licenseXml": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/licenseXml/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "expandedlicensing_obsoletedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/obsoletedBy/"
+        },
+        "expandedlicensing_seeAlso": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/seeAlso/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "expandedlicensing_standardAdditionTemplate": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/standardAdditionTemplate/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_DisjunctiveLicenseSet": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/DisjunctiveLicenseSet/",
+      "html_sha256": "0ee5dda08fa465c06894fe2e8c9ccc6dbd93a721c42fa59ea3afa3a9a96c114c",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "expandedlicensing_member": {
+          "min": 2,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/member/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_IndividualLicensingInfo": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/IndividualLicensingInfo/",
+      "html_sha256": "4e60b1729c5742447974cc69deccd7f5819924c904ec695d9e1630c9a6bc99c7",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_ListedLicense": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/ListedLicense/",
+      "html_sha256": "b07f0414ae568c6120f29a001905317c1422f1f4c20fd122bccbb2665367fda5",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "expandedlicensing_deprecatedVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/deprecatedVersion/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "expandedlicensing_isDeprecatedLicenseId": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isDeprecatedLicenseId/"
+        },
+        "expandedlicensing_isFsfLibre": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isFsfLibre/"
+        },
+        "expandedlicensing_isOsiApproved": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isOsiApproved/"
+        },
+        "simplelicensing_licenseText": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Properties/licenseText/"
+        },
+        "expandedlicensing_licenseXml": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/licenseXml/"
+        },
+        "expandedlicensing_listVersionAdded": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/listVersionAdded/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "expandedlicensing_obsoletedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/obsoletedBy/"
+        },
+        "expandedlicensing_seeAlso": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/seeAlso/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "expandedlicensing_standardLicenseHeader": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/standardLicenseHeader/"
+        },
+        "expandedlicensing_standardLicenseTemplate": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/standardLicenseTemplate/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_ListedLicenseException": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/ListedLicenseException/",
+      "html_sha256": "9e0a42e253ec010584da57daa966c75e36980b2a605f3db957d36a966bfc9e79",
+      "fields": {
+        "expandedlicensing_additionText": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/additionText/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "expandedlicensing_deprecatedVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/deprecatedVersion/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "expandedlicensing_isDeprecatedAdditionId": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/isDeprecatedAdditionId/"
+        },
+        "expandedlicensing_licenseXml": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/licenseXml/"
+        },
+        "expandedlicensing_listVersionAdded": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/listVersionAdded/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "expandedlicensing_obsoletedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/obsoletedBy/"
+        },
+        "expandedlicensing_seeAlso": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/seeAlso/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "expandedlicensing_standardAdditionTemplate": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/standardAdditionTemplate/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_OrLaterOperator": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/OrLaterOperator/",
+      "html_sha256": "f29a9039a30bd4e676af84ac7704ce3985bd5ccdc76edbd1774f997d82998f41",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "expandedlicensing_subjectLicense": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/subjectLicense/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "expandedlicensing_WithAdditionOperator": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Classes/WithAdditionOperator/",
+      "html_sha256": "6d46684a24f7ffb1374568ffc026aac7df971fb3892c304e684a4ccc9623ceb0",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "expandedlicensing_subjectAddition": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/subjectAddition/"
+        },
+        "expandedlicensing_subjectExtendableLicense": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/ExpandedLicensing/Properties/subjectExtendableLicense/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "extension_CdxPropertiesExtension": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Extension/Classes/CdxPropertiesExtension/",
+      "html_sha256": "e457930ac89fd96e129c2bbea6500ea54eb17973aa6f7f7c48a390dc509f9b24",
+      "fields": {
+        "extension_cdxProperty": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Extension/Properties/cdxProperty/"
+        }
+      }
+    },
+    "extension_CdxPropertyEntry": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Extension/Classes/CdxPropertyEntry/",
+      "html_sha256": "c0a451a0f17396abe6472ab115c4b08c88222cbb42ae96a478629fbb87f2e577",
+      "fields": {
+        "extension_cdxPropName": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Extension/Properties/cdxPropName/"
+        },
+        "extension_cdxPropValue": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Extension/Properties/cdxPropValue/"
+        }
+      }
+    },
+    "security_CvssV2VulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/CvssV2VulnAssessmentRelationship/",
+      "html_sha256": "079a50f84d50f23c653c616ee59a9e31db192f43180dfb330b6f4c3257d07a50",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "security_score": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/score/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "security_vectorString": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/vectorString/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_CvssV3VulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/CvssV3VulnAssessmentRelationship/",
+      "html_sha256": "1d991a2f34ccdfcd482f3dae320981cb3da38121c0917f07d6d184922654e55e",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "security_score": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/score/"
+        },
+        "security_severity": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/severity/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "security_vectorString": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/vectorString/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_CvssV4VulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/CvssV4VulnAssessmentRelationship/",
+      "html_sha256": "e722cc4c07a490d9a5795c98d37b5693908c1c71ca5549781434c09f7397a87d",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "security_score": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/score/"
+        },
+        "security_severity": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/severity/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "security_vectorString": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/vectorString/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_EpssVulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/EpssVulnAssessmentRelationship/",
+      "html_sha256": "d43039b4ab7cb7e35cd7363a1dee548cd0654c28bd6f6b3eff43e43e9524ac15",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_percentile": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/percentile/"
+        },
+        "security_probability": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/probability/"
+        },
+        "security_publishedTime": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_ExploitCatalogVulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/ExploitCatalogVulnAssessmentRelationship/",
+      "html_sha256": "1d06233706a3e09c73863a859495137ccd206c927c10abbde68921e166b7a05c",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "security_catalogType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/catalogType/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "security_exploited": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/exploited/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_locator": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/locator/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_SsvcVulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/SsvcVulnAssessmentRelationship/",
+      "html_sha256": "c4c4269d962b9e42ffc59cc5386aff24b44147d42b228c0aac6b241c1f6a43d1",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "security_decisionType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/decisionType/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_VexAffectedVulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/VexAffectedVulnAssessmentRelationship/",
+      "html_sha256": "32b6d29c1b92941556562400e544b44d8bf6bff2cb457918808d0d9015910b9e",
+      "fields": {
+        "security_actionStatement": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/actionStatement/"
+        },
+        "security_actionStatementTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/actionStatementTime/"
+        },
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "security_statusNotes": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/statusNotes/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_vexVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/vexVersion/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_VexFixedVulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/VexFixedVulnAssessmentRelationship/",
+      "html_sha256": "78fc6c62770c375ee737aefeab53c255ae4b8168091d368a3e3ecd8979428d50",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "security_statusNotes": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/statusNotes/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_vexVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/vexVersion/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_VexNotAffectedVulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/VexNotAffectedVulnAssessmentRelationship/",
+      "html_sha256": "ce0c67f4122779e494346d9c5ed0d50403d62565b55e30b7cfd1825e6f50ffcf",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_impactStatement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/impactStatement/"
+        },
+        "security_impactStatementTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/impactStatementTime/"
+        },
+        "security_justificationType": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/justificationType/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "security_statusNotes": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/statusNotes/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_vexVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/vexVersion/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_VexUnderInvestigationVulnAssessmentRelationship": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/VexUnderInvestigationVulnAssessmentRelationship/",
+      "html_sha256": "a4446646219f3964ed481f9561fd6b728f7ab4d208c5f8431e2ba9d1dd09262b",
+      "fields": {
+        "security_assessedElement": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/assessedElement/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "completeness": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/completeness/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "endTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/endTime/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "from": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/from/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "relationshipType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/relationshipType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "startTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/startTime/"
+        },
+        "security_statusNotes": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/statusNotes/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "to": {
+          "min": 1,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/to/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_vexVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/vexVersion/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "security_Vulnerability": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Classes/Vulnerability/",
+      "html_sha256": "731b52f37907eb7e4c4c101b267cc678821d845b30b35cfd9f32d2f3caf38db8",
+      "fields": {
+        "builtTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/builtTime/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "security_modifiedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/modifiedTime/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "originatedBy": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/originatedBy/"
+        },
+        "security_publishedTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/publishedTime/"
+        },
+        "releaseTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/releaseTime/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "standardName": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/standardName/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "supportLevel": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/supportLevel/"
+        },
+        "validUntilTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/validUntilTime/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        },
+        "security_withdrawnTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Security/Properties/withdrawnTime/"
+        }
+      }
+    },
+    "simplelicensing_LicenseExpression": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Classes/LicenseExpression/",
+      "html_sha256": "6af9189f992489e32ba88bb120dc429139b624220366e81fe78f8fc89dcba57e",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "simplelicensing_customIdToUri": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Properties/customIdToUri/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "simplelicensing_licenseExpression": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Properties/licenseExpression/"
+        },
+        "simplelicensing_licenseListVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Properties/licenseListVersion/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "simplelicensing_SimpleLicensingText": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Classes/SimpleLicensingText/",
+      "html_sha256": "5913e4729ebed421972ca6362296a072795a1dc6741b82d1b2121e6e5a23f81c",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "simplelicensing_licenseText": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/SimpleLicensing/Properties/licenseText/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "software_ContentIdentifier": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Classes/ContentIdentifier/",
+      "html_sha256": "774cde8deff89e534035c844e89bb82c180e410d56c2027e0bc2aa64e235c46a",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "software_contentIdentifierType": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/contentIdentifierType/"
+        },
+        "software_contentIdentifierValue": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/contentIdentifierValue/"
+        }
+      }
+    },
+    "software_File": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Classes/File/",
+      "html_sha256": "19f8f765e5b7fbb35298160e608a319f3b5e075aef9b7c1d0df6f03a3c35e27b",
+      "fields": {
+        "software_additionalPurpose": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/additionalPurpose/"
+        },
+        "software_attributionText": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/attributionText/"
+        },
+        "builtTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/builtTime/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "software_contentIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/contentIdentifier/"
+        },
+        "contentType": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/contentType/"
+        },
+        "software_copyrightText": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/copyrightText/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "software_fileKind": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/fileKind/"
+        },
+        "name": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "originatedBy": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/originatedBy/"
+        },
+        "software_primaryPurpose": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/primaryPurpose/"
+        },
+        "releaseTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/releaseTime/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "standardName": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/standardName/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "supportLevel": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/supportLevel/"
+        },
+        "validUntilTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/validUntilTime/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "software_Package": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Classes/Package/",
+      "html_sha256": "085a1fc4d9e0a1b8920694bae07b5cc53d0371fe8af204532257a798f9b7be05",
+      "fields": {
+        "software_additionalPurpose": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/additionalPurpose/"
+        },
+        "software_attributionText": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/attributionText/"
+        },
+        "builtTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/builtTime/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "software_contentIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/contentIdentifier/"
+        },
+        "software_copyrightText": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/copyrightText/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "software_downloadLocation": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/downloadLocation/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "software_homePage": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/homePage/"
+        },
+        "name": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "originatedBy": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/originatedBy/"
+        },
+        "software_packageUrl": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/packageUrl/"
+        },
+        "software_packageVersion": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/packageVersion/"
+        },
+        "software_primaryPurpose": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/primaryPurpose/"
+        },
+        "releaseTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/releaseTime/"
+        },
+        "software_sourceInfo": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/sourceInfo/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "standardName": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/standardName/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "supportLevel": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/supportLevel/"
+        },
+        "validUntilTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/validUntilTime/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "software_Sbom": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Classes/Sbom/",
+      "html_sha256": "aaea0e4df97034ab1ee035c85219187a6112360ed862235d7025771ff169edc5",
+      "fields": {
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "context": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/context/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "element": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/element/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "profileConformance": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/profileConformance/"
+        },
+        "rootElement": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/rootElement/"
+        },
+        "software_sbomType": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/sbomType/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    },
+    "software_Snippet": {
+      "url": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Classes/Snippet/",
+      "html_sha256": "afdb51695c0406301e6c5dac2bc64242a1b247fde80efb9b1ebbfd367c1cf416",
+      "fields": {
+        "software_additionalPurpose": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/additionalPurpose/"
+        },
+        "software_attributionText": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/attributionText/"
+        },
+        "builtTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/builtTime/"
+        },
+        "software_byteRange": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/byteRange/"
+        },
+        "comment": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/comment/"
+        },
+        "software_contentIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/contentIdentifier/"
+        },
+        "software_copyrightText": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/copyrightText/"
+        },
+        "creationInfo": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/creationInfo/"
+        },
+        "description": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/description/"
+        },
+        "extension": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/extension/"
+        },
+        "externalIdentifier": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalIdentifier/"
+        },
+        "externalRef": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/externalRef/"
+        },
+        "software_lineRange": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/lineRange/"
+        },
+        "name": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/name/"
+        },
+        "originatedBy": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/originatedBy/"
+        },
+        "software_primaryPurpose": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/primaryPurpose/"
+        },
+        "releaseTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/releaseTime/"
+        },
+        "software_snippetFromFile": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Software/Properties/snippetFromFile/"
+        },
+        "spdxId": {
+          "min": 1,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/spdxId/"
+        },
+        "standardName": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/standardName/"
+        },
+        "summary": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/summary/"
+        },
+        "suppliedBy": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/suppliedBy/"
+        },
+        "supportLevel": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/supportLevel/"
+        },
+        "validUntilTime": {
+          "min": 0,
+          "max": "1",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/validUntilTime/"
+        },
+        "verifiedUsing": {
+          "min": 0,
+          "max": "*",
+          "specification": "https://spdx.github.io/spdx-spec/v3.0.1/model/Core/Properties/verifiedUsing/"
+        }
+      }
+    }
+  }
+}

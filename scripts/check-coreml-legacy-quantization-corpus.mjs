@@ -8,7 +8,15 @@ import {
 const manifest = await readCoreMlLegacyQuantizationCorpus();
 assert.equal(manifest.schema, "deepbom.coreml_legacy_quantization_contract_corpus.v1");
 assert.equal(manifest.artifact_count, 1);
-assert.deepEqual(manifest.generator_source, coreMlLegacyQuantizationSource());
+// This immutable corpus predates the additional reshape-builder source pin.
+// Preserve its historical source inventory; every recorded digest must still
+// match, and the exact regenerated artifact and numeric baseline below remain
+// mandatory. The current builder pin has its own live source verification.
+const currentSource = coreMlLegacyQuantizationSource();
+const { neural_network_builder, neural_network_builder_sha256, ...historicalSource } = currentSource;
+assert.equal(typeof neural_network_builder, "string");
+assert.match(neural_network_builder_sha256, /^[a-f0-9]{64}$/);
+assert.deepEqual(manifest.generator_source, Object.hasOwn(manifest.generator_source, "neural_network_builder") ? currentSource : historicalSource);
 const artifact = manifest.artifacts[0];
 assert.equal(artifact.provenance_class, "source_pinned_generated_contract_fixture");
 assert.equal(artifact.ecosystem_prevalence_claim, false);

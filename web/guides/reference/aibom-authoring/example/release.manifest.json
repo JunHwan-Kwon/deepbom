@@ -1,0 +1,62 @@
+{
+  "schema": "deepbom.release_file_manifest.v1",
+  "algorithm": "SHA-256",
+  "scope": "explicit-file-list",
+  "files": [
+    {
+      "path": "LICENSE",
+      "size": 11343,
+      "sha256": "8c0bd337f6886285c89d0d4bdda46e4a167092bcce746f93bfd95684f3885d9b"
+    },
+    {
+      "path": "NOTICE",
+      "size": 606,
+      "sha256": "83e51d484930982bda7ae5478fb75e7c1b1f56e97051ce81c3e9efebff901bad"
+    },
+    {
+      "path": "SOURCES.md",
+      "size": 5432,
+      "sha256": "93c4c5b02ac4b0795d43ee13895e16d9f1ac8d3dcd4f2f7ff9ad7837eb624688"
+    },
+    {
+      "path": "claims.json",
+      "size": 2588,
+      "sha256": "eeda945142efa9479f1b43d4a15e9a58252881a6d3a70768bfb87f8f90879d01"
+    },
+    {
+      "path": "declaration.json",
+      "size": 4008,
+      "sha256": "a665fb737683a3d4c9a690a0a06e77c933f73db0cff5c6b2a4133240d8b49b07"
+    },
+    {
+      "path": "model.cdx.json",
+      "size": 35084,
+      "sha256": "9f38d6532434006eae007503b7614331d7dc2a23113d329fe49bf34316479f99"
+    },
+    {
+      "path": "observable.onnx",
+      "size": 444,
+      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140"
+    },
+    {
+      "path": "product.cdx.json",
+      "size": 78329,
+      "sha256": "a2c517378d235d684a01fa86bae3b9ce82743c722366ff4810cbcb4d0bb5eda5"
+    },
+    {
+      "path": "reconciliation.json",
+      "size": 40188,
+      "sha256": "09685f735283afc75f5e3689efedeba0d7d5bcea8c79e51975f3319461419f66"
+    },
+    {
+      "path": "software.cdx.json",
+      "size": 607,
+      "sha256": "0d6926a68fd874c3946e95f06cecd964e28ce536dab56e9c19976548a3ca1651"
+    },
+    {
+      "path": "validation.json",
+      "size": 1534,
+      "sha256": "ca0849d040dd2ee0d8ab6a48754afdb3cf3b5148db4b0c416926b4564ec1bbc3"
+    }
+  ]
+}

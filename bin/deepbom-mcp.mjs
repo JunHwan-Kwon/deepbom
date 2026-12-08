@@ -1,3 +1,4 @@
+import {bomSourceProfile} from '../web/lib/bom-authoring-source.js';
 import { PROVENANCE_IR } from "../web/lib/evidence-ir.js";
 import { existsSync, realpathSync } from "node:fs";
 import { spawn } from "node:child_process";
@@ -33,6 +34,19 @@ const CACHE_WRITING_ANNOTATIONS = Object.freeze({
 });
 
 const TOOLS = Object.freeze([
+  {
+    name:"deepbom_bom_input_template",title:"Prepare a model-bound AI BOM source profile",
+    description:"Analyze a local artifact and return its exact artifact-bound declaration template plus a SOURCES.md resource. Fill publisher source links and native declarations with per-claim source records; then call deepbom_export_bom with bom_input pointing to the completed Markdown or JSON. This template is not a completed BOM.",
+    inputSchema:{type:"object",properties:{path:{type:"string"},output_format:{type:"string",enum:["cyclonedx","spdx","spdx-3.0.1"]},expected_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},external_data_dir:{type:"string"}},required:["path"],additionalProperties:false},
+    annotations:READ_ONLY_ANNOTATIONS,
+  },
+  {
+    name: "deepbom_export_bom", title: "Export a model BOM or add the model to a product BOM",
+    description: "Analyze one local model and return a downloadable native CycloneDX 1.7, SPDX 2.3 or SPDX 3.0.1 BOM as an embedded MCP resource. To add the model to an existing product inventory, set product_bom to a local CycloneDX 1.4–1.7 JSON path and use cyclonedx output. Preserves the complete source model BOM, remaps references and rejects duplicate model hashes. relationship=dependency explicitly declares a product dependency; inventory is the default. Use bom_input for completed SOURCES.md or native declaration JSON; source records remain DECLARED_UNVERIFIED. No model execution, uploads or user-file writes. The MCP host controls saving; large files can use CLI --merge-bom. Existing BOM declarations are not verified facts.",
+    inputSchema: {type:"object",properties:{path:{type:"string",description:"Local model or package under allowed roots."},bom_input:{type:"string",description:"Completed SOURCES.md or declaration JSON under allowed roots, up to 2 MiB. Native fields, artifact binding and claim-source coverage are validated."},product_bom:{type:"string",description:"Optional existing CycloneDX JSON path; maximum 8 MiB."},output_format:{type:"string",enum:["cyclonedx","spdx","spdx-3.0.1"],default:"cyclonedx"},relationship:{type:"string",enum:["inventory","dependency"],default:"inventory"},expected_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},expected_bom_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},external_data_dir:{type:"string"}},required:["path"],additionalProperties:false},
+    outputSchema:{type:"object",properties:{schema:{const:"deepbom.bom_export.v1"}},required:["schema"],additionalProperties:true},
+    annotations:READ_ONLY_ANNOTATIONS,
+  },
   {
     name: "deepbom_model_hierarchy", title: "Explore source groups and tensor connections",
     description: "Read one local artifact and page its Model IR source hierarchy. ONNX exporter metadata is an observed declaration, not proof of native calls or trainable parameter sharing. Other formats use explicitly labelled structural groups. Returns source hashes, exact static metrics, coverage and JSON Pointers for deepbom_audit detail queries. Use expected_sha256 on follow-ups. No model execution or remote fetch.",
@@ -267,7 +281,7 @@ async function dispatch(message, state, signal) {
       protocolVersion: PROTOCOL_VERSIONS.includes(requested) ? requested : PROTOCOL_VERSIONS[0],
       capabilities: { tools: { listChanged: false } },
       serverInfo: { name: "deepbom", version: state.version },
-      instructions: "Every tool runs the local DEEPBOM CLI; artifact bytes are never uploaded. Local paths are limited to DEEPBOM_MCP_ALLOWED_ROOTS (the launch directory by default). Call deepbom_capabilities before assuming an option exists. The bounded audit default is a human-readable summary; request detailed formats explicitly. Keep artifact_defect, caution, and evidence_gap distinct: an evidence_gap is not a defect. Never report executed accelerator placement, latency, energy, accuracy, or device fit from static output.",
+      instructions: "Every tool runs the local DEEPBOM CLI; artifact bytes are never uploaded. Local paths are limited to DEEPBOM_MCP_ALLOWED_ROOTS (the launch directory by default). Call deepbom_capabilities before assuming an option exists. For downloadable BOM files or product BOM integration, call deepbom_export_bom. The bounded audit default is a human-readable summary; request detailed formats explicitly. Keep artifact_defect, caution, and evidence_gap distinct: an evidence_gap is not a defect. Never report executed accelerator placement, latency, energy, accuracy, or device fit from static output.",
     };
   }
   if (!state.initialized) throw rpcError(-32002, "Initialize the MCP session before calling this method.");
@@ -316,6 +330,15 @@ async function callTool(params, state, signal) {
   const result = { content: [{ type: "text", text }] };
   const structured = parseStructuredObject(text);
   if (structured) result.structuredContent = structured;
+  if(name === "deepbom_bom_input_template" && structured && run.code === 0){
+    result.content.push({type:"resource",resource:{uri:`deepbom://bom-input/${structured.artifact_sha256}/${structured.standard}/SOURCES.md`,mimeType:"text/markdown",text:bomSourceProfile(structured)}});
+  }
+  if(name === "deepbom_export_bom" && structured && run.code === 0) {
+    const {data_base64,...metadata}=structured;
+    if(typeof data_base64!=="string")return toolError("BOM exporter did not return a file resource.");
+    result.structuredContent=metadata;
+    result.content=[{type:"text",text:JSON.stringify(metadata)},{type:"resource",resource:{uri:`deepbom://bom/${metadata.file_sha256}/${metadata.filename}`,mimeType:metadata.mime_type,blob:data_base64}}];
+  }
   if(name === "deepbom_export_optimization_report" && structured && run.code === 0) {
     const {data_base64,...metadata}=structured;
     if(typeof data_base64 !== "string")return toolError("Report exporter did not return a file resource.");
@@ -337,6 +360,22 @@ async function callTool(params, state, signal) {
 }
 
 function commandArguments(name, args, roots) {
+  if(name === "deepbom_bom_input_template"){
+    const argv=["audit",requiredLocalPath(args.path,"path",roots),"--output-format",args.output_format||"cyclonedx","--bom-input-template"];
+    if(args.expected_sha256)argv.push("--expected-sha256",args.expected_sha256);
+    if(args.external_data_dir)argv.push("--external-data-dir",requiredLocalPath(args.external_data_dir,"external_data_dir",roots));
+    return argv;
+  }
+  if (name === "deepbom_export_bom") {
+    const argv=["audit",requiredLocalPath(args.path,"path",roots),"--output-format",args.output_format||"cyclonedx","--mcp-bom-export"];
+    if(args.bom_input)argv.push("--bom-input",requiredLocalPath(args.bom_input,"bom_input",roots));
+    if(args.product_bom)argv.push("--merge-bom",requiredLocalPath(args.product_bom,"product_bom",roots));
+    if(args.relationship)argv.push("--bom-relationship",args.relationship);
+    if(args.expected_sha256)argv.push("--expected-sha256",args.expected_sha256);
+    if(args.expected_bom_sha256)argv.push("--expected-bom-sha256",args.expected_bom_sha256);
+    if(args.external_data_dir)argv.push("--external-data-dir",requiredLocalPath(args.external_data_dir,"external_data_dir",roots));
+    return argv;
+  }
   if (name === "deepbom_model_hierarchy") {
     const argv = ["model-summary", requiredLocalPath(args.path, "path", roots), "--level", "source", "--source-query", "--format", "json"];
     for (const [key, flag] of [["parent_ref", "--source-group"], ["search", "--source-search"], ["offset", "--source-offset"], ["limit", "--source-limit"], ["expected_sha256", "--expected-sha256"]]) if (Object.hasOwn(args, key)) argv.push(flag, String(args[key]));
@@ -416,6 +455,8 @@ function appendRemoteControls(argv, args, roots) {
 function validateToolArguments(name, args) {
   if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Tool arguments must be a JSON object.");
   const allowed = {
+    deepbom_bom_input_template:["path","output_format","expected_sha256","external_data_dir"],
+    deepbom_export_bom:["path","bom_input","product_bom","output_format","relationship","expected_sha256","expected_bom_sha256","external_data_dir"],
     deepbom_model_hierarchy: ["path", "expected_sha256", "parent_ref", "search", "offset", "limit"],
     deepbom_evidence_workflow:["path","files","expected_sha256","offset","limit"],
     deepbom_optimization_report: ["path","expected_sha256","section","subject","search","offset","limit","query_version","max_bytes","sort"],
@@ -463,6 +504,14 @@ function validateToolArguments(name, args) {
     if(Object.hasOwn(args,"offset")&&(!Number.isSafeInteger(args.offset)||args.offset<0))throw Error("offset must be a non-negative integer");
     if(Object.hasOwn(args,"limit")&&(!Number.isSafeInteger(args.limit)||args.limit<1||args.limit>100))throw Error("limit must be 1–100");
     if(name==="deepbom_export_optimization_report"&&(!args.expected_sha256||!args.format))throw Error("Export requires format and expected_sha256");
+    return;
+  }
+  if(name==="deepbom_export_bom"||name==="deepbom_bom_input_template"){
+    if(args.output_format&&!['cyclonedx','spdx','spdx-3.0.1'].includes(args.output_format))throw Error('Unsupported BOM output_format');
+    if(args.product_bom&&args.output_format&&args.output_format!=='cyclonedx')throw Error('Product BOM merge requires cyclonedx');
+    if(args.relationship&&!['inventory','dependency'].includes(args.relationship))throw Error('relationship must be inventory or dependency');
+    if((args.relationship||args.expected_bom_sha256)&&!args.product_bom)throw Error('relationship and expected_bom_sha256 require product_bom');
+    if(args.expected_bom_sha256&&!/^[a-fA-F0-9]{64}$/.test(args.expected_bom_sha256))throw Error('Invalid product BOM SHA-256');
     return;
   }
   if (name === "deepbom_capabilities") return;

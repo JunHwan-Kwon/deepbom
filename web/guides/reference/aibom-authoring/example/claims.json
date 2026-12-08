@@ -1,0 +1,63 @@
+{
+  "schema": "deepbom.aibom_claim_sources.example.v1",
+  "claims": [
+    {
+      "input_pointer": "/subject/supplier",
+      "source": "SOURCES.md#source-profile",
+      "revision_or_sha256": "b87c8e4d662c8465ebc1c8863d7bb252c4a2e46f6e0fe80c56e00f78b75c905d",
+      "locator": "Fixture supplier",
+      "claim": "Fixture supplier is the synthetic publisher; its declared URL is https://example.invalid",
+      "status": "DECLARED_UNVERIFIED"
+    },
+    {
+      "input_pointer": "/subject/modelCard/modelParameters/task",
+      "source": "SOURCES.md#source-profile",
+      "revision_or_sha256": "b87c8e4d662c8465ebc1c8863d7bb252c4a2e46f6e0fe80c56e00f78b75c905d",
+      "locator": "Synthetic publisher declaration",
+      "claim": "classification",
+      "status": "DECLARED_UNVERIFIED"
+    },
+    {
+      "input_pointer": "/subject/modelCard/modelParameters/datasets",
+      "source": "SOURCES.md#source-profile",
+      "revision_or_sha256": "b87c8e4d662c8465ebc1c8863d7bb252c4a2e46f6e0fe80c56e00f78b75c905d",
+      "locator": "Synthetic publisher declaration",
+      "claim": "Fixture dataset reference; not independently established training provenance",
+      "status": "DECLARED_UNVERIFIED"
+    },
+    {
+      "input_pointer": "/subject/modelCard/considerations/technicalLimitations",
+      "source": "SOURCES.md#source-profile",
+      "revision_or_sha256": "b87c8e4d662c8465ebc1c8863d7bb252c4a2e46f6e0fe80c56e00f78b75c905d",
+      "locator": "Fixture limitation",
+      "claim": "Fixture declaration only",
+      "status": "DECLARED_UNVERIFIED"
+    },
+    {
+      "input_pointer": "/document/components",
+      "source": "SOURCES.md#source-profile",
+      "revision_or_sha256": "b87c8e4d662c8465ebc1c8863d7bb252c4a2e46f6e0fe80c56e00f78b75c905d",
+      "locator": "Fixture dataset",
+      "claim": "Declared dataset, bom-ref fixture-data, with Fixture data at https://example.invalid/data",
+      "status": "DECLARED_UNVERIFIED"
+    },
+    {
+      "input_pointer": "/document/dependencies",
+      "source": "SOURCES.md#source-profile",
+      "revision_or_sha256": "b87c8e4d662c8465ebc1c8863d7bb252c4a2e46f6e0fe80c56e00f78b75c905d",
+      "locator": "Fixture dependency declaration",
+      "claim": "Explicit synthetic model-to-fixture-data dependency; not inferred from a training dataset reference",
+      "status": "DECLARED_UNVERIFIED"
+    }
+  ],
+  "unresolved": [
+    {
+      "claim": "training provenance",
+      "reason": "No real training records supplied"
+    },
+    {
+      "claim": "measured model quality or safety",
+      "reason": "The model is not executed"
+    }
+  ]
+}

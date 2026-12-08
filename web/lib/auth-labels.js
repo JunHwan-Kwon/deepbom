@@ -200,7 +200,7 @@ export function moduleTabStatusTextFor({
     return "Report";
   }
   if (moduleId === "export_contracts") {
-    return hasCurrent ? "7 docs + pack" : "Run audit";
+    return hasCurrent ? "8 docs + pack" : "Run audit";
   }
   if (!result) return "Not run";
   if (result.status === "complete") return "Complete";

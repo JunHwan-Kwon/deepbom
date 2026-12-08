@@ -36,7 +36,7 @@
     </nav></aside>
     <main class="book-main" id="main">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><span aria-current="page">CLI Handbook</span></li></ol></nav>
-      <p class="eyebrow">CLI / <span data-cli-version>2.5.0</span></p>
+      <p class="eyebrow">CLI / <span data-cli-version>2.6.0</span></p>
       <h1>CLI Handbook</h1>
       <p class="lede">Inspect a model, understand its evidence, and save a reproducible result. Work through the chapters or jump directly to the command you need.</p>
       <div class="book-actions"><a class="primary" href="#start">Run your first audit</a><a href="./reference/">Command reference</a><button type="button" data-print hidden>Print / Save as PDF</button></div>
@@ -44,10 +44,10 @@
 
       <section id="start"><p class="eyebrow">01 / Getting started</p><h2>Install once. Inspect your first file.</h2>
         <p>With Node.js 20 or newer, install the pinned release and verify the installation:</p>
-        <div class="book-code"><pre><code>npm install -g deepbom@2.5.0
+        <div class="book-code"><pre><code>npm install -g deepbom@2.6.0
 deepbom --version
 deepbom self-test --compact</code></pre></div>
-        <p>For Python, Cargo, standalone binaries, or a graphical application, see <a href="/get-started/#cli">installation methods</a>. To run without a global installation, replace <code>deepbom</code> with <code>npx -y deepbom@2.5.0</code>; its first run downloads the package.</p>
+        <p>For Python, Cargo, standalone binaries, or a graphical application, see <a href="/get-started/#cli">installation methods</a>. To run without a global installation, replace <code>deepbom</code> with <code>npx -y deepbom@2.6.0</code>; its first run downloads the package.</p>
         <p>Try the small <a href="/web/samples/mnist-8.onnx" download>MNIST ONNX sample</a> (26,454 bytes; <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/web/samples/README.md">source and license</a>). Open a terminal in its download directory:</p>
         <div class="book-code"><pre><code>deepbom audit "./mnist-8.onnx" --summary --expected-sha256 2f06e72de813a8635c9bc0397ac447a601bdbfa7df4bebc278723b958831c9bf --offline</code></pre></div>
         <p>The summary identifies the artifact by its full SHA-256 and separates artifact defects, cautions, and evidence gaps. <code>self-test</code> checks the installation; it does not validate the quality of your model.</p>
@@ -88,14 +88,16 @@ deepbom explain-rule EA-IOC-0001 --json</code></pre></div>
         <div class="book-code"><pre><code>deepbom audit "./model.onnx" --output-format envelope -o "evidence.json" --no-clobber
 deepbom audit "./model.onnx" --output-format json -o "analysis.json"
 deepbom audit "./model.onnx" --output-format cyclonedx -o "model.cdx.json"
+deepbom audit "./model.onnx" --output-format spdx -o "model.spdx-2.3.json"
+deepbom audit "./model.onnx" --output-format spdx-3.0.1 -o "model.spdx-3.0.1.json"
 deepbom audit "./model.onnx" --output-format sarif -o "model.sarif"
 deepbom audit "./model.onnx" --render markdown -o "review.md"</code></pre></div>
         <table class="book-table"><thead><tr><th scope="col">Output</th><th scope="col">Use it for</th></tr></thead><tbody>
-          <tr><th scope="row"><code>summary</code></th><td>A bounded human review.</td></tr><tr><th scope="row"><code>envelope</code></th><td>The common, versioned cross-format automation contract.</td></tr><tr><th scope="row"><code>json</code> / <code>json-compact</code></th><td>Complete format-specific evidence; fields can evolve independently.</td></tr><tr><th scope="row"><code>cyclonedx</code></th><td>CycloneDX 1.7 ML-BOM. The primary model is at <code>metadata.component</code>.</td></tr><tr><th scope="row"><code>sarif</code></th><td>SARIF 2.1.0 findings for CI and engineering review.</td></tr>
+          <tr><th scope="row"><code>summary</code></th><td>A bounded human review.</td></tr><tr><th scope="row"><code>envelope</code></th><td>The common, versioned cross-format automation contract.</td></tr><tr><th scope="row"><code>json</code> / <code>json-compact</code></th><td>Complete format-specific evidence; fields can evolve independently.</td></tr><tr><th scope="row"><code>cyclonedx</code></th><td>CycloneDX 1.7 ML-BOM. The primary model is at <code>metadata.component</code>.</td></tr><tr><th scope="row"><code>spdx</code></th><td>SPDX 2.3 artifact inventory with observed declarations and the complete evidence envelope in an annotation.</td></tr><tr><th scope="row"><code>spdx-3.0.1</code></th><td>SPDX 3.0.1 JSON-LD, using Core, Software and SimpleLicensing. AI-profile declarations are a separate condition.</td></tr><tr><th scope="row"><code>sarif</code></th><td>SARIF 2.1.0 findings for CI and engineering review.</td></tr>
         </tbody></table>
         <p><code>-o</code> writes a complete file atomically; <code>--no-clobber</code> refuses to replace an existing destination. Use <code>--output -</code> for stdout. To reproduce timestamped documents, supply a fixed <code>--timestamp</code> or <code>SOURCE_DATE_EPOCH</code>.</p>
         <div class="book-code"><pre><code>deepbom audit "./model.onnx" --output-format cyclonedx --timestamp 2026-09-18T00:00:00Z -o "model.reproducible.cdx.json"</code></pre></div>
-        <div class="book-note"><p><strong>SPDX:</strong> the current CLI audit output formats do not include SPDX. Use the Web workspace or Desktop export controls for SPDX 2.3. Do not pass <code>--output-format spdx</code> to this CLI version.</p></div>
+        <div class="book-note"><p><strong>SPDX:</strong> the current implementation supports <code>spdx</code> (2.3) and <code>spdx-3.0.1</code>. The default 3.0.1 output is a Software Package with model purpose; AI Package creation requires explicit additional declarations. <a href="/guides/reference/exports/#spdx30">Read the export contract</a>. Check the installed help and capabilities before using these selectors in a downloaded package; web fixes can precede a package release.</p></div>
       </section>
 
       <section id="visualize"><p class="eyebrow">05 / graph · visualize</p><h2>Export a picture or a document bundle.</h2>

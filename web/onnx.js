@@ -1,3 +1,4 @@
+import { buildOnnxSerializedDeclarations } from "./lib/onnx-serialized-declarations.js";
 import { protobufWireFields, protobufPackedFloats } from "./lib/portable-protobuf.js";
 import { ONNX_TENSOR_TYPES as TENSOR_TYPES } from "./lib/onnx-tensor-types.js";
 import { shapeText } from "./lib/format.js";
@@ -17,7 +18,10 @@ import { inferOnnxShapesWithReachableScopes } from "./lib/onnx-extended-shape-in
 import { buildOnnxSparseTensorContract } from "./lib/onnx-sparse-tensor.js";
 import { buildOnnxTypeProtoContract, isDenseTensorValue } from "./lib/onnx-type-proto.js";
 import { applyGraphTopology } from "./lib/graph-topology.js";
-import { classifyOnnxMacOperation, isOnnxAlgorithmDependentArithmetic, isOnnxMacBearingOperation } from "./lib/onnx-operation-cost.js";
+import { classifyOnnxMacOperation, isOnnxAlgorithmDependentArithmetic, requiresOnnxMacAssessment } from "./lib/onnx-operation-cost.js";
+import { onnxNodeRecord, onnxTensorRecord, onnxSemantic } from "./lib/onnx-portable.js";
+import { effectiveOnnxOpsetMap } from "./lib/onnx-opset-imports.js";
+import { ONNX_ORT_EXTENSION_SHAPE_SOURCE } from "./lib/onnx-ort-extension-shape-inference.js";
 import { parseOnnxEinsumEquation } from "./lib/onnx-einsum-contract.js";
 import { exactNonnegativeRatio } from "./lib/exact-rational.js";
 
@@ -109,6 +113,14 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
   if (!graph) {
     throw new Error("ONNX model does not contain a graph");
   }
+  const trainingGraphs = model.trainingInfo.flatMap(info => [info.initialization, info.algorithm].filter(Boolean));
+  // Validate training and inference together for aggregate resource limits, then
+  // analyze inference only. Serialized training graphs never inflate model MACs.
+  const validationRoot = { ...graph, nodes: [...graph.nodes, ...trainingGraphs.map((trainingGraph, index) => ({
+    name:`training:${index}`, metadataProps:[], attributes:new Map([["graph", {graph:trainingGraph}]])
+  }))] };
+  validateOnnxGraphLimits(validationRoot, model.functions, model.metadataProps);
+  const serializedDeclarations = buildOnnxSerializedDeclarations(model, collectGraphScopeEntries(graph, model.functions));
   const onnxTypeProtoContract = buildOnnxTypeProtoContract(graph, model.functions);
   validateOnnxGraphLimits(graph, model.functions, model.metadataProps);
   const sparseTensorScopes = collectOnnxSparseTensorScopes(graph, model.functions);
@@ -318,7 +330,7 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
   });
   const tensorIdByName = new Map(tensors.map((tensor) => [tensor.name, tensor.index]));
 
-  const ops = graph.nodes.map((node, index) => buildOnnxOp(node, index, tensorMap, tensorIdByName));
+  const ops = graph.nodes.map((node, index) => buildOnnxOp(node, index, tensorMap, tensorIdByName, { opsets: model.opsets, functions: model.functions }));
   const graphTopology = applyGraphTopology(ops);
   const quantBindingsByOp = new Map();
   for (const binding of onnxQuantizationBinding.bindings) {
@@ -346,7 +358,7 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
       };
     });
   const exactMacTotals = summarizeOnnxAssessedMacs(ops.filter((op) => op.macs_status === "assessed").map((op) => op.macs_decimal ?? op.macs));
-  const computeOps = ops.filter((op) => isOnnxMacBearingOperation(op.name, op.standard_domain));
+  const computeOps = ops.filter((op) => requiresOnnxMacAssessment(op.name, op.standard_domain));
   const assessedComputeOps = computeOps.filter((op) => op.macs_status === "assessed");
   const unassessedComputeOps = computeOps.filter((op) => op.macs_status === "not_assessed");
   const completeMacTotals = projectOnnxCompleteMacTotals(exactMacTotals, unassessedComputeOps.length);
@@ -367,7 +379,7 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
       reason: "The ONNX operator contract fixes the mathematical transform but does not select a direct, FFT, or backend-specific implementation, so no implementation-independent MAC count exists.",
     })),
     metric_scope: "nominal tensor-contraction MACs",
-    detail: `${assessedComputeOps.length}/${computeOps.length} nominal tensor-contraction op(s) were deterministically assessed from compatible tensor shapes. The total excludes ${unassessedComputeOps.length} unassessed contraction op(s) and separately inventories ${algorithmDependentArithmeticOps.length} algorithm-dependent transform op(s).`,
+    detail: `${assessedComputeOps.length}/${computeOps.length} potential tensor-contraction op(s) were deterministically assessed from compatible tensor shapes. The total excludes ${unassessedComputeOps.length} unassessed contraction op(s) and separately inventories ${algorithmDependentArithmeticOps.length} algorithm-dependent transform op(s).`,
   };
   const tensorTypes = countBy(tensors.map((tensor) => tensor.dtype || "UNKNOWN"));
   const quantizedTensors = countQuantizedTensors(tensors);
@@ -453,6 +465,7 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
     tensor_liveness: tensorLiveness,
     weight_integrity: weightIntegrity,
     metadata_presence: metadataPresence,
+    onnx_serialized_declarations: serializedDeclarations,
     runtime_compat: {
       min_runtime_version: "",
       derived_min_runtime_version: "",
@@ -630,7 +643,10 @@ function parseOnnxModel(bytes) {
     metadataProps: [],
     opsets: [],
     functions: [],
+    trainingInfo: [],
+    deviceConfigurations: [],
   };
+  let declarationBytes = 0;
   for (const field of readFields(bytes)) {
     if (field.no === 1 && field.wire === 0) model.irVersion = toSafeNumber(field.value);
     if (field.no === 2 && field.wire === 2) model.producer = decodeString(field.bytes);
@@ -641,15 +657,77 @@ function parseOnnxModel(bytes) {
     if (field.no === 7 && field.wire === 2) model.graph = parseGraph(field.bytes);
     if (field.no === 8 && field.wire === 2) model.opsets.push(parseOpset(field.bytes));
     if (field.no === 14 && field.wire === 2) model.metadataProps.push(parseStringStringEntry(field.bytes));
+    if ([20, 26].includes(field.no) && field.wire === 2) {
+      declarationBytes += field.bytes.byteLength;
+      if (declarationBytes > 16 * 1024 * 1024 || model.trainingInfo.length + model.deviceConfigurations.length >= 1024) throw new Error("ONNX training/device declarations exceed bounded inventory limits.");
+      if (field.no === 20) model.trainingInfo.push(parseTrainingInfo(field.bytes));
+      else model.deviceConfigurations.push(parseDeviceConfiguration(field.bytes));
+    }
     if (field.no === 25 && field.wire === 2) model.functions.push(parseFunction(field.bytes));
   }
   return model;
 }
 
-function parseGraph(bytes) {
+function parseTrainingInfo(bytes) {
+  const info = { initialization: null, algorithm: null, initialization_binding: [], update_binding: [] };
+  for (const field of readFields(bytes)) {
+    if (field.wire !== 2) continue;
+    if (field.no === 1) info.initialization = parseGraph(field.bytes);
+    if (field.no === 2) info.algorithm = parseGraph(field.bytes);
+    if (field.no === 3) info.initialization_binding.push(parseStringStringEntry(field.bytes));
+    if (field.no === 4) info.update_binding.push(parseStringStringEntry(field.bytes));
+  }
+  return info;
+}
+
+function parseDeviceConfiguration(bytes) {
+  const config = { name: "", num_devices: null, device: [] };
+  for (const field of readFields(bytes)) {
+    if (field.no === 1 && field.wire === 2) config.name = decodeString(field.bytes);
+    if (field.no === 2 && field.wire === 0) config.num_devices = toSafeSignedNumber(field.value, 32);
+    if (field.no === 3 && field.wire === 2) config.device.push(decodeString(field.bytes));
+  }
+  return config;
+}
+
+// Exact signed decimal strings preserve int64 device IDs and dimensions.
+function parseShardingDeclaration(bytes, kind) {
+  const definitions = {
+    spec: {1:["tensor_name","text"],2:["device","integers"],3:["index_to_device_group_map","group"],4:["sharded_dim","dimension"]},
+    group: {1:["key","integer"],2:["value","integers"]},
+    dimension: {1:["axis","integer"],2:["simple_sharding","simple"]},
+    simple: {1:["dim_value","integer"],2:["dim_param","text"],3:["num_shards","integer"]},
+  };
+  const result = {};
+  for (const field of readFields(bytes)) {
+    const definition = definitions[kind][field.no];
+    if (!definition) continue;
+    const [name,type] = definition;
+    if (type === "text" && field.wire === 2) result[name] = decodeString(field.bytes);
+    else if (type === "integer" && field.wire === 0) result[name] = signedVarint(field.value,64).toString();
+    else if (type === "integers" && [0,2].includes(field.wire)) {
+      const values = field.wire === 0 ? [field.value] : readPackedVarints(field.bytes);
+      (result[name] ||= []).push(...values.map(value => signedVarint(BigInt(value),64).toString()));
+    } else if (["group","dimension","simple"].includes(type) && field.wire === 2) (result[name] ||= []).push(parseShardingDeclaration(field.bytes,type));
+  }
+  return result;
+}
+
+function parseNodeDeviceConfiguration(bytes) {
+  const config = { configuration_id: "", pipeline_stage: null, sharding_spec: [] };
+  for (const field of readFields(bytes)) {
+    if (field.no === 1 && field.wire === 2) config.configuration_id = decodeString(field.bytes);
+    if (field.no === 2 && field.wire === 2) config.sharding_spec.push(parseShardingDeclaration(field.bytes, "spec"));
+    if (field.no === 3 && field.wire === 0) config.pipeline_stage = toSafeSignedNumber(field.value, 32);
+  }
+  return config;
+}
+
+function parseGraph(bytes, depth = 0) {
+  if (depth > 64) throw new Error("ONNX nested graph depth exceeds 64.");
   const graph = { name: "", docString: "", nodes: [], inputs: [], outputs: [], valueInfo: [], initializers: [], sparseInitializers: [], quantizationAnnotations: [], metadataProps: [] };
   for (const field of readFields(bytes)) {
-    if (field.no === 1 && field.wire === 2) graph.nodes.push(parseNode(field.bytes));
+    if (field.no === 1 && field.wire === 2) graph.nodes.push(parseNode(field.bytes, depth));
     if (field.no === 2 && field.wire === 2) graph.name = decodeString(field.bytes);
     if (field.no === 5 && field.wire === 2) graph.initializers.push(parseTensor(field.bytes));
     if (field.no === 10 && field.wire === 2) graph.docString = decodeString(field.bytes);
@@ -709,19 +787,28 @@ function parseStringStringEntry(bytes) {
   return entry;
 }
 
-function parseNode(bytes) {
-  const node = { name: "", opType: "", domain: "", overload: "", inputs: [], outputs: [], attributes: new Map(), duplicateAttributeNames: [], metadataProps: [] };
+function parseNode(bytes, depth = 0) {
+  const node = { docString: "", deviceConfigurationBytes: 0, deviceConfigurations: [], name: "", opType: "", domain: "", overload: "", inputs: [], outputs: [], attributes: new Map(), duplicateAttributeNames: [], metadataProps: [] };
   for (const field of readFields(bytes)) {
     if (field.no === 1 && field.wire === 2) node.inputs.push(decodeString(field.bytes));
     if (field.no === 2 && field.wire === 2) node.outputs.push(decodeString(field.bytes));
     if (field.no === 3 && field.wire === 2) node.name = decodeString(field.bytes);
     if (field.no === 4 && field.wire === 2) node.opType = decodeString(field.bytes);
     if (field.no === 5 && field.wire === 2) {
-      const attr = parseAttribute(field.bytes);
+      const attr = parseAttribute(field.bytes, depth);
       if (attr.name) {
         if (node.attributes.has(attr.name)) node.duplicateAttributeNames.push(attr.name);
         node.attributes.set(attr.name, attr);
       }
+    }
+    if (field.no === 6 && field.wire === 2) {
+      if (field.bytes.byteLength > MAX_ONNX_METADATA_TEXT_BYTES) throw new Error("ONNX node documentation exceeds safety limit.");
+      node.docString = decodeString(field.bytes);
+    }
+    if (field.no === 10 && field.wire === 2) {
+      node.deviceConfigurationBytes += field.bytes.byteLength;
+      if (node.deviceConfigurationBytes > 262144 || node.deviceConfigurations.length >= 1024) throw new Error("ONNX node device declarations exceed safety limit.");
+      node.deviceConfigurations.push(parseNodeDeviceConfiguration(field.bytes));
     }
     if (field.no === 7 && field.wire === 2) node.domain = decodeString(field.bytes);
     if (field.no === 8 && field.wire === 2) node.overload = decodeString(field.bytes);
@@ -733,7 +820,7 @@ function parseNode(bytes) {
   return node;
 }
 
-function parseAttribute(bytes) {
+function parseAttribute(bytes, depth = 0) {
   const attr = {
     name: "", ints: [], intExactDecimals: [], floats: [], strings: [], i: null, iExactDecimal: "",
     f: null, s: null, type: 0, tensor: null, tensors: [], graph: null, graphs: [],
@@ -751,14 +838,14 @@ function parseAttribute(bytes) {
     }
     if (field.no === 4 && field.wire === 2) { attr.s = decodeString(field.bytes); markAttributeValueType(attr, 3); }
     if (field.no === 5 && field.wire === 2) { attr.tensor = parseTensor(field.bytes); markAttributeValueType(attr, 4); }
-    if (field.no === 6 && field.wire === 2) { attr.graph = parseGraph(field.bytes); markAttributeValueType(attr, 5); }
+    if (field.no === 6 && field.wire === 2) { attr.graph = parseGraph(field.bytes, depth + 1); markAttributeValueType(attr, 5); }
     if (field.no === 7 && field.wire === 5) { attr.floats.push(field.float32); markAttributeValueType(attr, 6); }
     if (field.no === 7 && field.wire === 2) { attr.floats.push(...readPackedFloat32(field.bytes)); markAttributeValueType(attr, 6); }
     if (field.no === 8 && field.wire === 0) { appendExactAttributeInt(attr, field.value); markAttributeValueType(attr, 7); }
     if (field.no === 8 && field.wire === 2) { readPackedVarints(field.bytes).forEach((value) => appendExactAttributeInt(attr, value)); markAttributeValueType(attr, 7); }
     if (field.no === 9 && field.wire === 2) { attr.strings.push(decodeString(field.bytes)); markAttributeValueType(attr, 8); }
     if (field.no === 10 && field.wire === 2) { attr.tensors.push(parseTensor(field.bytes)); markAttributeValueType(attr, 9); }
-    if (field.no === 11 && field.wire === 2) { attr.graphs.push(parseGraph(field.bytes)); markAttributeValueType(attr, 10); }
+    if (field.no === 11 && field.wire === 2) { attr.graphs.push(parseGraph(field.bytes, depth + 1)); markAttributeValueType(attr, 10); }
     if (field.no === 14 && field.wire === 2) { attr.typeProto = parseType(field.bytes); markAttributeValueType(attr, 13); }
     if (field.no === 15 && field.wire === 2) { attr.typeProtos.push(parseType(field.bytes)); markAttributeValueType(attr, 14); }
     if (field.no === 20 && field.wire === 0) attr.type = toSafeNumber(field.value);
@@ -1012,6 +1099,8 @@ function validateOnnxGraphLimits(graph, functions = [], modelMetadata = []) {
   if (metadataBytes > MAX_ONNX_METADATA_TEXT_BYTES) throw new Error(`ONNX model and FunctionProto metadata text bytes ${metadataBytes} exceed safety limit ${MAX_ONNX_METADATA_TEXT_BYTES}.`);
   let nodeMetadataCount = 0, nodeMetadataBytes = 0;
   for (const node of [...graphs.flatMap(scope => scope.nodes), ...functions.flatMap(fn => fn.nodes)]) {
+    nodeMetadataBytes += textEncoder.encode(node.docString || "").byteLength + (node.deviceConfigurationBytes || 0);
+    if (nodeMetadataBytes > MAX_ONNX_NODE_METADATA_TEXT_BYTES) throw new Error("ONNX node documentation exceeds aggregate safety limit.");
     for (const entry of node.metadataProps || []) {
       nodeMetadataCount++;
       nodeMetadataBytes += textEncoder.encode(entry.key).byteLength + textEncoder.encode(entry.value).byteLength;
@@ -3421,7 +3510,7 @@ function analyzeOnnxQuantizedKernelGrid(graph, tensors) {
   };
 }
 
-function buildOnnxOp(node, index, tensorMap, tensorIdByName) {
+function buildOnnxOp(node, index, tensorMap, tensorIdByName, context = {}) {
   const inputTensors = node.inputs.map((name) => tensorMap.get(name)).filter(Boolean);
   const outputTensors = node.outputs.map((name) => tensorMap.get(name)).filter(Boolean);
   const payloads = [...inputTensors, ...outputTensors].map(tensorPayloadBytes);
@@ -3429,7 +3518,7 @@ function buildOnnxOp(node, index, tensorMap, tensorIdByName) {
   const assessedPayloadBytes = sum(payloads.filter((value) => value != null));
   const estimatedBytes = payloadAssessed ? assessedPayloadBytes : null;
   const standardDomain = isStandardOnnxNode(node);
-  const macAssessment = estimateOnnxMacs(node, tensorMap);
+  const macAssessment = estimateOnnxMacs(node, tensorMap, context);
   const cachePayload = estimateCachePayload(node, tensorMap);
   const rowWorkingSet = cachePayload.status === "assessed"
     ? {
@@ -3458,6 +3547,11 @@ function buildOnnxOp(node, index, tensorMap, tensorIdByName) {
     ...(node.metadataProps?.length ? { onnx_metadata_properties: node.metadataProps.map(entry => ({ ...entry })) } : {}),
     domain: normalizeOnnxDomain(node.domain),
     standard_domain: standardDomain,
+    onnx_doc_string: node.docString || "",
+    onnx_overload: node.overload || "",
+    onnx_imported_opset: effectiveOnnxOpsetMap(context.opsets).get(normalizeOnnxDomain(node.domain)) ?? null,
+    onnx_model_local_function: isModelLocalCostNode(node, context.functions),
+    ...(macAssessment.source_rule ? { onnx_contrib_cost_source: { rule: macAssessment.source_rule, commit: ONNX_ORT_EXTENSION_SHAPE_SOURCE.commit, documents: ONNX_ORT_EXTENSION_SHAPE_SOURCE.documents }, onnx_contrib_packing: macAssessment.packing_contract } : {}),
     input_names: [...node.inputs],
     output_names: [...node.outputs],
     inputs: node.inputs.map((name) => tensorIdByName.get(name) ?? -1),
@@ -3611,16 +3705,32 @@ function classifyOnnxOpQuantization(node, inputTensors, outputTensors) {
   return { state, detail };
 }
 
-export function estimateOnnxMacs(node, tensorMap) {
+function isModelLocalCostNode(node, functions = []) {
+  return functions.some(fn => normalizeOnnxDomain(fn.domain) === normalizeOnnxDomain(node.domain)
+    && fn.name === node.opType && (fn.overload || "") === (node.overload || ""));
+}
+
+export function estimateOnnxMacs(node, tensorMap, context = {}) {
   const input = tensorMap.get(node.inputs[0]);
   const weightInputIndex = ["QLinearConv", "QLinearMatMul"].includes(node.opType) ? 3 : 1;
   const weight = tensorMap.get(node.inputs[weightInputIndex]);
   const output = tensorMap.get(node.outputs[0]);
   const notAssessed = (reason) => ({ value: null, value_decimal: null, status: "not_assessed", reason });
   const costClass = classifyOnnxMacOperation(node.opType, isStandardOnnxNode(node));
-  if (costClass === "non_standard_domain") return notAssessed(`${normalizeOnnxDomain(node.domain)}:${node.opType || "UNKNOWN"} is not an ai.onnx operator; MAC semantics were not inferred from its name.`);
+  if (costClass === "non_standard_domain") {
+    if (normalizeOnnxDomain(node.domain) !== "com.microsoft" || !["FusedMatMul", "MatMulNBits", "MatMulBnb4"].includes(node.opType)) {
+      return notAssessed(`${normalizeOnnxDomain(node.domain)}:${node.opType || "UNKNOWN"} has no pinned nominal MAC rule; semantics were not inferred from its name.`);
+    }
+    return onnxSemantic("ort_contraction", {
+      node: { ...onnxNodeRecord(node), overload: node.overload || "" },
+      tensors: Object.fromEntries([...node.inputs, ...node.outputs].filter(Boolean).map(name => [name, onnxTensorRecord(tensorMap.get(name))])),
+      imported_opset: context.importedOpset ?? effectiveOnnxOpsetMap(context.opsets).get(normalizeOnnxDomain(node.domain)) ?? null,
+      model_local_function: context.modelLocalFunction === true || isModelLocalCostNode(node, context.functions),
+    });
+  }
   if (costClass === "known_mac_bearing_unimplemented") return notAssessed(`${node.opType} is MAC-bearing, but its source-backed nominal MAC rule is not implemented.`);
   if (costClass === "algorithm_dependent_arithmetic") return notAssessed(`${node.opType} has algorithm-dependent arithmetic cost; the ONNX contract does not select a direct, FFT, or backend-specific implementation.`);
+  if (costClass === "nested_graph_execution") return notAssessed(`${node.opType} executes nested graphs; a complete MAC total requires bound branch selection or iteration cardinality and body costs.`);
   if (costClass === "unclassified") return notAssessed(`${node.opType || "UNKNOWN"} is absent from the pinned ONNX operation-cost classification.`);
   if (costClass === "source_classified_non_mac") return { value: 0, value_decimal: "0", status: "not_applicable", reason: "The pinned nominal tensor-contraction MAC metric classifies this operator as non-MAC." };
   const invalidContract = [...(node.inputs || []), ...(node.outputs || [])]
@@ -3649,14 +3759,14 @@ export function estimateOnnxMacs(node, tensorMap) {
   return portableContract("contraction_cost", { op: node.opType, input: tensor(input), weight: tensor(weight), output: tensor(output), attributes, inputs, equation });
 }
 
-function assessOnnxScopeIntrinsicCost(graph, tensorMap) {
+function assessOnnxScopeIntrinsicCost(graph, tensorMap, context = {}) {
   const computeRows = [];
   const payloadRows = [];
   const macValues = [];
   const payloadValues = [];
   for (const [index, node] of (graph?.nodes || []).entries()) {
-    if (isOnnxMacBearingOperation(node.opType, isStandardOnnxNode(node))) {
-      const assessment = estimateOnnxMacs(node, tensorMap);
+    if (requiresOnnxMacAssessment(node.opType, isStandardOnnxNode(node))) {
+      const assessment = estimateOnnxMacs(node, tensorMap, context);
       if (assessment.status === "assessed") macValues.push(assessment.value_decimal);
       else computeRows.push({ node_index: index, op_name: node.opType || "UNKNOWN", reason: assessment.reason });
     }
@@ -3671,11 +3781,12 @@ function assessOnnxScopeIntrinsicCost(graph, tensorMap) {
       else payloadValues.push(total);
     }
   }
-  const computeCount = (graph?.nodes || []).filter((node) => isOnnxMacBearingOperation(node.opType, isStandardOnnxNode(node))).length;
+  const computeCount = (graph?.nodes || []).filter((node) => requiresOnnxMacAssessment(node.opType, isStandardOnnxNode(node))).length;
   const macTotal = exactNonnegativeSum(macValues);
   const payloadTotal = exactNonnegativeSum(payloadValues);
   return {
     schema: "deepbom.onnx_scope_intrinsic_cost.v1",
+    ...(graph.nodes.some(node => normalizeOnnxDomain(node.domain) === "com.microsoft") ? { contrib_source: ONNX_ORT_EXTENSION_SHAPE_SOURCE } : {}),
     status: computeRows.length || payloadRows.length ? "partial" : "assessed",
     evidence_class: "SOURCE_PINNED_AND_DERIVED",
     source_release: ONNX_OPERATION_COST_SOURCE.release,

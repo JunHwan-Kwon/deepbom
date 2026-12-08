@@ -108,6 +108,8 @@ function downloadManifest() {
 export function installPublicSampleLibrary({ models, select, focus, glance, grid, verificationPanel, downloadButton, runButton, digestArtifact, onArtifact, onError, onProgress }) {
   if (!select) return;
   let activeSample = null;
+  // The static shell accepts a selection before the application is loaded.
+  const selectedId = select.value;
   select.replaceChildren(...models.map((sample) => {
     const option = document.createElement("option");
     option.value = sample.id;
@@ -116,6 +118,7 @@ export function installPublicSampleLibrary({ models, select, focus, glance, grid
     option.setAttribute("aria-label", `${sample.format}, ${sample.label}, ${sample.purpose}, ${sample.analysisDepth}`);
     return option;
   }));
+  if (models.some((sample) => sample.id === selectedId)) select.value = selectedId;
 
   const rows = new Map();
   for (const sample of models) {

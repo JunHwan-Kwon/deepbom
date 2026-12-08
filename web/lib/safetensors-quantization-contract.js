@@ -1,4 +1,6 @@
+import { BITSANDBYTES_SOURCE, BITSANDBYTES_AUXILIARY_SOURCES, hasBitsandbytesState, buildBitsandbytesContract } from "./bitsandbytes-quantization-contract.js";
 export const SAFETENSORS_QUANTIZATION_SOURCES = Object.freeze({
+  bitsandbytes: BITSANDBYTES_SOURCE,
   awq: Object.freeze({
     repository: "casper-hansen/AutoAWQ",
     commit: "5f3785dcaa107ca76f5fa5355f459370c86f82d6",
@@ -32,6 +34,7 @@ export const SAFETENSORS_QUANTIZATION_SOURCES = Object.freeze({
 });
 
 export const SAFETENSORS_QUANTIZATION_AUXILIARY_SOURCES = Object.freeze({
+  bitsandbytes: BITSANDBYTES_AUXILIARY_SOURCES,
   hqq: Object.freeze([
     Object.freeze({ path: "hqq/core/bitpack.py", sha256: "19499f1c72e5f2422e7c90d83ab370e006bbbbad0ede3020b7e356688d99fca8" }),
     Object.freeze({ path: "hqq/core/utils.py", sha256: "808316e4337f6a6305b97844c729a5b70a072052ae5c1c69b793834a143fdf60" }),
@@ -58,6 +61,9 @@ const FIELDS = Object.freeze(["method", "bits", "group_size", "zero_point", "sym
 
 export function buildSafeTensorsQuantizationContract(config, tensors, { sidecars = {} } = {}) {
   const declarations = quantizationDeclarations(config, sidecars);
+  if (hasBitsandbytesState(tensors) || declarations.some(row => row.value.quant_method === "bitsandbytes")) {
+    return buildBitsandbytesContract(declarations, tensors, SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA);
+  }
   if (!declarations.length) return unavailable("not_applicable_no_quantization_declaration", "No supported quantization declaration was selected with the SafeTensors repository.");
   const normalized = declarations.map(normalizeDeclaration);
   const declaredMethods = unique(normalized.map((row) => row.method).filter(Boolean));

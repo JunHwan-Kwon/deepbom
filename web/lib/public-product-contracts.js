@@ -2,15 +2,15 @@ export const PUBLIC_PRODUCT_CONTRACT_SCHEMA = "deepbom.public_product_contracts.
 
 const FORMAT_MATURITY = Object.freeze([
   format("tflite", "stable", "stable", "stable", "source_bounded", "Full FlatBuffer artifact analysis; placement remains a source/build projection until runtime evidence is imported."),
-  format("onnx", "stable", "stable", "stable", "source_bounded", "Full protobuf and external-data analysis; execution-provider assignment is never inferred from eligibility."),
+  format("onnx", "stable", "stable", "stable", "source_bounded", "Protobuf and external-data analysis with operator-specific contracts. Pinned com.microsoft opset-1 FusedMatMul, MatMulNBits and MatMulBnb4 include nominal contraction and packed-storage validation; execution-provider assignment is never inferred from eligibility."),
   format("gguf", "stable", "not_applicable", "stable_storage_encoding", "not_applicable", "GGUF serializes tensor storage and architecture metadata, not an executable operator DAG."),
-  format("safetensors", "stable", "not_applicable", "stable_metadata_bound", "not_applicable", "SafeTensors serializes named tensor storage; graph and placement require a separately bound executable artifact."),
+  format("safetensors", "stable", "not_applicable", "stable_metadata_bound", "not_applicable", "Named tensor storage with source-bound AWQ, GPTQ, HQQ, compressed-tensors and bitsandbytes NF4/FP4 metadata contracts. Packed storage statistics are not reconstructed weight statistics; graph and placement require a separately bound executable artifact."),
   format("coreml", "preview", "preview", "preview", "imported_evidence_only", "NeuralNetwork and ML Program evidence is supported; compressed and flexible contracts remain fixture-bounded."),
   format("executorch", "preview", "preview", "limited", "selected_build_required", "ET12/FT01 parsing is bounded; backend and operator completeness require selected-build evidence."),
-  format("graphdef", "preview", "preview", "tensor_content_only", "not_assessed", "GraphDef node, referenced data/control dependencies, and bounded Placeholder/Const tensor contracts are decoded without execution; explicit model I/O, arbitrary op output contracts, kernels, and runtime schedule are not claimed."),
-  format("savedmodel", "preview", "preview", "package_identity_only", "not_assessed", "The first serialized MetaGraph and SignatureDef tensor contracts are decoded. A selected directory is completely path/size/SHA-256 bound, while variable, asset, extra-MetaGraph, kernel, and runtime semantics remain explicitly incomplete."),
-  format("hdf5", "preview", "not_applicable", "not_assessed", "not_applicable", "Safe-envelope preview parses the HDF5 superblock only; no Keras objects, groups, datasets, links, tensor values, or graph are claimed."),
-  format("keras", "preview", "declarative_config_graph", "archive_identity_only", "not_applicable", "Bounded Sequential or explicit keras_history layer dependencies are projected from config.json without constructing Keras objects, lowering layers, or asserting runtime order."),
+  format("graphdef", "preview", "preview", "bounded_const_payloads", "not_assessed", "GraphDef nodes, data/control dependencies and bounded Placeholder/Const contracts are decoded without execution. Const raw and typed/repeated values are inspected; explicit model I/O, arbitrary operator output contracts, kernels and runtime schedule remain unclaimed."),
+  format("savedmodel", "preview", "preview", "bounded_tensorbundle_payloads", "not_assessed", "An explicitly selected MetaGraph and SignatureDef are decoded; other MetaGraphs are inventoried separately. Selected directories bind path/size/SHA-256; dense TensorBundle variables are checked with CRC32C and decoded within budgets. Sliced/string/resource/variant variables, asset semantics and runtime execution remain unassessed."),
+  format("hdf5", "preview", "not_applicable", "not_assessed", "not_applicable", "Selected-byte HDF5 inventory enumerates groups, datasets and links, deduplicates hard links, and inspects supported numeric datasets through H5Dread within budgets. External/soft links, unsupported filters/types, physical compressed-byte attribution and executable graphs remain unassessed."),
+  format("keras", "preview", "declarative_config_graph", "archive_identity_only", "not_applicable", "Bounded config.json dependencies preserve individual layer calls; selected model.weights.h5 numeric datasets are inspected within HDF5 limits. No Keras object construction, layer lowering or runtime order is inferred."),
   format("pt2", "preview", "declarative_json_graph", "archive_identity_only", "not_applicable", "The first bounded PT2 models/*.json dependency graph is projected without torch.export.load, pickle loading, native code, kernel, or runtime claims."),
   format("pytorch_checkpoint", "preview", "not_applicable", "not_assessed", "not_applicable", "Safe-envelope preview inventories archive and pickle opcodes/globals without torch.load, object construction, imports, or executable-graph claims."),
 ]);
@@ -30,7 +30,9 @@ const MACHINE_CONTRACTS = Object.freeze([
   machineContract("deepbom.semantic_artifact_diff.v1", "stable", "Same-format graph, storage, and quantization-contract comparison derived from two Artifact IR documents."),
   machineContract("deepbom.review_summary.v1", "stable", "Structured source for bounded human summaries; rendered prose is not a machine API."),
   machineContract("sarif-2.1.0/deepbomFinding-v1", "stable", "Finding identity and artifact fingerprints are stable; additive SARIF properties are allowed."),
-  machineContract("cyclonedx-1.7-json", "stable_projection", "CycloneDX 1.7 is the only product ML-BOM export contract."),
+  machineContract("cyclonedx-1.7-json", "stable_projection", "CycloneDX 1.7 artifact evidence projection; other CycloneDX versions are not emitted."),
+  machineContract("spdx-2.3-json", "stable_projection", "FILE-purpose artifact packages, declared licenses and the complete evidence envelope annotation."),
+  machineContract("spdx-3.0.1-jsonld", "stable_projection", "Core, Software and SimpleLicensing projection with complete evidence annotations. AI AIPackage requires an explicit complete release/supplier declaration."),
   machineContract("format_specific_analysis", "compatibility_surface", "Richer native analysis may add or revise fields; automation should consume the envelope or Artifact IR."),
 ]);
 

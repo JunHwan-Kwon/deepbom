@@ -886,3 +886,10 @@ body.workspace-output .bundle-scope small {
   }
 
 }
+
+/* Standalone BOM declaration controls share the release-evidence panel. */
+.bom-input-panel > p { margin: 12px 16px; font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
+.bom-input-panel > p a { color: inherit; text-underline-offset: 3px; }
+.bom-input-panel .interface-contract-actions label { display: flex; align-items: center; gap: 10px; }
+.bom-input-panel select { max-width: 100%; padding: 8px 10px; border: 1px solid currentColor; border-radius: 4px; font: inherit; color: inherit; background: transparent; }
+.bom-input-panel button:focus-visible, .bom-input-panel select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }

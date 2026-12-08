@@ -42,7 +42,7 @@ For export pipelines, experiment tracking and release checks, see the new
 [Node/TypeScript and Python SDK contract](docs/SDK_CONTRACT.md) and
 [three executable integration examples](examples/integrations/README.md).
 The supported SDK begins with DEEPBOM 2.1.0; earlier npm 2.0.0 packages do not
-include this entry point. Install it with `npm install deepbom@2.5.0`.
+include this entry point. Install it with `npm install deepbom@2.6.0`.
 
 Run the published CLI without cloning the repository (Node.js 20 or newer):
 
@@ -60,10 +60,10 @@ is documented separately below.
 Install the repository-local Agent Skill after previewing the managed files:
 
 ```bash
-npx -y deepbom@2.5.0 integrate codex
-npx -y deepbom@2.5.0 integrate codex --apply
-npx -y deepbom@2.5.0 integrate claude-code
-npx -y deepbom@2.5.0 integrate claude-code --apply
+npx -y deepbom@2.6.0 integrate codex
+npx -y deepbom@2.6.0 integrate codex --apply
+npx -y deepbom@2.6.0 integrate claude-code
+npx -y deepbom@2.6.0 integrate claude-code --apply
 ```
 
 The Skill lets a local agent select a contract-compatible analyzer for a
@@ -83,7 +83,7 @@ For persistent tool-call access, run the same local analyzer as an MCP server
 over stdio:
 
 ```bash
-npx -y deepbom@2.5.0 mcp
+npx -y deepbom@2.6.0 mcp
 ```
 
 It exposes `deepbom_capabilities`, `deepbom_audit`, `deepbom_diff`, and
@@ -93,7 +93,7 @@ formats and large-model scan depth are explicit. Local paths are restricted to
 the launch directory unless `DEEPBOM_MCP_ALLOWED_ROOTS` is configured.
 Agent-facing usage guidance is in [the DEEPBOM skill](skills/deepbom/SKILL.md).
 Claude Desktop users can instead install the version-matched
-`deepbom-2.5.0.mcpb` asset from the corresponding GitHub Release. The bundle
+`deepbom-2.6.0.mcpb` asset from the corresponding GitHub Release. The bundle
 contains the same CLI and WASM bytes as the npm channel and asks the user to
 select the only local directory it may read.
 
@@ -133,8 +133,8 @@ and the Linux x86-64 release wheel below are published; other native platforms
 and registry channels require their own release verification.
 
 ```bash
-npx deepbom@2.5.0 audit model.onnx --format cyclonedx
-npx deepbom@2.5.0 audit model.onnx --format sarif --output deepbom.sarif --gate defects
+npx deepbom@2.6.0 audit model.onnx --format cyclonedx
+npx deepbom@2.6.0 audit model.onnx --format sarif --output deepbom.sarif --gate defects
 deepbom capabilities --compact
 deepbom self-test
 deepbom audit model.onnx --list-sections --compact
@@ -159,7 +159,7 @@ deepbom audit model.onnx --conversion-receipt conversion-receipt.json --format c
 
 The default is a terminal-sized evidence summary. `--json` and `--compact`
 expose complete format evidence; `--format envelope` provides the canonical
-cross-format contract; CycloneDX 1.7 and OASIS SARIF 2.1.0 are standard
+cross-format contract; CycloneDX 1.7, SPDX 2.3 / 3.0.1 and OASIS SARIF 2.1.0 are standard
 projections. `--policy-output` records a hash-bound gate result when `--fail-on`
 is selected. `--review-policy` adds identity-scoped, expiring exceptions and
 keeps execution, coverage, and finding-policy states independent. See
@@ -206,7 +206,29 @@ deterministic display order as observed runtime. JSON consumers can use
 `deepbom.model_summary.v1`, published in
 [`docs/schemas/deepbom-model-summary-v1.schema.json`](docs/schemas/deepbom-model-summary-v1.schema.json).
 
-Public product output uses CycloneDX 1.7.
+Public BOM exports support CycloneDX 1.7, SPDX 2.3 (`--output-format spdx`)
+and SPDX 3.0.1 JSON-LD (`--output-format spdx-3.0.1`). Each carries the complete
+artifact evidence envelope. SPDX declared licenses preserve observed expressions
+or original text; license conclusions remain unknown. SPDX 3.0.1 uses Core,
+Software and SimpleLicensing; AI packages require an explicit, complete source-labelled
+release/supplier declaration. See the [version and field matrix](https://deepbom.org/guides/evidence-ir/standards/).
+
+The field matrix inventories every property declaration in the pinned CycloneDX 1.7
+and SPDX 2.3 JSON schemas and expands SPDX 3.0.1 class inheritance. It includes
+1,900 fields, including unimplemented fields and fields requiring external evidence.
+Each row links its official specification, required/conditional rules, actual output
+paths, and executed examples. SPDX 3.0.1 cardinalities are also checked against
+55 official class tables. Select a standard and version, filter by support status,
+or download the complete version as JSON. The matrix does not claim universal
+conformance or support for every legal value.
+
+Run `npm run generate:standard-fields` to regenerate the offline catalog, and
+`npm run check:standard-fields` to check coverage, source pins and export examples.
+A production build rejects stale generated catalog data.
+
+GGUF and SafeTensors metadata, ONNX training/device/scoped declarations and bounded
+HDF5 root/group/dataset attributes are retained without treating declarations as
+verified history. Training graph declarations do not change inference MAC counts.
 
 `verify` compares the serialized external tensor ABI with a supplied,
 artifact-bound production declaration. `diff` uses the canonical deterministic
@@ -261,12 +283,13 @@ from `deepbom capabilities --compact` under `public_product_contracts`.
 | TFLite | FlatBuffer graph and tensor contracts, quantization arithmetic, weight integrity, memory projections, accumulator proofs, redesign candidates, and source-bounded delegation predictions |
 | ONNX | Protobuf graph, initializer and external-data contracts, symbolic shape inference, operation cost, Q/DQ and affine quantization, and provider-compatible evidence envelopes |
 | GGUF | Container and tensor-directory integrity, quantization encoding inventory, architecture metadata, and bounded LLM memory scenarios |
-| SafeTensors | Tensor-directory and sharding integrity, configuration-bound architecture contracts, AWQ/GPTQ/HQQ/compressed-tensors metadata, and bounded LLM memory scenarios |
+| SafeTensors | Tensor-directory and sharding integrity, configuration-bound architecture contracts, AWQ/GPTQ/HQQ/compressed-tensors/bitsandbytes NF4/FP4 metadata, and bounded LLM memory scenarios |
 | Core ML | NeuralNetwork and ML Program serialized graphs, tensor/weight encodings, deployment floor, and imported compute-plan evidence boundaries |
 | ExecuTorch | Bounded ET12/FT01 plans, source-bound portable calls and processed payload identities, plus optional selected-build/backend/operator/binary attestation; execution remains external |
-| GraphDef / SavedModel | Bounded serialized nodes, data/control dependencies, first-MetaGraph SignatureDef tensor contracts, and hash-bound package membership; no graph execution |
+| GraphDef / SavedModel | Bounded serialized nodes, data/control dependencies, selected-MetaGraph SignatureDef tensor contracts, raw/typed Const payloads, CRC32C-checked dense TensorBundle variables, and hash-bound package membership; no graph execution |
 | Keras / PT2 | Bounded declarative config/JSON dependency graphs without object construction, pickle loading, lowering, native code, or runtime-order claims |
-| HDF5 / PyTorch checkpoint | Safe-envelope, archive, storage-member, and pickle-risk inventory only; no object graph or executable-model claim |
+| HDF5 / Keras weights | Bounded group/dataset/link inventory and supported numeric dataset values, including compressed and big-endian data; external/soft links and executable graphs remain unclaimed |
+| PyTorch checkpoint | Safe-envelope, archive, storage-member, and pickle-risk inventory; no object construction or executable-model claim |
 
 Static compatibility does not establish observed execution-provider assignment,
 device latency, task accuracy, clinical validity, or release readiness. Runtime

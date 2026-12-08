@@ -165,7 +165,7 @@ try{
   assert.deepEqual(combined.numerical_details,buildNumericalDetails(model,{weightIr:expected,activationIr:expectedActivation}));
   assert.equal(await page.locator('[data-inventory] button').count(),expectedActivation.tensors.length+expectedActivation.inputs.length+expectedActivation.coverage.not_requested_value_refs.length);
   await page.getByLabel('Import activation capture').setInputFiles({name:"invalid.json",mimeType:"application/json",buffer:Buffer.from('{"schema":"deepbom.activation_capture.v1"}')});
-  await page.getByRole("status").filter({hasText:"missing a field"}).waitFor();assert.equal(await page.locator('[data-histogram] svg').count(),1,"failed import retains evidence");
+  await page.getByRole("status").filter({hasText:"invalid activation capture fields"}).waitFor();assert.equal(await page.locator('[data-histogram] svg').count(),1,"failed import retains evidence");
   const reference=structuredClone(capture);reference.run.id='reference';reference.inputs[0].values.fill(1);reference.captures[0].values.fill(1);
   await page.getByLabel('Import reference activation capture').setInputFiles({name:'reference.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(reference))});
   await page.getByRole('status').filter({hasText:'Reference capture loaded'}).waitFor();

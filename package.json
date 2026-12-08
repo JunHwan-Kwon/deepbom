@@ -1,6 +1,6 @@
 {
   "name": "deepbom",
-  "version": "2.5.0",
+  "version": "2.6.0",
   "mcpName": "io.github.JunHwan-Kwon/deepbom",
   "description": "Browser-native static audit tool for TFLite, ONNX, GGUF, SafeTensors, Core ML, and ExecuTorch deployment artifacts.",
   "homepage": "https://deepbom.org",
@@ -20,6 +20,10 @@
   },
   "main": "./sdk/index.mjs",
   "scripts": {
+    "generate:standard-fields": "node scripts/generate-standard-field-support.mjs",
+    "check:docs": "node scripts/check-documentation.mjs",
+    "check:docs-browser": "node scripts/check-documentation-browser.mjs",
+    "check:standard-fields": "node scripts/check-standard-field-support.mjs",
     "generate:evidence-ir": "node scripts/generate-evidence-ir-catalog.mjs",
     "check:evidence-ir": "node scripts/check-evidence-ir-family.mjs",
     "postinstall": "node scripts/patch-litert-int8.mjs && node scripts/write-build-metadata.mjs --auto-distribution",
@@ -263,6 +267,7 @@
     "check:rounding-equivalence-viewer": "node scripts/check-rounding-equivalence-viewer.mjs",
     "check:accumulator-reachability": "node scripts/check-accumulator-reachability.mjs",
     "check:accumulator-reachability-viewer": "node scripts/check-accumulator-reachability-viewer.mjs",
+    "check:artifact-calculation-boundaries": "node scripts/check-artifact-calculation-boundaries.mjs",
     "check:numerical-details": "node scripts/check-numerical-details.mjs",
     "check:numerical-abi-propagation": "node scripts/check-numerical-abi-propagation.mjs",
     "check:numerical-abi-propagation-viewer": "node scripts/check-numerical-abi-propagation-viewer.mjs",
@@ -351,7 +356,14 @@
     "check:automatic-integrations": "python scripts/check-native-monitor-inspection.py && python scripts/check-automatic-integrations.py && python scripts/check-analysis-jobs.py",
     "check:static-source-values": "python scripts/check-tensorflow-source-numerics.py && python scripts/check-tensorflow-checkpoint.py && python scripts/check-hdf5-source.py",
     "check:generated-models": "python scripts/check-redesign-codegen.py",
-    "check:development-integrations": "python scripts/check-development-integrations.py"
+    "check:development-integrations": "python scripts/check-development-integrations.py",
+    "check:onnx-contrib-cost": "node scripts/check-onnx-contrib-cost.mjs",
+    "check:bitsandbytes-quantization": "node scripts/check-bitsandbytes-quantization.mjs",
+    "check:artifact-metadata": "node scripts/check-artifact-metadata-preservation.mjs",
+    "check:spdx-3": "node scripts/check-spdx-30-artifact-export.mjs",
+    "check:bom-input": "node scripts/check-bom-input.mjs",
+    "generate:bom-validators": "node scripts/generate-bom-validators.mjs",
+    "check:bom-integration": "node scripts/check-bom-integration.mjs && node scripts/check-bom-integration-mcp.mjs"
   },
   "keywords": [],
   "author": "",

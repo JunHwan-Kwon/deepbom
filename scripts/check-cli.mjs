@@ -60,7 +60,7 @@ assert.match(incompleteMacSummary, /Graph: 1 operators \| 3 tensors \| MACs not 
 assert.doesNotMatch(incompleteMacSummary, /\| 0 MACs/, "human summary must not coerce an unassessed ONNX MAC total to zero");
 assert.equal(JSON.parse(run(["audit", cases[1][0], "--json"]).stdout).format, "onnx", "--json retains complete formatted machine output");
 assert.match(run(["--help"]).stdout, /--json\s+Compatibility alias for --output-format json/, "JSON mode is discoverable");
-assert.match(run(["--help"]).stdout, /--output-format <kind> summary, json, json-compact, envelope, cyclonedx, or sarif/, "the canonical output-format list includes summary");
+assert.match(run(["--help"]).stdout, /--output-format <kind> summary, json, json-compact, envelope, cyclonedx, spdx, spdx-3.0.1, or sarif/, "the canonical output-format list includes summary");
 assert.match(run(["--help"]).stdout, /--summary\s+Compatibility alias for --output-format summary/, "summary mode is discoverable");
 assert.match(run(["--help"]).stdout, /deepbom verify <artifact> --contract <json>/, "verify command is discoverable");
 assert.match(run(["--help"]).stdout, /deepbom diff <baseline-artifact-or-package> <candidate-artifact-or-package>/, "cross-format semantic diff command is discoverable");

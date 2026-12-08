@@ -1,7 +1,8 @@
+import { exactInteger } from "./exact-integer.js";
 import { logicalBytesForShape } from "./tensor-size.js";
 import { estimateOnnxMacs } from "../onnx.js";
 import { evaluateDynamicIntegerFormula } from "./dynamic-shape-cost.js";
-import { isOnnxMacBearingOperation } from "./onnx-operation-cost.js";
+import { requiresOnnxMacAssessment } from "./onnx-operation-cost.js";
 
 export const ONNX_RUNTIME_SHAPE_BINDING_SCHEMA = "deepbom.onnx_runtime_shape_binding.v2";
 
@@ -269,6 +270,10 @@ function reassessOnnxMacs(analysis, acceptedByName) {
   const tensorMap = new Map((analysis?.tensors || []).map((tensor) => [String(tensor.name || ""), {
     ...tensor,
     valueKind: tensor.value_kind || tensor.valueKind || "tensor",
+    staticValues: tensor.static_values ?? tensor.staticValues,
+    staticValuesComplete: tensor.static_values_complete ?? tensor.staticValuesComplete,
+    contractStatus: tensor.contract_status ?? tensor.contractStatus,
+    contractConflict: tensor.contract_conflict ?? tensor.contractConflict,
     shapeDeclared: tensor.shape_declared ?? tensor.shapeDeclared ?? (Array.isArray(tensor.shape) && tensor.shape.length > 0),
   }]));
   for (const [name, observationRow] of acceptedByName) {
@@ -280,16 +285,17 @@ function reassessOnnxMacs(analysis, acceptedByName) {
   let staticAssessedCount = 0;
   const closed = [];
   const residuals = [];
-  for (const op of (analysis?.ops || []).filter((row) => isOnnxMacBearingOperation(row.name, row.standard_domain !== false))) {
-    if (op.macs_status === "assessed" && Number.isSafeInteger(Number(op.macs)) && Number(op.macs) >= 0) {
-      staticSubtotal += BigInt(op.macs);
+  for (const op of (analysis?.ops || []).filter((row) => requiresOnnxMacAssessment(row.name, row.standard_domain !== false))) {
+    const staticMacs = exactInteger(op.macs_decimal ?? op.macs);
+    if (op.macs_status === "assessed" && staticMacs) {
+      staticSubtotal += BigInt(staticMacs.decimal);
       staticAssessedCount += 1;
       continue;
     }
-    const assessment = estimateOnnxMacs(reconstructOnnxNode(op), tensorMap);
+    const assessment = estimateOnnxMacs(reconstructOnnxNode(op), tensorMap, { importedOpset: op.onnx_imported_opset, modelLocalFunction: op.onnx_model_local_function });
     if (assessment.status === "assessed") {
-      runtimeAdded += BigInt(assessment.value);
-      closed.push({ op_index: op.index, op_name: op.name, macs: assessment.value, macs_decimal: String(assessment.value), method: assessment.reason });
+      runtimeAdded += BigInt(assessment.value_decimal);
+      closed.push({ op_index: op.index, op_name: op.name, macs: assessment.value, macs_decimal: assessment.value_decimal, method: assessment.reason });
     } else {
       residuals.push({ op_index: op.index, op_name: op.name, static_reason: op.macs_reason || null, runtime_reason: assessment.reason });
     }
@@ -312,12 +318,17 @@ function reassessOnnxMacs(analysis, acceptedByName) {
 
 function reconstructOnnxNode(op) {
   const attributes = new Map((op.onnx_attributes || []).map((attribute) => [attribute.name, {
+    type: attribute.type,
+    valueTypesPresent: ({ 1: [1], 2: [2], 3: [3], 7: [7] })[attribute.type],
+    f: attribute.float_value,
+    s: attribute.string_value,
     i: Number.isSafeInteger(attribute.int_value) ? attribute.int_value : null,
     ints: Array.isArray(attribute.int_values) ? attribute.int_values.filter(Number.isSafeInteger) : [],
   }]));
   return {
     opType: op.name,
     domain: op.domain,
+    overload: op.onnx_overload || "",
     inputs: [...(op.input_names || [])],
     outputs: [...(op.output_names || [])],
     attributes,

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Standard field coverage · SPDX / CycloneDX | DEEPBOM</title>
+<meta name="description" content="Explore CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 fields, requirements, artifact extraction, declaration input and executed verification cases.">
+<link rel="canonical" href="https://deepbom.org/guides/evidence-ir/standards/">
+<link rel="stylesheet" href="../../../evaluate/evaluation.css"><link rel="stylesheet" href="./standards.css">
+<script type="module" src="./standards.js"></script></head>
+<body class="agent-guide"><a class="skip-link" href="#field-browser">Skip to field browser</a>
+<header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="../">Evidence IR</a><a href="../compatibility/">Compatibility catalog</a></nav></header>
+<main class="brief-main">
+<div class="intro"><p class="eyebrow">Standards / Field coverage</p><h1>Field coverage<br>by standard version</h1><p class="lede">From specification fields to exported evidence.<br>See what is extracted, where it is preserved, and what declarations you can import.</p></div>
+<section class="version-panel" aria-label="Standard and version">
+<div class="version-controls"><label>Standard <select id="standard"><option value="SPDX">SPDX</option><option value="CycloneDX">CycloneDX</option></select></label><label>Standard version <select id="standard-version"><option value="spdx-3.0.1">3.0.1</option><option value="spdx-2.3">2.3</option></select></label></div>
+<div><h2 id="version-title">SPDX 3.0.1</h2><p id="version-scope">Loading pinned specifications and executed verification cases.</p><div class="resource-links"><a id="official-spec" href="https://spdx.github.io/spdx-spec/v3.0.1/">Official specification ↗</a><a href="./support.json">Catalog JSON</a><a href="./verification.json">Verification JSON</a><button id="download-json" type="button" disabled>Download version JSON ↓</button></div></div>
+</section>
+<p class="scope-note">Standard versions are separate from the DEEPBOM compatibility catalog version. Coverage describes <strong>artifact exports</strong>, including standalone audits and contract packs. Automatic output and declaration input are separate capabilities. A passing case covers the recorded role and value, not every child field or permitted value.</p>
+<p class="scope-note"><a href="../../reference/bom-input/">Import publisher, licensing, dataset and supply-chain declarations →</a></p>
+<div id="load-error" role="alert" hidden></div>
+<section id="field-browser" aria-labelledby="fields-heading">
+<div class="section-heading"><div><p class="eyebrow">Coverage at a glance</p><h2 id="fields-heading">Field support matrix</h2></div><span id="inventory-total" class="inventory-total"></span></div>
+<div id="status-summary" class="status-summary" aria-label="Filter by output status"></div>
+<form id="filters" class="filters" role="search">
+<label class="search-label">Search fields <input id="field-search" type="search" placeholder="e.g. license, training, sourceInfo" autocomplete="off" maxlength="200"></label>
+<label>Automatic output <select id="status-filter"><option value="">All statuses</option></select></label>
+<label>Group / class <select id="group-filter"><option value="">All groups</option></select></label>
+<label>Requirement <select id="required-filter"><option value="">All requirements</option><option value="required">Required when parent exists</option><option value="conditional">Conditional / branch</option><option value="optional">Optional</option></select></label>
+<label>Evidence source <select id="extraction-filter"><option value="">All</option></select></label>
+<button id="reset-filters" type="button">Reset filters</button></form>
+<div class="result-heading"><p id="result-count" role="status" aria-live="polite">Loading…</p><p class="hint">Select a field for its specification, output paths and verification cases.</p></div>
+<div class="table-region" role="region" aria-label="Field support matrix; scroll horizontally on small screens" tabindex="0"><table class="field-table"><thead><tr><th scope="col">Field / requirement</th><th scope="col">Automatic output</th><th scope="col">Evidence source</th><th scope="col">Declaration input</th><th scope="col">Output / verification</th></tr></thead><tbody id="support-fields"></tbody></table></div>
+<p id="empty-state" hidden>No fields match. Change the query or filters.</p>
+<nav class="pagination" aria-label="Field pages"><button id="previous-page" type="button" disabled>← Previous</button><span id="page-status">1 / 1</span><button id="next-page" type="button" disabled>Next →</button></nav>
+</section>
+<section class="method-section" aria-labelledby="method-heading"><p class="eyebrow">How to read this table</p><h2 id="method-heading">Read the scope behind each status.</h2>
+<div class="method-grid"><article><h3>Inventory scope</h3><p>CycloneDX 1.7 and SPDX 2.3 list property declarations in pinned official JSON schemas. Shared definitions are counted once; branches are identified separately. The referenced CycloneDX signature schema is included.</p><p>SPDX 3.0.1 expands inherited fields by class and checks cardinalities against 55 official class documents. Vocabulary wrappers are serialization helpers. Recursive paths and enum values are not counted as additional fields.</p></article>
+<article><h3>Output and declaration input</h3><p>Automatic output is checked against executed exporter cases. Declaration input accepts version-specific native fields through an artifact-bound JSON file. The exporter validates the completed document and preserves the original input with its source. Observed identity and generated evidence cannot be overwritten.</p><p>No automatic mapping means no passing artifact-export case; it does not mean a field can be inferred from model bytes. Native declaration input remains subject to schema constraints, required related fields and reference checks. Imported claims remain declared and unverified. Sign the completed BOM separately.</p></article>
+<article><h3>AI Package requirements</h3><p>SPDX 3.0.1 AI Packages require release time, supplier, download location and version declarations. Provide ai_package in a BOM input file to export this profile through the workspace or CLI. Without that input, the exporter produces a Software Package with evidence attachments.</p><p>The AI profile requires exactly one hasDeclaredLicense and one hasConcludedLicense relationship, each targeting AnyLicenseInfo. Preserving serialized training declarations does not establish actual training execution, accuracy or legal conclusions.</p></article></div>
+<details class="source-details"><summary>Pinned sources and verification scope</summary><div id="source-pins"></div><p>Verification records are produced by cases executed during catalog generation. Additional linked regression checks describe related coverage; a link alone is not a passing test result.</p></details>
+<p class="scope-note">Compared export versions: <strong>CycloneDX 1.7 · SPDX 2.3 · SPDX 3.0.1</strong>. SPDX 3.0.1 is the supported 3.0-series revision; 3.0.0 and other CycloneDX revisions are not output targets in this matrix.</p>
+</section>
+<noscript><p>Filtering and field details require JavaScript. Download the <a href="./support.json">catalog manifest</a> and <a href="./verification.json">executed verification records</a> as JSON.</p></noscript>
+</main><footer class="brief-footer">DEEPBOM · Artifact evidence with explicit provenance boundaries.</footer>
+<dialog id="field-dialog" aria-labelledby="detail-title"><div class="dialog-header"><p class="eyebrow">Field detail</p><button id="close-detail" type="button" aria-label="Close field detail">Close ×</button></div><h2 id="detail-title"></h2><div id="field-detail"></div></dialog>
+</body></html>

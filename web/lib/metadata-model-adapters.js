@@ -89,6 +89,14 @@ class Reader {
   }
 }
 
+function exactMetadataInteger(value) {
+  return value <= BigInt(Number.MAX_SAFE_INTEGER) && value >= BigInt(Number.MIN_SAFE_INTEGER)
+    ? Number(value) : { kind: "integer", decimal: value.toString() };
+}
+function exactMetadataFloat(value) {
+  return Number.isFinite(value) && !Object.is(value, -0) ? value : { kind: "float", text: Object.is(value, -0) ? "-0" : String(value) };
+}
+
 function parseGgufValue(reader, type, depth = 0) {
   if (depth > 4) throw new Error("GGUF metadata array nesting exceeds 4");
   switch (type) {
@@ -98,7 +106,7 @@ function parseGgufValue(reader, type, depth = 0) {
     case 3: return reader.i16();
     case 4: return reader.u32();
     case 5: return reader.i32();
-    case 6: return reader.f32();
+    case 6: return exactMetadataFloat(reader.f32());
     case 7: {
       const value = reader.u8();
       if (value > 1) throw new Error(`invalid GGUF boolean ${value}`);
@@ -110,16 +118,16 @@ function parseGgufValue(reader, type, depth = 0) {
       if (!GGUF_VALUE_TYPES[elementType]) throw new Error(`unknown GGUF array value type ${elementType}`);
       const count = reader.u64();
       if (count > 10_000_000) throw new Error(`GGUF metadata array count ${count} exceeds safety limit`);
-      const sample = [];
+      const values = [];
       for (let index = 0; index < count; index += 1) {
         const value = parseGgufValue(reader, elementType, depth + 1);
-        if (index < 8) sample.push(value);
+        values.push(value);
       }
-      return { kind: "array", element_type: GGUF_VALUE_TYPES[elementType], count, sample };
+      return { kind: "array", element_type: GGUF_VALUE_TYPES[elementType], count, sample: values.slice(0, 8), values, status: "complete" };
     }
-    case 10: return reader.u64();
-    case 11: return reader.i64();
-    case 12: return reader.f64();
+    case 10: return exactMetadataInteger(reader.big64(false));
+    case 11: return exactMetadataInteger(reader.big64(true));
+    case 12: return exactMetadataFloat(reader.f64());
     default: throw new Error(`unknown GGUF metadata value type ${type}`);
   }
 }
@@ -197,6 +205,7 @@ export function buildTensorStorageSummary(format, tensors, numericalIntegrity = 
     if (!byteLengthKnown) row.unknown_byte_length_tensor_count += 1;
     rows.set(key, row);
   }
+  const invalidRangeTensorCount = (tensors || []).filter(tensor => /^invalid_.*range$/.test(tensor.storage_status || "")).length;
   const duplicateGroups = duplicatePayloadGroups(tensors || [], numericalIntegrity);
   const duplicateBytes = duplicateGroups.reduce((sum, group) => sum + group.duplicate_bytes_after_first, 0);
   const encodingRows = [...rows.values()].map((row) => ({
@@ -215,7 +224,7 @@ export function buildTensorStorageSummary(format, tensors, numericalIntegrity = 
   });
   return {
     schema: "deepbom.tensor_storage_summary.v1",
-    status: unknownByteLengthTensorCount ? "partial_unknown_serialized_byte_cardinality" : "assessed",
+    status: invalidRangeTensorCount ? "invalid_tensor_storage_ranges" : unknownByteLengthTensorCount ? "partial_unknown_serialized_byte_cardinality" : "assessed",
     evidence_class: "OBSERVED/DERIVED",
     format,
     tensor_count: (tensors || []).length,
@@ -224,7 +233,8 @@ export function buildTensorStorageSummary(format, tensors, numericalIntegrity = 
     byte_length: safeBigInt(totalBytes),
     byte_length_decimal: String(totalBytes),
     unknown_byte_length_tensor_count: unknownByteLengthTensorCount,
-    effective_bits_per_element: unknownByteLengthTensorCount ? null : decimalRatio(totalBytes * 8n, totalElements),
+    invalid_range_tensor_count: invalidRangeTensorCount,
+    effective_bits_per_element: unknownByteLengthTensorCount || invalidRangeTensorCount ? null : decimalRatio(totalBytes * 8n, totalElements),
     encoding_count: encodingRows.length,
     encodings: encodingRows,
     content_addressed_duplicate_group_count: duplicateGroups.length,
@@ -399,19 +409,23 @@ function ggufAnalysis(bytes, filename, fileSize) {
   const version = littleEndian ? versionLittle : versionBig;
   if (version !== 2 && version !== 3) throw new Error(`unsupported GGUF version ${version}`);
   if (!littleEndian && version !== 3) throw new Error("big-endian GGUF requires format version 3");
-  const reader = new Reader(bytes, littleEndian);
+  const reader = new Reader(bytes.subarray(0, MAX_GGUF_HEADER), littleEndian);
   reader.offset = 8;
   const tensorCount = reader.u64();
   const metadataCount = reader.u64();
   if (tensorCount > 10_000_000 || metadataCount > 1_000_000) throw new Error("GGUF header count exceeds safety limit");
   const entries = [];
-  const metadata = {};
+  const metadata = Object.create(null);
+  const metadataKeys = new Set();
   let invalidKeyCount = 0;
   for (let index = 0; index < metadataCount; index += 1) {
     const key = reader.string();
+    if (metadataKeys.has(key)) throw new Error(`duplicate GGUF metadata key ${JSON.stringify(key)}`);
+    metadataKeys.add(key);
     if (!/^[a-z0-9_]+(?:\.[a-z0-9_]+)*$/.test(key)) invalidKeyCount += 1;
     const type = reader.u32();
     if (!GGUF_VALUE_TYPES[type]) throw new Error(`unknown GGUF metadata value type ${type}`);
+    if (key === "general.alignment" && type !== 4) throw new Error("GGUF general.alignment must have UINT32 metadata type");
     const value = parseGgufValue(reader, type);
     const summarized = value?.kind === "array" ? value : value;
     entries.push({ key, type: GGUF_VALUE_TYPES[type], value: summarized });
@@ -427,9 +441,12 @@ function ggufAnalysis(bytes, filename, fileSize) {
   const alignment = declaredAlignment === undefined ? 32 : declaredAlignment;
   if (!Number.isInteger(alignment) || alignment <= 0 || alignment > MIB || (alignment & (alignment - 1)) !== 0) throw new Error(`invalid GGUF alignment ${alignment}`);
   const tensors = [];
+  const tensorNames = new Set();
   let invalidOffsetCount = 0;
   for (let index = 0; index < tensorCount; index += 1) {
     const name = reader.string(64);
+    if (tensorNames.has(name)) throw new Error(`duplicate GGUF tensor name ${JSON.stringify(name)}`);
+    tensorNames.add(name);
     const rank = reader.u32();
     if (rank > 16) throw new Error(`GGUF tensor rank ${rank} exceeds safety limit`);
     const shape = Array.from({ length: rank }, () => reader.u64());
@@ -463,7 +480,9 @@ function ggufAnalysis(bytes, filename, fileSize) {
     if (tensor.data_offset > payloadLength || tensor.data_end != null && tensor.data_end > payloadLength) {
       invalidOffsetCount += 1;
       outOfBoundsRangeCount += 1;
+      tensor.storage_status = "invalid_out_of_bounds_range";
     }
+    if (tensor.data_offset % alignment !== 0) tensor.storage_status = "invalid_unaligned_range";
   }
   const knownRanges = tensors
     .filter((tensor) => tensor.data_end != null)
@@ -471,15 +490,21 @@ function ggufAnalysis(bytes, filename, fileSize) {
   let rangeCursor = 0;
   let alignmentPaddingBytes = 0;
   let overlappingRangeCount = 0;
+  let furthestRange = null;
   for (const tensor of knownRanges) {
-    if (tensor.data_offset < rangeCursor) overlappingRangeCount += 1;
-    else alignmentPaddingBytes += tensor.data_offset - rangeCursor;
+    if (tensor.data_end === tensor.data_offset) continue;
+    if (tensor.data_offset < rangeCursor) {
+      overlappingRangeCount += 1;
+      tensor.storage_status = "invalid_overlapping_range";
+      if (furthestRange) furthestRange.storage_status = "invalid_overlapping_range";
+    } else alignmentPaddingBytes += tensor.data_offset - rangeCursor;
+    if (!furthestRange || tensor.data_end > rangeCursor) furthestRange = tensor;
     rangeCursor = Math.max(rangeCursor, tensor.data_end);
   }
   const trailingBytes = Math.max(0, payloadLength - rangeCursor);
   alignmentPaddingBytes += trailingBytes;
   const declaredTensorBytes = tensors.reduce((sum, tensor) => sum + Number(tensor.byte_length || 0), 0);
-  const invalidStorage = invalidCardinalityCount + overlappingRangeCount + outOfBoundsRangeCount;
+  const invalidStorage = invalidCardinalityCount + overlappingRangeCount + invalidOffsetCount;
   const payloadCoverageStatus = invalidStorage
     ? "invalid_tensor_storage_ranges"
     : unsupportedTypeCount
@@ -544,7 +569,7 @@ function safeTensorsAnalysis(bytes, filename, fileSize) {
   const headerText = decodeUtf8(bytes.subarray(8, headerEnd), "SafeTensors header").trimEnd();
   const header = parseStrictJson(headerText, "SafeTensors header");
   if (!header || typeof header !== "object" || Array.isArray(header)) throw new Error("SafeTensors header must be an object");
-  const metadata = header.__metadata__ || {};
+  const metadata = header.__metadata__ ?? {};
   if (!metadata || typeof metadata !== "object" || Array.isArray(metadata) || Object.values(metadata).some((value) => typeof value !== "string")) {
     throw new Error("SafeTensors __metadata__ must contain only string values");
   }
@@ -681,6 +706,10 @@ function containerAnalysis(format, filename, fileSize, tensors, details) {
     tensor_storage_summary: buildTensorStorageSummary(format, tensors),
     metadata_presence: {
       status: "assessed",
+      metadata_properties: (details.metadata_entries || Object.entries(details.metadata || {}).map(([key, value]) => ({ key, type: "STRING", value })))
+        .map(entry => ({ ...entry, scope: format === "gguf" ? "GGUF.metadata" : "SafeTensors.__metadata__" })),
+      metadata_preservation_status: "complete_within_header_limit",
+      declaration_boundary: "Values observed in serialized metadata; authorship, licensing and other claims are not independently verified.",
       producer_name: details.metadata?.["general.name"] || null,
       producer_version: details.metadata?.["general.version"] || null,
       metadata_author: details.metadata?.["general.author"] || null,

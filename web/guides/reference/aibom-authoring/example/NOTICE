@@ -1,0 +1,11 @@
+DEEPBOM synthetic AI BOM authoring example
+Copyright 2026 Jun-Hwan Kwon
+
+The DEEPBOM-authored synthetic model, publisher declarations, source profile,
+claim records, generated example BOMs and validation records in this archive
+are licensed under Apache-2.0. See LICENSE. This distribution license does not
+assert a license, publisher identity or training provenance for any real model
+or dataset. The example does not contain a third-party production model.
+
+CycloneDX and SPDX names and trademarks remain with their owners. Their
+specifications are referenced, not relicensed. No endorsement is claimed.

@@ -1,3 +1,4 @@
+import { assertSpdx30 } from "./spdx-30-schema.mjs";
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
@@ -5,6 +6,8 @@ import path from "node:path";
 import { chromium } from "playwright";
 
 import { launchChromium } from "./browser-launch.mjs";
+import { assertSpdx23 } from "./spdx-23-schema.mjs";
+import { publicSampleModel } from "../web/lib/sample-models.js";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, (value) => value.slice(1)));
 const server = createServer(async (request, response) => {
@@ -45,13 +48,16 @@ try {
   });
   const origin = process.env.DEEPBOM_WEB_USAGE_ORIGIN || `http://127.0.0.1:${server.address().port}`;
   await page.goto(`${origin}/web/index.html#workflow=weights`, { waitUntil: "domcontentloaded" });
-  await page.locator("#dropzone").dispatchEvent("pointerdown");
+  // Preserve a choice made in the static shell before lazy app initialization.
+  await page.locator("#sampleModelSelect").selectOption("gguf-tinymqa-q4");
+  await page.locator("#trySampleModel").focus();
   await page.waitForFunction(() => document.querySelector("#sampleEvidenceGlance")?.childElementCount > 0);
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
     await page.locator("#acceptAgreement").click();
     await page.locator("#agreementBackdrop").waitFor({ state: "hidden" });
   }
+  assert.equal(await page.locator("#sampleModelSelect").inputValue(), "gguf-tinymqa-q4", "Lazy initialization must preserve the selected example");
   const waitForAudit = async () => {
     await page.waitForFunction(() => /audit run complete|audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 120_000 });
     assert.doesNotMatch(await page.locator("#status").innerText(), /audit failed/i);
@@ -82,6 +88,17 @@ try {
   const bom = JSON.parse(await readFile(await download.path(), "utf8"));
   assert.equal(bom.bomFormat, "CycloneDX");
   await waitFor(() => events().some(e => e.detail === "cyclonedx"));
+  const [spdxDownload] = await Promise.all([page.waitForEvent("download"), page.locator("#downloadSpdxInventory").click()]);
+  const spdx = JSON.parse(await readFile(await spdxDownload.path(), "utf8"));
+  assertSpdx23(spdx);
+  assert.equal(spdx.packages[0].checksums[0].checksumValue, publicSampleModel("gguf-tinymqa-q4").sha256);
+  assert.equal(spdx.packages[0].licenseConcluded, "NOASSERTION");
+  assert.equal(spdx.spdxVersion, "SPDX-2.3");
+  await waitFor(() => events().some(e => e.detail === "spdx"));
+  const [spdx30Download] = await Promise.all([page.waitForEvent("download"), page.locator("#downloadSpdx30Inventory").click()]);
+  const spdx30 = JSON.parse(await readFile(await spdx30Download.path(), "utf8"));
+  assertSpdx30(spdx30);
+  assert.equal(spdx30["@graph"].find(row => row.type === "software_Package").verifiedUsing[0].hashValue, publicSampleModel("gguf-tinymqa-q4").sha256);
   await page.evaluate(async () => { window.delayedUsageExport = (await import("/web/lib/web-usage.js")).webUsage.observeExport("svg"); });
   await page.locator('[data-workflow-step="input"]').click();
   await page.locator("#runAudit").click();
@@ -92,6 +109,7 @@ try {
   assert.equal(sessions, 2, "A rerun creates a new analysis session");
   assert.deepEqual(events().filter(e => e.event === "analysis_completed").map(e => e.token), ["test-session-1", "test-session-2"]);
   assert.equal(events().find(e => e.detail === "cyclonedx").token, "test-session-1");
+  assert.equal(events().find(e => e.detail === "spdx").token, "test-session-1");
   assert.doesNotMatch(JSON.stringify(requests), /gguf-tinymqa|filename|sha256|model_bytes|download_url|email/);
   for (const event of events()) assert.deepEqual(Object.keys(event).sort(), ["detail", "event", "format", "token"]);
   await controls.locator('[data-action="usage-forget"]').click();
@@ -103,7 +121,7 @@ try {
   await waitForAudit();
   await page.waitForFunction(() => /Analysis is unaffected/.test(document.querySelector("#webUsageControls [role=status]")?.textContent || ""));
   assert.deepEqual(errors, []);
-  console.log("Web usage passed: real GGUF analysis and CycloneDX download, default-off consent, channel keys, rerun attribution, deletion and collector outage isolation.");
+  console.log("Web usage passed: real GGUF analysis and CycloneDX/SPDX downloads, default-off consent, channel keys, rerun attribution, deletion and collector outage isolation.");
 } finally {
   await browser?.close();
   await new Promise((resolve) => server.close(resolve));

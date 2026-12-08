@@ -1,13 +1,17 @@
 {
   "name": "DEEPBOM - Deployment Artifact Evidence Analyzer",
   "short_name": "DEEPBOM",
-  "description": "Browser-native deployment-artifact analysis for TFLite, ONNX, GGUF, SafeTensors, and Core ML. Quantization, graph, package, runtime-contract, and format-specific evidence run locally in WebAssembly.",
+  "description": "Model analysis and evidence for AI deployment. Inspect TFLite, ONNX, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, review changes, and export hash-bound evidence.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#fffefa",
   "theme_color": "#fffefa",
-  "categories": ["developer", "productivity", "utilities"],
+  "categories": [
+    "developer",
+    "productivity",
+    "utilities"
+  ],
   "lang": "en",
   "dir": "ltr"
 }

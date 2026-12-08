@@ -36,7 +36,7 @@
       "inLanguage": "en",
       "isAccessibleForFree": true,
       "datePublished": "2026-09-04",
-      "dateModified": "2026-09-04",
+      "dateModified": "2026-10-26",
       "author": {
         "@id": "https://deepbom.org/#author"
       },
@@ -85,6 +85,18 @@
     <h1>Technical evidence for the artifact that is actually deployed.</h1>
     <p class="lede">DEEPBOM identifies a deployment artifact by hash, records its serialized contracts, and separates static derivations from target assumptions and imported runtime observations.</p>
     <p class="decision-line">Use it as supporting technical evidence in a controlled process, not as a compliance, safety, performance, or approval determination.</p>
+
+    <section class="brief-section" id="samd-deployment">
+      <h2>Use case: SaMD deployment</h2>
+      <p>For teams developing Software as a Medical Device (SaMD), an export, quantization change or model update creates a candidate that needs review. DEEPBOM supplies technical evidence for that review through the same model analysis and comparison workflow used for other AI deployments.</p>
+      <ol class="plain-list">
+        <li><strong>Identify the versions.</strong> Preserve the baseline and candidate model hashes, analyzer version, and available conversion records.</li>
+        <li><strong>Review the changes.</strong> Compare serialized structure, input and output contracts, tensor storage and findings. Record unassessed properties explicitly.</li>
+        <li><strong>Connect the review record.</strong> Keep the exported evidence alongside separately conducted output, target-runtime, population and clinical evaluations, with their own conditions and model identifiers.</li>
+      </ol>
+      <p>These records support development and change review; they do not decide whether a medical device is safe, clinically equivalent or authorized for use.</p>
+      <p><a href="/medical">Open the medical evidence workspace</a> · <a href="/guides/compare-model-artifacts/">Compare a baseline and candidate</a></p>
+    </section>
 
     <section class="brief-section">
       <h2>Records it can produce</h2>

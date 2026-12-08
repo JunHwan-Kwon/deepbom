@@ -71,7 +71,7 @@ CycloneDX 1.7 export projects data releases to data components and appropriate t
 
 An external BOM reference carries format, specification version, document identifier, document revision and element reference. The CycloneDX 1.7 resolver checks these separately; a model reference also checks the selected component's type and SHA-256. It inventories that component's properties as unsupported attribute comparisons. Use the existing `deepbom verify --bom` for supported BOM-to-artifact attribute reconciliation; resolving a reference must never certify fabricated quantization claims.
 
-Other BOM formats can be retained as explicit references but are not silently validated. Existing SPDX 2.3 file/artifact export remains unchanged. An SPDX 3 AI/dataset/relationship adapter is not implemented in this release. OMOP clinical semantics remain in OMOP. FAIR identifiers, provenance and accessibility descriptions can be linked, but FAIR conformance is not assessed.
+Other BOM formats can be retained as explicit references but are not silently validated. SPDX 2.3 and 3.0.1 artifact exports are separate projections; they do not map the full Provenance IR relationship ledger into native SPDX AI/dataset relationships. The 3.0.1 artifact builder can create an AI Package only with explicit mandatory declarations. See the [export contract](https://deepbom.org/guides/reference/exports/) for this distinction. OMOP clinical semantics remain in OMOP. FAIR identifiers, provenance and accessibility descriptions can be linked, but FAIR conformance is not assessed.
 
 ## Use and transport
 

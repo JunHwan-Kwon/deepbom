@@ -10,6 +10,7 @@ const outputPath = path.join(root, "web", "lib", "build-metadata.js");
 
 const ONNX_RULEPACK_SOURCES = [
   "web/onnx.js",
+  "web/lib/onnx-serialized-declarations.js",
   "web/lib/onnx-container-inference.js",
   "web/lib/onnx-domain-analysis.js",
   "web/lib/onnx-external-data.js",
@@ -49,6 +50,7 @@ const ONNX_RULEPACK_SOURCES = [
 ];
 
 const RULEPACK_SOURCE_SLICES = [
+  ...["web/lib/hdf5-source.js", "web/lib/hdf5-attributes.js", "web/lib/metadata-model-adapters.js", "web/lib/artifact-evidence-envelope.js", "web/lib/spdx-artifact-export.js", "web/lib/spdx-30-artifact-export.js", "web/lib/spdx-license-declaration.js", "web/lib/spdx-license-identifiers.js"].map(path => ({label:"artifact metadata and SPDX projection",path})),
   { label: "common Evidence IR schema identities", path: "web/lib/evidence-ir.js" },
   // Rules moved out of format adapters must remain part of rulepack identity.
   ...[
@@ -146,6 +148,9 @@ const RULEPACK_SOURCE_SLICES = [
     "web/lib/quantization-math.js",
     "web/lib/onnx-tensor-types.js",
     "web/lib/gguf-storage-types.js",
+    "web/lib/tensor-numerical-integrity.js",
+    "web/lib/safetensors-quantization-contract.js",
+    "web/lib/bitsandbytes-quantization-contract.js",
   ].map((sourcePath) => ({ label: "common calculation and native storage rules", path: sourcePath })),
   {
     label: "report metadata/provenance",

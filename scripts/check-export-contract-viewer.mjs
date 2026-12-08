@@ -54,7 +54,7 @@ try {
 
   const desktop = await geometry(page);
   assertGeometry(desktop, "desktop");
-  if (desktop.rows !== 4 || desktop.buttons !== 6 || desktop.perspectiveButtons !== 0 || !desktop.panelActive) {
+  if (desktop.rows !== 6 || desktop.buttons !== 15 || desktop.perspectiveButtons !== 0 || !desktop.panelActive) {
     throw new Error(`Export workspace content contract failed: ${JSON.stringify(desktop)}`);
   }
 

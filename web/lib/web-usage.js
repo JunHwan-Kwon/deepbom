@@ -27,9 +27,11 @@ export const webUsage = {
   observeTextExport() {
     const svg = webUsage.observeExport('svg');
     const cyclonedx = webUsage.observeExport('cyclonedx');
+    const spdx = webUsage.observeExport('spdx');
     return (artifact) => {
       if (artifact.type === 'image/svg+xml') svg();
       if (artifact.type.startsWith('application/vnd.cyclonedx')) cyclonedx();
+      if (['application/spdx+json', 'application/ld+json'].includes(artifact.type)) spdx();
     };
   },
 };

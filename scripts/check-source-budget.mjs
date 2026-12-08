@@ -1,3 +1,5 @@
+// BOM integration adds a shared merge core/UI, MCP delivery and pinned 1.4–1.6 input validators.
+// Measured before final catalog: runtime 13.88 MiB, generated 6.89 MiB; retain per-file ceilings.
 import {
   addRuntimeSourceBytes,
   collectSourceFiles,
@@ -19,8 +21,13 @@ import {
 // 14,150,649 runtime bytes, including 354,095 Python SDK bytes. Keep per-file caps.
 // Portable ONNX/family validators replace host owners; measured 14,285,398 bytes.
 // Reserve 66 KiB with unchanged per-file caps.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14016);
-const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_BUDGET_KIB || 1856);
+// Artifact declaration preservation and SPDX 3.0.1 add bounded owners and a version guide.
+// Measured runtime 14,444,702 bytes; keep all per-file caps unchanged.
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14272);
+// Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
+// Handwritten runtime and per-file ceilings remain unchanged.
+// Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
+const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_BUDGET_KIB || 7088);
 // Includes the public connection contract, schema and OMOP usage guide.
 // Includes the hash-addressed common-rule inventory (~138 KiB) and review report.
 // Includes the immutable compatibility baseline and generated GitHub crosswalk.
@@ -44,14 +51,19 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Release 2.5.0 retains immutable 0.56.0 and 0.57.0 catalogs; measured docs 7.67 MiB.
 // Reserve 128 KiB for this archive; runtime, per-file and calculation limits stay unchanged.
 // Compatible query navigation retains one ~121 KiB immutable 0.57.1 source-binding snapshot.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 8064);
+// Retain 0.57.2–0.58.1 immutable catalogs; measured pre-snapshot docs 8,815,167 bytes.
+// Preserve immutable 0.58.6 (135,582 bytes); measured docs 9.33 MiB. Add 160 KiB only to docs.
+// Preserve immutable 0.58.7 for declaration observation protection; add 160 KiB only to docs.
+// Retain the additional immutable 0.58.8 compatibility snapshot (about 128 KiB).
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 9920);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
 // Adds schema/source closure and browser snapshot-integrity regression checks.
 // Source hierarchy, exact port conservation and browser/export regression coverage.
 // Include Python regression checks: measured 4,446,256 verification bytes.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4416);
+// Documentation link/anchor, source-digest, search and mobile regressions add ~10 KiB.
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4560);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.
@@ -59,7 +71,12 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Native schema generation and channel/integration guides; local ignored studies
 // are excluded by source-size-utils rather than inflating the product allowance.
 // Python fixture/benchmark tooling is now included: measured 2,263,671 bytes.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2256);
+// Offline standard-field generator, official cardinality refreshers and support mappings: +64 KiB.
+// Authoring skill, streaming manifest and reproducible demo: measured 2,382,711 bytes.
+// Reserve 16 KiB for tooling only; runtime and per-file caps are unchanged.
+// Preserve full standard/dependency license notices plus their generator.
+// Measured development sources: 2,450,240 bytes; add 64 KiB, retain runtime caps.
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2400);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 608);

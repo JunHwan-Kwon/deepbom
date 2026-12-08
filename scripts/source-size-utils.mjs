@@ -239,7 +239,10 @@ export function isCorpusEvidenceSourcePath(relativePath) {
 }
 
 export function isGeneratedRuntimeDataPath(relativePath) {
-  return GENERATED_RUNTIME_DATA_PATHS.has(normalizePath(relativePath.trim()));
+  if(relativePath.startsWith("web/lib/bom-validators/"))return true;
+  const normalized = normalizePath(relativePath.trim());
+  return GENERATED_RUNTIME_DATA_PATHS.has(normalized)
+    || /^web\/guides\/evidence-ir\/standards\/(?:catalog\/[^/]+|examples\/[^/]+|support|verification)\.json$/.test(normalized);
 }
 
 export function isVerificationSourcePath(relativePath) {

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
+import {assertCycloneDx17} from "./cyclonedx-17-schema.mjs";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
@@ -16,6 +18,7 @@ const temporary = await mkdtemp(path.join(tmpdir(), "deepbom-claude-widget-"));
 const endpoint = process.env.DEEPBOM_CLAUDE_MCP_ENDPOINT;
 const published = [];
 const contexts = [];
+const fileHandoffs=[];let declineFile=false;
 const network = [];
 let id = 0;
 async function rpc(method, params = {}) {
@@ -97,6 +100,7 @@ try {
       contexts.push(message.params);
       return {};
     }
+    if (["ui/download-file","ui/message"].includes(message.method)) {fileHandoffs.push(message);return declineFile?{isError:true}:{};}
     throw new Error(`Unexpected bridge method: ${message.method}`);
   });
   await page.addInitScript(() => {
@@ -144,6 +148,27 @@ try {
     assert.equal(evidence.weight_analysis.source.artifact_sha256,result.artifact.sha256);
     assert(evidence.weight_analysis.coverage.assessed_count>0);
     assert.equal(contexts.at(-1).structuredContent.schema,"deepbom.browser_analysis_result.v2","Optional detailed weights are not sent to the host context");
+    if(format==='onnx'){
+      const r=spawnSync(process.execPath,['bin/deepbom.mjs','audit',artifact,'--output-format','cyclonedx','--bom-input-template'],{encoding:'utf8'});assert.equal(r.status,0,r.stderr);
+      const input=JSON.parse(r.stdout);input.source={name:'Test publisher',uri:null};input.subject={supplier:{name:'Declared by publisher'}};input.authoring={claim_sources:[{input_pointer:'/subject/supplier',source:'urn:example:publisher',revision_or_sha256:null,locator:'supplier',claim:'Synthetic supplier',status:'DECLARED_UNVERIFIED'}],unresolved:[]};
+      const markdown='# Publisher test\n\n```deepbom-bom-input\n'+JSON.stringify(input)+'\n```';
+      const authoring=frame.locator('[aria-label="BOM authoring"]');
+      await authoring.locator('input[type="file"]').setInputFiles({name:'SOURCES.md',mimeType:'text/markdown',buffer:Buffer.from(markdown)});
+      await frame.waitForFunction(()=>document.querySelector('[data-action="authoring-status"]')?.textContent.startsWith('Ready:'));
+      await frame.locator('[data-action="download-authored-bom"]').click();
+      await frame.locator('[data-action="save-bom-host"]').click();
+      await frame.waitForFunction(()=>document.querySelector('#result')?.textContent.includes('Completed file handed to host'));
+      const resource=fileHandoffs.at(-1).params.contents[0].resource,bytes=Buffer.from(resource.blob,'base64'),bom=JSON.parse(bytes);assertCycloneDx17(bom);assert.equal(bom.metadata.component.supplier.name,'Declared by publisher');
+      assert.equal(contexts.at(-1).structuredContent.completed_file.file_sha256,createHash('sha256').update(bytes).digest('hex'));
+      await frame.locator('[data-action="send-bom-chat"]').click();
+      await frame.waitForFunction(()=>!document.querySelector('[data-action="send-bom-chat"]').disabled);
+      assert.equal(fileHandoffs.at(-1).method,'ui/message');assert.equal(fileHandoffs.at(-1).params.content[1].resource.blob,resource.blob);
+      declineFile=true;await frame.locator('[data-action="save-bom-host"]').click();
+      await frame.waitForFunction(()=>document.querySelector('#result')?.textContent.includes('host declined'));declineFile=false;
+      const missing=structuredClone(input);missing.authoring.claim_sources=[];
+      await authoring.locator('input[type="file"]').setInputFiles({name:'bad.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(missing))});
+      await frame.waitForFunction(()=>document.querySelector('[data-action="authoring-status"]')?.textContent.includes('missing source record'));
+    }
     console.log(`${format}: SHA-256, bounded result, model summary, and context handoff passed`);
   }
   await frame.locator("#file").setInputFiles({ name: "unsafe.py", mimeType: "text/plain", buffer: Buffer.from("raise RuntimeError('must not execute')") });

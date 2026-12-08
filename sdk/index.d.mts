@@ -9,7 +9,11 @@ export interface InspectOptions extends Limits {
   policy?: "engineering" | "regulatory";
 }
 export interface AuditOptions extends InspectOptions {
-  output?: "analysis" | "envelope" | "cyclonedx" | "sarif";
+  bomInput?: string;
+  mergeBom?: string;
+  bomRelationship?: "inventory" | "dependency";
+  expectedBomSha256?: string;
+  output?: "analysis" | "envelope" | "cyclonedx" | "spdx" | "spdx-3.0.1" | "sarif";
   sections?: string[];
 }
 export interface NumericalEvidenceOptions extends Limits {

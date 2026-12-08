@@ -1,3 +1,8 @@
+import {mountBomAuthoring} from '../lib/bom-authoring-view.js';
+import {offerMcpBomFile} from '../lib/mcp-bom-file.js';
+import {buildSpdxArtifactDocument} from '../lib/spdx-artifact-export.js';
+import {mountBomIntegration} from '../lib/bom-integration-view.js';
+import {buildPublicCycloneDx17ArtifactContract} from '../lib/public-cyclonedx-export.js';
 import { initializeNumericalWasm } from "../lib/numerical-wasm.js";
 await initializeNumericalWasm();
 import { finishArtifactEvidenceWorkflow } from "../lib/artifact-evidence-workflow.js";
@@ -32,6 +37,7 @@ const app = new McpAppClient(
   { autoResize: true },
 );
 let analysisDepth = "structure";
+let bomOptions={};
 let analyzing = false;
 
 // Reuse the self-contained worker bundle served to sandboxed MCP Apps.
@@ -72,6 +78,7 @@ async function prepareSandboxWorker() {
 }
 
 app.ontoolinput = ({ arguments: args }) => {
+  bomOptions={bom_input:args?.bom_input||null,output_format:args?.output_format||null};
   analysisDepth = args?.analysis_depth === "payload_integrity" ? "payload_integrity" : "structure";
   updateDepthText();
 };
@@ -102,6 +109,7 @@ root.querySelector("#analyze").addEventListener("click", () => {
 
 async function analyzeSelectedFile(file) {
   analyzing = true;
+  const selectedBomOptions={...bomOptions};
   root.querySelector("#analyze").disabled = true;
   root.querySelector("#result").replaceChildren();
   try {
@@ -151,6 +159,7 @@ async function analyzeSelectedFile(file) {
     });
 
     const result = compactForConversation(summary, artifactIrContext.model_summary);
+    result.artifact.artifact_set_sha256=envelope.artifact_set?.artifact_set_sha256||null;
 
     setStatus("Returning a bounded result", "Only the evidence summary is sent to Claude; the selected model bytes are not sent to the DEEPBOM service.");
     const published = await app.callServerTool({ name: "deepbom_publish_browser_analysis", arguments: { result } });
@@ -162,7 +171,7 @@ async function analyzeSelectedFile(file) {
     renderResult(result, artifactIrContext.model_summary, async () => {
       await prepareSandboxWorker();
       return staticAuditWorkerClient.runFile(STATIC_AUDIT_OPERATION.WEIGHT_IR, { file, analysis, model: artifactIrContext.model_ir, advanced: true });
-    }, { model: artifactIrContext.model_ir, analysis: analysisView });
+    }, { model: artifactIrContext.model_ir, artifactIr:artifactIrContext.artifact_ir, analysis: analysisView, envelope, bomOptions:selectedBomOptions });
   } catch (error) {
     await publishFailure(error, file);
   } finally {
@@ -298,6 +307,14 @@ function renderResult(result, modelSummary, weightEvidence, context) {
   label.className="detail";label.textContent="Optional local payload analysis. Detailed charts are available in the Weight workspace at deepbom.org.";
   root.querySelector("#result").append(button,label);
   appendMetadataPanel(result, context);
+  const bomIntegration=document.createElement('section');
+  root.querySelector('#result').append(bomIntegration);
+  const authoringHost=document.createElement('section');bomIntegration.before(authoringHost);
+  const deliver=(blob,name)=>offerMcpBomFile(bomIntegration,app,blob,name,result);
+  const authoring=mountBomAuthoring(authoringHost,{getEnvelope:()=>context.envelope,buildDocument:(standard,input)=>standard==='cyclonedx-1.7'?buildPublicCycloneDx17ArtifactContract(context.analysis,{hash:result.artifact.sha256,fileSizeBytes:result.artifact.byte_length,artifactIr:context.artifactIr}):buildSpdxArtifactDocument(context.envelope,{version:standard.slice(5),aiPackageDeclaration:input?.ai_package}),deliver,initialInput:context.bomOptions?.bom_input});
+  if(context.bomOptions?.output_format)authoringHost.querySelector('select').value={cyclonedx:'cyclonedx-1.7',spdx:'spdx-2.3','spdx-3.0.1':'spdx-3.0.1'}[context.bomOptions.output_format];
+  mountBomIntegration(bomIntegration,{isReady:()=>bomIntegration.isConnected,getIdentity:()=>bomIntegration.parentElement,getModelDocument:()=>authoring.exportDocument('cyclonedx-1.7'),deliver});
+
   button.onclick=async()=>{
     button.disabled=true;
     try {

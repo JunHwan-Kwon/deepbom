@@ -24,8 +24,8 @@ asset verification, and equivalence checks are documented in
 | --- | ---: | --- |
 | `evidence-workflow` | 1 | `deepbom.evidence_workflow_result.v1`<br>`deepbom.evidence_workflow_query.v1`<br>`html`<br>`pdf`<br>`deepbom.evidence_standard_projection.v1` |
 | `optimization-report` | 1 | `deepbom.optimization_report_query.v1`<br>`deepbom.optimization_report_query.v2`<br>`deepbom.optimization_report.v1`<br>`deepbom.optimization_diff.v1`<br>`html`<br>`pdf` |
-| `audit` | 1 | `summary`<br>`envelope`<br>`json`<br>`json-compact`<br>`cyclonedx`<br>`sarif` |
-| `gguf` | 1 | `summary`<br>`envelope`<br>`json`<br>`json-compact`<br>`cyclonedx`<br>`sarif` |
+| `audit` | 1 | `summary`<br>`envelope`<br>`json`<br>`json-compact`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1`<br>`sarif` |
+| `gguf` | 1 | `summary`<br>`envelope`<br>`json`<br>`json-compact`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1`<br>`sarif` |
 | `batch` | 1 | `summary`<br>`deepbom.batch_result.v1` |
 | `verify` | 1 | `summary`<br>`markdown`<br>`deepbom.cli_interface_contract_verification.v1`<br>`deepbom.bom_artifact_reconciliation.v1` |
 | `contract capture` | 1 | `summary`<br>`deepbom.artifact_derived_interface_baseline.v1` |
@@ -60,10 +60,10 @@ commit, a Google Cloud Storage object generation, or an HTTPS SHA-256.
 ## Executable help
 
 The following block is the normalized stdout of `deepbom --help` for version
-`2.5.0`:
+`2.6.0`:
 
 ```console
-DEEPBOM 2.5.0
+DEEPBOM 2.6.0
 
 Usage:
   deepbom audit <artifact-or-package> [options]
@@ -114,7 +114,7 @@ Options:
                           Bind that config to model-source/component digests
   --llm-memory-profile <json>
                           Evaluate serialized layer/state lower bounds against declared CPU and accelerator pools
-  --output-format <kind> summary, json, json-compact, envelope, cyclonedx, or sarif
+  --output-format <kind> summary, json, json-compact, envelope, cyclonedx, spdx, spdx-3.0.1, or sarif
   --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output
   --weight-baseline <artifact>
                           Compare aligned weight values against this original artifact
@@ -282,6 +282,16 @@ TensorRT optimized-engine option:
 ExecuTorch selected-build option:
   --executorch-build <json>
                           Bind backend/operator inventories and runtime binary digests to a PTE audit
+
+Product BOM integration (audit/gguf --output-format cyclonedx):
+  --merge-bom <json>            Add this model to an existing CycloneDX 1.4–1.7 BOM
+  --bom-relationship <kind>     inventory (default) or explicitly declared dependency
+  --expected-bom-sha256 <hex>   Verify the original product BOM file digest
+  --mcp-bom-export             Return generated BOM file data for the MCP transport
+
+BOM declarations (audit/gguf with CycloneDX or SPDX output):
+  --bom-input-template   Create artifact-bound declaration JSON; fill source.name
+  --bom-input <file>     Import declaration JSON or completed SOURCES.md with claim records
 
 Artifact reconciliation and baseline capture:
   deepbom verify <artifact> --bom <cyclonedx-1.7.json> [--component-ref <bom-ref>]

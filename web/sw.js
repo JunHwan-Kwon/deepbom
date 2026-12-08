@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v617";
+const CACHE_NAME = "tflite-wasm-static-audit-v619";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./",
@@ -247,6 +247,13 @@ const APP_ASSETS = [
   "./lib/download.js",
   "./lib/elements.js",
   "./lib/export-artifacts.js",
+  "./lib/spdx-artifact-export.js",
+  "./lib/spdx-30-artifact-export.js",
+  "./lib/spdx-license-declaration.js",
+  "./lib/spdx-license-identifiers.js",
+  "./lib/onnx-serialized-declarations.js",
+  "./lib/hdf5-attributes.js",
+
   "./lib/export-contract-view.js",
   "./lib/public-cyclonedx-export.js",
   "./lib/public-evidence-package.js",
@@ -280,6 +287,7 @@ const APP_ASSETS = [
   "./lib/gguf-runtime-environment.js",
   "./lib/hf-safetensors-contract.js",
   "./lib/safetensors-quantization-contract.js",
+  "./lib/bitsandbytes-quantization-contract.js",
   "./lib/safetensors-quantization-export.js",
   "./lib/safetensors-quantization-view.js",
   "./lib/tensor-numerical-integrity.js",

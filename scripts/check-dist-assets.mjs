@@ -1,5 +1,7 @@
+import {checkBomDistribution} from './check-bom-distribution.mjs';
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { createHash } from "node:crypto";
 import { pathToFileURL } from "node:url";
 import {
   parseAppAssets,
@@ -232,6 +234,7 @@ if (!existsSync(evidenceReportPage)
 
 checkProtectedSelectorBoundary();
 
+checkBomDistribution();
 console.log(`Dist service-worker asset check passed (${expected.length} cacheable assets, ${blockedDistPaths.length} private artifacts).`);
 
 function checkProtectedSelectorBoundary() {
@@ -363,6 +366,12 @@ function collectDistPaths(root) {
 function isBlockedDistPath(filePath) {
   const normalized = filePath.replaceAll(path.sep, "/");
   if (normalized.toLowerCase().endsWith(".map")) return true;
+  // Only the exact authored 444-byte ONNX fixture may be served from these guides.
+  // Do not exempt an entire documentation directory or arbitrary model files.
+  if (["dist/guides/evidence-ir/standards/examples/observable.onnx", "dist/guides/reference/aibom-authoring/example/observable.onnx"].includes(normalized)) {
+    const bytes = readFileSync(filePath);
+    return bytes.length !== 444 || createHash("sha256").update(bytes).digest("hex") !== "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140";
+  }
   if (normalized.startsWith("dist/web/samples/") && blockedDistExtensions.has(path.extname(normalized).toLowerCase())) {
     return !publicSampleModelPaths.has(normalized);
   }

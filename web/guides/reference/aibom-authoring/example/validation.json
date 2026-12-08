@@ -1,0 +1,49 @@
+{
+  "schema": "deepbom.aibom_authoring_example_validation.v1",
+  "generated_at": "2026-12-08T00:30:20.011Z",
+  "fixture_only": true,
+  "standard": "CycloneDX 1.7",
+  "analyzer_version": "2.6.0",
+  "cli_source_sha256": "7a142ccdd5b20b69196bf52c33281bfd3dbba247a73ef8d049432eb4ae4f2e05",
+  "wasm_sha256": "8093e58c6b22ff9a4ccb8b63d2c9dff756e25ece8fe9728a19467b17c50625dc",
+  "checks": {
+    "template_identity": "pass",
+    "native_schema_and_references": "pass",
+    "source_declaration_preserved": "pass",
+    "all_native_declarations_have_source_records": "pass",
+    "covered_declaration_leaves": 13,
+    "model_card_preserved_in_product": "pass",
+    "inventory_does_not_infer_dependency": "pass",
+    "wrong_declaration_hash_rejected": "pass",
+    "wrong_bom_hash_rejected": "pass"
+  },
+  "reconciliation": {
+    "status": "reconciled_no_contradiction",
+    "counts": {
+      "match": 66,
+      "mismatch": 0,
+      "absent_in_bom": 0,
+      "not_assessable_from_artifact": 45,
+      "unsupported_mapping": 0,
+      "ambiguous_subject": 0
+    },
+    "coverage_complete": false
+  },
+  "independent_validation": {
+    "status": "pass",
+    "tool": "CycloneDX CLI",
+    "binary_sha256": "bfc8b2538da86fe239bc53658bbb63c1c8c510a293c1e6891aa5bea5d3c58746",
+    "version": "0.33.1+b3cfa4b0edc356dad07e0b6e7ab6da0a94af0246",
+    "records": [
+      {
+        "file": "model.cdx.json",
+        "status": "pass"
+      },
+      {
+        "file": "product.cdx.json",
+        "status": "pass"
+      }
+    ]
+  },
+  "signature_created": false
+}

@@ -16,7 +16,7 @@ export function safeTensorsQuantizationPanel(analysis, { element, panel, panelSt
     node.append(emptyState("No SafeTensors packed-weight quantization contract was emitted."));
     return node;
   }
-  const assessed = contract.status === "assessed" || contract.status === "fail";
+  const assessed = contract.status === "assessed" || contract.status === "fail" || contract.method === "bitsandbytes" && contract.module_count > 0;
   if (!assessed) {
     panelStatus(node, normalizedStatus(contract.status), "NOT ASSESSED");
     node.append(emptyState(contract.reason || "No supported source-bound packed-weight declaration was selected with this repository."));
@@ -27,7 +27,7 @@ export function safeTensorsQuantizationPanel(analysis, { element, panel, panelSt
     node,
     contract.status === "assessed"
       ? `${formatNumber(contract.valid_module_count || 0)}/${formatNumber(contract.module_count || 0)} modules conserve`
-      : `${formatNumber(contract.invalid_module_count || 0)} invalid module(s)`,
+      : contract.status === "fail" ? `${formatNumber(contract.invalid_module_count || 0)} invalid module(s)` : `${formatNumber(contract.unassessed_module_count || 0)} unassessed module(s)`,
     contract.status === "assessed" ? "OBSERVED + SOURCE-PINNED DERIVED" : "REVIEW REQUIRED",
   );
   const issueRows = prioritizedIssues(contract);
@@ -84,7 +84,7 @@ function prioritizedIssues(contract) {
   }
   for (const issue of contract.config_issues || []) rows.push(`Configuration: ${normalizedStatus(issue)}`);
   for (const module of contract.modules || []) {
-    for (const issue of module.issues || []) rows.push(`${module.name}: ${normalizedStatus(issue)}`);
+    for (const issue of [...(module.issues || []), ...(module.residuals || [])]) rows.push(`${module.name}: ${normalizedStatus(issue)}`);
   }
   return rows;
 }

@@ -77,6 +77,8 @@ const requiredKeys = [
   "rooflineCsv",
   "mermaidStageGraph",
   "cyclonedxEvidence",
+  "spdxArtifactInventory",
+  "spdx30ArtifactInventory",
   "observedFormulation",
   "runtimeRequirementManifest",
   "missingProvenanceFields",

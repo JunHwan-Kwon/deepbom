@@ -1,3 +1,4 @@
+import { buildBitsandbytesContract } from "./bitsandbytes-quantization-contract.js";
 import { HF_SAFETENSORS_ARCHITECTURE_SOURCE } from "./hf-safetensors-contract.js";
 import { isCanonicalGgufDecoderArchitecture } from "./metadata-model-adapters.js";
 import {
@@ -252,7 +253,7 @@ export function registerSafeTensorsSerializedConformance({ staticAnalysis, tenso
     && /^[0-9a-f]{64}$/i.test(String(source.tensor_rs_sha256 || ""))
     && reportText.includes(String(source.commit || "")),
   "SafeTensors dtype and range interpretation is not source-commit/content-digest bound.", ["/evidence/static_analysis/safetensors/reference_implementation", "/engineering_report.md"]);
-  check("CF-SAFETENSORS-QUANT-001", safeTensorsQuantizationContractValid(safe.quantization_contract, reportText),
+  check("CF-SAFETENSORS-QUANT-001", safeTensorsQuantizationContractValid(safe.quantization_contract, reportText, staticAnalysis.tensors),
   "SafeTensors packed-weight declaration, module conservation, pinned source, or report projection is inconsistent.", ["/evidence/static_analysis/safetensors/quantization_contract", "/engineering_report.md"]);
   check("CF-SAFETENSORS-GRAPH-001", ops.length === 0 && staticAnalysis.total_macs == null
     && reportText.includes("does not serialize an execution-operator DAG"),
@@ -349,7 +350,13 @@ export function registerSafeTensorsSerializedConformance({ staticAnalysis, tenso
   "SafeTensors registered dense, sparse-MoE, or SSM tensor/state/compute projection does not independently reconstruct.", ["/evidence/static_analysis/safetensors/hf_architecture_contract", "/evidence/static_analysis/tensors", "/engineering_report.md"]);
 }
 
-function safeTensorsQuantizationContractValid(contract, reportText) {
+function safeTensorsQuantizationContractValid(contract, reportText, tensors = []) {
+  if (contract?.method === "bitsandbytes") {
+    const expected = buildBitsandbytesContract(contract.declarations || [], tensors, SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA);
+    return JSON.stringify(contract) === JSON.stringify(expected)
+      && reportText.includes("SafeTensors Packed-weight Quantization Contract")
+      && (contract.status === "not_assessed" && !contract.module_count ? reportText.includes("NOT ASSESSED") : reportText.includes(expected.source.sha256));
+  }
   if (contract?.schema !== SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA
     || !reportText.includes("SafeTensors Packed-weight Quantization Contract")) return false;
   if (!["assessed", "fail"].includes(contract.status)) {

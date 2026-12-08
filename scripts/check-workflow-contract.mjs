@@ -94,7 +94,7 @@ function checkDefaultPage() {
     errors.push("Output workspace copy must expose watermarked reports without login while preserving the separate raw-derivative access boundary.");
   }
 
-  for (const copy of ["1. Artifact", "2. Derive", "3. Model", "4. Observe", "5. Release", "7 docs + pack", "7-document inventory", "Next proof"]) {
+  for (const copy of ["1. Artifact", "2. Derive", "3. Model", "4. Observe", "5. Release", "8 docs + pack", "8-document inventory", "Next proof"]) {
     if (!html.includes(copy)) errors.push(`${label}: evidence workflow or exact export-set copy is missing ${copy}.`);
   }
   for (const copy of ["Not selected", "Pending artifact", "Pending format", "Not imported", "Not assessed"]) {
@@ -136,8 +136,8 @@ function checkDefaultPage() {
     errors.push(`${label}: every static audit tab needs a unique explicit accessible name.`);
   }
   const documentInventory = html.match(/<details class="export-document-inventory">[\s\S]*?<\/details>/)?.[0] || "";
-  if ((documentInventory.match(/<li>/g) || []).length !== 7) {
-    errors.push(`${label}: machine export inventory must enumerate exactly seven evidence documents.`);
+  if ((documentInventory.match(/<li>/g) || []).length !== 8) {
+    errors.push(`${label}: machine export inventory must enumerate exactly eight evidence documents.`);
   }
 }
 

@@ -1,0 +1,79 @@
+{
+  "schema": "deepbom.bom_input.v1",
+  "standard": "spdx-3.0.1",
+  "artifact_sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+  "artifact_set_sha256": "846c0e4fa85bfe642c5e5ee04dd2495eb7dc83afa19ee514bf9b15a9c454977d",
+  "source": {
+    "name": "Fixture publisher declaration",
+    "uri": "https://example.invalid/declaration"
+  },
+  "subject": {
+    "ai_autonomyType": "no",
+    "ai_useSensitivePersonalInformation": "no",
+    "ai_limitation": "Publisher-declared limitation"
+  },
+  "document": {
+    "@graph": [
+      {
+        "type": "Organization",
+        "spdxId": "https://example.invalid/data-producer",
+        "creationInfo": "urn:deepbom:creation-info",
+        "name": "Declared dataset producer"
+      },
+      {
+        "type": "dataset_DatasetPackage",
+        "spdxId": "https://example.invalid/dataset",
+        "creationInfo": "urn:deepbom:creation-info",
+        "name": "Declared dataset",
+        "software_primaryPurpose": "data",
+        "dataset_datasetType": [
+          "structured"
+        ],
+        "builtTime": "2026-01-01T00:00:00Z",
+        "releaseTime": "2026-01-02T00:00:00Z",
+        "originatedBy": [
+          "https://example.invalid/data-producer"
+        ],
+        "software_downloadLocation": "https://example.invalid/data"
+      },
+      {
+        "type": "Relationship",
+        "spdxId": "https://example.invalid/trained-on",
+        "creationInfo": "urn:deepbom:creation-info",
+        "from": "urn:deepbom:subject",
+        "to": [
+          "https://example.invalid/dataset"
+        ],
+        "relationshipType": "trainedOn",
+        "completeness": "noAssertion"
+      },
+      {
+        "type": "simplelicensing_LicenseExpression",
+        "spdxId": "https://example.invalid/license",
+        "creationInfo": "urn:deepbom:creation-info",
+        "simplelicensing_licenseExpression": "MIT"
+      },
+      {
+        "type": "Relationship",
+        "spdxId": "https://example.invalid/concluded-license",
+        "creationInfo": "urn:deepbom:creation-info",
+        "from": "urn:deepbom:subject",
+        "to": [
+          "https://example.invalid/license"
+        ],
+        "relationshipType": "hasConcludedLicense",
+        "completeness": "noAssertion"
+      }
+    ]
+  },
+  "ai_package": {
+    "source": "Fixture publisher declaration",
+    "releaseTime": "2026-01-02T00:00:00Z",
+    "packageVersion": "17",
+    "downloadLocation": "https://example.invalid/model",
+    "suppliedBy": {
+      "type": "Organization",
+      "name": "Fixture supplier"
+    }
+  }
+}

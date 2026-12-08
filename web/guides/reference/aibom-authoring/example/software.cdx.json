@@ -1,0 +1,30 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "Example AI product",
+      "version": "1.0.0",
+      "bom-ref": "example-product"
+    }
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "example-runtime",
+      "version": "1.0.0",
+      "bom-ref": "example-runtime",
+      "description": "Demonstration inventory only; replace with your software BOM."
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "example-product",
+      "dependsOn": [
+        "example-runtime"
+      ]
+    }
+  ]
+}

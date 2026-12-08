@@ -1,0 +1,227 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deepbom.org/schemas/deepbom-bom-input-v1.schema.json",
+  "title": "DEEPBOM artifact-bound BOM declarations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "standard",
+    "artifact_sha256",
+    "artifact_set_sha256",
+    "source",
+    "subject",
+    "document"
+  ],
+  "properties": {
+    "schema": {
+      "const": "deepbom.bom_input.v1"
+    },
+    "standard": {
+      "enum": [
+        "cyclonedx-1.7",
+        "spdx-2.3",
+        "spdx-3.0.1"
+      ]
+    },
+    "artifact_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "artifact_set_sha256": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      ]
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "uri": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "format": "uri",
+              "pattern": "^(https?://|urn:)"
+            }
+          ]
+        }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "description": "Native primary-artifact additions. Complete output must pass the official standard schema and semantic checks."
+    },
+    "document": {
+      "type": "object",
+      "description": "Native document additions with valid references and unique identities."
+    },
+    "ai_package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "releaseTime",
+        "packageVersion",
+        "downloadLocation",
+        "suppliedBy"
+      ],
+      "properties": {
+        "source": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "releaseTime": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "packageVersion": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "downloadLocation": {
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https?://"
+        },
+        "suppliedBy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "name"
+          ],
+          "properties": {
+            "type": {
+              "enum": [
+                "Person",
+                "Organization",
+                "SoftwareAgent"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        }
+      }
+    },
+    "authoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_sources",
+        "unresolved"
+      ],
+      "properties": {
+        "source_profile": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 65536
+        },
+        "source_profile_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "claim_sources": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "input_pointer",
+              "source",
+              "revision_or_sha256",
+              "locator",
+              "claim",
+              "status"
+            ],
+            "properties": {
+              "input_pointer": {
+                "type": "string",
+                "pattern": "^/(subject|document|ai_package)/"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1
+              },
+              "revision_or_sha256": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "locator": {
+                "type": "string",
+                "minLength": 1
+              },
+              "claim": {
+                "type": "string",
+                "minLength": 1
+              },
+              "status": {
+                "const": "DECLARED_UNVERIFIED"
+              }
+            }
+          }
+        },
+        "unresolved": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "claim",
+              "reason"
+            ],
+            "properties": {
+              "claim": {
+                "type": "string",
+                "minLength": 1
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "required": [
+          "ai_package"
+        ]
+      },
+      "then": {
+        "properties": {
+          "standard": {
+            "const": "spdx-3.0.1"
+          }
+        }
+      }
+    }
+  ]
+}

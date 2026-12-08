@@ -1,0 +1,686 @@
+{
+  "version": "2.3",
+  "revision": "aadf3b0b8dbbabdb4d880b0fc714255fea436ff7",
+  "chapters": {
+    "document-creation-information": {
+      "sha256": "9e0533b9bd7104b3ac60a4507aa21308e7183067f57b4b66e9e0f17db6511902",
+      "fields": [
+        {
+          "section": "6.1",
+          "title": "SPDX version field",
+          "rdfProperty": null,
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L3"
+        },
+        {
+          "section": "6.2",
+          "title": "Data license field",
+          "rdfProperty": null,
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L43"
+        },
+        {
+          "section": "6.3",
+          "title": "SPDX identifier field",
+          "rdfProperty": null,
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L80"
+        },
+        {
+          "section": "6.4",
+          "title": "Document name field",
+          "rdfProperty": "name",
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L119"
+        },
+        {
+          "section": "6.5",
+          "title": "SPDX document namespace field",
+          "rdfProperty": null,
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L163"
+        },
+        {
+          "section": "6.6",
+          "title": "External document references field",
+          "rdfProperty": "externalDocumentRef",
+          "required": "No",
+          "cardinality": "1..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L219"
+        },
+        {
+          "section": "6.7",
+          "title": "License list version field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L271"
+        },
+        {
+          "section": "6.8",
+          "title": "Creator field",
+          "rdfProperty": "creator",
+          "required": "Yes",
+          "cardinality": "1..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L305"
+        },
+        {
+          "section": "6.9",
+          "title": "Created field",
+          "rdfProperty": "created",
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L343"
+        },
+        {
+          "section": "6.10",
+          "title": "Creator comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L377"
+        },
+        {
+          "section": "6.11",
+          "title": "Document comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/document-creation-information.md#L415"
+        }
+      ]
+    },
+    "package-information": {
+      "sha256": "100080d1bd421b014e49dc2e6bfea7d56bc8d112065f2586b54b7f4b373ebe08",
+      "fields": [
+        {
+          "section": "7.1",
+          "title": "Package name field",
+          "rdfProperty": "name",
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L5"
+        },
+        {
+          "section": "7.2",
+          "title": "Package SPDX identifier field",
+          "rdfProperty": null,
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L41"
+        },
+        {
+          "section": "7.3",
+          "title": "Package version field",
+          "rdfProperty": "versionInfo",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L94"
+        },
+        {
+          "section": "7.4",
+          "title": "Package file name field",
+          "rdfProperty": "packageFileName",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L130"
+        },
+        {
+          "section": "7.5",
+          "title": "Package supplier field",
+          "rdfProperty": "supplier",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L182"
+        },
+        {
+          "section": "7.6",
+          "title": "Package originator field",
+          "rdfProperty": "originator",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L228"
+        },
+        {
+          "section": "7.7",
+          "title": "Package download location field",
+          "rdfProperty": "downloadLocation",
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L273"
+        },
+        {
+          "section": "7.8",
+          "title": "Files analyzed field",
+          "rdfProperty": "filesAnalyzed",
+          "required": "No. If omitted, the default value of `true` is assumed.",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L586"
+        },
+        {
+          "section": "7.9",
+          "title": "Package verification code field",
+          "rdfProperty": "packageVerificationCodeValue",
+          "required": "Yes",
+          "cardinality": "0..1 if `FilesAnalyzed` ([7.8](#7.8)) is `true` or omitted, 0..0 (must be omitted) if `FilesAnalyzed` is `false`.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L628"
+        },
+        {
+          "section": "7.10",
+          "title": "Package checksum field",
+          "rdfProperty": "algorithm",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L694"
+        },
+        {
+          "section": "7.11",
+          "title": "Package home page field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L757"
+        },
+        {
+          "section": "7.12",
+          "title": "Source information field",
+          "rdfProperty": "sourceInfo",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L809"
+        },
+        {
+          "section": "7.13",
+          "title": "Concluded license field",
+          "rdfProperty": "licenseConcluded",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L846"
+        },
+        {
+          "section": "7.14",
+          "title": "All licenses information from files field",
+          "rdfProperty": "licenseInfoFromFiles",
+          "required": "No",
+          "cardinality": "0..\\* (optional) if `FilesAnalyzed` ([7.8](#7.8)) is `true` or omitted, 0..0 (must be omitted) if `FilesAnalyzed` is `false`.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L915"
+        },
+        {
+          "section": "7.15",
+          "title": "Declared license field",
+          "rdfProperty": "licenseDeclared",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L973"
+        },
+        {
+          "section": "7.16",
+          "title": "Comments on license field",
+          "rdfProperty": "licenseComments",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1038"
+        },
+        {
+          "section": "7.17",
+          "title": "Copyright text field",
+          "rdfProperty": "copyrightText",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1080"
+        },
+        {
+          "section": "7.18",
+          "title": "Package summary description field",
+          "rdfProperty": "summary",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1128"
+        },
+        {
+          "section": "7.19",
+          "title": "Package detailed description field",
+          "rdfProperty": "description",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1166"
+        },
+        {
+          "section": "7.20",
+          "title": "Package comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1212"
+        },
+        {
+          "section": "7.21",
+          "title": "External reference field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1253"
+        },
+        {
+          "section": "7.22",
+          "title": "External reference comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1 for each External Reference ([7.21](#7.21))",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1326"
+        },
+        {
+          "section": "7.23",
+          "title": "Package attribution text field",
+          "rdfProperty": "attributionText",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1378"
+        },
+        {
+          "section": "7.24",
+          "title": "Primary Package Purpose field",
+          "rdfProperty": "purpose",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1422"
+        },
+        {
+          "section": "7.25",
+          "title": "Release Date",
+          "rdfProperty": "releaseDate",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1471"
+        },
+        {
+          "section": "7.26",
+          "title": "Built Date",
+          "rdfProperty": "builtDate",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1505"
+        },
+        {
+          "section": "7.27",
+          "title": "Valid Until Date",
+          "rdfProperty": "validUntilDate",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/package-information.md#L1539"
+        }
+      ]
+    },
+    "file-information": {
+      "sha256": "f01f0c88239718d975f3cc7bab034f40f914159e45a4f0d18e3698fa0f72d115",
+      "fields": [
+        {
+          "section": "8.1",
+          "title": "File name field",
+          "rdfProperty": "fileName",
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L3"
+        },
+        {
+          "section": "8.2",
+          "title": "File SPDX identifier field",
+          "rdfProperty": null,
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L38"
+        },
+        {
+          "section": "8.3",
+          "title": "File type field",
+          "rdfProperty": "fileType",
+          "required": "No",
+          "cardinality": "0..\\*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L84"
+        },
+        {
+          "section": "8.4",
+          "title": "File checksum field",
+          "rdfProperty": "Checksum",
+          "required": "Yes",
+          "cardinality": "1..1 for the [`SHA1`][SHA-1] algorithm, 0..\\* for all other algorithms",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L157"
+        },
+        {
+          "section": "8.5",
+          "title": "Concluded license field",
+          "rdfProperty": "licenseConcluded",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L226"
+        },
+        {
+          "section": "8.6",
+          "title": "License information in file field",
+          "rdfProperty": "licenseInfoInFile",
+          "required": "No",
+          "cardinality": "0..\\*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L288"
+        },
+        {
+          "section": "8.7",
+          "title": "Comments on license field",
+          "rdfProperty": "licenseComments",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L336"
+        },
+        {
+          "section": "8.8",
+          "title": "Copyright text field",
+          "rdfProperty": "copyrightText",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L379"
+        },
+        {
+          "section": "8.9",
+          "title": "Artifact of project name field (deprecated)",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L431"
+        },
+        {
+          "section": "8.10",
+          "title": "Artifact of project homepage field (deprecated)",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L473"
+        },
+        {
+          "section": "8.11",
+          "title": "Artifact of project uniform resource identifier field (deprecated)",
+          "rdfProperty": "artifactOf",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L513"
+        },
+        {
+          "section": "8.12",
+          "title": "File comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L554"
+        },
+        {
+          "section": "8.13",
+          "title": "File notice field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L594"
+        },
+        {
+          "section": "8.14",
+          "title": "File contributor field",
+          "rdfProperty": "fileContributor",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L632"
+        },
+        {
+          "section": "8.15",
+          "title": "File attribution text field",
+          "rdfProperty": "attributionText",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L674"
+        },
+        {
+          "section": "8.16",
+          "title": "File dependencies field (deprecated)",
+          "rdfProperty": "fileDependency",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/file-information.md#L718"
+        }
+      ]
+    },
+    "snippet-information": {
+      "sha256": "f4f8263c6bd84c83184916a8f6a385140df865f4f062df0f394fe686efbbb81f",
+      "fields": [
+        {
+          "section": "9.1",
+          "title": "Snippet SPDX identifier field",
+          "rdfProperty": null,
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L3"
+        },
+        {
+          "section": "9.2",
+          "title": "Snippet from file SPDX identifier field",
+          "rdfProperty": "snippetFromFile",
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L51"
+        },
+        {
+          "section": "9.3",
+          "title": "Snippet byte range field",
+          "rdfProperty": "Range",
+          "required": "Yes",
+          "cardinality": "1..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L105"
+        },
+        {
+          "section": "9.4",
+          "title": "Snippet line range field",
+          "rdfProperty": "Range",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L169"
+        },
+        {
+          "section": "9.5",
+          "title": "Snippet concluded license field",
+          "rdfProperty": "licenseConcluded",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L226"
+        },
+        {
+          "section": "9.6",
+          "title": "License information in snippet field",
+          "rdfProperty": "licenseInfoInSnippet",
+          "required": "No",
+          "cardinality": "0..\\*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L289"
+        },
+        {
+          "section": "9.7",
+          "title": "Snippet comments on license field",
+          "rdfProperty": "licenseComments",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L340"
+        },
+        {
+          "section": "9.8",
+          "title": "Snippet copyright text field",
+          "rdfProperty": "copyrightText",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L383"
+        },
+        {
+          "section": "9.9",
+          "title": "Snippet comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L431"
+        },
+        {
+          "section": "9.10",
+          "title": "Snippet name field",
+          "rdfProperty": "name",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L477"
+        },
+        {
+          "section": "9.11",
+          "title": "Snippet attribution text field",
+          "rdfProperty": "attributionText",
+          "required": "No",
+          "cardinality": "0..*",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/snippet-information.md#L511"
+        }
+      ]
+    },
+    "other-licensing-information-detected": {
+      "sha256": "2ea47c3a3ecc433faf340eee9c8db8c99a8fa73b04712ded4e5c8e8f723827c2",
+      "fields": [
+        {
+          "section": "10.1",
+          "title": "License identifier field",
+          "rdfProperty": "licenseID",
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one) if license is not on SPDX License List.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/other-licensing-information-detected.md#L3"
+        },
+        {
+          "section": "10.2",
+          "title": "Extracted text field",
+          "rdfProperty": "extractedText",
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one) if there is a License Identifier assigned.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/other-licensing-information-detected.md#L47"
+        },
+        {
+          "section": "10.3",
+          "title": "License name field",
+          "rdfProperty": "name",
+          "required": "No",
+          "cardinality": "0..1 conditional (optional, one) if license is not on SPDX License List.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/other-licensing-information-detected.md#L110"
+        },
+        {
+          "section": "10.4",
+          "title": "License cross reference field",
+          "rdfProperty": null,
+          "required": "Conditional",
+          "cardinality": "0..* conditional (optional, one or more) if license is not on SPDX License List.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/other-licensing-information-detected.md#L146"
+        },
+        {
+          "section": "10.5",
+          "title": "License comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/other-licensing-information-detected.md#L180"
+        }
+      ]
+    },
+    "relationships-between-SPDX-elements": {
+      "sha256": "e2a917031ac013422d4c2a350343682f64e917602537641b84791eb639b76f98",
+      "fields": [
+        {
+          "section": "11.1",
+          "title": "Relationship field",
+          "rdfProperty": "relationship",
+          "required": "No",
+          "cardinality": "0..* see `DESCRIBES` relationship for one mandatory case.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/relationships-between-SPDX-elements.md#L3"
+        },
+        {
+          "section": "11.2",
+          "title": "Relationship comment field",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/relationships-between-SPDX-elements.md#L134"
+        }
+      ]
+    },
+    "annotations": {
+      "sha256": "7002d620820de719b3258db25afe4872a213f824a6cfedb90965437ebe7f9d20",
+      "fields": [
+        {
+          "section": "12.1",
+          "title": "Annotator field",
+          "rdfProperty": "annotator",
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one), if there is an Annotation.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/annotations.md#L3"
+        },
+        {
+          "section": "12.2",
+          "title": "Annotation date field",
+          "rdfProperty": "annotationDate",
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one), if there is an Annotation.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/annotations.md#L37"
+        },
+        {
+          "section": "12.3",
+          "title": "Annotation type field",
+          "rdfProperty": "annotationType",
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one), if there is an Annotation.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/annotations.md#L71"
+        },
+        {
+          "section": "12.4",
+          "title": "SPDX identifier reference field",
+          "rdfProperty": null,
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one), if there is an Annotation.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/annotations.md#L106"
+        },
+        {
+          "section": "12.5",
+          "title": "Annotation comment field",
+          "rdfProperty": null,
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one), if there is an Annotation.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/annotations.md#L150"
+        }
+      ]
+    },
+    "review-information-deprecated": {
+      "sha256": "af853c014a2427ffe96a115906865bb843b15b0cc1b62fa1acea105b2d7dafcd",
+      "fields": [
+        {
+          "section": "13.1",
+          "title": "Reviewer field (deprecated)",
+          "rdfProperty": "reviewer",
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/review-information-deprecated.md#L3"
+        },
+        {
+          "section": "13.2",
+          "title": "Review date field (deprecated)",
+          "rdfProperty": "reviewDate",
+          "required": "Conditional",
+          "cardinality": "0..1 conditional (Mandatory, one), if there is a Reviewer.",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/review-information-deprecated.md#L39"
+        },
+        {
+          "section": "13.3",
+          "title": "Review comment field (deprecated)",
+          "rdfProperty": null,
+          "required": "No",
+          "cardinality": "0..1",
+          "specification": "https://github.com/spdx/spdx-spec/blob/aadf3b0b8dbbabdb4d880b0fc714255fea436ff7/chapters/review-information-deprecated.md#L75"
+        }
+      ]
+    }
+  }
+}

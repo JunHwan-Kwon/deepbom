@@ -1,5 +1,5 @@
 import { scalarDtypeBits } from "./tensor-size.js";
-import { isOnnxMacBearingOperation } from "./onnx-operation-cost.js";
+import { requiresOnnxMacAssessment } from "./onnx-operation-cost.js";
 import { onnxDimensionExpressionDependencies, parseOnnxDimensionExpression } from "./onnx-dimension-expression.js";
 import { parseOnnxEinsumEquation } from "./onnx-einsum-contract.js";
 import {
@@ -460,6 +460,7 @@ function guardedConvTransposeFormula(op, input, weight, output, registry) {
 }
 
 function onnxOpMacFormula(op, tensorByIndex, registry) {
+  if (op.standard_domain === false) return { polynomial: null, reason: "non-standard operator semantics are not inferred from its name", resolution_class: "analyzer_or_contract_residual" };
   const inputIndex = Number(op?.inputs?.[0]);
   const weightIndex = ["QLinearConv", "QLinearMatMul"].includes(op.name) ? Number(op?.inputs?.[3]) : Number(op?.inputs?.[1]);
   const input = tensorAt(tensorByIndex, inputIndex);
@@ -757,7 +758,7 @@ function buildOpRows(ops, tensorByIndex, registry) {
   const rows = [];
   const unresolved = [];
   for (const op of ops || []) {
-    if (!isOnnxMacBearingOperation(op?.name, op?.standard_domain !== false)) continue;
+    if (!requiresOnnxMacAssessment(op?.name, op?.standard_domain !== false)) continue;
     const referenced = [...(op.inputs || []), ...(op.outputs || [])].map((index) => tensorAt(tensorByIndex, Number(index))).filter(Boolean);
     if (!referenced.some(dynamicShape)) continue;
     const result = onnxOpMacFormula(op, tensorByIndex, registry);
@@ -800,7 +801,7 @@ function buildTotalMacFormula(ops, opRows, tensorByIndex, registry) {
   let hasGuardedExpression = false;
   const unresolved = [];
   for (const op of ops || []) {
-    if (!isOnnxMacBearingOperation(op?.name, op?.standard_domain !== false)) continue;
+    if (!requiresOnnxMacAssessment(op?.name, op?.standard_domain !== false)) continue;
     if (dynamicByIndex.has(Number(op.index))) {
       const row = dynamicByIndex.get(Number(op.index));
       if (row._polynomial) {

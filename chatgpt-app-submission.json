@@ -91,6 +91,18 @@
         "open_world_justification": "Reads bundled capability metadata only. Links are fixed deepbom.org routes and contain no attachment URL, filename, hash or private context. The tool does not visit the links or access third-party accounts.",
         "destructive_justification": "Guidance has no external side effects. Website navigation is a separate user action, and local commands remain templates until run by the user in their own environment."
       }
+    },
+    "deepbom_export_bom": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "This tool can create a new generated BOM file. When the user requests delivery=chat, the browser uploads that completed file through ChatGPT and requests a reply with the actual host-issued link. The artifact itself is not uploaded to DEEPBOM or modified.",
+        "open_world_justification": "The tool uses authorized conversation attachments and supplied declaration text. It does not fetch publisher documents, search arbitrary URLs or upload inventory to third-party BOM systems.",
+        "destructive_justification": "Generated files and optional chat follow-up are additive. Existing artifacts and BOM inputs are not overwritten or deleted."
+      }
     }
   },
   "test_cases": [

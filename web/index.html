@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en" data-analysis-depth="deep">
 <head>
-  <meta name="deepbom-release" content="2.5.0" />
+  <meta name="deepbom-release" content="2.6.0" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta id="themeColor" name="theme-color" content="#fffefa" />
 
     <!-- Primary SEO -->
-    <title>DEEPBOM | Local AI Model Analyzer</title>
-    <meta name="description" content="Inspect ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch model artifacts locally. Audit quantization, visualize structure and export hash-bound evidence." />
+    <title>DEEPBOM | Model Evidence for AI Deployment</title>
+    <meta name="description" content="Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions." />
     <meta name="author" content="Jun-Hwan Kwon, Ph.D., Yonsei University College of Medicine" />
     <meta name="citation_title" content="DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts" />
     <meta name="citation_author" content="Kwon, Jun-Hwan" />
@@ -20,8 +20,8 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://deepbom.org/" />
-    <meta property="og:title" content="DEEPBOM | Local AI Model Analyzer" />
-    <meta property="og:description" content="Inspect ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch model artifacts locally. Audit quantization, visualize structure and export hash-bound evidence." />
+    <meta property="og:title" content="DEEPBOM | Model Evidence for AI Deployment" />
+    <meta property="og:description" content="Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions." />
     <meta property="og:site_name" content="DEEPBOM" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://deepbom.org/web/og-image.png" />
@@ -31,8 +31,8 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DEEPBOM | Local AI Model Analyzer" />
-    <meta name="twitter:description" content="Inspect ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch model artifacts locally. Audit quantization, visualize structure and export hash-bound evidence." />
+    <meta name="twitter:title" content="DEEPBOM | Model Evidence for AI Deployment" />
+    <meta name="twitter:description" content="Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions." />
     <meta name="twitter:image" content="https://deepbom.org/web/og-image.png" />
 
     <!-- Structured data: SoftwareApplication + FAQPage + WebSite -->
@@ -53,7 +53,7 @@
           "applicationSubCategory": "Machine Learning Tool",
           "operatingSystem": "Web Browser",
           "url": "https://deepbom.org/",
-          "softwareVersion": "2.5.0",
+          "softwareVersion": "2.6.0",
           "identifier": "https://doi.org/10.5281/zenodo.21834508",
           "sameAs": [
             "https://github.com/JunHwan-Kwon/deepbom",
@@ -61,11 +61,11 @@
             "https://zenodo.org/records/21834508"
           ],
           "codeRepository": "https://github.com/JunHwan-Kwon/deepbom",
-          "license": "https://www.apache.org/licenses/LICENSE-2.0",
+          "license": "https://deepbom.org/terms",
           "datePublished": "2026-08-07",
           "screenshot": "https://deepbom.org/web/og-image.png",
           "citation": "Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. https://doi.org/10.5281/zenodo.21834508",
-          "description": "Inspect ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch model artifacts locally. Audit quantization, visualize structure and export hash-bound evidence.",
+          "description": "Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions.",
           "featureList": [
             "TFLite FlatBuffer static analysis",
             "ONNX model analysis",
@@ -114,7 +114,7 @@
           "creator": {
             "@id": "https://deepbom.org/#author"
           },
-          "keywords": "TFLite, ONNX, GGUF, SafeTensors, Core ML, model analysis, INT8 quantization, on-device AI, WebAssembly, neural network, XNNPACK, roofline",
+          "keywords": "AI deployment, model evidence, SaMD development, TFLite, ONNX, GGUF, SafeTensors, Core ML, ExecuTorch, quantization, WebAssembly, XNNPACK",
           "inLanguage": "en",
           "isAccessibleForFree": true
         },
@@ -123,7 +123,7 @@
           "@id": "https://deepbom.org/#website",
           "url": "https://deepbom.org/",
           "name": "DEEPBOM",
-          "description": "Deployment artifact evidence for on-device AI, with format-specific analysis depth and explicit claim boundaries",
+          "description": "Model analysis and evidence for AI deployment, with format-specific analysis depth and explicit claim boundaries",
           "publisher": {
             "@id": "https://deepbom.org/#author"
           },
@@ -138,7 +138,7 @@
               "name": "What is DEEPBOM?",
               "acceptedAnswer": {
                 "@type": "Answer",
-                "text": "DEEPBOM is a local AI model analyzer for ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch deployment artifacts. It reports SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format."
+                "text": "DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format."
               }
             },
             {
@@ -199,9 +199,10 @@
     <a class="skip-link" href="#mainContent">Skip to analysis workspace</a>
     <header class="topbar">
       <div>
-        <p class="eyebrow">ON-DEVICE Pipeline</p>
+        <p class="eyebrow">AI DEPLOYMENT</p>
         <h1>DEEPBOM</h1>
-        <p class="product-deck">Deployment artifact evidence for on-device AI</p>
+        <p class="product-deck">Model analysis and evidence for AI deployment</p>
+        <nav class="product-use-case-nav" aria-label="Use cases"><a href="/#use-cases">Explore use cases</a><a href="/#use-case-samd">SaMD development</a></nav>
         <address class="author-block">
           <div class="author-identity">
             <span class="author-kicker">Developed by</span>
@@ -241,7 +242,7 @@
         </address>
       </div>
       <div class="topbar-meta">
-        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Guides</a><a href="/evaluate/">Evaluate</a></nav>
+        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Docs</a><a href="/evaluate/">Evaluate</a></nav>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Use dark theme" title="Use dark theme">
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span id="themeToggleLabel">Dark</span>
@@ -517,6 +518,7 @@
               <span>Scope, provenance, and trust boundaries</span>
             </summary>
             <div class="pre-audit-reference-body">
+              <p><a href="/guides/">Open documentation</a> · <a href="/guides/reference/formats/">Formats and extraction</a> · <a href="/guides/reference/calculations/">Calculation contracts</a> · <a href="/guides/evidence-ir/standards/">BOM field support</a></p>
               <section class="sample-evidence-glance" id="sampleEvidenceGlance" aria-label="Selected verified example evidence" aria-live="polite"></section>
               <div class="first-visit-context">
                 <section aria-labelledby="medicalEvidenceTitle">
@@ -889,7 +891,7 @@
               <button class="module-tab" type="button" data-module-tab="export_contracts">
                 <span>Machine</span>
                 <strong>Export</strong>
-                <em>7 docs + pack</em>
+                <em>8 docs + pack</em>
               </button>
             </div>
           </div>
@@ -1260,6 +1262,20 @@
                   </div>
                 </div>
               </section>
+              <section id="bomIntegration" aria-label="Product BOM integration"></section>
+              <section class="interface-contract-checker bom-input-panel" aria-labelledby="bomInputTitle">
+                <header><div><span>Publisher declarations</span><h3 id="bomInputTitle">Add information to a BOM</h3></div></header>
+                <p>Import a version-specific JSON declaration bound to this artifact. Native fields are validated; imported claims retain their source and remain unverified. Applies to the three standalone BOM exports below.</p>
+                <div class="interface-contract-actions">
+                  <label>Standard <select id="bomInputStandard"><option value="cyclonedx-1.7">CycloneDX 1.7</option><option value="spdx-2.3">SPDX 2.3</option><option value="spdx-3.0.1">SPDX 3.0.1</option></select></label>
+                  <button id="bomInputTemplate" type="button" disabled>Download input template</button>
+                  <button id="bomInputProfile" type="button" disabled>Download SOURCES.md</button>
+                  <button id="bomInputChoose" type="button" disabled>Import SOURCES.md or JSON</button><input aria-label="BOM declaration JSON or completed SOURCES.md file" id="bomInputFile" type="file" accept=".json,.md,application/json,text/markdown" disabled>
+                  <button id="bomInputClear" type="button" disabled>Clear input</button>
+                </div>
+                <p id="bomInputStatus" role="status" aria-live="polite">No declaration loaded. Download a template for the current artifact.</p>
+                <p><a href="/guides/reference/bom-input/">Input format, examples and required evidence →</a></p>
+              </section>
               <div class="export-contract-list export-contract-primary-list">
                 <article class="export-contract-row export-contract-primary">
                   <div class="export-contract-code">
@@ -1271,6 +1287,22 @@
                     <p>Available without sign-in: exact file identity, format and graph totals, plus the complete external I/O contract ledger.</p>
                   </div>
                   <button id="downloadCycloneDxEvidence" class="bundle-action" type="button" disabled>Download CDX JSON</button>
+                </article>
+                <article class="export-contract-row export-contract-primary">
+                  <div class="export-contract-code">
+                    <span>SPDX 2.3</span>
+                    <strong>Artifact Inventory</strong>
+                  </div>
+                  <div>
+                    <h3>Model file identity and evidence</h3>
+                    <p>Available without sign-in: SHA-256 identities for the model and verified external files, with static evidence annotations. Software dependencies and license conclusions are not inferred.</p>
+                  </div>
+                  <button id="downloadSpdxInventory" class="bundle-action" type="button" disabled>Download SPDX 2.3 JSON</button>
+                </article>
+                <article class="export-contract-row export-contract-primary">
+                  <div class="export-contract-code"><span>SPDX 3.0.1</span><strong>Artifact Evidence</strong></div>
+                  <div><h3>Version 3 JSON-LD</h3><p>Core, Software and SimpleLicensing inventory with the complete evidence envelope and observed license declarations. Missing AI release and supplier declarations remain explicit. <a href="./guides/evidence-ir/standards/">Compare supported versions and fields</a>.</p></div>
+                  <button id="downloadSpdx30Inventory" class="bundle-action" type="button" disabled>Download SPDX 3.0.1 JSON-LD</button>
                 </article>
               </div>
               <details class="export-contract-companions">
@@ -1311,11 +1343,12 @@
                 </div>
               </details>
               <details class="export-document-inventory">
-                <summary><strong>7-document inventory</strong> / exact Contract Pack contents</summary>
+                <summary><strong>8-document inventory</strong> / exact Contract Pack contents</summary>
                 <ol>
                   <li><strong>CycloneDX artifact evidence</strong><span>Canonical artifact record and evidence references</span></li>
                   <li><strong>Artifact evidence envelope</strong><span>Canonical hash-bound analysis facts</span></li>
                   <li><strong>Artifact IR</strong><span>Canonical graph, storage, architecture, quantization, and overlay evidence</span></li>
+                  <li><strong>Model IR</strong><span>Canonical model program, values, regions, and evidence mappings</span></li>
                   <li><strong>Interface contract ledger</strong><span>Complete external parameter contract</span></li>
                   <li><strong>Observed formulation BOM</strong><span>Observed and declared formulation evidence</span></li>
                   <li><strong>Runtime requirement manifest</strong><span>Runtime floor and deployment requirements</span></li>
@@ -1327,7 +1360,7 @@
                 <div>
                   <span>Consolidated package</span>
                   <h3>Deployment Contract Pack</h3>
-                  <p>CycloneDX record, Artifact IR, interface ledger, formulation, runtime, provenance, member digest, and detached ES256 signature.</p>
+                  <p>CycloneDX record, evidence envelope, Artifact IR, Model IR, interface ledger, formulation, runtime, provenance, member digest, and detached ES256 signature.</p>
                 </div>
                 <button id="downloadContractPack" class="bundle-action" type="button" disabled>Contract Pack ZIP</button>
               </section>
@@ -2161,10 +2194,11 @@
     <footer class="product-about" aria-labelledby="about-title">
       <div class="product-about-intro">
         <p class="product-about-kicker">About DEEPBOM</p>
-        <h2 id="about-title">Local AI model analysis, from file to evidence.</h2>
-        <p>Inspect ONNX graphs, TFLite quantization, GGUF tensor encodings, SafeTensors storage, and supported Core ML and ExecuTorch artifacts. Start with the browser analyzer above, or choose a desktop app, CLI, or AI connection.</p>
+        <h2 id="about-title">Model evidence for deployment decisions.</h2>
+        <p>Inspect the model artifact, review changes, and preserve the evidence behind deployment decisions. Work across server, edge and on-device environments with the browser analyzer, desktop app, CLI, or AI connection.</p>
         <nav class="product-about-links" aria-label="Learn model inspection">
           <a href="/get-started/">Install or connect DEEPBOM</a>
+          <a href="/guides/">Documentation: concepts, contracts and guides</a>
           <a href="/guides/cli/">CLI commands and examples</a>
           <a href="/guides/evidence-ir/compatibility/">Evidence IR compatibility explorer</a>
           <a href="/guides/inspect-onnx-quantization/">Inspect ONNX quantization</a>
@@ -2173,10 +2207,36 @@
         </nav>
       </div>
       <section class="product-about-faq" aria-label="Frequently asked questions">
-        <details class="product-about-question"><summary>What is DEEPBOM?</summary><p>DEEPBOM is a local AI model analyzer for ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch deployment artifacts. It reports SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format.</p></details>
+        <details class="product-about-question"><summary>What is DEEPBOM?</summary><p>DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format.</p></details>
         <details class="product-about-question"><summary>Does static analysis execute model code?</summary><p>The static audit reads serialized model artifacts without executing model code. Optional browser runtime benchmarks are separate, explicit actions, and their measurements are reported separately from static evidence.</p></details>
         <details class="product-about-question"><summary>Does the web analyzer upload my model?</summary><p>Static analysis in the web workspace runs on your device. The selected model bytes are not uploaded to DEEPBOM. Optional telemetry requires consent. AI assistant connections have separate data paths; an attachment shared with ChatGPT has already been shared with that host.</p></details>
         <details class="product-about-question"><summary>What can I export, and what does the evidence establish?</summary><p>The web workspace provides evidence JSON, CycloneDX and SPDX exports, plus supported SVG, PNG and model-view bundles. The available views depend on the artifact. Static evidence does not establish measured runtime performance, model accuracy, clinical validity or regulatory compliance.</p></details>
+      </section>
+      <section class="product-use-cases" id="use-cases" aria-labelledby="use-cases-title">
+        <p class="product-about-kicker">Use cases</p>
+        <h2 id="use-cases-title">Evidence for each deployment decision.</h2>
+        <div class="product-use-case-grid">
+          <article class="product-use-case" id="use-case-deployment">
+            <h3>Deployment review</h3>
+            <p>Inspect model structure, input and output contracts, and quantization before selecting a runtime. Keep static eligibility separate from observed execution.</p>
+            <a href="/guides/inspect-onnx-quantization/">Inspect a deployment artifact</a>
+          </article>
+          <article class="product-use-case" id="use-case-optimization">
+            <h3>Optimization review</h3>
+            <p>Examine weights, sparsity and available numerical evidence to identify candidates for further testing. Assess changes with the model's intended inputs and outputs.</p>
+            <a href="/guides/numerical-evidence/">Explore numerical evidence</a>
+          </article>
+          <article class="product-use-case" id="use-case-comparison">
+            <h3>Release comparison</h3>
+            <p>Compare a baseline and candidate artifact. Trace changes in structure, tensor storage and interfaces, and preserve the identity and scope of each result.</p>
+            <a href="/guides/compare-model-artifacts/">Compare model artifacts</a>
+          </article>
+          <article class="product-use-case" id="use-case-samd">
+            <h3>SaMD development</h3>
+            <p>Use model identity, conversion records and technical findings in development and change reviews for Software as a Medical Device. Clinical validation remains a separate evaluation.</p>
+            <a href="/evaluate/regulatory/#samd-deployment">Explore the SaMD use case</a>
+          </article>
+        </div>
       </section>
       <details class="product-about-scope">
         <summary>Analysis capabilities, implementation and evidence limits</summary>
@@ -2205,7 +2265,7 @@
       <h3>Technical implementation</h3>
       <p>The TFLite analysis core is written in Rust and compiled to WebAssembly via wasm-pack. ONNX graph parsing and static shape/MAC assessment are implemented in browser JavaScript, while ONNX inference uses ONNX Runtime Web's WebAssembly backend. Viewer rendering and local exports run in the browser. Optional research modules and saved requests use separate access controls; the core audit and local evidence exports do not require an account.</p>
       <h3>Research context</h3>
-      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general on-device AI.</p>
+      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p>
       </details>
       <nav class="product-about-links product-about-resources" aria-label="Project information"><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a><a href="/evaluate/">Evaluation briefs</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
     </footer>

@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import {createHash} from "node:crypto";
+import {validateStandardBom} from "../web/lib/bom-input.js";
 import { spawn, spawnSync } from "node:child_process";
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -38,6 +40,8 @@ async function checkRealServerContract() {
     session.request(2, "tools/list");
     const tools = (await session.response(2)).result.tools;
     assert.deepEqual(tools.map((tool) => tool.name), [
+      "deepbom_bom_input_template",
+      "deepbom_export_bom",
       "deepbom_model_hierarchy",
       "deepbom_evidence_workflow",
       "deepbom_optimization_report",
@@ -65,7 +69,7 @@ async function checkRealServerContract() {
     assert.equal(auditTool.inputSchema.properties.tensors.type, "boolean");
     assert.match(auditTool.inputSchema.properties.tensors.description, /deepbom\.tensor_table\.v1/);
     assert.deepEqual(auditTool.inputSchema.properties.output_format.enum,
-      ["summary", "envelope", "json", "json-compact", "cyclonedx", "sarif"]);
+      ["summary", "envelope", "json", "json-compact", "cyclonedx", "spdx", "spdx-3.0.1", "sarif"]);
     assert.match(auditTool.description, /immutable remote/);
     assert.match(auditTool.description, /an evidence_gap is not a defect/i);
     assert.match(auditTool.description, /never establishes executed accelerator assignment, latency, energy, accuracy, or device fit/);
@@ -87,6 +91,33 @@ async function checkRealServerContract() {
     assert.equal(declared.default_audit_output, "summary");
     assert.deepEqual(declared.protocol_versions, ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"]);
     assert.deepEqual(declared.tools, tools.map((tool) => tool.name));
+
+    session.request(1100, "tools/call", {name:"deepbom_bom_input_template",arguments:{path:onnxPath}});
+    const prepared=(await session.response(1100)).result;
+    assert.equal(prepared.isError,undefined);
+    const declaration=prepared.structuredContent;
+    assert.equal(declaration.schema,"deepbom.bom_input.v1");
+    assert.match(prepared.content.find(x=>x.type==='resource').resource.text,/```deepbom-bom-input/);
+    declaration.source={name:'MCP test sources',uri:'urn:example:publisher'};
+    declaration.subject={supplier:{name:'Declared publisher'}};
+    declaration.authoring={claim_sources:[{input_pointer:'/subject/supplier/name',source:'urn:example:publisher',revision_or_sha256:null,locator:'supplier',claim:'Synthetic publisher',status:'DECLARED_UNVERIFIED'}],unresolved:[{claim:'Training data',reason:'Not provided'}]};
+    const declarationPath=path.join(scratch,'SOURCES.md');
+    const markdown=()=> '# Synthetic sources\n\n```deepbom-bom-input\n'+JSON.stringify(declaration)+'\n```\n';
+    await writeFile(declarationPath,markdown());
+    session.request(1101,"tools/call",{name:"deepbom_export_bom",arguments:{path:onnxPath,bom_input:declarationPath}});
+    const exported=(await session.response(1101)).result;
+    assert.equal(exported.isError,undefined,JSON.stringify(exported).slice(0,400));
+    const bytes=Buffer.from(exported.content.find(x=>x.type==='resource').resource.blob,'base64');
+    assert.equal(createHash('sha256').update(bytes).digest('hex'),exported.structuredContent.file_sha256);
+    const bom=JSON.parse(bytes);validateStandardBom(bom,'cyclonedx-1.7');
+    assert.equal(bom.metadata.component.supplier.name,'Declared publisher');
+    assert(bytes.includes(Buffer.from('Training data')));
+    assert.equal(exported.structuredContent.validation.declarations_verified,false);
+    declaration.authoring.claim_sources=[];await writeFile(declarationPath,markdown());
+    session.request(1102,"tools/call",{name:"deepbom_export_bom",arguments:{path:onnxPath,bom_input:declarationPath}});
+    assert.equal((await session.response(1102)).result.isError,true);
+    session.request(1103,"tools/call",{name:"deepbom_export_bom",arguments:{path:onnxPath,bom_input:path.resolve('..','outside-sources.md')}});
+    assert.equal((await session.response(1103)).result.isError,true);
 
     session.request(1001, "tools/call", { name: "deepbom_model_hierarchy", arguments: { path: onnxPath, limit: 1 } });
     const hierarchyResult = (await session.response(1001)).result;

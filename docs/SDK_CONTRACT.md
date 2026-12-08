@@ -1,7 +1,10 @@
 # DEEPBOM SDK contract
 
-Introduced in DEEPBOM **2.1.0**; current documented package **2.3.0**.
-Install the Node SDK with `npm install deepbom@2.3.0`.
+Introduced in DEEPBOM **2.1.0**. This document describes the current source
+implementation; the hosted [SDK guide](https://deepbom.org/guides/reference/sdk/)
+uses the same contract. Check the installed package with `capabilities()`;
+web/source fixes can precede the next downloadable package release.
+Use the [published installation instructions](https://deepbom.org/get-started/#cli).
 The Python SDK uses the corresponding platform wheel; platform availability
 is determined by the published release assets, not by this API description.
 See the [installation and integration walkthrough](../examples/integrations/README.md)
@@ -106,7 +109,8 @@ Start with [model development from Python](MODEL_DEVELOPMENT_WORKFLOW.md).
 | BOM subject selection | `componentRef` | `component_ref` |
 
 `gate` and `policy` are mutually exclusive. `inspect` fixes its output to the
-review summary. `audit` supports `envelope`, `analysis`, `cyclonedx` and `sarif`;
+review summary. `audit` supports `envelope`, `analysis`, `cyclonedx`, `spdx` (2.3),
+`spdx-3.0.1` and `sarif`;
 supplying sections selects analysis unless explicitly contradicted. Unknown
 options fail. Limits bound execution time and SDK JSON allocation, not total
 engine memory or temporary disk usage. Local paths are resolved before

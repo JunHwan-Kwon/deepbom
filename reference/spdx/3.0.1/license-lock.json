@@ -1,0 +1,7 @@
+{
+  "source_url": "https://raw.githubusercontent.com/spdx/spdx-spec/develop/LICENSE",
+  "retrieved_at": "2026-12-07",
+  "sha256": "28b53965d76889709cbcfdfe4413171ca8450bcc1b6268cd9b9c662f59af1d44",
+  "normative_version_notice": "https://spdx.github.io/spdx-spec/v3.0.1/front/copyright/",
+  "scope": "Full upstream specification terms; retain the versioned copyright notice and do not generalize these terms to third-party implementation code."
+}

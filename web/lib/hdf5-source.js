@@ -1,3 +1,4 @@
+import { readHdf5Attributes } from "./hdf5-attributes.js";
 // Selected bytes only. Never import h5wasm/node (which enables host filesystem access).
 const MAX_FILE_BYTES = 128 * 1024 * 1024;
 const MAX_OBJECTS = 20_000;
@@ -52,8 +53,10 @@ function descriptor(dataset) {
 }
 
 export async function inspectHdf5Objects(source) {
-  return withHdf5(source, (file) => {
+  return withHdf5(source, (file, module) => {
     const objects = [], aliases = [], excluded = [], visited = new Map([[token(file), '/']]);
+    const attributeState = { entries: [], count: 0, bytes: 0, partial: false };
+    readHdf5Attributes(file, module, attributeState);
     const walk = (group, depth) => {
       if (depth > 64) throw new Error('HDF5 group depth exceeds 64');
       for (const name of group.keys().sort()) {
@@ -67,12 +70,14 @@ export async function inspectHdf5Objects(source) {
         const id = token(object);
         if (visited.has(id)) { aliases.push({path, canonical_path:visited.get(id), basis:'hdf5_object_reference'}); continue; }
         visited.set(id,path);
+        readHdf5Attributes(object, module, attributeState);
         if (object.type === 'Group') { objects.push({path, kind:'group', object_token:id}); walk(object,depth+1); }
         else objects.push({kind:'dataset', ...descriptor(object)});
       }
     };
     walk(file,0);
     return {schema:'deepbom.hdf5_object_inventory.v1', method:'h5wasm-0.10.3-memfs', objects, aliases, excluded,
+      attributes: { schema:'deepbom.hdf5_attributes.v1', status:attributeState.partial ? 'partial' : 'complete', entries:attributeState.entries, attribute_count:attributeState.count, decoded_bytes:attributeState.bytes, boundary:'Selected root/group/dataset declarations; hard-link aliases share attributes. Unsupported types, failed reads and budget omissions are explicit. Claims in attribute values are not independently verified.' },
       boundary:'Serialized dataset objects and links, not training parameters. Hard-link aliases share storage; soft/external links are not followed. Variable-length/compound types and virtual data are not numerically decoded. Physical storage size is not substituted with logical element bytes.'};
   });
 }
@@ -118,5 +123,8 @@ export function applyHdf5Inventory(analysis, inventory, {memberPath=null} = {}) 
   analysis.tensor_count = analysis.tensors.length;
   analysis.format_extensions ||= {};
   analysis.format_extensions.hdf5_objects = {...inventory, member_path:memberPath};
-  if (analysis.safe_source_artifact) analysis.safe_source_artifact.object_inventory_status = 'assessed_bounded_dataset_and_link_inventory';
+  if (analysis.safe_source_artifact) {
+    analysis.safe_source_artifact.object_inventory_status = 'assessed_bounded_dataset_and_link_inventory';
+    analysis.safe_source_artifact.interpretation_boundary = 'The superblock and bounded group/dataset/link inventory are inspected from selected bytes. Supported numeric datasets can be read within budgets; external and soft links, unsupported datatypes/filters, physical compressed-byte attribution and executable graphs are not inferred.';
+  }
 }

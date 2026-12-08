@@ -3,12 +3,30 @@
 Local deployment-artifact analysis for TFLite, ONNX, GGUF, SafeTensors, Core ML,
 and ExecuTorch.
 
+## Author a model BOM from publisher sources
+
+Generate an artifact-bound input, then let your agent complete `SOURCES.md` with
+native declarations and per-claim source records. Export CycloneDX 1.7, SPDX 2.3
+or SPDX 3.0.1 without running model code:
+
+```sh
+deepbom audit model.onnx --output-format cyclonedx --bom-input-template -o template.json
+deepbom audit model.onnx --output-format cyclonedx --bom-input SOURCES.md -o model.cdx.json
+```
+
+The package includes `skills/deepbom-aibom/SKILL.md`. Local MCP offers
+`deepbom_bom_input_template` and `deepbom_export_bom` with a completed profile
+path as `bom_input`; the export returns actual file bytes and SHA-256. Hash and
+schema validation do not authenticate publisher claims. Follow the
+[authoring guide](https://deepbom.org/guides/reference/aibom-authoring/) for the
+one-file format, native standard selection, product integration and signing handoff.
+
 ## Programmatic integration
 
 The Node/TypeScript SDK is available from version **2.1.0**:
 
 ```sh
-npm install deepbom@2.5.0
+npm install deepbom@2.6.0
 ```
 
 Follow the [integration walkthrough](https://github.com/JunHwan-Kwon/deepbom/blob/main/examples/integrations/README.md)
@@ -53,10 +71,10 @@ For a local Codex or Claude Code project, preview and install the bundled Agent
 Skill without operating an analysis server:
 
 ```console
-npx -y deepbom@2.5.0 integrate codex
-npx -y deepbom@2.5.0 integrate codex --apply
-npx -y deepbom@2.5.0 integrate claude-code
-npx -y deepbom@2.5.0 integrate claude-code --apply
+npx -y deepbom@2.6.0 integrate codex
+npx -y deepbom@2.6.0 integrate codex --apply
+npx -y deepbom@2.6.0 integrate claude-code
+npx -y deepbom@2.6.0 integrate claude-code --apply
 ```
 
 ```console
@@ -74,10 +92,10 @@ npx deepbom explore model.tflite --target-profile target-profile.json
 npx deepbom audit model.pte --executorch-build deepbom.executorch-build.json --compact
 npx deepbom capabilities --format agent-json
 npx deepbom capabilities --format agent-text
-npx -y deepbom@2.5.0 mcp
+npx -y deepbom@2.6.0 mcp
 ```
 
-Claude Desktop can install the version-matched `deepbom-2.5.0.mcpb` asset
+Claude Desktop can install the version-matched `deepbom-2.6.0.mcpb` asset
 from the corresponding GitHub Release as a local desktop extension.
 
 ChatGPT developer-mode users can connect `https://deepbom.org/mcp` for one

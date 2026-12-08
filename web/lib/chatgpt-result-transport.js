@@ -26,7 +26,15 @@ function schemaRejection(error) {
 }
 
 async function deliver(openai, result) {
-  const response = await openai.callTool("deepbom_publish_analysis", { result });
+  let response;
+  try { response = await openai.callTool("deepbom_publish_analysis", { result }); }
+  catch (error) {
+    // Cached schemas predate this optional identity field. Preserve canonical
+    // evidence locally and omit only the field explicitly rejected by the host.
+    if (!schemaRejection(error) || !/artifact_set_sha256/.test(String(error?.message)) || !Object.hasOwn(result.artifact, "artifact_set_sha256")) throw error;
+    const { artifact_set_sha256, ...artifact } = result.artifact;
+    response = await openai.callTool("deepbom_publish_analysis", { result: { ...result, artifact } });
+  }
   if (response?.isError || response?.error) {
     throw new Error(response.error?.message || response.content?.filter(row => row.type === "text").map(row => row.text).join(" ") || "ChatGPT did not accept the analysis result.");
   }

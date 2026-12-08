@@ -457,7 +457,7 @@ async function analyzeSavedModelPackage(plan, onProgress, metaGraphIndex = 0) {
     variables_data_count: records.filter((row) => row.role === "variables_data").length,
     asset_count: records.filter((row) => row.role === "asset").length,
     fingerprint_count: records.filter((row) => row.role === "fingerprint").length,
-    interpretation_boundary: "The selected SavedModel directory is completely path/size/SHA-256 bound. The first serialized MetaGraph GraphDef and SignatureDef tensor contracts are materialized; other MetaGraphs are inventoried. Variable, asset, fingerprint, kernel, and runtime semantics are not inferred from package membership.",
+    interpretation_boundary: "The selected SavedModel directory is completely path/size/SHA-256 bound. The explicitly selected MetaGraph and SignatureDef are materialized; other MetaGraphs are inventoried. Dense TensorBundle variable payloads are inspected separately with CRC32C; package membership alone does not establish asset, fingerprint, kernel or runtime semantics.",
   };
   const indexes = rows.filter(row => row.role === "variables_index");
   if (indexes.length > 1) throw new Error("SavedModel selection contains multiple variables indexes");

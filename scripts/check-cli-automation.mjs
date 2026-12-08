@@ -34,7 +34,7 @@ const capabilities = buildCliCapabilities(version, {
 });
 assert.equal(capabilities.schema, "deepbom.cli_capabilities.v1");
 assert.deepEqual(capabilities.commands.find((row) => row.name === "audit").outputs,
-  ["summary", "envelope", "json", "json-compact", "cyclonedx", "sarif"]);
+  ["summary", "envelope", "json", "json-compact", "cyclonedx", "spdx", "spdx-3.0.1", "sarif"]);
 assert.equal(capabilities.default_audit_output, "summary");
 assert.deepEqual(capabilities.output_contracts.summary, {
   media_type: "text/plain; charset=utf-8",
@@ -306,9 +306,16 @@ for (const outputArgs of [
   ["--output-format", "analysis", "--compact"],
   ["--format", "envelope", "--compact"],
 ]) {
-  const damaged = run(["audit", truncatedGgufPath, ...outputArgs], { expectSuccess: false });
-  assert.equal(damaged.status, 1, `Damaged GGUF must fail consistently for ${outputArgs.join(" ")}`);
-  assert.match(damaged.stderr, /payload range .* exceeds source length/);
+  // The storage audit retains invalid descriptors as an artifact defect rather
+  // than discarding the whole evidence document. Require its gate to block.
+  const damaged = run(["audit", truncatedGgufPath, ...outputArgs, "--gate", "defects"], { expectSuccess: false });
+  assert.equal(damaged.status, 2, `Damaged GGUF must block consistently for ${outputArgs.join(" ")}`);
+  assert.match(damaged.stderr, /review policy blocked/);
+  if (outputArgs.includes("envelope")) {
+    const evidence = JSON.parse(damaged.stdout);
+    assert(evidence.findings.some(row => row.id === "EA-GGF-0001" && row.finding_kind === "artifact_defect"));
+    assert.equal(evidence.format_extensions.gguf.out_of_bounds_tensor_range_count, 1);
+  }
 }
 
 const unchangedDelta = JSON.parse(run([

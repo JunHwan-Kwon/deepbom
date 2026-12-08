@@ -18,7 +18,7 @@ import {
   artifactContentVersion,
   cycloneDxSerialNumber,
 } from "./cyclonedx-identity.js";
-import { artifactComponentMetadata } from "./cyclonedx-component-metadata.js";
+import { artifactComponentMetadata, artifactModelParameters } from "./cyclonedx-component-metadata.js";
 import { safeTensorsQuantizationPropertyEntries } from "./safetensors-quantization-export.js";
 import {
   interfaceCorpusValidationExternalReference,
@@ -866,6 +866,7 @@ function cycloneDxSubject(analysis, options = {}, externalReferences = []) {
     modelCard: {
       "bom-ref": `${identity.component_bom_ref}:model-card`,
       modelParameters: {
+        ...artifactModelParameters(analysis),
         inputs: inputs.map(modelCardIo),
         outputs: outputs.map(modelCardIo),
       },

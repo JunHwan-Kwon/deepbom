@@ -1,5 +1,9 @@
+import {mountBomIntegration} from './bom-integration-view.js';
+import {createBomInputController} from './bom-input-view.js';
 import { downloadBlob, downloadTextArtifact } from "./download.js";
 import { TEXT_EXPORT_ARTIFACTS } from "./export-artifacts.js";
+import { buildArtifactEvidenceEnvelope } from "./artifact-evidence-envelope.js";
+import { buildSpdxArtifactDocument } from "./spdx-artifact-export.js";
 import { buildCanonicalPackageDigest, jsonForDownload, zipTextFile } from "./report-utils.js";
 import { createZipBlob } from "./zip.js";
 import { compareInterfaceContracts, parseProductionInterfaceContract } from "./interface-contract.js";
@@ -8,12 +12,16 @@ import { signPackageDigest, verifyPackageSignature } from "./public-key-signatur
 
 const EXPORTS = [
   ["downloadCycloneDxEvidence", "cyclonedxEvidence", "cyclonedx_evidence"],
+  ["downloadSpdxInventory", "spdxArtifactInventory", "spdx_artifact_inventory"],
+  ["downloadSpdx30Inventory", "spdx30ArtifactInventory", "spdx_30_artifact_inventory"],
   ["downloadObservedFormulation", "observedFormulation", "observed_formulation"],
   ["downloadRuntimeRequirements", "runtimeRequirementManifest", "runtime_requirement_manifest"],
   ["downloadMissingProvenance", "missingProvenanceFields", "missing_provenance_field_specification"],
 ];
 const PUBLIC_EXPORT_BUTTONS = new Set([
   "downloadCycloneDxEvidence",
+  "downloadSpdxInventory",
+  "downloadSpdx30Inventory",
 ]);
 
 export function createExportContractController({
@@ -33,6 +41,8 @@ export function createExportContractController({
   let busy = false;
   let productionContractSource = null;
   let comparisonRevision = 0;
+  const bomInput=createBomInputController({elements,getEnvelope:buildEnvelope,buildDocument:buildBomDocument,ensureHash,isReady:ready,onStatus});
+  const integration=mountBomIntegration(elements.bomIntegration,{isReady:ready,getIdentity:()=>getContext()?.analysis,getModelDocument:async()=>{await ensureHash();return bomInput.exportDocument('cyclonedx-1.7');}});
 
   elements?.productionContractInput?.addEventListener("change", async () => {
     const file = elements.productionContractInput.files?.[0];
@@ -72,7 +82,9 @@ export function createExportContractController({
       try {
         await downloadTextArtifact({
           artifact,
-          buildText: async () => jsonForDownload((await documentBuilder()).documents[documentName]),
+          buildText: async () => jsonForDownload(publicExport
+            ? await bomInput.exportDocument(documentName==='spdx_30_artifact_inventory'?'spdx-3.0.1':documentName==='spdx_artifact_inventory'?'spdx-2.3':'cyclonedx-1.7')
+            : (await documentBuilder()).documents[documentName]),
           getFilename,
           isReady: () => ready(),
           ensureAllowed: publicExport ? async () => true : () => ensureAllowed(artifact.permissionLabel),
@@ -81,12 +93,13 @@ export function createExportContractController({
         });
       } catch (error) {
         console.error("[export-contract]", error);
-        onStatus?.("Contract export failed", "error");
+        onStatus?.(error.message || "Contract export failed", "error");
       }
     });
   }
 
   elements?.downloadContractPack?.addEventListener("click", async () => {
+    if(bomInput.hasInput()){onStatus?.('Declaration input applies to standalone BOM exports. Clear it before exporting a contract pack.','error');return;}
     if (!ready() || busy || !(await ensureAllowed("Deployment Contract Pack"))) return;
     busy = true;
     const button = elements.downloadContractPack;
@@ -134,12 +147,32 @@ export function createExportContractController({
     }
   });
 
+  function buildEnvelope() {
+    const { analysis, modelBytes, runtimeEvidence } = getContext();
+    const generatedAt = analysis._reportGeneratedAt || new Date().toISOString();
+    const envelope = buildArtifactEvidenceEnvelope(analysis, {
+      hash: analysis.model_sha256,
+      fileSizeBytes: analysis.file_size_bytes ?? modelBytes.length,
+      filename: analysis.filename || "model",
+      generatedAt,
+      runtimeEvidence,
+    });
+    return envelope;
+  }
+  async function buildBomDocument(standard,input){
+    if(standard==='cyclonedx-1.7')return (await (getPublicDocuments||getDocuments)()).documents.cyclonedx_evidence;
+    const envelope=buildEnvelope();
+    return buildSpdxArtifactDocument(envelope,{version:standard==='spdx-2.3'?'2.3':'3.0.1',generatedAt:getContext().analysis._reportGeneratedAt||new Date().toISOString(),aiPackageDeclaration:input?.ai_package});
+  }
+
   function ready() {
     const context = getContext?.() || {};
     return Boolean(context.analysis && context.modelBytes);
   }
 
   function render() {
+    bomInput.render();
+    integration.render();
     const context = getContext?.() || {};
     const analysis = context.analysis;
     const access = getAccess?.() || {};
@@ -160,7 +193,7 @@ export function createExportContractController({
     if (elements?.exportContractStatus) {
       elements.exportContractStatus.textContent = !available
         ? "No analyzed artifact"
-        : "CycloneDX 1.7 and six companion contracts are ready";
+        : "CycloneDX 1.7, SPDX 2.3 / 3.0.1 and companion contracts are ready";
       elements.exportContractStatus.classList.toggle("ready", available);
     }
     for (const [buttonName] of EXPORTS) {

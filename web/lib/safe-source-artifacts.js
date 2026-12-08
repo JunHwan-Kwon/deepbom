@@ -64,7 +64,7 @@ export function analyzeHdf5Envelope(bytes, filename = "model.h5") {
     unsafe_deserialization_performed: false,
     object_construction_performed: false,
     profile_candidates: profileCandidates(filename),
-    interpretation_boundary: "The HDF5 superblock and container identity are parsed without loading Keras or Python objects. Group, dataset, link, filter, tensor, architecture, and executable-graph coverage are not claimed in this release.",
+    interpretation_boundary: "The HDF5 superblock and container identity are parsed without loading Keras or Python objects. This envelope alone does not enumerate objects; the optional bounded HDF5 object inspection reports dataset and link coverage separately. No executable graph is inferred.",
   }, "training_checkpoint_or_model_container");
 }
 

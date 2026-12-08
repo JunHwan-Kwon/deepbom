@@ -20,7 +20,7 @@ export function prepareAppSurface(surface, doc = document) {
   if (!isMedicalSurface(surface)) return;
 
   doc.title = "Medical Evidence Workspace / DEEPBOM";
-  setText(doc.querySelector(".topbar .eyebrow"), "ON-DEVICE Pipeline / Medical");
+  setText(doc.querySelector(".topbar .eyebrow"), "AI DEPLOYMENT / SaMD");
   setText(doc.querySelector(".topbar h1"), "Medical Evidence Workspace");
   setText(
     doc.querySelector("#outputModuleSelector .module-head p"),

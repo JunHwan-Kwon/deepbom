@@ -75,10 +75,16 @@ function observedMetadata(analysis) {
     producer_version: text(metadata.producer_version) || null,
     model_version: text(metadata.metadata_model_version || metadata.model_version) || null,
     author: text(metadata.metadata_author) || null,
-    license: text(metadata.metadata_license) || null,
+    license: typeof metadata.metadata_license === "string" ? metadata.metadata_license : null,
     description: text(metadata.metadata_model_description || metadata.description) || null,
     preprocessing_contract_status: text(metadata.preprocessing_contract_status || "not_declared"),
     output_semantics_documented: metadata.output_semantics_documented === true,
+    metadata_properties: metadata.metadata_properties || [],
+    metadata_preservation_status: metadata.metadata_preservation_status || "selected_fields_and_available_properties",
+    model_doc_string: metadata.model_doc_string ?? null,
+    graph_doc_string: metadata.graph_doc_string ?? null,
+    model_domain: metadata.model_domain ?? null,
+    declaration_boundary: "Serialized declarations are observed text, not independently verified provenance or license conclusions.",
   };
 }
 
@@ -298,6 +304,7 @@ function formatExtensionSummary(analysis, format) {
     artifact_byte_integrity: analysis?.artifact_byte_integrity || null,
   };
   if (format === "onnx") return {
+    serialized_declarations: analysis?.onnx_serialized_declarations || null,
     ir_version: analysis?.onnx_ir_version ?? null,
     opsets: analysis?.opsets || [],
     producer: analysis?.producer || analysis?.metadata_presence?.producer_name || null,
@@ -379,7 +386,10 @@ export function buildArtifactEvidenceEnvelope(analysis = {}, options = {}) {
     metadata: observedMetadata(analysis),
     findings,
     ...(options.structuredDetails ? { structured_details: options.structuredDetails } : {}),
-    format_extensions: { [format]: formatExtensionSummary(analysis, format) },
+    format_extensions: {
+      [format]: formatExtensionSummary(analysis, format),
+      ...(analysis?.format_extensions?.hdf5_objects ? { hdf5_objects: analysis.format_extensions.hdf5_objects } : {}),
+    },
     provenance: options.provenance || null,
     evidence_boundary: "Serialized artifact facts and deterministic static derivations. Declarations and runtime measurements are accepted only through separately identified inputs.",
   };

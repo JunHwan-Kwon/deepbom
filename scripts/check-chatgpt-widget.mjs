@@ -1,4 +1,6 @@
+import { assertSpdx30 } from "./spdx-30-schema.mjs";
 import assert from "node:assert/strict";
+import {spawnSync} from "node:child_process";
 import { CONVERSATION_LANGUAGE_GUIDANCE } from "../web/lib/conversation-language.js";
 import { createHash } from "node:crypto";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
@@ -312,7 +314,9 @@ try {
     },
   }));
   assert.equal(observed.status, "Static evidence ready");
-  assert.equal(observed.calls.length, 1);
+  assert.equal(observed.calls.length, 2, "Historical host rejects only the optional artifact-set field; bounded retry succeeds");
+  assert(observed.calls[0].args.result.artifact.artifact_set_sha256);
+  assert.equal(observed.calls[1].args.result.artifact.artifact_set_sha256, undefined);
   assert.equal(observed.calls[0].name, "deepbom_publish_analysis");
   const result = observed.calls[0].args.result;
   assert.equal(result.schema, "deepbom.chatgpt_analysis_result.v1");
@@ -392,7 +396,7 @@ try {
   const names = archive.getEntries().map((entry) => entry.entryName);
   assert(names.some((name) => name.endsWith(".svg")) && names.some((name) => name.endsWith(".png")));
   assert(names.some((name) => /manifest.*\.json$/.test(name)));
-  for (const kind of ["cyclonedx", "spdx"]) {
+  for (const kind of ["cyclonedx", "spdx", "spdx3"]) {
     const downloadPromise = page.waitForEvent("download");
     await page.click(`[data-action="download-${kind}"]`);
     const download = await downloadPromise;
@@ -400,12 +404,15 @@ try {
     if (kind === "cyclonedx") {
       assertCycloneDx17(document);
       assert(document.metadata.component.hashes.some((hash) => hash.alg === "SHA-256" && hash.content === expectedSha256));
+    } else if (kind === "spdx3") {
+      assertSpdx30(document);
+      assert.equal(document["@graph"].find(row => row.type === "software_Package").verifiedUsing[0].hashValue, expectedSha256);
     } else {
       assertSpdx23(document);
       assert.equal(document.packages[0].checksums[0].checksumValue, expectedSha256);
     }
   }
-  assert.equal(await page.locator(".visual-downloads a[download]").count(), 5);
+  assert.equal(await page.locator(".visual-downloads a[download]").count(), 6);
   const weightDownloadPromise = page.waitForEvent("download");
   await page.click('[data-action="download-weight-ir"]');
   const weightDownload = await weightDownloadPromise;
@@ -507,7 +514,7 @@ try {
     calls: window.__deepbomToolCalls,
     followUps: window.__deepbomFollowUps,
   }));
-  assert.equal(metadataObserved.calls.length, 1);
+  assert.equal(metadataObserved.calls.length, 2);
   assert.equal(metadataObserved.calls[0].name, "deepbom_publish_analysis");
   assert.equal(metadataObserved.calls[0].args.result.artifact.sha256, expectedSha256);
   assert.equal(metadataObserved.calls[0].args.result.artifact.filename, "sample_cnn_float.onnx");
@@ -556,7 +563,7 @@ try {
     followUps: window.__deepbomFollowUps,
     status: document.querySelector("#status")?.textContent,
   }));
-  assert.equal(tfliteObserved.calls.length, 1);
+  assert.equal(tfliteObserved.calls.length, 2);
   assert.equal(tfliteObserved.calls[0].name, "deepbom_publish_analysis");
   const tfliteResult = tfliteObserved.calls[0].args.result;
   assert.equal(tfliteResult.artifact.format, "tflite");
@@ -700,6 +707,51 @@ try {
   fileRow = exportFrame.locator(".visual-downloads > div").last();
   assert.equal(await fileRow.locator('[data-action="save-file-chatgpt"]').isDisabled(), true);
   assert.match(await fileRow.innerText(), /file saving is unavailable/);
+  // Product BOM export must use the same host file-save handoff when iframe downloads are blocked.
+  await exportFrame.evaluate(() => { window.openai.uploadFile = async (file, options) => window.__uploadExport({name:file.name,type:file.type,bytes:[...new Uint8Array(await file.arrayBuffer())],options}); });
+  await exportFrame.locator('[data-action="product-bom-file"]').setInputFiles('web/guides/reference/bom-integration/software-example.cdx.json');
+  await exportFrame.waitForFunction(()=>!document.querySelector('[data-action="download-merged-bom"]').disabled);
+  for(const kind of ['download-merged-bom','download-integration-zip']) {
+    await exportFrame.click('[data-action="'+kind+'"]');
+    const prepared=exportFrame.locator('.visual-downloads > div').last();
+    await prepared.locator('[data-action="save-file-chatgpt"]').click();
+    await exportFrame.waitForFunction(()=>document.querySelector('.visual-status')?.textContent.includes('ChatGPT file ready'));
+    const file=hostDownloads.at(-1);
+    const bom=kind==='download-merged-bom'?JSON.parse(file.bytes):JSON.parse(new AdmZip(file.bytes).readAsText('product.cdx.json'));
+    assertCycloneDx17(bom);assert.equal(bom.metadata.component.name,'Example AI product');
+    assert(bom.components.some(c=>c.type==='machine-learning-model'&&c.hashes.some(h=>h.content===expectedSha256)));
+  }
+  // Supplying the second authorized attachment prepares a merged file without another picker step.
+  const productUrl='https://chatgpt-files.example/product.cdx.json';
+  const productBytes=await readFile('web/guides/reference/bom-integration/software-example.cdx.json');
+  await exportPage.route(productUrl,route=>route.fulfill({status:200,headers:{'content-type':'application/json','content-length':String(productBytes.length),'access-control-allow-origin':'*'},body:productBytes}));
+  await exportPage.addInitScript(({productUrl})=>{window.openai.toolInput.product_bom={file_id:'file_product',file_name:'product.cdx.json',download_url:productUrl};window.openai.toolInput.relationship='dependency';},{productUrl});
+  await exportPage.reload({waitUntil:'networkidle'});
+  const autoFrame=exportPage.frame({name:'widget'});
+  await autoFrame.waitForFunction(()=>document.querySelector('[data-action="bom-integration-status"]')?.textContent.startsWith('Prepared CycloneDX 1.7'),null,{timeout:60000});
+  const prepared=autoFrame.locator('.visual-downloads > div').last();
+  await prepared.locator('[data-action="save-file-chatgpt"]').click();
+  await autoFrame.waitForFunction(()=>document.querySelector('.visual-status')?.textContent.includes('ChatGPT file ready'));
+  const autoBom=JSON.parse(hostDownloads.at(-1).bytes);assertCycloneDx17(autoBom);
+  const autoModel=autoBom.components.find(c=>c.type==='machine-learning-model');
+  assert(autoBom.dependencies.find(d=>d.ref==='example-product').dependsOn.includes(autoModel['bom-ref']));
+  assert.equal(blockedDownloads.length,0,'Merged BOMs must keep the host handoff when local downloads are blocked');
+  // A completed source profile supplied by the tool reaches an actual host file.
+  const templateRun=spawnSync(process.execPath,['bin/deepbom.mjs','audit',artifactPath,'--output-format','cyclonedx','--bom-input-template'],{encoding:'utf8'});assert.equal(templateRun.status,0,templateRun.stderr);
+  const declared=JSON.parse(templateRun.stdout);declared.source={name:'Test publisher',uri:null};declared.subject={supplier:{name:'Authored publisher'}};declared.authoring={claim_sources:[{input_pointer:'/subject/supplier',source:'urn:example:publisher',revision_or_sha256:null,locator:'supplier',claim:'Synthetic publisher',status:'DECLARED_UNVERIFIED'}],unresolved:[{claim:'Training data',reason:'Unknown'}]};
+  const markdown='# Source profile\n\n```deepbom-bom-input\n'+JSON.stringify(declared)+'\n```';
+  await exportPage.addInitScript(({markdown})=>{
+    delete window.openai.toolInput.product_bom;
+    window.openai.toolResponseMetadata={_meta:{'deepbom/bomExport':true,'deepbom/bomOptions':{bom_input:markdown,output_format:'cyclonedx',delivery:'chat'}}};
+    window.openai.setWidgetState=state=>{window.openai.widgetState=state;};
+  },{markdown});
+  await exportPage.reload({waitUntil:'networkidle'});
+  const authoredFrame=exportPage.frame({name:'widget'});
+  try { await authoredFrame.waitForFunction(()=>window.openai.widgetState?.modelContent?.completed_file?.download_url,null,{timeout:60000}); } catch(error) { throw new Error(JSON.stringify(await authoredFrame.evaluate(()=>({status:document.querySelector('#status')?.textContent,authoring:document.querySelector('[data-action="authoring-status"]')?.textContent,visual:document.querySelector('.visual-status')?.textContent,input:window.openai.toolInput,meta:window.openai.toolResponseMetadata,widgetState:window.openai.widgetState}))).slice(0,4000),{cause:error}); }
+  const completed=await authoredFrame.evaluate(()=>window.openai.widgetState.modelContent.completed_file);
+  const saved=uploadedFiles.get(completed.file_id);assert(saved);assert.equal(completed.file_sha256,createHash('sha256').update(saved.bytes).digest('hex'));
+  const authoredBom=JSON.parse(saved.bytes);assertCycloneDx17(authoredBom);assert.equal(authoredBom.metadata.component.supplier.name,'Authored publisher');assert(saved.bytes.includes(Buffer.from('Training data')));
+  assert(await authoredFrame.evaluate(url=>window.__exportFollowUps.some(x=>x.prompt.includes(url)),completed.download_url));
   await hostPage.close();
   await exportPage.close();
   await exportContext.close();

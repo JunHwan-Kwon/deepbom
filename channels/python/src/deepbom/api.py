@@ -75,11 +75,15 @@ def audit(path: os.PathLike[str] | str, *, output: Optional[str] = None,
           gate: Optional[str] = None, policy: Optional[str] = None,
           expected_sha256: Optional[str] = None,
           tf_metagraph: Optional[int] = None,
+          bom_input: Optional[os.PathLike[str] | str] = None,
+          merge_bom: Optional[os.PathLike[str] | str] = None,
+          bom_relationship: Optional[str] = None,
+          expected_bom_sha256: Optional[str] = None,
           timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
           max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES) -> dict[str, Any]:
     """Audit one artifact and return a parsed JSON document.
 
-    ``output`` is ``analysis``, ``envelope``, ``cyclonedx``, or ``sarif``.
+    ``output`` is ``analysis``, ``envelope``, ``cyclonedx``, ``spdx``, ``spdx-3.0.1``, or ``sarif``.
     Omitting it selects ``analysis`` when ``sections`` are requested and the
     canonical ``envelope`` otherwise. ``gate`` accepts ``defects``; ``policy``
     accepts the built-in ``engineering`` or ``regulatory`` profile. The two
@@ -88,7 +92,7 @@ def audit(path: os.PathLike[str] | str, *, output: Optional[str] = None,
     scan = _choice(scan, "scan", {"auto", "structure", "integrity", "full"})
     section_values = _sections(sections)
     resolved_output = "analysis" if output is None and section_values else "envelope" if output is None else _choice(
-        output, "output", {"analysis", "envelope", "cyclonedx", "sarif"}
+        output, "output", {"analysis", "envelope", "cyclonedx", "spdx", "spdx-3.0.1", "sarif"}
     )
     if section_values and resolved_output != "analysis":
         raise ValueError("sections require output='analysis'")
@@ -97,6 +101,22 @@ def audit(path: os.PathLike[str] | str, *, output: Optional[str] = None,
     if gate_value and policy_value:
         raise ValueError("gate and policy are mutually exclusive")
     argv = ["audit", _path_text(path), "--scan", scan]
+    if merge_bom is not None:
+        if resolved_output != "cyclonedx":
+            raise ValueError("merge_bom requires cyclonedx output")
+        argv.extend(["--merge-bom", _path_text(merge_bom)])
+    if bom_relationship is not None:
+        if merge_bom is None:
+            raise ValueError("bom_relationship requires merge_bom")
+        argv.extend(["--bom-relationship", _choice(bom_relationship, "bom_relationship", {"inventory", "dependency"})])
+    if expected_bom_sha256 is not None:
+        if merge_bom is None or not isinstance(expected_bom_sha256, str) or len(expected_bom_sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in expected_bom_sha256):
+            raise ValueError("expected_bom_sha256 requires merge_bom and a SHA-256")
+        argv.extend(["--expected-bom-sha256", expected_bom_sha256])
+    if bom_input is not None:
+        if resolved_output not in {"cyclonedx", "spdx", "spdx-3.0.1"}:
+            raise ValueError("bom_input requires a BOM output")
+        argv.extend(["--bom-input", _path_text(bom_input)])
     if tf_metagraph is not None:
         if type(tf_metagraph) is not int or tf_metagraph < 0:
             raise ValueError("tf_metagraph must be a nonnegative integer")

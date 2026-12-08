@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFile, readdir, rm, writeFile, mkdir } from "node:fs/promises";
+import { readFile, readdir, rm, writeFile, mkdir, cp } from "node:fs/promises";
 import path from "node:path";
 import AdmZip from "adm-zip";
 
@@ -23,6 +23,7 @@ export async function buildMcpbBundle({ npmPackageRoot, outputRoot, version }) {
   const npmReadme = await readFile(path.join(npmPackageRoot, "README.md"), "utf8");
   await writeFile(path.join(packageRoot, "README.md"), `${npmReadme.trimEnd()}\n\n${mcpbPrivacySection()}\n`);
 
+  await cp(path.join(npmPackageRoot, "skills", "deepbom-aibom"), path.join(packageRoot, "skills", "deepbom-aibom"), { recursive: true });
   const manifest = buildManifest(version);
   await writeFile(path.join(packageRoot, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
 
@@ -77,6 +78,12 @@ function buildManifest(version) {
       },
     },
     tools: [
+      { name: "deepbom_model_hierarchy", description: "Inspect source scopes and model hierarchy." },
+      { name: "deepbom_evidence_workflow", description: "Inspect and verify evidence workflow results." },
+      { name: "deepbom_optimization_report", description: "Query a saved optimization report." },
+      { name: "deepbom_export_optimization_report", description: "Export a saved optimization report as a file resource." },
+      { name: "deepbom_bom_input_template", description: "Create an artifact-bound SOURCES.md declaration template." },
+      { name: "deepbom_export_bom", description: "Export a validated native BOM resource with optional publisher declarations or product integration." },
       { name: "deepbom_capabilities", description: "Inspect supported formats, targets, outputs, and evidence boundaries." },
       { name: "deepbom_audit", description: "Statically audit one local deployed-model artifact." },
       { name: "deepbom_diff", description: "Compare two artifacts of the same supported format." },

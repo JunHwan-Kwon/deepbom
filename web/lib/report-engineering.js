@@ -566,6 +566,7 @@ function runtimeRequirementsMarkdown(analysis, bundledRuntimeVersion, runtimeCon
 function artifactMetadataMarkdown(analysis) {
   const metadata = analysis.metadata_presence || {};
   if (isOnnxAnalysis(analysis)) {
+    const declarations = analysis.onnx_serialized_declarations;
     const propertyRows = (metadata.metadata_properties || []).slice(0, 24).map((entry) => [
       entry.scope || "model",
       code(entry.key || "(empty key)"),
@@ -584,6 +585,8 @@ function artifactMetadataMarkdown(analysis) {
         ["Documented preprocessing contract", metadata.documented_preprocessing ? "yes" : "no", metadata.preprocessing_contract_status || "not assessed"],
         ["Output label/semantic contract", metadata.output_semantics_documented ? "yes" : "no", `${formatNumber(metadata.output_label_file_count || 0)} machine-verifiable output label mapping(s); ONNX metadata_props remain untyped declarations`],
       ]),
+      declarations ? `Serialized declaration inventory: ${declarations.schema}; ${declarations.training_info.length} training record(s), ${declarations.device_configurations.length} device configuration(s), ${declarations.scopes.length} documented or configured graph/function/node scope(s). Full declarations remain in raw evidence and BOM envelope attachments.` : "",
+      declarations?.boundary || "",
       propertyRows.length ? "### ONNX Metadata Properties" : "",
       propertyRows.length ? markdownTable(["Scope", "Key", "Value"], propertyRows) : "",
       (metadata.metadata_properties || []).length > propertyRows.length
