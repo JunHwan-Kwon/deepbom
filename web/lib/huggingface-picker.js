@@ -1,6 +1,8 @@
 import { discoverHuggingFace, hfFileUrl, hfLocator, hfCompanionPaths, hfSafePath, readBoundedResponse } from './huggingface-input.js';
 import { sha256Hex } from './hash.js';
 import { parseStrictJson } from './metadata-model-adapters.js';
+import { createStaticAuditWorkerClient } from './static-audit-worker-client.js';
+import { STATIC_AUDIT_OPERATION } from './static-audit-worker-protocol.js';
 
 export const HF_BROWSER_LIMIT = 256 * 1024 * 1024;
 export async function loadHuggingFaceSelection(catalog, selected, { fetchImpl = fetch, signal, onProgress, maximumBytes = HF_BROWSER_LIMIT, inspectOnnx } = {}) {
@@ -42,7 +44,7 @@ export async function loadHuggingFaceSelection(catalog, selected, { fetchImpl = 
     for (const name of hfCompanionPaths(catalog, selected)) await acquire(name);
     kind = 'bundle';
   } else if (/\.onnx$/i.test(selected) && inspectOnnx) {
-    const paths = [...new Set(await inspectOnnx(file))];
+    const paths = [...new Set(await inspectOnnx(file, signal))];
     for (const name of paths) sidecars.push(await acquire(directory + hfSafePath(name)));
   }
   return { kind, file, files: [...files.values()], sidecars, receipt: {
@@ -52,7 +54,23 @@ export async function loadHuggingFaceSelection(catalog, selected, { fetchImpl = 
   } };
 }
 
-export function installHuggingFacePicker({ root, onArtifact, inspectOnnx, fetchImpl = fetch }) {
+export async function inspectHuggingFaceOnnx(file, signal, createClient = createStaticAuditWorkerClient) {
+  const client = createClient(), cancel = () => client.reset();
+  signal?.addEventListener('abort', cancel, { once: true });
+  try {
+    signal?.throwIfAborted();
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    signal?.throwIfAborted();
+    const analysis = await client.run(STATIC_AUDIT_OPERATION.ONNX_ANALYZE, { bytes, filename: file.name });
+    signal?.throwIfAborted();
+    return (analysis.onnx_external_data?.tensors || []).map(row => row.normalized_location).filter(Boolean);
+  } finally {
+    signal?.removeEventListener('abort', cancel);
+    client.reset();
+  }
+}
+
+export function installHuggingFacePicker({ root, onArtifact, inspectOnnx = inspectHuggingFaceOnnx, fetchImpl = fetch }) {
   if (!root) return;
   root.dataset.ready = 'true';
   const input = root.querySelector('[data-hf-input]'), lookup = root.querySelector('[data-hf-lookup]');

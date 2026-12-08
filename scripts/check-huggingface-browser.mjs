@@ -16,6 +16,7 @@ const collections = {onnx:{'model.onnx':onnx}, external:{'model.onnx':externalMo
 const browser = await chromium.launch({headless:true,args:['--no-sandbox']});
 const page = await browser.newPage({viewport:{width:1440,height:1050}});const errors=[];
 page.on('pageerror', error => errors.push(error.message));
+const workers=[]; page.on('worker', worker => workers.push(worker.url()));
 await page.route('https://huggingface.co/**', async route => {
  const url = new URL(route.request().url());
  if(url.pathname.includes('/test/denied/')) return route.fulfill({status:403,body:'denied'});
@@ -35,6 +36,7 @@ try{
  async function analyze(){await page.locator('[data-hf-load]').click();await page.waitForFunction(()=>/Loaded \d+ file/.test(document.querySelector('[data-hf-status]').textContent),null,{timeout:60000});await page.waitForFunction(()=>/audit run complete|Audit failed/i.test(document.querySelector('#status').textContent),null,{timeout:60000});assert.match(await page.locator('#status').textContent(),/audit run complete/i);}
  await discover('https://huggingface.co/test/onnx/blob/main/model.onnx');
  assert.match(await page.locator('[data-hf-command]').textContent(),new RegExp(revision));await analyze();
+ assert(workers.filter(url=>url.includes('static-audit-worker')).length >= 2, 'ONNX preflight and analysis must use separate background workers');
  const receiptWait=page.waitForEvent('download');await page.locator('[data-hf-receipt]').click();const receiptFile=await receiptWait;
  const receipt=JSON.parse(await readFile(await receiptFile.path(),'utf8'));assert.equal(receipt.files[0].sha256,sha(onnx));assert.equal(receipt.revision,revision);
  await discover('test/external');await analyze();assert.match(await page.locator('#onnxExternalDataStatus').textContent(),/verified/i);
@@ -46,5 +48,5 @@ try{
  await discover('test/onnx');assert(await page.locator('[data-hf-load]').isEnabled());
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow');
  await page.locator('#huggingFacePicker').screenshot({path:output+'/huggingface-mobile.png'});
- assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'pass',onnx_analysis:true,onnx_nested_external_weights:true,safetensors_with_config:true,source_receipt:true,large_model_cli:true,gated_error:true,cancel_and_retry:true,mobile:true,pageErrors:errors}));
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'pass',onnx_analysis:true,onnx_background_preflight:true,onnx_nested_external_weights:true,safetensors_with_config:true,source_receipt:true,large_model_cli:true,gated_error:true,cancel_and_retry:true,mobile:true,pageErrors:errors}));
 }finally{await browser.close();}

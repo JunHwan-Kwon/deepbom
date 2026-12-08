@@ -1328,11 +1328,6 @@ function loadTfliteAnalyzer() {
 
 const huggingFacePicker = installHuggingFacePicker({
   root: document.getElementById("huggingFacePicker"),
-  inspectOnnx: async file => {
-    const { analyzeOnnxModel } = await import("./onnx.js");
-    const analysis = analyzeOnnxModel(new Uint8Array(await file.arrayBuffer()), file.name);
-    return (analysis.onnx_external_data?.tensors || []).map(row => row.normalized_location).filter(Boolean);
-  },
   onArtifact: async loaded => {
     if (loaded.kind === "bundle") await stageArtifactBundle(loaded.files);
     else {

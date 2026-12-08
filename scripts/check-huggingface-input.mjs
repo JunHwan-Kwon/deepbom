@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { discoverHuggingFace, parseHuggingFaceInput, readBoundedResponse } from '../web/lib/huggingface-input.js';
-import { loadHuggingFaceSelection } from '../web/lib/huggingface-picker.js';
+import { loadHuggingFaceSelection, inspectHuggingFaceOnnx } from '../web/lib/huggingface-picker.js';
 import { resolveArtifactSource } from '../bin/remote-artifact-resolver.mjs';
 import { resolveHuggingFaceSafeTensorsClosure } from '../bin/remote-artifact-closure.mjs';
 import { loadCliBundleMembers } from '../bin/deepbom-input.mjs';
@@ -50,6 +50,25 @@ await assert.rejects(discoverHuggingFace('owner/model', { fetchImpl: async () =>
 await assert.rejects(readBoundedResponse(new Response(new Uint8Array(20)), 10), /limit/);
 const controller = new AbortController(); controller.abort();
 await assert.rejects(readBoundedResponse(new Response(tensor), 1000, { signal: controller.signal }), /abort/i);
+const onnxFile = new File([tensor], 'model.onnx');
+let workerResets = 0;
+const externalPaths = await inspectHuggingFaceOnnx(onnxFile, null, () => ({
+  async run(operation, payload) {
+    assert.equal(operation, 'onnx_analyze');
+    assert.equal(payload.filename, 'model.onnx');
+    assert.deepEqual(Buffer.from(payload.bytes), tensor);
+    return { onnx_external_data: { tensors: [{ normalized_location: 'data/weights.bin' }] } };
+  }, reset() { workerResets++; },
+}));
+assert.deepEqual(externalPaths, ['data/weights.bin']); assert.equal(workerResets, 1);
+const workerAbort = new AbortController(); let rejectWorker;
+let workerStarted; const started = new Promise(resolve => { workerStarted = resolve; });
+const pendingInspection = inspectHuggingFaceOnnx(onnxFile, workerAbort.signal, () => ({
+  run() { return new Promise((resolve, reject) => { rejectWorker = reject; workerStarted(); }); },
+  reset() { rejectWorker?.(new Error('worker reset')); },
+}));
+const rejectedInspection = assert.rejects(pendingInspection, /worker reset/);
+await started; workerAbort.abort(); await rejectedInspection;
 const cache = await mkdtemp(path.join(tmpdir(), 'deepbom-hf-link-'));
 try {
   requests = [];
@@ -74,4 +93,4 @@ try {
   await assert.rejects(resolveArtifactSource('https://huggingface.co/owner/model', { cacheDir: cache, fetchImpl }), /Choose a model file/);
   await assert.rejects(resolveArtifactSource(url, { cacheDir: cache, fetchImpl, expectedSha256: '0'.repeat(64) }), /conflicts/);
 } finally { await rm(cache, { recursive: true, force: true }); }
-console.log('Hugging Face input: links, immutable resolution, single/sharded config preservation, browser digests, bounds, abort, gated/rate-limit errors, offline replay and ambiguous selection passed.');
+console.log('Hugging Face input: links, immutable resolution, single/sharded config preservation, browser digests, bounds, abortable ONNX worker, gated/rate-limit errors, offline replay and ambiguous selection passed.');

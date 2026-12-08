@@ -1369,10 +1369,10 @@
     },
     {
       "file": "web/app.js",
-      "sha256": "2f8d0ee28125b746ce70f8ec8aada62353709569d04755c6e33060e347d1ee03",
+      "sha256": "72d888a309bca9b47267a131526dbbf59ff62083916c5961beeed86b0be32065",
       "language": "js",
       "role": "runtime",
-      "functions": 600,
+      "functions": 598,
       "calculation_candidates": 13
     },
     {
@@ -2033,7 +2033,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "fdce94e06200e107d5eb0bdd1c6f768f8a64d3b4f361bfcdedcbdd45797bc666",
+      "sha256": "1563f9f25008016e06289276d79c42ef6b2979a3a8faac916ddcf82f6ecf6a19",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2897,10 +2897,10 @@
     },
     {
       "file": "web/lib/huggingface-picker.js",
-      "sha256": "fa2ac366c97aacb1d91969a5626f7b20b4bdfc6d4bfbc026a194b84fb05c391e",
+      "sha256": "d9453e534c909bd6491fe08dccfdc3b347760a234a066d2c7a95912a91d2ceb0",
       "language": "js",
       "role": "runtime",
-      "functions": 24,
+      "functions": 27,
       "calculation_candidates": 0
     },
     {

@@ -64,7 +64,8 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10336);
 // Source hierarchy, exact port conservation and browser/export regression coverage.
 // Include Python regression checks: measured 4,446,256 verification bytes.
 // Documentation link/anchor, source-digest, search and mobile regressions add ~10 KiB.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4560);
+// Hugging Face ONNX worker cancellation and browser-thread regression checks add ~2 KiB.
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4564);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.

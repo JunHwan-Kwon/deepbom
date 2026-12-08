@@ -2,22 +2,22 @@
 export const ANALYZER_BUILD_COMMIT = "2a148de3335364f3cbc78798d90d4b2a658e0ff2";
 export const ANALYZER_BUILD_SOURCE_STATE = "clean";
 export const ANALYZER_SOURCE_DISTRIBUTION = "public_channel";
-export const ANALYZER_BUNDLE_CONTENT_SHA256 = "52a0b427282c4c61503b1829f74b98cae3d59f0d9bdb9413e7a42fb285fa6e19";
+export const ANALYZER_BUNDLE_CONTENT_SHA256 = "ea864f397540a58f2edf89471e5b2fa2fbc060c5c28e2d421758a89c641d64e6";
 export const ANALYZER_BUNDLE_CONTENT_HASH_METHOD = "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1";
 export const ANALYZER_BUNDLE_HASH_BASIS = Object.freeze([
   "757 files",
   "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-  "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 98f72c75a52d0551a2905d14e00aa90a84421df7a0af29ed4772d713ca59cada",
+  "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 9f89cc49a68447886b39b1928c624dd10640c47dd5edb0b152a9e690d2fc287e",
   "roots: web, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
   "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
   "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
   "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
 ]);
-export const ANALYZER_BUNDLE_CONTENT_MANIFEST_SHA256 = "98f72c75a52d0551a2905d14e00aa90a84421df7a0af29ed4772d713ca59cada";
+export const ANALYZER_BUNDLE_CONTENT_MANIFEST_SHA256 = "9f89cc49a68447886b39b1928c624dd10640c47dd5edb0b152a9e690d2fc287e";
 export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
   "schema": "deepbom.analyzer_build_content_manifest.v1",
   "content_digest": {
-    "sha256": "52a0b427282c4c61503b1829f74b98cae3d59f0d9bdb9413e7a42fb285fa6e19",
+    "sha256": "ea864f397540a58f2edf89471e5b2fa2fbc060c5c28e2d421758a89c641d64e6",
     "method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
     "canonicalization": "RFC8785-JCS",
     "digest_set_schema": "deepbom.analyzer_build_file_digest_set.v1"
@@ -643,8 +643,8 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     },
     {
       "path": "web/app.js",
-      "size": 318863,
-      "sha256": "2f8d0ee28125b746ce70f8ec8aada62353709569d04755c6e33060e347d1ee03"
+      "size": 318566,
+      "sha256": "72d888a309bca9b47267a131526dbbf59ff62083916c5961beeed86b0be32065"
     },
     {
       "path": "web/auth-complete.html",
@@ -2113,8 +2113,8 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     },
     {
       "path": "web/lib/huggingface-picker.js",
-      "size": 8804,
-      "sha256": "fa2ac366c97aacb1d91969a5626f7b20b4bdfc6d4bfbc026a194b84fb05c391e"
+      "size": 9692,
+      "sha256": "d9453e534c909bd6491fe08dccfdc3b347760a234a066d2c7a95912a91d2ceb0"
     },
     {
       "path": "web/lib/influence.js",
