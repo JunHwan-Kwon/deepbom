@@ -858,12 +858,12 @@
     {
       "path": "corpus/major-model-evidence-2026-12-08/checksums.json",
       "byte_length": 581,
-      "sha256": "a0775e75fd8a910e0d65e84cab22e7a3964437b28c5fa95a7a33e617e4d12c54"
+      "sha256": "c08ae9a1ea0ed425dfb9f6317b68de3b5d834d3f2a93c6cb301383dd7cf429b0"
     },
     {
       "path": "corpus/major-model-evidence-2026-12-08/evidence.json.gz",
-      "byte_length": 247976,
-      "sha256": "a53eadbce56f2c3f4f6a98bb959c99833b786e9e2c202c245fd0d2ad3bad1c44"
+      "byte_length": 286163,
+      "sha256": "ec13b084c6ec8722ede69395181972f83a7f929263b96475b35bf551a1c88dca"
     },
     {
       "path": "corpus/major-model-evidence-2026-12-08/manifest.json.gz",
@@ -872,8 +872,8 @@
     },
     {
       "path": "corpus/major-model-evidence-2026-12-08/summary.json",
-      "byte_length": 52203,
-      "sha256": "1e36221be25878a6d9313395fab3e471ca3bbadc63023cb4e0af6ce5fb9e8a15"
+      "byte_length": 52366,
+      "sha256": "20ab25633030d645c4be0de1dd84a8f8cb74f6de56569d84eac4d37fb1d300e8"
     },
     {
       "path": "corpus/major-model-graphs-2026-12-08.manifest.json",
