@@ -39,6 +39,13 @@ for (const record of declared) {
   assert(sha256(bytes) === record.sha256, `Public source SHA-256 drifted for ${record.path}.`);
   assert(!isForbidden(record.path), `Forbidden path entered public source export: ${record.path}`);
 }
+// Upstream reference pins must survive export and Git checkout byte-for-byte.
+const spdxReferenceRoot = path.join(exportRoot, "reference", "spdx", "3.0.1");
+const spdxReferenceLock = JSON.parse(await readFile(path.join(spdxReferenceRoot, "schema-lock.json"), "utf8"));
+for (const [file, pin] of Object.entries(spdxReferenceLock.files)) {
+  assert(sha256(await readFile(path.join(spdxReferenceRoot, file))) === pin.sha256,
+    `SPDX 3.0.1 upstream reference pin changed during export: ${file}`);
+}
 // Dependency-free producer/checksum validation also runs before npm ci.
 execFileSync(process.execPath, ["--input-type=module", "-e", "import {readReferenceSet} from './scripts/reference-contract-provenance.mjs'; readReferenceSet();"], {
   cwd: exportRoot, stdio: ["ignore", "pipe", "pipe"],

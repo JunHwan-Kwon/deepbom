@@ -87,6 +87,12 @@
     <p class="decision-line">A successful self-test establishes installation integrity for the bundled probe. It does not validate every model, target, or intended use.</p>
 
     <section class="brief-section">
+      <h2>Official model artifact evidence</h2>
+      <p><a href="/evaluate/models/">Review the current model corpus</a>: exact publisher revisions, independently checked tensor cardinality, whole-file versus header-only inspection, and CycloneDX/SPDX validation examples.</p>
+      <p>Access restrictions, unsupported architecture projections and analyzer input limits remain visible. This evidence checks serialized artifacts; it does not rank model quality.</p>
+    </section>
+
+    <section class="brief-section">
       <h2>Installation check</h2>
       <pre><code>npx deepbom self-test
 npx deepbom audit path/to/model.tflite --gate defects</code></pre>

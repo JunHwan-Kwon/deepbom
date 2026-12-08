@@ -205,6 +205,14 @@ expect(shardStructure.analysis.tensor_numerical_integrity.status === "not_assess
   "SafeTensors structure scan must not claim payload numerical integrity");
 expect(shardStructure.analysis.tensor_numerical_integrity.unassessed_tensor_count === 2,
   "SafeTensors structure scan preserves the unassessed tensor denominator");
+expect(shardStructure.analysis.tensor_numerical_integrity.scan_scope === "metadata_and_tensor_directory_only_across_manifest_bound_shards",
+  "Structure-only shard inspection must not claim that tensor payloads were scanned");
+for (const metric of ["nonfinite_value_count", "exact_zero_value_count", "all_zero_tensor_count", "constant_tensor_count", "invalid_encoding_value_count", "nonfinite_scale_block_count"]) {
+  expect(shardStructure.analysis.tensor_numerical_integrity[metric] === null,
+    `Unscanned shard payload metric ${metric} must remain unknown rather than zero`);
+}
+expect(shardBundle.analysis.tensor_numerical_integrity.nonfinite_value_count === 0,
+  "Fully scanned finite shard payloads retain a measured zero nonfinite count");
 
 const tinyLlamaConfig = {
   model_type: "llama",

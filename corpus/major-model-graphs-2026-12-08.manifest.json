@@ -1,0 +1,104 @@
+{
+  "schema": "deepbom.major_model_graph_manifest.v1",
+  "observed_date": "2026-12-08",
+  "artifacts": [
+    {
+      "repository": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "file": {
+        "path": "onnx/model.onnx",
+        "size_bytes": 133093490,
+        "upstream_sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35",
+        "git_blob_sha1": "33c23a71d9651ddba17f6a52eecf93658fc90973"
+      }
+    },
+    {
+      "repository": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "file": {
+        "path": "onnx/model.onnx",
+        "size_bytes": 90405214,
+        "upstream_sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452",
+        "git_blob_sha1": "7d35d33d315a1ce897ce7cca38d42234e1d55add"
+      }
+    },
+    {
+      "repository": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "file": {
+        "path": "onnx/model_qint8_arm64.onnx",
+        "size_bytes": 23026053,
+        "upstream_sha256": "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474",
+        "git_blob_sha1": "31cb234cd3ea9b17b5806bad552fa59d7d05929b"
+      }
+    },
+    {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "file": {
+        "path": "onnx/model_int8.onnx",
+        "size_bytes": 137147867,
+        "upstream_sha256": "a7c33f9ef85d06734cc9d1f943f7e2ba57c77e769df727f4d3e217d9f672b0cc",
+        "git_blob_sha1": "9ac229360441ba1e8891a7d9ea6ad0c1af38a29a"
+      }
+    },
+    {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "file": {
+        "path": "onnx/model_q4f16.onnx",
+        "size_bytes": 117691126,
+        "upstream_sha256": "9358cd4ce037c304621f8c194a525607ae7c5ea73239fcae4c21bd02f2e34ff7",
+        "git_blob_sha1": "04b2fdf2d2ff8267e05a36545095c1fe704ac36a"
+      }
+    },
+    {
+      "repository": "stabilityai/stable-audio-3-optimized",
+      "revision": "30cb2644da54bfa63275d1bc7f1fa67fc718680f",
+      "file": {
+        "path": "tflite/same-s/enc_w8a8.tflite",
+        "size_bytes": 66416616,
+        "upstream_sha256": "e052fc9b4dcf40a17a1c9207e947d7f7488848ca83fc2eb9e84e5d69d763f88e",
+        "git_blob_sha1": "979acb3990acc1d3b5b6fbf9390ce75e00c2b009"
+      }
+    },
+    {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "file": {
+        "path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+        "size_bytes": 491400032,
+        "upstream_sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db",
+        "git_blob_sha1": "a0ee18ee2bcb22c2b6c95360b292c2c40a2d7a03"
+      }
+    },
+    {
+      "repository": "openai/clip-vit-base-patch32",
+      "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "file": {
+        "path": "pytorch_model.bin",
+        "size_bytes": 605247071,
+        "upstream_sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f",
+        "git_blob_sha1": "c0c935a331cf52e21ce35cee6b9aaa411635bb7a"
+      }
+    },
+    {
+      "repository": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "file": {
+        "path": "onnx/model.onnx",
+        "size_bytes": 724923,
+        "upstream_sha256": "f84251230831afb359ab26d9fd37d5936d4d9bb5d1d5410e66442f630f24435b",
+        "git_blob_id": "8e9ce19bdaa98360f1c9c87124833df0418feeeb"
+      },
+      "companions": [
+        {
+          "path": "onnx/model.onnx_data",
+          "size_bytes": 2266820608,
+          "upstream_sha256": "1eebfb28493f67bba03ce0ef64bfdc7fc5a3bd9d7493f818bb1d78cd798416b4",
+          "git_blob_id": "cd06d39e2ebd4c7bfa2a48f610c918712dc1243d"
+        }
+      ]
+    }
+  ]
+}

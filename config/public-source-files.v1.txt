@@ -164,6 +164,13 @@ corpus/google_legacy/paired-modern.v1.json
 corpus/google_legacy/provenance/tflite_wasm_audit_bg.5cb18b1375a8890d14af25f0abb1a13ebd2991de73c3c5c9431248261315884a.wasm.gz
 corpus/huggingface-community-corpus.v1.json.gz
 corpus/huggingface-community-corpus.v1.summary.json
+corpus/major-model-evidence-2026-12-08.manifest.json
+corpus/major-model-evidence-2026-12-08/bom-examples.zip
+corpus/major-model-evidence-2026-12-08/checksums.json
+corpus/major-model-evidence-2026-12-08/evidence.json.gz
+corpus/major-model-evidence-2026-12-08/manifest.json.gz
+corpus/major-model-evidence-2026-12-08/summary.json
+corpus/major-model-graphs-2026-12-08.manifest.json
 corpus/measurements/README.md
 corpus/measurements/public-model-corpus-v1-final/corpus-sweep.json.gz
 corpus/measurements/quantization-interface-public-50-repeat2/quant-policy-boundary-sweep.json.gz
@@ -337,6 +344,7 @@ docs/evidence-ir/compatibility/0.58.0.json
 docs/evidence-ir/compatibility/0.58.1.json
 docs/evidence-ir/compatibility/0.58.10.json
 docs/evidence-ir/compatibility/0.58.11.json
+docs/evidence-ir/compatibility/0.58.12.json
 docs/evidence-ir/compatibility/0.58.2.json
 docs/evidence-ir/compatibility/0.58.3.json
 docs/evidence-ir/compatibility/0.58.4.json
@@ -586,6 +594,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7ef077686e5b0c776839f336ed83
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7ef077686e5b0c776839f336ed834c65230900335d53f7f4378c2e61de4c9bdd/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7ef077686e5b0c776839f336ed834c65230900335d53f7f4378c2e61de4c9bdd/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7ef077686e5b0c776839f336ed834c65230900335d53f7f4378c2e61de4c9bdd/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-80082636f3a413040daaa7f3c7ba35f4a0f59f1c631c9eeb48972ce0e703306a/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-81c81e6b2cf6709dc7273d8daf062e5b8553ef59469d33c9038e6b1f9299725d/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-81c81e6b2cf6709dc7273d8daf062e5b8553ef59469d33c9038e6b1f9299725d/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-81c81e6b2cf6709dc7273d8daf062e5b8553ef59469d33c9038e6b1f9299725d/deepbom_cyclonedx_evidence.cdx.json
@@ -837,6 +854,7 @@ scripts/build-chatgpt-app-icons.mjs
 scripts/build-coreml-legacy-quantization-corpus.mjs
 scripts/build-cyclonedx-generalization-evidence.mjs
 scripts/build-documentation.mjs
+scripts/build-major-model-evidence.mjs
 scripts/build-mcpb-bundle.mjs
 scripts/build-onnx-contract-conflict-corpus.mjs
 scripts/build-onnx-extension-contract-corpus.mjs
@@ -1027,6 +1045,8 @@ scripts/check-landscape-math.mjs
 scripts/check-litert-runtime-assets.mjs
 scripts/check-live-product.mjs
 scripts/check-live-sw.mjs
+scripts/check-major-model-evidence-browser.mjs
+scripts/check-major-model-evidence.mjs
 scripts/check-managed-analysis.py
 scripts/check-mcp-inspector.mjs
 scripts/check-mcp-registry-metadata.mjs
@@ -1286,6 +1306,8 @@ scripts/html-utils.mjs
 scripts/huggingface-community-corpus-lib.mjs
 scripts/interface-quantization-contracts.mjs
 scripts/list-huggingface-community-corpus.mjs
+scripts/major-model-evidence-lib.mjs
+scripts/major-model-evidence-oracle.py
 scripts/measure-affine-interface-mismatch.py
 scripts/native-capture-lib.mjs
 scripts/native-runtime-paths.mjs
@@ -1314,6 +1336,8 @@ scripts/run-curated-micro-corpus-sweep.mjs
 scripts/run-google-legacy-corpus-sweep.mjs
 scripts/run-google-modern-comparator-sweep.mjs
 scripts/run-huggingface-community-corpus-sweep.mjs
+scripts/run-major-model-evidence.mjs
+scripts/run-major-model-graph-evidence.mjs
 scripts/run-native-capture.mjs
 scripts/run-public-model-corpus-sweep.mjs
 scripts/run-quant-policy-boundary-corpus-sweep.mjs
@@ -1349,6 +1373,7 @@ scripts/verify-gguf-runtime-capture.mjs
 scripts/verify-interface-boundary-corpus.mjs
 scripts/verify-litert-interface-corpus.py
 scripts/verify-local.mjs
+scripts/verify-major-model-numerics.py
 scripts/verify-model-ir-preview-source-pins.mjs
 scripts/verify-native-capture.mjs
 scripts/verify-onnx-container-source-pin.mjs
@@ -1510,6 +1535,9 @@ web/device-workspace.css
 web/evaluate/engineering/index.html
 web/evaluate/evaluation.css
 web/evaluate/index.html
+web/evaluate/models/index.html
+web/evaluate/models/models.css
+web/evaluate/models/models.js
 web/evaluate/quality/index.html
 web/evaluate/regulatory/index.html
 web/execution-placement.css

@@ -70,6 +70,8 @@ await rm(path.join(dist, "web", "for-agents"), { recursive: true, force: true })
 await rm(path.join(dist, "web", "get-started"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "guides"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "reports"), { recursive: true, force: true });
+// Immutable derived model evidence, downloaded separately from the application.
+await copyDir(path.join(root, "corpus", "major-model-evidence-2026-12-08"), path.join(dist, "evidence", "models", "2026-12-08"));
 await buildDocumentation({ root, dist, buildMetadata, packageVersion: packageDocument.version });
 for (const file of deploymentExcludedWebFiles) {
   await rm(path.join(dist, "web", file), { force: true });
@@ -351,7 +353,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "    <loc>https://deepbom.org/evaluate/</loc>",
   ...sitemapLastmod("web/evaluate/index.html", { cwd: root }),
   "  </url>",
-  ...["regulatory", "quality", "engineering"].flatMap((brief) => [
+  ...["regulatory", "quality", "engineering", "models"].flatMap((brief) => [
     "  <url>",
     `    <loc>https://deepbom.org/evaluate/${brief}/</loc>`,
     ...sitemapLastmod(`web/evaluate/${brief}/index.html`, { cwd: root }),

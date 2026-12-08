@@ -1,3 +1,5 @@
+// Official model evidence adds a 413 KiB pinned manifest, bounded inspection tools,
+// a small evaluation page and immutable 0.58.12 catalog. Per-file caps are unchanged.
 // BOM integration adds a shared merge core/UI, MCP delivery and pinned 1.4–1.6 input validators.
 // Measured before final catalog: runtime 13.88 MiB, generated 6.89 MiB; retain per-file ceilings.
 import {
@@ -23,7 +25,7 @@ import {
 // Reserve 66 KiB with unchanged per-file caps.
 // Artifact declaration preservation and SPDX 3.0.1 add bounded owners and a version guide.
 // Measured runtime 14,444,702 bytes; keep all per-file caps unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14272);
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14288);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -56,7 +58,7 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Preserve immutable 0.58.7 for declaration observation protection; add 160 KiB only to docs.
 // Retain the immutable 0.58.8–0.58.10 compatibility snapshots (about 384 KiB).
 // Retain immutable 0.58.11 (about 128 KiB) and the Hugging Face input guide.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10336);
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10496);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
@@ -65,7 +67,7 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10336);
 // Include Python regression checks: measured 4,446,256 verification bytes.
 // Documentation link/anchor, source-digest, search and mobile regressions add ~10 KiB.
 // Hugging Face ONNX worker cancellation and browser-thread regression checks add ~2 KiB.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4564);
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4580);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.
@@ -78,10 +80,10 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Reserve 16 KiB for tooling only; runtime and per-file caps are unchanged.
 // Preserve full standard/dependency license notices plus their generator.
 // Measured development sources: 2,450,240 bytes; add 64 KiB, retain runtime caps.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2400);
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2464);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
-const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 608);
+const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1216);
 const runtimeFileBudgetKiB = Number(process.env.RUNTIME_SOURCE_FILE_BUDGET_KIB || 512);
 // Common hierarchy summary/export wiring raises the shell from <310 to 310.1 KiB.
 const appJsBudgetKiB = Number(process.env.APP_JS_BUDGET_KIB || 312);

@@ -5,7 +5,7 @@ export const HF_CONFIG_FILES = Object.freeze([
   'quantize_config.json', 'quantization_config.json',
 ]);
 const COMMIT = /^[a-f0-9]{40}$/;
-const MODEL = /\.(onnx|tflite|gguf|safetensors|mlmodel|pte|pb|h5|hdf5|keras|pt2|pt|pth|ckpt)$|\.safetensors\.index\.json$/i;
+const MODEL = /\.(onnx|tflite|gguf|safetensors|mlmodel|pte|pb|h5|hdf5|keras|pt2|pt|pth|ckpt)$|\.safetensors\.index\.json$|(?:^|\/)pytorch_model(?:-\d+-of-\d+)?\.bin$/i;
 export function hfSafePath(value) {
   if (typeof value !== 'string' || value.length > 2048 || !value || /[\\\x00-\x1f\x7f]/.test(value)
     || value.split('/').some(part => !part || part === '.' || part === '..') || /^[A-Za-z]:/.test(value)) {

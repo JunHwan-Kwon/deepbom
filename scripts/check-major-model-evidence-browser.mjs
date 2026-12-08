@@ -1,0 +1,36 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir} from 'node:fs/promises';
+import {chromium} from 'playwright';
+import {sha256} from './major-model-evidence-lib.mjs';
+const base=process.argv[2]||'http://127.0.0.1:8799',dir='corpus/major-model-evidence-2026-12-08';
+const summary=JSON.parse(await readFile(`${dir}/summary.json`,'utf8'));
+const hashes=JSON.parse(await readFile(`${dir}/checksums.json`,'utf8'));
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[];
+page.on('pageerror',e=>errors.push(e.message));
+try{
+ assert.equal((await page.goto(base+'/evaluate/models/')).status(),200);
+ await page.waitForFunction(()=>document.querySelectorAll('#modelRows tr').length===79);
+ assert.equal(await page.locator('html').getAttribute('lang'),'en');
+ assert.equal(await page.locator('h1').textContent(),'Inspect the model. Retain the evidence.');
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.locator('#modelSearch').fill('Qwen4');assert.equal(await page.locator('#modelRows tr').count(),2);
+ await page.locator('#modelSearch').fill('');await page.locator('#modelFilter').selectOption('access_restricted');
+ assert.equal(await page.locator('#modelRows tr').count(),summary.status_counts.access_restricted);
+ await page.locator('#modelFilter').selectOption('attention');
+ assert(await page.locator('#modelRows').textContent().then(t=>t.includes('Kimi-K3')&&t.includes('bge-m3')));
+ await page.locator('#modelFilter').selectOption('');
+ for(const item of hashes.files){
+  const response=await context.request.get(base+`/evidence/models/2026-12-08/${item.file}`);
+  assert.equal(response.status(),200,item.file);assert.equal(sha256(await response.body()),item.sha256,item.file);
+ }
+ const out=process.env.DEEPBOM_MODEL_EVIDENCE_SCREENSHOTS;
+ if(out){await mkdir(out,{recursive:true});await page.screenshot({path:out+'/models-desktop.png'});}
+ await page.setViewportSize({width:390,height:844});
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile page overflow');
+ await page.locator('#modelSearch').fill('CLIP');assert.equal(await page.locator('#modelRows tr').count(),1);
+ await page.locator('#modelRows summary').click();assert(await page.locator('#modelRows').textContent().then(t=>t.includes('pytorch_checkpoint')));
+ if(out)await page.screenshot({path:out+'/models-mobile.png'});
+ assert.deepEqual(errors,[]);
+ console.log('Model evidence browser: desktop/mobile layout, model search, access/limit filters, checkpoint detail and exact download hashes passed.');
+}finally{await browser.close();}

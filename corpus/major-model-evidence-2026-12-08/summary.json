@@ -1,0 +1,1553 @@
+{
+  "schema": "deepbom.major_model_evidence_summary.v1",
+  "observed_date": "2026-12-08",
+  "publishers": 19,
+  "status_counts": {
+    "structure_verified": 45,
+    "full_file_verified": 22,
+    "access_restricted": 9,
+    "selected_artifacts_verified": 2,
+    "input_limit": 1
+  },
+  "tensor_files": 1044,
+  "serialized_tensors": 1937564,
+  "supplemental_artifacts": 9,
+  "supplemental_status_counts": {
+    "artifact_analyzed": 7,
+    "input_limit": 2
+  },
+  "independent_numeric_status_counts": {
+    "passed": 23
+  },
+  "models": [
+    {
+      "repository": "Qwen/Qwen4-35B-A3B",
+      "revision": "e45bb9529f2e6c3f4c2c91984926a3e1619f296d",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 33,
+      "tensor_count": 1466,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen4-35B-A3B-FP8",
+      "revision": "aeea6b313e3ce2b4df043194bcb0aa3a5a25ec9c",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 33,
+      "tensor_count": 64361,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen3.8-27B",
+      "revision": "37561816e66b5b9153b1b64c10968c18c1e6f4a0",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 18,
+      "tensor_count": 1199,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen3.8-27B-FP8",
+      "revision": "c3a462cc3d38cf351f3b26cbd763469eeb74ef81",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 66,
+      "tensor_count": 1606,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen3.5-0.8B",
+      "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+      "task": "image-text-to-text",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 488,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen3.5-2B",
+      "revision": "15852e8c16360a2fea060d615a32b45270f8a8fc",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 632,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen3-Embedding-0.6B",
+      "revision": "97b0c614be4d77ee51c0cef4e5f07c00f9eb65b3",
+      "task": "feature-extraction",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 310,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "partial",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen-Image-2.1-Turbo",
+      "revision": "fc13ba1986fcb905854dc8de2f52eee395f49b5b",
+      "task": "text-to-image",
+      "status": "structure_verified",
+      "selected_file_count": 4,
+      "tensor_count": 1285,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen3-ASR-0.6B-hf",
+      "revision": "7f1569a48a89f3e3f4dc3a5c9d28bddd903bc76c",
+      "task": "automatic-speech-recognition",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 611,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "Qwen/Qwen2.5-0.5B-Instruct-GGUF",
+      "revision": "9217f5db79a29953eb74d5343926648285ec7e67",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 9,
+      "tensor_count": 2619,
+      "graph_artifacts": 1,
+      "graph_artifacts_analyzed": 1,
+      "formats": [
+        "gguf"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": [
+        {
+          "path": "qwen2.5-0.5b-instruct-q4_k_m.gguf",
+          "format": "gguf",
+          "sha256": "74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db"
+        }
+      ]
+    },
+    {
+      "repository": "google/gemma-4-E2B-it",
+      "revision": "4adf15748de9e1a0097b6274cee9c15836c41c37",
+      "task": "any-to-any",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 2011,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/gemma-4-E4B-it",
+      "revision": "4ecc2ba63bcac23ba4a767fc87025b1450f84c9c",
+      "task": "any-to-any",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 2130,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/gemma-4-12B-it",
+      "revision": "43c9d014b231474fa7212dbb48a762566c2b255d",
+      "task": "any-to-any",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 677,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/gemma-4-26B-A4B-it",
+      "revision": "4d7ae4984b7db7de8f8457170b3f1a419ee76d52",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 1013,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/gemma-4-31B-it",
+      "revision": "842da3794eaa0b77d5f08bae87a17459d91ff475",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 1188,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/medgemma-2-E4B-it",
+      "revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b",
+      "task": "any-to-any",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/medgemma-2-26B-A4B-it",
+      "revision": "7b3cfd24a9016d61812993108993b225c840f38e",
+      "task": "image-text-to-text",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/embeddinggemma-2",
+      "revision": "f9972ac22e696a105c482202646979e33e4b5a1e",
+      "task": "feature-extraction",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 1376,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/timesfm-3.0-pytorch",
+      "revision": "297aa8f81ab7e152fa70c00de64e2da596d50572",
+      "task": "time-series-forecasting",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 445,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "google/gemma-4-E4B-it-qat-q4_0-gguf",
+      "revision": "4b4a2c1d584be7264f87aac328a1bc739ce81b6c",
+      "task": "any-to-any",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 2077,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "gguf"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+      "revision": "92f3b1597a195b523d8d9e5700e57e4fbb8f20d3",
+      "task": "image-text-to-text",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "meta-llama/Llama-4-Maverick-17B-128E-Instruct",
+      "revision": "73d14711bcc77c16df3470856949c3764056b617",
+      "task": "image-text-to-text",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "meta-llama/Llama-3.2-1B-Instruct",
+      "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+      "task": "text-generation",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "meta-llama/Llama-Prompt-Guard-2-22M",
+      "revision": "11614a155199674a0a95e6602d6ab0417b790ed0",
+      "task": "text-classification",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "microsoft/Phi-4-mini-instruct",
+      "revision": "cfbefacb99257ffa30c83adab238a50856ac3083",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 194,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "assessed",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "microsoft/Phi-4-reasoning-vision-15B",
+      "revision": "c3e4fac79ddace21976ced56fbf1564b8bd8c89f",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 7,
+      "tensor_count": 695,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "microsoft/Sico-GUI-0.8B",
+      "revision": "47fd0a531fb595765c3aac35f39eda6fa68201db",
+      "task": "image-text-to-text",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 473,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "microsoft/Sico-GUI-2B",
+      "revision": "6eb7330c22c38265627c6021bb6ce4d84358edee",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 617,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-V4.1-Flash-1017",
+      "revision": "08c8657f02291e11b6f6b63e0e16014f8e748518",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 48,
+      "tensor_count": 96085,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-V4-Pro-0813",
+      "revision": "72e1d3230f6c080a530b0a1d46f8eb4602340597",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 66,
+      "tensor_count": 149782,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "deepseek-ai/DeepSeek-OCR",
+      "revision": "9f30c71f441d010e5429c532364a86705536c53a",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 2710,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "mistralai/Mistral-Large-4-1T-A52B",
+      "revision": "6c0166e17ab8a3d504ff1553804abec9fb0993dc",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 54,
+      "tensor_count": 56563,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "mistralai/Mistral-Large-4-1T-A52B-NVFP4",
+      "revision": "b8897f6fc5e86fadd6ebd0bddf08fe99591790db",
+      "task": null,
+      "status": "structure_verified",
+      "selected_file_count": 32,
+      "tensor_count": 111091,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "mistralai/Mistral-Multimodal-Embed-1B",
+      "revision": "bfdaf7bd6fd65a1c3c5cbb3cecf884ce153751ff",
+      "task": "feature-extraction",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 418,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "mistralai/Timestral-5M",
+      "revision": "bdd20cfc15a3fea0e4cb5ccef37f8d3ca7aa335f",
+      "task": "time-series-forecasting",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 75,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "mistralai/Timestral-123M",
+      "revision": "5a147287addda85f6acd8da3fb8858fe9af7e8f7",
+      "task": "time-series-forecasting",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 171,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "mistralai/Voxtral-Mini-4B-Realtime-2602",
+      "revision": "2769294da9567371363522aac9bbcfdd19447add",
+      "task": "automatic-speech-recognition",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 1422,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "openai/gpt-oss-20b",
+      "revision": "6cee5e81ee83917806bbde320786a8fb61efebee",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 3,
+      "tensor_count": 459,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "openai/gpt-oss-120b",
+      "revision": "b5c939de8f754692c1647ca79fbf85e8c1e70f8a",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 15,
+      "tensor_count": 687,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "openai/privacy-filter",
+      "revision": "7ffa9a043d54d1be65afb281eddf0ffbe629385b",
+      "task": "token-classification",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 247,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "openai/whisper-large-v3-turbo",
+      "revision": "41f01f3fe87f28c78e2fbf8b568835947dd65ed9",
+      "task": "automatic-speech-recognition",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 587,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "openai/whisper-base",
+      "revision": "e37978b90ca9030d5170a5c07aadb050351a65bb",
+      "task": "automatic-speech-recognition",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 245,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "openai/clip-vit-base-patch32",
+      "revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "task": "zero-shot-image-classification",
+      "status": "selected_artifacts_verified",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 1,
+      "graph_artifacts_analyzed": 1,
+      "formats": [
+        "pytorch_checkpoint"
+      ],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": [
+        {
+          "path": "pytorch_model.bin",
+          "format": "pytorch_checkpoint",
+          "sha256": "a63082132ba4f97a80bea76823f544493bffa8082296d62d71581a4feff1576f"
+        }
+      ]
+    },
+    {
+      "repository": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-BF16",
+      "revision": "a72c56a64fbff24246ca8ffb44e7e445c1d08631",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 2011,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "nvidia/NVIDIA-Nemotron-3.5-Bolt-E2B-2GB",
+      "revision": "2d9e14bfc11f514814d65fd3c1f7126ded6cc524",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 601,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "gguf"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "nvidia/NVIDIA-Nemotron-Parse-2.0",
+      "revision": "4e021c03edc92e715d5d788921a927d0cbb4b4d1",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 666,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "nvidia/Qwen3.6-35B-A3B-NVFP4",
+      "revision": "1355db6a052410cfd62085d94b58866fd0f2c3c5",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 3,
+      "tensor_count": 124468,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "HuggingFaceTB/SmolLM3-3B",
+      "revision": "a07cc9a04f16550a088caea529712d1d335b0ac1",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 326,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "assessed",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "HuggingFaceTB/SmolVLM2-500M-Video-Instruct",
+      "revision": "4cde9d208e19519c36917aa170fffc7e381aa0ad",
+      "task": "image-text-to-text",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 489,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "HuggingFaceTB/SmolLM2-135M-Instruct",
+      "revision": "12fd25f77366fa6b3b4b768ec3050bf629380bac",
+      "task": "text-generation",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 272,
+      "graph_artifacts": 2,
+      "graph_artifacts_analyzed": 1,
+      "formats": [
+        "onnx",
+        "safetensors"
+      ],
+      "architecture_status": "assessed",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [
+        "onnx/model_int8.onnx: input_limit. deepbom: ONNX decoded initializer elements exceed safety limit 100000000."
+      ],
+      "selected_artifacts": [
+        {
+          "path": "onnx/model_q4f16.onnx",
+          "format": "onnx",
+          "sha256": "9358cd4ce037c304621f8c194a525607ae7c5ea73239fcae4c21bd02f2e34ff7"
+        }
+      ]
+    },
+    {
+      "repository": "HuggingFaceTB/nanowhale-100m-base",
+      "revision": "8ea74cc04bebfe7feeec74b29018884eec0265d3",
+      "task": "text-generation",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 270,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "allenai/Molmo3-8B",
+      "revision": "b00d957bc9516a4483c7ee83d63718c25a53c108",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 8,
+      "tensor_count": 733,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "allenai/DR-Tulu2-4B",
+      "revision": "bde87918a2252548660c1ed7cdb46bc87fc341d9",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 723,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "allenai/OLMo-2-0425-1B",
+      "revision": "a1847dff35000b4271fa70afc5db10fd29fedbdf",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 179,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "assessed",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "BAAI/bge-m3",
+      "revision": "5617a9f61b028005a4858fdac845db406aefb181",
+      "task": "sentence-similarity",
+      "status": "input_limit",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 1,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [
+        "onnx/model.onnx: input_limit. deepbom: ONNX external data file model.onnx_data exceeds 536870912 bytes."
+      ],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "BAAI/bge-small-en-v1.5",
+      "revision": "5c38ec7c405ec4b44b94cc5a9bb96e735b38267a",
+      "task": "feature-extraction",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 200,
+      "graph_artifacts": 1,
+      "graph_artifacts_analyzed": 1,
+      "formats": [
+        "onnx",
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": [
+        {
+          "path": "onnx/model.onnx",
+          "format": "onnx",
+          "sha256": "828e1496d7fabb79cfa4dcd84fa38625c0d3d21da474a00f08db0f559940cf35"
+        }
+      ]
+    },
+    {
+      "repository": "BAAI/bge-reranker-v2-m3",
+      "revision": "953dc6f6f85a1b2dbfca4c34a2796e7dde08d41e",
+      "task": "text-classification",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 393,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "sentence-transformers/all-MiniLM-L6-v2",
+      "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+      "task": "sentence-similarity",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 104,
+      "graph_artifacts": 2,
+      "graph_artifacts_analyzed": 2,
+      "formats": [
+        "onnx",
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": [
+        {
+          "path": "onnx/model.onnx",
+          "format": "onnx",
+          "sha256": "6fd5d72fe4589f189f8ebc006442dbb529bb7ce38f8082112682524616046452"
+        },
+        {
+          "path": "onnx/model_qint8_arm64.onnx",
+          "format": "onnx",
+          "sha256": "4278337fd0ff3c68bfb6291042cad8ab363e1d9fbc43dcb499fe91c871902474"
+        }
+      ]
+    },
+    {
+      "repository": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+      "revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+      "task": "sentence-similarity",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 200,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "sentence-transformers/merged-mpnet-base",
+      "revision": "7079c9cd09b8f08c55610d1c20452cde52a4714f",
+      "task": "sentence-similarity",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 199,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "timm/emo_1m.in1k",
+      "revision": "6597a22764adf941dfaa44f81448f7019c1e0c13",
+      "task": "image-classification",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 217,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "timm/emo_6m.in1k",
+      "revision": "793a867a2af7fc017c4f1a4f24f31aef05578baf",
+      "task": "image-classification",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 258,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "timm/vit_small_patch14_dinov2.lvd142m",
+      "revision": "4610ca143709d58a633b6397a74412c2c3842454",
+      "task": "image-feature-extraction",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 174,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "timm/resnet18.a1_in1k",
+      "revision": "491b427b45c94c7fb0e78b5474cc919aff584bbf",
+      "task": "image-classification",
+      "status": "full_file_verified",
+      "selected_file_count": 1,
+      "tensor_count": 122,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "black-forest-labs/flux-3-image-klein",
+      "revision": "3b767ff9b5261d71645e2ec49d87d298d955238d",
+      "task": "image-to-image",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "black-forest-labs/FLUX.2-klein-4b-fp8",
+      "revision": "5b4408e59397a4a37ccb46afe426d8ed86379441",
+      "task": "image-to-image",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 309,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "stabilityai/stable-audio-3-optimized",
+      "revision": "30cb2644da54bfa63275d1bc7f1fa67fc718680f",
+      "task": "text-to-audio",
+      "status": "selected_artifacts_verified",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 1,
+      "graph_artifacts_analyzed": 1,
+      "formats": [
+        "tflite"
+      ],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": [
+        {
+          "path": "tflite/same-s/enc_w8a8.tflite",
+          "format": "tflite",
+          "sha256": "e052fc9b4dcf40a17a1c9207e947d7f7488848ca83fc2eb9e84e5d69d763f88e"
+        }
+      ]
+    },
+    {
+      "repository": "stabilityai/stable-diffusion-3.5-medium",
+      "revision": "b940f670f0eda2d07fbb75229e779da1ad11eb80",
+      "task": "text-to-image",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "CohereLabs/cohere-transcribe-2.0-nano",
+      "revision": "5c711e69110b7a9759876fe2e1ad4d831ab7bdc8",
+      "task": "automatic-speech-recognition",
+      "status": "full_file_verified",
+      "selected_file_count": 2,
+      "tensor_count": 1155,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "CohereLabs/cohere-transcribe-2.0",
+      "revision": "48365bd792a8542f8a833ee468c261106a9dc80d",
+      "task": "automatic-speech-recognition",
+      "status": "structure_verified",
+      "selected_file_count": 2,
+      "tensor_count": 2259,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "CohereLabs/tiny-aya-global",
+      "revision": "4694bd755a1e47bc65376ea9bc8d822d6911f4c1",
+      "task": "text-generation",
+      "status": "access_restricted",
+      "selected_file_count": 0,
+      "tensor_count": null,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [],
+      "architecture_status": null,
+      "shard_index_status": null,
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "zai-org/GLM-5.3",
+      "revision": "ba32f8c19c8738e2c57c71798c601d477a7bf844",
+      "task": "text-generation",
+      "status": "structure_verified",
+      "selected_file_count": 141,
+      "tensor_count": 118629,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "zai-org/GLM-5.3-Flash",
+      "revision": "46a050bec13002ad29ee795c16e61cf4fa3c4a9c",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 62,
+      "tensor_count": 76108,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "zai-org/GLM-OCR",
+      "revision": "2e85a62840ccac27daa451df36c736c4636b8628",
+      "task": "image-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 1,
+      "tensor_count": 526,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "not_applicable_selected_individual_files",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "moonshotai/Kimi-K3.1-Pro",
+      "revision": "80aff651e9b2d2f5b9f70f92a0a7a77054418e16",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 96,
+      "tensor_count": 497340,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": true,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "moonshotai/Kimi-K3",
+      "revision": "0352df43ab9ad7b90c37b473adbcdda2d4a7a66b",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 96,
+      "tensor_count": 497220,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": true,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "MiniMaxAI/MiniMax-H3",
+      "revision": "12253298adb81e36757eabebb81d2ba1c0cc70cc",
+      "task": "image-text-to-video",
+      "status": "structure_verified",
+      "selected_file_count": 104,
+      "tensor_count": 10604,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "MiniMaxAI/MiniMax-H3-Image",
+      "revision": "8ced60068623def5b74b4d10558117cb61d6482d",
+      "task": "text-to-image",
+      "status": "structure_verified",
+      "selected_file_count": 41,
+      "tensor_count": 3162,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_no_single_config_bound_model",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    },
+    {
+      "repository": "MiniMaxAI/MiniMax-M3.1-Flash",
+      "revision": "ce7f4df87d2e05262f5775f373dac4772f134041",
+      "task": "image-text-to-text",
+      "status": "structure_verified",
+      "selected_file_count": 48,
+      "tensor_count": 89632,
+      "graph_artifacts": 0,
+      "graph_artifacts_analyzed": 0,
+      "formats": [
+        "safetensors"
+      ],
+      "architecture_status": "not_assessed_unregistered_architecture",
+      "shard_index_status": "complete_bidirectional",
+      "installed_bundle_index_limit_exceeded": false,
+      "error": null,
+      "graph_limits": [],
+      "selected_artifacts": []
+    }
+  ]
+}

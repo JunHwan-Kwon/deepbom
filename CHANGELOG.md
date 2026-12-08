@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.6.4 — 2026-12-08 — official model evidence and inspection boundaries
+
+- Add a named, revision-pinned corpus of 79 models from 19 official publishers, independent tensor arithmetic and payload checks, and an English evidence explorer with downloadable receipts and artifact BOM examples. Whole-file and structure-only inspection, restricted access, unsupported architecture projections and input limits are recorded separately; no inference or quality evaluation is implied.
+- Preserve unassessed numerical counts as null when SafeTensors bundles receive structure-only inspection, and describe the actual header-only scan scope.
+- Recognize conventional Hugging Face `pytorch_model.bin` checkpoint names only after ZIP/pickle signature checks, using the existing static envelope inspector without unpickling or model execution. Keep arbitrary `.bin` files unsupported.
+- Preserve byte-pinned SPDX 3.0.1 schema line endings in the public export and Git checkout; verify upstream reference hashes before publication.
+- Retain immutable compatibility catalog 0.58.12. Previous evidence retains its original analyzer and source identities.
+
 ## 2.5.0 — 2026-10-20 — shared portable engine and development evidence
 
 - Move deterministic numerical calculations, format semantics, evidence content identity and IR admission into the shared Rust/WASM engine. Web, CLI, SDK and MCP retain common evidence flows; host adapters own file decoding, framework hooks, process lifecycle and presentation.

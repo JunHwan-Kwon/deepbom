@@ -30,6 +30,13 @@ for (const { extension, expect } of ADVERTISED) {
   record("routing", `${extension.toUpperCase()} (uppercase) routes to ${expect}`, upper === expect, `got ${upper}`);
 }
 
+for (const [name, bytes, expected] of [
+  ["pytorch_model.bin", [0x50,0x4b,0x03,0x04], "pytorch_checkpoint"],
+  ["repo/pytorch_model-00001-of-00002.bin", [0x80,0x02], "pytorch_checkpoint"],
+  ["pytorch_model.bin", [0,0,0,0], "unsupported"],
+  ["external_weights.bin", [0x50,0x4b,0x03,0x04], "unsupported"],
+]) record("routing", `checkpoint binary signature ${name}`, detectModelFormat(name,Uint8Array.from(bytes)) === expected, expected);
+
 // ------------------------------------------------------------- gate policy --
 for (const extension of [".pt", ".pth", ".ckpt"]) {
   const gate = modelFormatGate(detectModelFormat(`weights${extension}`, new Uint8Array()));
@@ -81,9 +88,9 @@ for (const [label, bytes] of [["raw pickle", PICKLE], ["torch zip", TORCH_ZIP]])
     }
     record("conflict", `${label} renamed to ${name} is rejected by that parser`, outcome === "rejected", outcome);
   }
-  // A pickle with no recognisable extension must not be sniffed into a format.
-  const sniffed = detectModelFormat("pytorch_model.bin", bytes);
-  record("conflict", `${label} as pytorch_model.bin is not sniffed into a parser`, modelFormatGate(sniffed).blocked, `detected ${sniffed}`);
+  // A generic binary is not inferred to be a checkpoint; the conventional HF name is checked above.
+  const sniffed = detectModelFormat("unknown_weights.bin", bytes);
+  record("conflict", `${label} as unknown_weights.bin is not sniffed into a parser`, modelFormatGate(sniffed).blocked, `detected ${sniffed}`);
 }
 
 // Double extensions: the real (last) extension must win.

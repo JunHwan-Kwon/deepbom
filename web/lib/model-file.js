@@ -216,6 +216,11 @@ export function detectModelFormat(filename, bytes) {
   if (bytes?.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x48 && bytes[2] === 0x44 && bytes[3] === 0x46
     && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a) return "hdf5";
   if (looksLikeSafeTensorsHeader(bytes)) return "safetensors";
+  if (/(^|[\\/])pytorch_model(?:-\d+-of-\d+)?\.bin$/.test(lower)) {
+    const zip = bytes?.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b && bytes[2] === 0x03 && bytes[3] === 0x04;
+    const pickle = bytes?.length >= 2 && bytes[0] === 0x80 && bytes[1] >= 2 && bytes[1] <= 5;
+    if (zip || pickle) return "pytorch_checkpoint";
+  }
   if (bytes?.length >= 4 && bytes[0] === 0x08) return "onnx";
   return "unsupported";
 }

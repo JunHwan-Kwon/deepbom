@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model Artifact Evidence | DEEPBOM</title>
+<meta name="description" content="Reproducible DEEPBOM checks of official model releases. Inspect exact revisions, tensor calculations, whole-file verification, access restrictions and analyzer limits.">
+<link rel="canonical" href="https://deepbom.org/evaluate/models/">
+<meta name="theme-color" content="#fffefa"><meta property="og:title" content="Model Artifact Evidence | DEEPBOM"><meta property="og:type" content="article"><meta property="og:url" content="https://deepbom.org/evaluate/models/">
+<link rel="stylesheet" href="../evaluation.css"><link rel="stylesheet" href="./models.css">
+<script type="module" src="./models.js"></script>
+</head>
+<body>
+<header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/get-started/">Get started</a><a href="/guides/">Guides</a><a href="/evaluate/" aria-current="location">Evaluate</a></nav></header>
+<main class="brief-main">
+<nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/evaluate/">Evaluate</a></li><li><span aria-current="page">Model evidence</span></li></ol></nav>
+<p class="eyebrow">Official model releases · Snapshot 8 December 2026</p>
+<h1>Inspect the model. Retain the evidence.</h1>
+<p class="lede">Current model families and established reference models from official publishers, checked at exact repository commits. Every result states which files were inspected and which claims remain untested.</p>
+<p class="decision-line">This is a finite, named selection. A successful artifact check does not establish model quality, runtime performance, training provenance or endorsement by its publisher.</p>
+<div id="evidenceCounts" class="evidence-counts" aria-label="Inspection totals"></div>
+<section class="brief-section" aria-labelledby="scopeTitle"><h2 id="scopeTitle">What was checked</h2>
+<ul class="plain-list"><li><strong>Structure:</strong> actual tensor headers, dtype and shape cardinality, byte offsets, shard-index bindings and deterministic parsing. SafeTensors counts are compared with a separate Python integer implementation.</li>
+<li><strong>Whole files:</strong> selected bounded artifacts additionally receive full SHA-256 verification and payload inspection. An independent NumPy implementation checks decoded-value and nonfinite counts for complete SafeTensors payloads.</li>
+<li><strong>Graph and BOM examples:</strong> selected ONNX, TFLite, GGUF and checkpoint artifacts exercise the CLI and CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 schema validation.</li></ul>
+<p>The structure sweep supplies bounded HTTP ranges to the artifact adapter. It does not test full-model import in the hosted workspace or installed CLI; the separately listed CLI artifacts exercise that path.</p>
+<p>Serialized element counts include stored scales and other tensors; they are not inferred trainable or active parameter counts. Weight-container inspection does not supply an executable graph. Unknown architecture projections and input limits remain visible.</p>
+<p><a href="/evidence/models/2026-12-08/summary.json" download>Download summary JSON</a> · <a href="/evidence/models/2026-12-08/evidence.json.gz" download>Download complete evidence</a> · <a href="/evidence/models/2026-12-08/manifest.json.gz" download>Download pinned inputs</a> · <a href="/evidence/models/2026-12-08/bom-examples.zip" download>Download example BOMs</a> · <a href="/evidence/models/2026-12-08/checksums.json">Download checksums</a></p>
+<p class="evidence-note">Model weights are not redistributed. Source links retain the original repository and license terms. Access-restricted models require approval from their publishers; they are not counted as inspected.</p>
+</section>
+<section class="brief-section" aria-labelledby="resultsTitle"><h2 id="resultsTitle">Find a model</h2>
+<div class="evidence-controls"><label>Model or publisher <input id="modelSearch" type="search" placeholder="Qwen, Gemma, Phi, embeddings…"></label><label>Inspection <select id="modelFilter"><option value="">All results</option><option value="full_file_verified">Whole-file checks</option><option value="structure_verified">Structure checks</option><option value="selected_artifacts_verified">Selected graph or checkpoint artifacts</option><option value="access_restricted">Access required</option><option value="attention">Limits or failures</option></select></label></div>
+<p id="evidenceStatus" role="status">Loading the recorded evidence…</p>
+<div class="evidence-table-wrap"><table class="fact-table"><thead><tr><th scope="col">Official model</th><th scope="col">Inspection</th><th scope="col">Observed scope</th><th scope="col">Details</th></tr></thead><tbody id="modelRows"></tbody></table></div>
+<noscript><p>JavaScript is optional for the downloads above. Open the summary JSON to review every recorded model and status.</p></noscript>
+</section>
+<section class="brief-section"><h2>Reproduce and interpret</h2><p>The pinned input manifest, inspection scripts and receipt hashes are available in the <a href="https://github.com/JunHwan-Kwon/deepbom">public repository</a>. The evidence records the analyzer sources used for each run. New releases do not retroactively validate earlier receipts.</p>
+<pre><code>node scripts/run-major-model-evidence.mjs \
+  --manifest corpus/major-model-evidence-2026-12-08.manifest.json \
+  --full --max-full-gib 16
+python3 scripts/verify-major-model-numerics.py
+node scripts/run-major-model-graph-evidence.mjs
+node scripts/build-major-model-evidence.mjs</code></pre>
+<p>Reproduction requires Node.js, Python 3 and NumPy, the repository dependencies, sufficient local disk space and network access to the pinned public files. Restricted models remain uninspected without publisher approval.</p>
+<p>Whole-file verification and a header-range digest are different claims. An upstream SHA-256 listed beside an unscanned payload is a source declaration, not a locally verified file hash. BOM schema validity likewise does not establish provenance or complete field coverage.</p>
+<p><a href="/guides/reference/calculations/">Calculation boundaries</a> · <a href="/guides/reference/formats/#hugging-face">Analyze your Hugging Face model</a> · <a href="/evaluate/quality/">Quality evaluation</a></p></section>
+</main><footer class="brief-footer">Evidence describes the recorded files and checks. It is not a model ranking or certification.</footer>
+</body></html>

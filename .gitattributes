@@ -6,3 +6,6 @@
 *.webp binary
 *.patch -whitespace
 reference/cyclonedx/2.0/review-evidence/** -whitespace
+
+# Keep the upstream schema bytes identical to the recorded SHA-256 (CRLF).
+reference/spdx/3.0.1/spdx-json-schema.json -text whitespace=cr-at-eol
