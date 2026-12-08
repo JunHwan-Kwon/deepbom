@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
+import {smallFile,sourceFile,wholeFile} from './major-model-evidence-lib.mjs';
 import {approvedHubFetch,readApprovedHubToken} from './major-model-evidence-auth.mjs';
 const calls=[],token='test-credential-not-real';
 const request=approvedHubFetch(async(url,options)=>{
@@ -18,4 +22,26 @@ await assert.rejects(approvedHubFetch(async()=>new Response(null,{status:302,hea
 await assert.rejects(readApprovedHubToken({HF_TOKEN:'bad\ncredential'}),/Invalid HF/);
 await assert.rejects(readApprovedHubToken({HF_TOKEN_PATH:'/tmp/deepbom-nonexistent-approved-token-file'}),/authentication is absent/);
 assert.equal(await readApprovedHubToken({HF_TOKEN:token}),token);
-console.log('Approved Hub auth: opt-in environment/cache lookup, no token in URLs, cross-origin redirect stripping and downgrade rejection passed.');
+const cache=await mkdtemp(path.join(tmpdir(),'deepbom-gated-auth-'));
+const originalFetch=globalThis.fetch;
+try{
+ const model={repository:'test/model',revision:'a'.repeat(40)};
+ const descriptor={path:'model.safetensors',size_bytes:8,upstream_sha256:'b'.repeat(64)};
+ for(const status of [401,403]){
+  for(const inspect of [
+   ()=>smallFile(model,{...descriptor,path:'config.json'},cache),
+   ()=>sourceFile(model,descriptor,cache).slice(0,8).arrayBuffer(),
+   ()=>wholeFile(model,descriptor,cache),
+  ]){
+   let attempts=0,cancelled=false;
+   globalThis.fetch=async()=>{
+    attempts++;
+    return new Response(new ReadableStream({cancel(){cancelled=true;}}),{status});
+   };
+   await assert.rejects(inspect,error=>error.code==='HF_ACCESS_RESTRICTED'&&error.message===`Hugging Face access restricted: HTTP ${status}`);
+   assert.equal(attempts,1,'Access restrictions must not be retried');
+   assert.equal(cancelled,true,'Rejected response must be released');
+  }
+ }
+}finally{globalThis.fetch=originalFetch;await rm(cache,{recursive:true,force:true});}
+console.log('Approved Hub auth: credential boundaries and metadata/range/full-download access restrictions passed; 401/403 remain explicit and are not retried.');

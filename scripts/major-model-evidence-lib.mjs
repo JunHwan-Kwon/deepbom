@@ -31,8 +31,14 @@ async function request(url, options={}) {
         await response.body?.cancel(); if(attempt===3)throw Error(`HTTP ${response.status}`);
         await new Promise(resolve=>setTimeout(resolve,wait*1000)); continue;
       }
+      if(response.status===401||response.status===403){
+        await response.body?.cancel();
+        const error=new Error(`Hugging Face access restricted: HTTP ${response.status}`);
+        error.code='HF_ACCESS_RESTRICTED';
+        throw error;
+      }
       return response;
-    }catch(error){last=error;if(attempt===3)throw error;await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));}
+    }catch(error){last=error;if(error.code==='HF_ACCESS_RESTRICTED'||attempt===3)throw error;await new Promise(resolve=>setTimeout(resolve,1000*(attempt+1)));}
   } throw last;
 }
 export function sourceFile(model, descriptor, cacheDir, {fullPath=null}={}) {

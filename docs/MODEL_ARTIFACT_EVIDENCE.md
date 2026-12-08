@@ -22,6 +22,8 @@ The supplemental graph runner records intentional input-limit failures and exits
 
 Use an account already authorized by each publisher. Configure `HF_TOKEN` in the environment or sign in with `hf auth login`; credentials are read only when `--include-approved-gated` is supplied. Tokens are not written to receipts or URLs, and authentication is stripped when a download redirects to another origin.
 
+For artifact inspection, use a fine-grained token with read access to the required gated repositories. A successful login does not grant publisher approval: visit each model page with the same account to request access. HTTP 401/403 responses are retained as `access_restricted`, including metadata downloads, and are not retried as transient failures.
+
 ```sh
 node scripts/run-major-model-evidence.mjs \
   --only-gated --include-approved-gated \

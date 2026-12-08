@@ -1087,8 +1087,8 @@
     },
     {
       "path": "docs/MODEL_ARTIFACT_EVIDENCE.md",
-      "byte_length": 2840,
-      "sha256": "f9c7a704b1a978f0667e9e8db98fac0845f31105c16aa69fa776c1609fbf4445"
+      "byte_length": 3194,
+      "sha256": "31d36a019d155ce75fdfcf0da098fab3dc0a1d51c08511b9143f13f0a92a3025"
     },
     {
       "path": "docs/MODEL_DEVELOPMENT_WORKFLOW.md",
@@ -5297,8 +5297,8 @@
     },
     {
       "path": "scripts/check-major-model-evidence-auth.mjs",
-      "byte_length": 1681,
-      "sha256": "1ebec6244d29a5af76a5eca88daec68444cd4cd998cf5db49ca0c4fda4528c90"
+      "byte_length": 2935,
+      "sha256": "a1383fbb48b63b946e06546989753dddf22e9d4f9dfa3a2f7a016b10dd5bf883"
     },
     {
       "path": "scripts/check-major-model-evidence-browser.mjs",
@@ -6612,8 +6612,8 @@
     },
     {
       "path": "scripts/major-model-evidence-lib.mjs",
-      "byte_length": 7128,
-      "sha256": "33cfa31893f8dab30f03e4923f7cd7c4fe4206147295b16beb30f12137fa6759"
+      "byte_length": 7422,
+      "sha256": "c7bf5c9498bf63618e42dec9156f5b5b7fa376c035fe9c022c007370117675a1"
     },
     {
       "path": "scripts/major-model-evidence-oracle.py",
