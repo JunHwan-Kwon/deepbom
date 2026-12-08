@@ -1441,7 +1441,7 @@
     },
     {
       "file": "web/guides/docs-catalog.js",
-      "sha256": "7bc09802f2d8a1d1c3c7f9a2bd570f24ba3062a1d4c4ac766d4799f50fd9d586",
+      "sha256": "02f418257b9f435076902e5c3d60e8c198ab2e6b743517a1ffaf3cc6952bf2ae",
       "language": "js",
       "role": "runtime",
       "functions": 1,

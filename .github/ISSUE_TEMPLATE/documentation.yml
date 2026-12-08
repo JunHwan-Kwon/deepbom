@@ -1,0 +1,22 @@
+name: Documentation or example problem
+description: Report unclear, outdated or non-working documentation.
+title: "[Docs]: "
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page or example URL
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and channel
+      description: Installed version or web build, if relevant.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem and desired clarification
+      description: Include the command/output if an example fails. Do not post credentials or private data.
+    validations:
+      required: true

@@ -28,3 +28,10 @@ The envelope fingerprint pins `envelope_provenance_version` (1.99.2). The
 check verifies the current package version and the emitted envelope hash
 separately, then normalizes only that version for the pinned comparison.
 This prevents release-version changes from hiding regressions in evidence facts.
+
+The current envelope also preserves source metadata properties and serialized ONNX
+declarations. Their expected values are pinned to the synthetic generator. The
+check validates both the new complete-envelope fingerprint and the original
+fingerprint after removing only those documented additions. The Conv arithmetic
+is independently calculated as `1 * 4 * 8 * 8 * 3 * 3 * 3 = 6912` MACs. A new
+fingerprint alone is not accepted as proof that the original evidence survived.

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Documentation and quickstart
+    url: https://deepbom.org/guides/quickstart/
+    about: Start an inspection, read its receipt and export a BOM.
+  - name: Report a security vulnerability privately
+    url: https://github.com/JunHwan-Kwon/deepbom/security/policy
+    about: Follow the security policy instead of posting exploit details publicly.

@@ -23,5 +23,30 @@
   "envelope_provenance_version": "1.99.2",
   "artifact_set_sha256": "447201ee68f40f19d7602debdb8f15f3daba4d749bcfaa759fd22ff956730ce8",
   "artifact_evidence_envelope_sha256": "fbbb73e22dec9bebff2b6ee093e517c3554c4b9827911260e4b3d6c75411589b",
-  "claim_boundary": "Static artifact evidence does not establish observed runtime assignment, latency, task quality, clinical validity, or release readiness."
+  "claim_boundary": "Static artifact evidence does not establish observed runtime assignment, latency, task quality, clinical validity, or release readiness.",
+  "artifact_evidence_envelope_with_declarations_sha256": "0ce8a9a00d3dc349e7504b828f5b7f7875ea90d897496cdeb74c2c183140fd5b",
+  "metadata_additions": {
+    "metadata_properties": [
+      {
+        "key": "deepbom.sample.role",
+        "value": "gpu_partition_boundary_probe",
+        "scope": "model"
+      },
+      {
+        "key": "deepbom.sample.claim_boundary",
+        "value": "The graph intentionally contains dynamic NonZero output; backend support must be observed per pinned runtime.",
+        "scope": "model"
+      },
+      {
+        "key": "deepbom.sample.weights",
+        "value": "deterministic synthetic values; not trained parameters",
+        "scope": "model"
+      }
+    ],
+    "metadata_preservation_status": "selected_fields_and_available_properties",
+    "model_doc_string": "",
+    "graph_doc_string": "",
+    "model_domain": "org.deepbom.samples",
+    "declaration_boundary": "Serialized declarations are observed text, not independently verified provenance or license conclusions."
+  }
 }

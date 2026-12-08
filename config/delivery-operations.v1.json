@@ -3326,7 +3326,7 @@
     "public_pull_request_quality_minutes": 25
   },
   "execution_policy": {
-    "automatic_public_push_workflows": false,
+    "automatic_public_push_workflows": true,
     "automatic_private_push_workflows": false,
     "public_quality": "pull_request_with_code_paths_or_manual",
     "private_full_quality": "manual_only_and_repository_opt_in",
@@ -3334,6 +3334,10 @@
     "installation_release": "manual_only_exact_tag_and_version",
     "packaged_public_cli_corpus_sweep": "local_release_qualification_only_when_shared_parser_cli_or_corpus_contract_changes",
     "retry": "rerun_failed_jobs_only_when_prior_artifacts_and_dependencies_remain_successful",
-    "cross_platform_equivalence": "public PRs run npm full-format and command equivalence only; native_engine_and_wheel_smoke_on_all_six_targets; full npm_python_standalone_cargo_and_format equivalence runs once on release linux-x64"
+    "cross_platform_equivalence": "public PRs run npm full-format and command equivalence only; native_engine_and_wheel_smoke_on_all_six_targets; full npm_python_standalone_cargo_and_format equivalence runs once on release linux-x64",
+    "automatic_public_push_scope": [
+      "model-evidence: verify recorded evidence; no remote model downloads",
+      "project-docs: references, documentation and the pinned local sample"
+    ]
   }
 }

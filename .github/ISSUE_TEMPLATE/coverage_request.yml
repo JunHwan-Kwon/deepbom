@@ -1,0 +1,30 @@
+name: Format or evidence coverage request
+description: Request an extractable field, producer layout, decoder or standard mapping.
+title: "[Coverage]: "
+body:
+  - type: input
+    id: format
+    attributes:
+      label: Format, producer and version
+      description: Include DEEPBOM version/channel and relevant model producer or standard version.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence available in the artifact
+      description: Identify the bytes, field or sidecar, source specification and a redistributable fixture or immutable public reference.
+    validations:
+      required: true
+  - type: textarea
+    id: current
+    attributes:
+      label: Current result and requested result
+      description: Include the current unsupported reason, expected extraction/calculation and output field or BOM use.
+    validations:
+      required: true
+  - type: textarea
+    id: limits
+    attributes:
+      label: Known limits
+      description: Describe missing inputs, ambiguous semantics or unsupported encodings. Do not include restricted model bytes or credentials.

@@ -364,7 +364,9 @@
     "check:bom-input": "node scripts/check-bom-input.mjs",
     "generate:bom-validators": "node scripts/generate-bom-validators.mjs",
     "check:bom-integration": "node scripts/check-bom-integration.mjs && node scripts/check-bom-integration-mcp.mjs",
-    "check:huggingface-input": "node scripts/check-huggingface-input.mjs"
+    "check:huggingface-input": "node scripts/check-huggingface-input.mjs",
+    "generate:inspection-reference": "node scripts/generate-inspection-reference.mjs",
+    "check:project": "node scripts/check-project-docs.mjs"
   },
   "keywords": [],
   "author": "",
@@ -387,7 +389,8 @@
     "onnxruntime-node": "1.26.0",
     "playwright": "^1.61.1",
     "postject": "1.0.0-alpha.6",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "yaml": "2.9.1"
   },
   "overrides": {
     "onnxruntime-node": {

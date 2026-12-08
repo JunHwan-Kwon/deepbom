@@ -1,0 +1,433 @@
+{
+  "schema": "deepbom.inspection_reference.v1",
+  "scope": "Current source contracts. Linked checks are reproduction commands, not execution receipts or installed-package qualification.",
+  "basis": [
+    {
+      "path": "web/lib/public-product-contracts.js",
+      "sha256": "86bac1f8bac2cc0fb958764d996360ff72d42acbcfad9b3e0a220d30278385c2",
+      "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/public-product-contracts.js"
+    },
+    {
+      "path": "web/lib/model-file.js",
+      "sha256": "ee50c91b18eb736e86d7f2eb76fa7c75009a168d58389d4d7a4dd21f00460520",
+      "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/model-file.js"
+    },
+    {
+      "path": "config/inspection-reference.mjs",
+      "sha256": "0ef160a17a0bce889435aa7abc7a317794110e0ad3bfe73ab1166e5de9e4532a",
+      "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/config/inspection-reference.mjs"
+    },
+    {
+      "path": "scripts/generate-inspection-reference.mjs",
+      "sha256": "170d232c77b03fbc2b43369f5f6b856b065cc9127de8415a5117d542c941fa20",
+      "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/generate-inspection-reference.mjs"
+    }
+  ],
+  "formats": [
+    {
+      "format": "tflite",
+      "overall": "stable",
+      "parser": "stable",
+      "serialized_graph": "stable",
+      "quantization": "stable",
+      "execution_placement": "source_bounded",
+      "interpretation_boundary": "Full FlatBuffer artifact analysis; placement remains a source/build projection until runtime evidence is imported.",
+      "label": "TFLite",
+      "extensions": [
+        ".tflite"
+      ],
+      "sources": [
+        {
+          "path": "src/lib.rs",
+          "sha256": "fd4c95ad2afe0a84f4116a760e96d331b3ec1ab6e048abe4c48563453abac454",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/src/lib.rs"
+        },
+        {
+          "path": "web/lib/tflite-analysis-contract.js",
+          "sha256": "0bf420747fdb57fd899887fdcb4e58feeea9b1004f889190da8e2c329c649192",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/tflite-analysis-contract.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-tflite-subgraph-inventory.mjs",
+          "sha256": "37b7fdc289de9d2982c327023428e7a1808c010cd811d8c53954fbc093391d0e",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-tflite-subgraph-inventory.mjs"
+        },
+        {
+          "path": "scripts/check-tflite-sparse-storage.mjs",
+          "sha256": "92d73509c2f6984f5ce2243932766e3471bdaee493e3babe1edc34b4c96ac201",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-tflite-sparse-storage.mjs"
+        }
+      ]
+    },
+    {
+      "format": "onnx",
+      "overall": "stable",
+      "parser": "stable",
+      "serialized_graph": "stable",
+      "quantization": "stable",
+      "execution_placement": "source_bounded",
+      "interpretation_boundary": "Protobuf and external-data analysis with operator-specific contracts. Pinned com.microsoft opset-1 FusedMatMul, MatMulNBits and MatMulBnb4 include nominal contraction and packed-storage validation; execution-provider assignment is never inferred from eligibility.",
+      "label": "ONNX",
+      "extensions": [
+        ".onnx"
+      ],
+      "sources": [
+        {
+          "path": "web/onnx.js",
+          "sha256": "826325159d95c6a5c09d8b52203ce23cbc98d18e5da126689c4fbeea61bd4e09",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/onnx.js"
+        },
+        {
+          "path": "web/lib/onnx-operation-cost.js",
+          "sha256": "05d7d149058b6d7b4af914c2deaf5486e956617fccdeb46a5879ec9b7d3683e3",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/onnx-operation-cost.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-onnx-operation-cost.mjs",
+          "sha256": "9f7d23f22a4971a51d0c0f4994f47ae0a73b69129864cb40c1b3fbaa8fca3076",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-onnx-operation-cost.mjs"
+        },
+        {
+          "path": "scripts/check-onnx-type-sparse-contract.mjs",
+          "sha256": "754dda826254b4eff09d077fa1922c14f82ce56946d1eb34fc617cfd82afa66a",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-onnx-type-sparse-contract.mjs"
+        }
+      ]
+    },
+    {
+      "format": "gguf",
+      "overall": "stable",
+      "parser": "stable",
+      "serialized_graph": "not_applicable",
+      "quantization": "stable_storage_encoding",
+      "execution_placement": "not_applicable",
+      "interpretation_boundary": "GGUF serializes tensor storage and architecture metadata, not an executable operator DAG.",
+      "label": "GGUF",
+      "extensions": [
+        ".gguf"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/gguf-storage-types.js",
+          "sha256": "1263f9f979a1fc162d3a873a3c114e3af5884ac7f3f578fee4c5015852d357aa",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/gguf-storage-types.js"
+        },
+        {
+          "path": "web/lib/serialized-structure-evidence.js",
+          "sha256": "e7f7cb87884d4171674d6d9f4804733726180a9974ef2736cf6f3b862fc21d9c",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/serialized-structure-evidence.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-gguf-architecture-encoding-corpus.mjs",
+          "sha256": "ecccd948f442867a352b09131a1727d8bfd0c4a8daa1a7ba3f7a69e017f25afb",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-gguf-architecture-encoding-corpus.mjs"
+        },
+        {
+          "path": "scripts/check-serialized-structure-evidence.mjs",
+          "sha256": "5a438290d6e1697f272a2abebb3ef0128c5cc2ae6bbc9c5b2bae714b0f80da7d",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-serialized-structure-evidence.mjs"
+        }
+      ]
+    },
+    {
+      "format": "safetensors",
+      "overall": "stable",
+      "parser": "stable",
+      "serialized_graph": "not_applicable",
+      "quantization": "stable_metadata_bound",
+      "execution_placement": "not_applicable",
+      "interpretation_boundary": "Named tensor storage with source-bound AWQ, GPTQ, HQQ, compressed-tensors and bitsandbytes NF4/FP4 metadata contracts. Packed storage statistics are not reconstructed weight statistics; graph and placement require a separately bound executable artifact.",
+      "label": "SafeTensors",
+      "extensions": [
+        ".safetensors"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/safetensors-quantization-contract.js",
+          "sha256": "3b4cee4fad72d86956a9ef083daa5c672eafafeddbf70f0c01564eaa9b8d3b4c",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/safetensors-quantization-contract.js"
+        },
+        {
+          "path": "web/lib/serialized-structure-evidence.js",
+          "sha256": "e7f7cb87884d4171674d6d9f4804733726180a9974ef2736cf6f3b862fc21d9c",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/serialized-structure-evidence.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-safetensors-quantization-contract.mjs",
+          "sha256": "77a384cf24783d6d43bb890c09a533c134ae9d509eb39b80956a1169ffebc85a",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-safetensors-quantization-contract.mjs"
+        },
+        {
+          "path": "scripts/check-floating-quantization.mjs",
+          "sha256": "353c880f0c65759cba02e78be0cfe431d2a4ebb1befa71a2cf631ec0ec85f672",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-floating-quantization.mjs"
+        }
+      ]
+    },
+    {
+      "format": "coreml",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "preview",
+      "quantization": "preview",
+      "execution_placement": "imported_evidence_only",
+      "interpretation_boundary": "NeuralNetwork and ML Program evidence is supported; compressed and flexible contracts remain fixture-bounded.",
+      "label": "Core ML",
+      "extensions": [
+        ".mlmodel",
+        ".mlpackage"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/coreml-mil-program.js",
+          "sha256": "ef553cd623799361547c5924da4629edc4172628082278614044625e14a36013",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/coreml-mil-program.js"
+        },
+        {
+          "path": "web/lib/coreml-blob.js",
+          "sha256": "de9dd9af96627dd69cc7fcf1db2a549965dd15bf64cd0d69816f48debfb9a48b",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/coreml-blob.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-coreml-mlprogram-analysis.mjs",
+          "sha256": "d39100b48f5f0228cfb9860bed6b72f6ea41d826cc42e797b060edd18744891d",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-coreml-mlprogram-analysis.mjs"
+        },
+        {
+          "path": "scripts/check-coreml-range-reader.mjs",
+          "sha256": "84f3a76e97fabdbda9b8c4b35bd6daa562c7ab184aa394f59e6ffa3a55df72bd",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-coreml-range-reader.mjs"
+        }
+      ]
+    },
+    {
+      "format": "executorch",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "preview",
+      "quantization": "limited",
+      "execution_placement": "selected_build_required",
+      "interpretation_boundary": "ET12/FT01 parsing is bounded; backend and operator completeness require selected-build evidence.",
+      "label": "ExecuTorch",
+      "extensions": [
+        ".pte",
+        ".ptd"
+      ],
+      "sources": [
+        {
+          "path": "web/executorch.js",
+          "sha256": "cc07ffedf3ce86a68736c3ff2b4b3bb904fe02cc3ae0057bbd311a797613af33",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/executorch.js"
+        },
+        {
+          "path": "web/lib/executorch-build-binding.js",
+          "sha256": "62acce0b6da002a4b4dacac6e413890536e3ca863fc29c6149cd8576a60a3c31",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/executorch-build-binding.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-executorch-analysis.mjs",
+          "sha256": "a1485831bec5c84df84440f7e53b9974d939ca4b8b1a726a956aca24ad41300c",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-executorch-analysis.mjs"
+        }
+      ]
+    },
+    {
+      "format": "graphdef",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "preview",
+      "quantization": "bounded_const_payloads",
+      "execution_placement": "not_assessed",
+      "interpretation_boundary": "GraphDef nodes, data/control dependencies and bounded Placeholder/Const contracts are decoded without execution. Const raw and typed/repeated values are inspected; explicit model I/O, arbitrary operator output contracts, kernels and runtime schedule remain unclaimed.",
+      "label": "TensorFlow GraphDef",
+      "extensions": [],
+      "sources": [
+        {
+          "path": "web/lib/safe-source-artifacts.js",
+          "sha256": "fcd52abfb41b162569f9a51506d747372d372a0dc536747cd74e6d427591a021",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/safe-source-artifacts.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-safe-source-artifacts.mjs",
+          "sha256": "ac3501a2842c31581a064103632070246545a8cfb38732634b0e1877c7e938e1",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-safe-source-artifacts.mjs"
+        },
+        {
+          "path": "scripts/check-model-ir-source-contracts.mjs",
+          "sha256": "03d0f562cd498e6b18db5220a037cb2d2f075902004fbbde5b35868c85cbc187",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-model-ir-source-contracts.mjs"
+        }
+      ]
+    },
+    {
+      "format": "savedmodel",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "preview",
+      "quantization": "bounded_tensorbundle_payloads",
+      "execution_placement": "not_assessed",
+      "interpretation_boundary": "An explicitly selected MetaGraph and SignatureDef are decoded; other MetaGraphs are inventoried separately. Selected directories bind path/size/SHA-256; dense TensorBundle variables are checked with CRC32C and decoded within budgets. Sliced/string/resource/variant variables, asset semantics and runtime execution remain unassessed.",
+      "label": "TensorFlow SavedModel protobuf",
+      "extensions": [],
+      "sources": [
+        {
+          "path": "web/lib/safe-source-artifacts.js",
+          "sha256": "fcd52abfb41b162569f9a51506d747372d372a0dc536747cd74e6d427591a021",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/safe-source-artifacts.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-safe-source-artifacts.mjs",
+          "sha256": "ac3501a2842c31581a064103632070246545a8cfb38732634b0e1877c7e938e1",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-safe-source-artifacts.mjs"
+        },
+        {
+          "path": "scripts/check-model-ir-source-contracts.mjs",
+          "sha256": "03d0f562cd498e6b18db5220a037cb2d2f075902004fbbde5b35868c85cbc187",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-model-ir-source-contracts.mjs"
+        }
+      ]
+    },
+    {
+      "format": "hdf5",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "not_applicable",
+      "quantization": "not_assessed",
+      "execution_placement": "not_applicable",
+      "interpretation_boundary": "Selected-byte HDF5 inventory enumerates groups, datasets and links, deduplicates hard links, and inspects supported numeric datasets through H5Dread within budgets. External/soft links, unsupported filters/types, physical compressed-byte attribution and executable graphs remain unassessed.",
+      "label": "HDF5 safe envelope",
+      "extensions": [
+        ".h5",
+        ".hdf5"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/safe-source-artifacts.js",
+          "sha256": "fcd52abfb41b162569f9a51506d747372d372a0dc536747cd74e6d427591a021",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/safe-source-artifacts.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-safe-source-artifacts.mjs",
+          "sha256": "ac3501a2842c31581a064103632070246545a8cfb38732634b0e1877c7e938e1",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-safe-source-artifacts.mjs"
+        },
+        {
+          "path": "scripts/check-model-ir-source-contracts.mjs",
+          "sha256": "03d0f562cd498e6b18db5220a037cb2d2f075902004fbbde5b35868c85cbc187",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-model-ir-source-contracts.mjs"
+        }
+      ]
+    },
+    {
+      "format": "keras",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "declarative_config_graph",
+      "quantization": "archive_identity_only",
+      "execution_placement": "not_applicable",
+      "interpretation_boundary": "Bounded config.json dependencies preserve individual layer calls; selected model.weights.h5 numeric datasets are inspected within HDF5 limits. No Keras object construction, layer lowering or runtime order is inferred.",
+      "label": "Keras archive bounded static preview",
+      "extensions": [
+        ".keras"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/safe-source-artifacts.js",
+          "sha256": "fcd52abfb41b162569f9a51506d747372d372a0dc536747cd74e6d427591a021",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/safe-source-artifacts.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-safe-source-artifacts.mjs",
+          "sha256": "ac3501a2842c31581a064103632070246545a8cfb38732634b0e1877c7e938e1",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-safe-source-artifacts.mjs"
+        },
+        {
+          "path": "scripts/check-model-ir-source-contracts.mjs",
+          "sha256": "03d0f562cd498e6b18db5220a037cb2d2f075902004fbbde5b35868c85cbc187",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-model-ir-source-contracts.mjs"
+        }
+      ]
+    },
+    {
+      "format": "pt2",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "declarative_json_graph",
+      "quantization": "archive_identity_only",
+      "execution_placement": "not_applicable",
+      "interpretation_boundary": "The first bounded PT2 models/*.json dependency graph is projected without torch.export.load, pickle loading, native code, kernel, or runtime claims.",
+      "label": "PyTorch PT2 bounded static preview",
+      "extensions": [
+        ".pt2"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/safe-source-artifacts.js",
+          "sha256": "fcd52abfb41b162569f9a51506d747372d372a0dc536747cd74e6d427591a021",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/safe-source-artifacts.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-safe-source-artifacts.mjs",
+          "sha256": "ac3501a2842c31581a064103632070246545a8cfb38732634b0e1877c7e938e1",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-safe-source-artifacts.mjs"
+        },
+        {
+          "path": "scripts/check-model-ir-source-contracts.mjs",
+          "sha256": "03d0f562cd498e6b18db5220a037cb2d2f075902004fbbde5b35868c85cbc187",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-model-ir-source-contracts.mjs"
+        }
+      ]
+    },
+    {
+      "format": "pytorch_checkpoint",
+      "overall": "preview",
+      "parser": "preview",
+      "serialized_graph": "not_applicable",
+      "quantization": "not_assessed",
+      "execution_placement": "not_applicable",
+      "interpretation_boundary": "Safe-envelope preview inventories archive and pickle opcodes/globals without torch.load, object construction, imports, or executable-graph claims.",
+      "label": "PyTorch checkpoint safe envelope",
+      "extensions": [
+        ".pt",
+        ".pth",
+        ".ckpt"
+      ],
+      "sources": [
+        {
+          "path": "web/lib/safe-source-artifacts.js",
+          "sha256": "fcd52abfb41b162569f9a51506d747372d372a0dc536747cd74e6d427591a021",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/safe-source-artifacts.js"
+        }
+      ],
+      "checks": [
+        {
+          "path": "scripts/check-safe-source-artifacts.mjs",
+          "sha256": "ac3501a2842c31581a064103632070246545a8cfb38732634b0e1877c7e938e1",
+          "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/check-safe-source-artifacts.mjs"
+        }
+      ]
+    }
+  ]
+}

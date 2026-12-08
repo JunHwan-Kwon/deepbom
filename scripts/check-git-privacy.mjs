@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 import { normalizePath } from "./path-utils.mjs";
@@ -65,6 +66,11 @@ const sanctionedModelFixtures = new Map([
   ["scripts/fixtures/onnx_zero_dim_identity.onnx", "scripts/generate-onnx-dynamic-shape-fixtures.py"],
 ]);
 
+const pinnedFixtureDocument = JSON.parse(readFileSync("config/public-synthetic-fixtures.v1.json", "utf8"));
+if (pinnedFixtureDocument.schema !== "deepbom.public_synthetic_fixtures.v1") throw new Error("Invalid synthetic fixture pin schema");
+const pinnedFixtures = new Map(pinnedFixtureDocument.files.map(row => [row.path, row]));
+if (pinnedFixtures.size !== pinnedFixtureDocument.files.length) throw new Error("Duplicate synthetic fixture pin");
+
 const tracked = gitLines(["ls-files"]);
 const staged = gitLines(["diff", "--cached", "--name-only", "--diff-filter=ACMRT"]);
 const checked = unique([...tracked, ...staged]).map(normalizePath);
@@ -102,11 +108,22 @@ function isPrivateArtifact(file) {
   // Apache-2.0) shipped as try-it demos — the one sanctioned model-artifact
   // location. User/research models must never be placed there.
   if (file.startsWith("web/samples/")) return false;
-  if (sanctionedModelFixtures.has(file)) return false;
+  if (sanctionedModelFixtures.has(file) || pinnedFixtures.has(file)) return false;
   return modelArtifactExtensions.has(path.posix.extname(file).toLowerCase());
 }
 
 function assertSyntheticFixtureContract() {
+  for (const [fixture, pin] of pinnedFixtures) {
+    if (!checked.includes(fixture) || !checked.includes(pin.validation)) {
+      throw new Error(`Pinned synthetic fixture and validation must be tracked together: ${fixture}`);
+    }
+    const bytes = readFileSync(fixture);
+    if (!Number.isSafeInteger(pin.byte_length) || pin.byte_length < 1 || pin.byte_length > 16 * 1024
+        || bytes.length !== pin.byte_length || !/^[a-f0-9]{64}$/.test(pin.sha256)
+        || createHash("sha256").update(bytes).digest("hex") !== pin.sha256) {
+      throw new Error(`Reviewed synthetic fixture identity changed: ${fixture}`);
+    }
+  }
   for (const [fixture, generator] of sanctionedModelFixtures) {
     if (!checked.includes(fixture) || !checked.includes(generator)) {
       throw new Error(`Sanctioned model fixture and generator must be tracked together: ${fixture} / ${generator}`);

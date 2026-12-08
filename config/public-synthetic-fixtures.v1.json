@@ -1,0 +1,76 @@
+{
+  "schema": "deepbom.public_synthetic_fixtures.v1",
+  "scope": "Exact reviewed bytes only. New or changed artifacts require review and new pins; directory membership is insufficient.",
+  "files": [
+    {
+      "path": "scripts/fixtures/artifact-metadata/base.onnx",
+      "byte_length": 303,
+      "sha256": "1c3db084b4184ded61d858b38ac7af90dc764fe3aca9a42c927ef6397d02a894",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "scripts/fixtures/artifact-metadata/configuration_only.onnx",
+      "byte_length": 351,
+      "sha256": "bd387c62f5795960bddef35b4cbdff1596dd21e7fe0610fda5e7ce694bc60420",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "scripts/fixtures/artifact-metadata/declared-architecture.gguf",
+      "byte_length": 388,
+      "sha256": "be45f6fe1e7cf331b81a9526513327fe31bc698169558744bf27bcc6b0e50482",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "scripts/fixtures/artifact-metadata/observable.gguf",
+      "byte_length": 296,
+      "sha256": "03c4aa96584471bcfc544c77b51ba6d1502f8655b9359996e7d8825c048add86",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "scripts/fixtures/artifact-metadata/observable.h5",
+      "byte_length": 8204,
+      "sha256": "73c80b7b0efd47cbbf3b8b75a99b5e5cedb3d99effe7d7ec4314d73e811be201",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "scripts/fixtures/artifact-metadata/observable.onnx",
+      "byte_length": 444,
+      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "scripts/fixtures/artifact-metadata/observable.safetensors",
+      "byte_length": 192,
+      "sha256": "e24ac50a278d061584981f9814973a3858b20e53b519e4cd8790f395d6165d94",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "scripts/fixtures/artifact-metadata/training_only.onnx",
+      "byte_length": 444,
+      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "web/guides/evidence-ir/standards/examples/observable.onnx",
+      "byte_length": 444,
+      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "web/guides/reference/aibom-authoring/example/observable.onnx",
+      "byte_length": 444,
+      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    }
+  ]
+}

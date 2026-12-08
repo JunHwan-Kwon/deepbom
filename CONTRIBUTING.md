@@ -5,6 +5,10 @@ documentation, fixtures, and validation tooling. Do not submit proprietary
 models, patient data, credentials, raw production traces, or files whose
 redistribution rights are unclear.
 
+Read the [project maintenance procedure](docs/PROJECT_MAINTENANCE.md) for source
+ownership, independent expected results, impact-based checks and delivery scope.
+Use the repository's bug, coverage and documentation forms to report a problem.
+
 ## Before opening a change
 
 1. Reproduce the behavior with a public or locally generated minimal artifact.
@@ -16,8 +20,11 @@ redistribution rights are unclear.
 
 ## Validation
 
-Use the smallest relevant check first. Before proposing a release-facing
-change, run:
+Use the smallest relevant check first. Documentation changes use
+`npm run check:project` and `npm run check:cli-docs`; regenerate the inspection
+reference with `npm run generate:inspection-reference` after relevant source
+changes. For analyzer changes, add a failing regression and independently
+established expected result. Before proposing an analyzer release-facing change, run:
 
 ```console
 npm run check:version

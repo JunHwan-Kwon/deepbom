@@ -1,11 +1,14 @@
 // One ordered catalog for static navigation, section search and sitemap coverage.
 export const DOCUMENTATION_GROUPS = [
   ['start', 'Start here'], ['contracts', 'Evidence & contracts'], ['standards', 'BOM standards'],
-  ['interfaces', 'CLI & integrations'], ['workflows', 'Practical guides'], ['validation', 'Validation & versions'],
+  ['interfaces', 'CLI & integrations'], ['workflows', 'Practical guides'], ['validation', 'Validation & versions'], ['project', 'Project'],
 ];
 const page = (path, title, group, description, keywords = '') => ({ path: `/guides/${path}`, title, group, description, keywords });
 export const DOCUMENTATION_PAGES = [
   page('', 'Documentation', 'start', 'Choose a reading path, inspect evidence, or look up a contract.', '문서 가이드 시작 독스'),
+  page('quickstart/', 'Quickstart', 'start', 'Inspect one artifact, read the result and export a BOM.', 'install first sample 설치 시작'),
+  page('inspectors/', 'Inspection reference', 'start', 'Generated format maturity, implementation sources and reproducible checks.', 'scanner 검사 지원 형식'),
+  page('receipts/', 'Receipts & downloads', 'start', 'Interpret coverage and reuse Standard or Extended model BOMs.', 'receipt 영수증 에비던스 다운로드 가중치'),
   page('reference/formats/', 'Formats & extraction', 'start', 'What each artifact exposes, package closure and explicit extraction limits.', '형식 지원 추출 모델 파일 metadata 메타데이터'),
   page('evidence-ir/', 'Evidence IR overview', 'contracts', 'The common evidence family, representations and source boundaries.', '에비던스 구조 아키텍처'),
   page('reference/model-ir/', 'Model IR contract', 'contracts', 'Identity, evidence classes, graph, storage and completeness.', '모델 그래프 텐서 근거'),
@@ -28,4 +31,5 @@ export const DOCUMENTATION_PAGES = [
   page('jetson-orin-optimization/', 'Jetson & external evaluations', 'workflows', 'Connect CUDA/Jetson candidates with external MLflow evaluation evidence.', '최적화 측정'),
   page('reference/conformance/', 'Validation & reproducibility', 'validation', 'Separate structural, semantic and evidence checks; retain reproducible identities.', '검증 오류 버그 재현'),
   page('reference/versions/', 'Versions & document scope', 'validation', 'Distinguish the web build, package, IR method, compatibility catalog and standard versions.', '버전 변경 이력'),
+  page('project/', 'Project maintenance', 'project', 'Report errors, review code and methods, verify changes and follow releases.', '운영 관리 기여 버그 코드 릴리스'),
 ];

@@ -1,0 +1,47 @@
+name: Calculation or extraction bug
+description: Report an incorrect value, lost evidence, parser failure or broken export.
+title: "[Bug]: "
+body:
+  - type: markdown
+    attributes:
+      value: "Provide hashes and a minimal synthetic reproducer. Do not post restricted model bytes, tokens or private data. Security reports follow the security policy."
+  - type: input
+    id: version
+    attributes:
+      label: Version and channel
+      description: Installed version or web build, operating system, and CLI/browser/SDK/MCP channel.
+    validations:
+      required: true
+  - type: input
+    id: artifact
+    attributes:
+      label: Artifact identity and format
+      description: Format, SHA-256, byte size and public immutable revision/URL if available. Explain if unavailable.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction
+      description: Exact command or UI steps, options, companion files and a minimal public or synthetic fixture.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result and basis
+      description: Value/units and supporting specification, calculation or independent tool result. Say when the expected result is uncertain.
+    validations:
+      required: true
+  - type: textarea
+    id: observed
+    attributes:
+      label: Observed result
+      description: Actual value, JSON Pointer or finding ID, receipt link, error and coverage status.
+    validations:
+      required: true
+  - type: textarea
+    id: impact
+    attributes:
+      label: Affected use
+      description: Explain the downstream calculation, BOM consumer or workflow impact, if known.

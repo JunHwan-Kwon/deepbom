@@ -1,8 +1,18 @@
 # DEEPBOM Project Status
 
-Release implementation reviewed: 2026-10-20 KST. The historical snapshot below records the earlier 2026-10-11 baseline.
+Current status is published through the [inspection reference](https://deepbom.org/guides/inspectors/),
+[installed capability discovery](CLI_AUTOMATION.md), [releases](https://github.com/JunHwan-Kwon/deepbom/releases),
+[web version scope](https://deepbom.org/guides/reference/versions/), and
+[model evidence](https://deepbom.org/evaluate/models/). These identify different
+surfaces; a source or hosted update does not publish a new installation package.
+See [project maintenance](PROJECT_MAINTENANCE.md) for the current working procedure.
 
-The current implementation baseline is 2.5.0 with compatibility catalog 0.57.0. Common numerical and family-admission ownership is documented in [WASM_EXECUTION_BOUNDARY.md](WASM_EXECUTION_BOUNDARY.md). Publication artifacts and qualification receipts are recorded separately in the [2.5.0 release](https://github.com/JunHwan-Kwon/deepbom/releases/tag/channels-v2.5.0); platform directory review is independent of engine delivery. The detailed implementation inventory records accumulated feature work; it is not a claim that every format, runtime or target device was measured again on this date.
+## Historical 2026-10-20 implementation baseline
+
+The following historical notes describe release 2.5.0 and earlier work. They are
+not the current capability inventory. The 2.5.0 baseline used compatibility
+catalog 0.57.0; its qualification remains recorded in the
+[2.5.0 release](https://github.com/JunHwan-Kwon/deepbom/releases/tag/channels-v2.5.0).
 
 Public-safe operating plan for DEEPBOM. Private implementation strategy and
 unreleased research notes belong in `LOCAL_PRIVATE_ROADMAP.local.md`, which is

@@ -31,6 +31,25 @@ expect(deliveryOperations.execution_policy?.retry === "rerun_failed_jobs_only_wh
   "Delivery operations must retain the bounded retry rule.");
 expect(deliveryOperations.execution_policy?.cross_platform_equivalence?.includes("all_six_targets"),
   "Delivery operations must preserve six-target platform execution.");
+// Public CI verifies the public workflows and release matrix. Local wall-clock
+// qualification records below belong to the private delivery workspace; their
+// absence from the public export must not block every unrelated public change.
+const privateWorkflowPaths = [
+  ".github/workflows/pages.yml",
+  ".github/workflows/quality.yml",
+];
+const availablePrivateWorkflowCount = privateWorkflowPaths.filter((path) => existsSync(path)).length;
+expect(
+  availablePrivateWorkflowCount === 0 || availablePrivateWorkflowCount === privateWorkflowPaths.length,
+  "Private CI workflows must be either fully present or fully omitted.",
+);
+if (availablePrivateWorkflowCount === 0) {
+  checkPublicDistributionCiContract();
+  done("Public CI and release contract passed.");
+  process.exit(0);
+}
+
+
 const successfulWebPreflight = deliveryOperations.observations?.find((row) =>
   row.kind === "private_web_preflight" && row.version === packageManifest.version && row.conclusion === "success");
 const successfulWebPreflightBasis = deliveryOperations.observations?.find((row) =>
@@ -66,20 +85,6 @@ const currentReleaseContract = deliveryOperations.observations?.find((row) =>
 expect(Number(currentReleaseContract?.elapsed_seconds) > 0
   && Number(currentReleaseContract.elapsed_seconds) <= Number(deliveryOperations.budgets?.release_contract_channel_equivalence_seconds),
 "The current release-contract equivalence must remain inside its dedicated wall-time budget.");
-const privateWorkflowPaths = [
-  ".github/workflows/pages.yml",
-  ".github/workflows/quality.yml",
-];
-const availablePrivateWorkflowCount = privateWorkflowPaths.filter((path) => existsSync(path)).length;
-expect(
-  availablePrivateWorkflowCount === 0 || availablePrivateWorkflowCount === privateWorkflowPaths.length,
-  "Private CI workflows must be either fully present or fully omitted.",
-);
-if (availablePrivateWorkflowCount === 0) {
-  checkPublicDistributionCiContract();
-  done("Public CI and release contract passed.");
-  process.exit(0);
-}
 
 const workflow = readFileSync(".github/workflows/pages.yml", "utf8");
 const qualityWorkflow = readFileSync(".github/workflows/quality.yml", "utf8");

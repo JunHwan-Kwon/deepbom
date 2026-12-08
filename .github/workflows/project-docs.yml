@@ -1,0 +1,69 @@
+name: Project documentation and contracts
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/ISSUE_TEMPLATE/**'
+      - '.github/PULL_REQUEST_TEMPLATE.md'
+      - '.github/CODEOWNERS'
+      - '.github/workflows/project-docs.yml'
+      - 'CONTRIBUTING.md'
+      - 'README.md'
+      - 'docs/**'
+      - 'web/guides/**'
+      - 'web/lib/**'
+      - 'web/onnx.js'
+      - 'web/executorch.js'
+      - 'src/**'
+      - 'bin/**'
+      - 'scripts/**'
+      - 'config/inspection-reference.mjs'
+      - 'package*.json'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/**'
+      - 'CONTRIBUTING.md'
+      - 'README.md'
+      - 'docs/**'
+      - 'web/guides/**'
+      - 'web/lib/**'
+      - 'web/onnx.js'
+      - 'web/executorch.js'
+      - 'src/**'
+      - 'bin/**'
+      - 'scripts/**'
+      - 'config/inspection-reference.mjs'
+      - 'package*.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-docs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  documentation:
+    if: github.event.repository.private == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - name: Install locked documentation and sample dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify generated references, navigation and project forms
+        run: npm run check:project
+      - name: Check executable documentation and the pinned sample
+        run: |
+          npm run check:cli-docs
+          npm run check:public-product-contracts
+          npm run check:expected-output

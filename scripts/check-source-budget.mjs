@@ -26,7 +26,9 @@ import {
 // Reserve 66 KiB with unchanged per-file caps.
 // Artifact declaration preservation and SPDX 3.0.1 add bounded owners and a version guide.
 // Measured runtime 14,444,702 bytes; keep all per-file caps unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14320);
+// Four guide pages and the downloadable inspection catalog add about 50 KiB of web source.
+// Reserve 64 KiB for these documentation assets; keep every per-file ceiling unchanged.
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14384);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.

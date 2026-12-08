@@ -35,7 +35,7 @@ assert.equal(envelopeBody.provenance.version, packageVersion, "current analyzer 
 // Check current provenance separately, then compare against the fixture release.
 envelopeBody.provenance.version = expected.envelope_provenance_version;
 if (ANALYZER_BUILD_SOURCE_STATE === "clean") {
-  assert.equal(sha256TextHex(canonicalJson(envelopeBody)), expected.artifact_evidence_envelope_sha256, "version-normalized release evidence envelope SHA-256");
+  assert.equal(sha256TextHex(canonicalJson(envelopeBody)), expected.artifact_evidence_envelope_with_declarations_sha256, "version-normalized release evidence envelope SHA-256");
 } else {
   assert.equal(ANALYZER_BUILD_SOURCE_STATE, "working-tree-dirty", "known analyzer source state");
   const provenanceFindings = envelopeBody.findings.filter((finding) => finding.id === "EA-PROV-0001");
@@ -43,10 +43,27 @@ if (ANALYZER_BUILD_SOURCE_STATE === "clean") {
   envelopeBody.findings = envelopeBody.findings.filter((finding) => finding.id !== "EA-PROV-0001");
   assert.equal(
     sha256TextHex(canonicalJson(envelopeBody)),
-    expected.artifact_evidence_envelope_sha256,
+    expected.artifact_evidence_envelope_with_declarations_sha256,
     "dirty build envelope after removing the required provenance finding",
   );
 }
+// Keep the original golden projection and verify the additive fields separately.
+// Expected metadata is pinned to the synthetic generator, not copied from analysis.
+for (const [key, value] of Object.entries(expected.metadata_additions)) {
+  assert.deepEqual(envelopeBody.metadata[key], value, `preserved metadata: ${key}`);
+}
+const declarations = envelopeBody.format_extensions.onnx.serialized_declarations;
+assert.equal(declarations.schema, "deepbom.onnx_serialized_declarations.v1");
+assert.equal(declarations.status, "assessed");
+assert.equal(declarations.evidence_class, "OBSERVED");
+for (const key of ["scopes", "training_info", "device_configurations"]) assert.deepEqual(declarations[key], [], `sample has no ${key}`);
+const legacyProjection = structuredClone(envelopeBody);
+for (const key of Object.keys(expected.metadata_additions)) delete legacyProjection.metadata[key];
+delete legacyProjection.format_extensions.onnx.serialized_declarations;
+assert.equal(sha256TextHex(canonicalJson(legacyProjection)), expected.artifact_evidence_envelope_sha256,
+  "original sample evidence is conserved after the documented additive declarations");
+// Synthetic Conv: N * Cout * Hout * Wout * Cin * Kh * Kw; other sample nodes carry no MACs.
+assert.equal(analysis.total_macs, 1 * 4 * 8 * 8 * 3 * 3 * 3, "independent Conv MAC arithmetic");
 console.log(`Expected output verified: ${expected.artifact.sha256.slice(0, 12)}..., ${analysis.operator_count} ops, ${analysis.total_macs} MACs.`);
 
 function run(args) {

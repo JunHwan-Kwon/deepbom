@@ -1,5 +1,10 @@
 # Known Issues
 
+Entries below are version-scoped observations. An unresolved historical entry
+is not proof that the same behavior persists in the latest package; reproduce
+against that package before changing its status. Current reports are tracked in
+[GitHub issues](https://github.com/JunHwan-Kwon/deepbom/issues).
+
 ## DEEPBOM 2.3.0: tuple-valued native layer configuration
 
 Reproduced on 2026-10-11 in the installed Linux x86-64 wheel while executing
@@ -8,7 +13,7 @@ the Python development example. `AdaptiveAvgPool2d((1, 1))` stores a tuple in
 The state-definition identity preserves that distinction, so export fails with
 `Loaded model definition or state differs from the selected manifest`.
 
-This is an unresolved native reconstruction defect, not evidence of altered
+This was an unresolved native reconstruction defect at the recorded baseline, not evidence of altered
 model outputs or a static artifact calculation error. The identity check must
 remain enabled. The documented toy example uses `AdaptiveAvgPool2d(1)`, whose
 scalar configuration restores correctly; that is not a general solution for

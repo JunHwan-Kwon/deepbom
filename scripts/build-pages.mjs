@@ -46,6 +46,7 @@ for (const relativePath of [
 
 const buildMetadata = writeBuildMetadata();
 await runNode("scripts/generate-cli-docs.mjs", ["--check"]);
+await runNode("scripts/generate-inspection-reference.mjs", ["--check"]);
 await runNode("scripts/generate-provenance-schema.mjs", ["--check"]);
 await runNode("scripts/generate-model-hierarchy-schema.mjs", ["--check"]);
 await runNode("scripts/generate-development-analysis-schema.mjs", ["--check"]);

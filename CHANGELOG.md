@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased — documentation and project maintenance
+
+- Add quickstart, generated inspection reference, receipt/BOM guidance and project
+  maintenance documentation with shared navigation and search.
+- Connect advertised format contracts to source/check hashes and reject stale
+  generated references in focused CI.
+- Add structured bug/coverage/documentation forms, review guidance and code-owner
+  routing; document independent calculation oracles and channel-specific delivery.
+- Restore the pinned sample regression by checking added metadata/declarations
+  separately while conserving the original envelope fingerprint and exact MACs.
+- Scope public CI to public contracts and retain private delivery measurements in
+  the delivery workspace; pin existing synthetic fixtures by exact bytes.
+- Mark historical project-status notes explicitly and replace the stale local MCP
+  tool count with installed tool discovery. No new engine release is implied.
+
 ## 2.6.4 — 2026-12-08 — official model evidence and inspection boundaries
 
 - Add a named, revision-pinned corpus of 79 models from 19 official publishers, independent tensor arithmetic and payload checks, and an English evidence explorer with downloadable receipts and artifact BOM examples. Whole-file and structure-only inspection, restricted access, unsupported architecture projections and input limits are recorded separately; no inference or quality evaluation is implied.

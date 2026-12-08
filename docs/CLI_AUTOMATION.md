@@ -116,10 +116,11 @@ deepbom audit model.tflite --format envelope \
 
 ## Assistant tool access
 
-`deepbom mcp` speaks the Model Context Protocol over stdio. It declares four
-tools: `deepbom_capabilities`, `deepbom_audit`, `deepbom_diff`, and
-`deepbom_explain_rule`. Every call re-enters this CLI in a cancellable child
-process on the same machine. There is no
+`deepbom mcp` speaks the Model Context Protocol over stdio. Discover the installed tool inventory with MCP `tools/list` and call
+`deepbom_capabilities` before assuming an option exists. The current source also
+provides BOM declaration/export, hierarchy and evidence-workflow tools;
+installed releases can differ. Every analysis call re-enters this CLI in a
+cancellable child process on the same machine. There is no
 hosted analysis endpoint and no artifact upload; the privacy contract is the one
 `capabilities` reports.
 

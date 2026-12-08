@@ -14,15 +14,34 @@ and bounded ExecuTorch artifacts. Findings distinguish observed and derived
 artifact facts from predicted compatibility, imported runtime evidence, and
 values that cannot be assessed statically.
 
+## Documentation and project
+
+[Quickstart](https://deepbom.org/guides/quickstart/) ·
+[Inspection reference](https://deepbom.org/guides/inspectors/) ·
+[Receipts and BOM downloads](https://deepbom.org/guides/receipts/) ·
+[Project maintenance](https://deepbom.org/guides/project/)
+
+The inspection reference is generated from executable format contracts and links
+to source/check entry points. See [contribution guidance](CONTRIBUTING.md) and the
+[maintainer procedure](docs/PROJECT_MAINTENANCE.md) for correctness reports,
+validation and delivery. Published checks retain their actual scope and producer.
+
 ## Model BOM downloads and inspection history
 
 [![Model evidence and BOMs](https://github.com/JunHwan-Kwon/deepbom/actions/workflows/model-evidence.yml/badge.svg)](https://github.com/JunHwan-Kwon/deepbom/actions/workflows/model-evidence.yml)
 
-**[Download a BOM for each of the 79 models](evidence/models/boms/2026-12-08-meta-access/README.md)** — CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 JSON, individual raw links, SHA-256 checksums and an all-model ZIP. **[Read the accumulated inspection history](evidence/models/README.md)** for model-by-model results and changes between preserved snapshots.
+**[Browse current model evidence and BOM downloads](https://deepbom.org/evaluate/models/)** — select an artifact revision and inspection checkpoint, then choose CycloneDX 1.7, SPDX 2.3 or SPDX 3.0.1 with Standard or Extended contents. The current [inspection index](web/evaluate/models/inspection-progress.json) records the displayed selection; counts and completion status are not maintained separately in this README.
 
-The current selection includes 77 models with completed static checks and two declaration-only inventories (one access restriction and one input limit). Whole-file, structure-only and selected-artifact checks remain distinct. Model weights, runtime performance and training provenance are not verified by a declaration-only BOM. GitHub Actions checks schemas, receipt hashes and preservation of earlier snapshots without rerunning remote model inspections.
+Whole-file, structure-only and selected-artifact checks remain distinct. Each
+immutable snapshot retains its original coverage and source identities. An older
+BOM does not automatically include a newer full-payload receipt. GitHub Actions
+checks recorded evidence, hashes, schemas and history without rerunning remote
+model inspections.
 
-[Use the evidence in your BOM](docs/MODEL_BOM_REUSE.md) · [Interactive results](https://deepbom.org/evaluate/models/) · [Reproduce or add a snapshot](docs/MODEL_ARTIFACT_EVIDENCE.md) · [Automation catalog](evidence/models/boms/2026-12-08-meta-access/catalog.json)
+[Read and reuse receipts](https://deepbom.org/guides/receipts/) ·
+[Standard / Extended contract](docs/BOM_VARIANTS.md) ·
+[Inspection history](evidence/models/README.md) ·
+[Reproduce or add a snapshot](docs/MODEL_ARTIFACT_EVIDENCE.md)
 
 ## Evidence IR
 

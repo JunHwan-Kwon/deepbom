@@ -1,3 +1,4 @@
+// Four generated documentation pages, their navigation and search records add a bounded 128 KiB allowance.
 // Measured 105.70 MiB after full-payload indexes and immutable 0.58.15; add 256 KiB, keep per-file/startup limits.
 // Preserve compatibility 0.45.0 (~118 KiB) plus the expanded common WASM; total allowance +128 KiB.
 import { existsSync } from "node:fs";
@@ -78,7 +79,7 @@ const dist = path.resolve("dist");
 // Preserve the 16 MiB per-file and unchanged startup budgets.
 // Standard/Extended controls, compatibility 0.58.13 and the download-only catalog measure 105.33 MiB.
 // Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 105.75);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 105.875);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

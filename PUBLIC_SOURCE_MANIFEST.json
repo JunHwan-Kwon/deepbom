@@ -1,9 +1,9 @@
 {
   "schema": "deepbom.public_source_export.v1",
-  "source_commit": "c6fb0628c8b563070f635b7e43559667b11c14f9",
+  "source_commit": "4e2770ff698555c3adec1fe0bed9df6092abab1f",
   "source_state": "dirty",
   "license": "Apache-2.0",
-  "file_count": 4042,
+  "file_count": 4059,
   "files": [
     {
       "path": ".codex-plugin/plugin.json",
@@ -14,6 +14,36 @@
       "path": ".gitattributes",
       "byte_length": 308,
       "sha256": "32de1583ee8c04f885bbcbfa98b2ed7eb31acd7797aae2a2741bacba09f4ee3d"
+    },
+    {
+      "path": ".github/CODEOWNERS",
+      "byte_length": 97,
+      "sha256": "9de2759a21490b45af9fb9ed18c0282d4875878ae0eaa6c48b4704ac8efd7c45"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/bug_report.yml",
+      "byte_length": 1720,
+      "sha256": "2c54a3872d65006390e12cef8f55d485c4bb12bb32839aca1c054faf0d3431e0"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/config.yml",
+      "byte_length": 397,
+      "sha256": "b2488f32425e806eb41d14bd4019b707643c31248cb7d3b7a743c5e60fd7df4a"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/coverage_request.yml",
+      "byte_length": 1141,
+      "sha256": "b2bffbb355aa78dd98655b0ab8f92ddb78a387d191f242ac287e1acc15b988eb"
+    },
+    {
+      "path": ".github/ISSUE_TEMPLATE/documentation.yml",
+      "byte_length": 636,
+      "sha256": "999d6848f9afa1c5df7a37b98be0c64e061b29863cd7da821917b1d7689ca83a"
+    },
+    {
+      "path": ".github/PULL_REQUEST_TEMPLATE.md",
+      "byte_length": 1149,
+      "sha256": "c17424bbc1d3f358d522aae073869f90670f4a1779f8eec3ec700de96ef31dcf"
     },
     {
       "path": ".github/actions/deepbom-audit/action.yml",
@@ -29,6 +59,11 @@
       "path": ".github/workflows/model-evidence.yml",
       "byte_length": 3657,
       "sha256": "00433ca6e157b14bd4b7379a8b02585da807d17402c31b3bc132cbcef1321c39"
+    },
+    {
+      "path": ".github/workflows/project-docs.yml",
+      "byte_length": 1759,
+      "sha256": "479aeab5905f05d128f83405b21c49220997972f57194102293a9545c3d1e3d5"
     },
     {
       "path": ".github/workflows/public-quality.yml",
@@ -67,8 +102,8 @@
     },
     {
       "path": "CHANGELOG.md",
-      "byte_length": 82240,
-      "sha256": "2ada5c24de286a78f9bee8b80f800e0c9ee5573e0fccd1762227c94a5be908f5"
+      "byte_length": 83200,
+      "sha256": "a94ab7b3688fdb035bfe424f9d16d9021500ffff0c8d47ed32bb82bfec237bd4"
     },
     {
       "path": "CITATION.cff",
@@ -77,8 +112,8 @@
     },
     {
       "path": "CONTRIBUTING.md",
-      "byte_length": 1905,
-      "sha256": "fb13273d0e912a642973a983eb53ec72cd532f7d55e4f7cbd7e6a8b5d27af92e"
+      "byte_length": 2444,
+      "sha256": "d0377271c48727943600b4caff961827c631cce3668597a135bb0a3de9915b3f"
     },
     {
       "path": "Cargo.lock",
@@ -97,8 +132,8 @@
     },
     {
       "path": "README.md",
-      "byte_length": 20956,
-      "sha256": "202210d3f5467007b8154d736782a3eb42389b6ed8b8e866cf87616119ef0954"
+      "byte_length": 21480,
+      "sha256": "23f4996023ec02debf9079b793c57291604ea2441678c577ec3bb744231fddf0"
     },
     {
       "path": "SECURITY.md",
@@ -547,8 +582,8 @@
     },
     {
       "path": "config/delivery-operations.v1.json",
-      "byte_length": 148080,
-      "sha256": "fea547285b24408c79e08d158e4b550ed8f3f74b6b1c6fcd332db93ce12a7a26"
+      "byte_length": 148276,
+      "sha256": "e115c33219b72a2c0d8506489bc66a78554f11c859113fe303079cb2838ca966"
     },
     {
       "path": "config/evidence-compatibility.mjs",
@@ -559,6 +594,11 @@
       "path": "config/finding-rule-registry-policy.v1.json",
       "byte_length": 777,
       "sha256": "53e3a2224434e07df5a28d7838cc4f0617ef8134e53faebbac4faa68f8d4d0e4"
+    },
+    {
+      "path": "config/inspection-reference.mjs",
+      "byte_length": 2263,
+      "sha256": "0ef160a17a0bce889435aa7abc7a317794110e0ad3bfe73ab1166e5de9e4532a"
     },
     {
       "path": "config/ir-support-gate.v1.json",
@@ -587,8 +627,13 @@
     },
     {
       "path": "config/public-source-files.v1.txt",
-      "byte_length": 313039,
-      "sha256": "9e3870130b75f39d6a5afc77e8fe9eae0f6bace9b17b2b7cbad7a1074192cdc2"
+      "byte_length": 313619,
+      "sha256": "feecb6e9efc81707c2b937cea5adec3a1217dcd50744274b6817d5470d79d08b"
+    },
+    {
+      "path": "config/public-synthetic-fixtures.v1.json",
+      "byte_length": 3904,
+      "sha256": "5a9b0e3dffe9f885c2684d9f133a964b3cc86e103959d00ec08e3cd8d22d6109"
     },
     {
       "path": "config/scalar-types.v1.json",
@@ -1037,8 +1082,8 @@
     },
     {
       "path": "docs/CLI_AUTOMATION.md",
-      "byte_length": 11459,
-      "sha256": "31b48eb4a51f4c707e8761e4ee7f5862bda32a230d3993ff72134661bbc5d1ba"
+      "byte_length": 11612,
+      "sha256": "f3d6bab8f07d92d20b262110899bb9cb4ee5ed0e952ebbcb59c75b1a9bd442fe"
     },
     {
       "path": "docs/CLI_REFERENCE.md",
@@ -1097,8 +1142,8 @@
     },
     {
       "path": "docs/KNOWN_ISSUES.md",
-      "byte_length": 2126,
-      "sha256": "6b16d50012ba503849b99d939d34bcaf95b6dbd0a93b4f77d944bf5e34e31df6"
+      "byte_length": 2454,
+      "sha256": "766601d0da05aada65b347f6f162ef04b540a484324ec685bfc0fdb4a05c4289"
     },
     {
       "path": "docs/MEASUREMENT_ORACLE_GATE.md",
@@ -1161,9 +1206,14 @@
       "sha256": "31068e16f63ca2da05e00050c043ce261db19e6dfc38c7987025f5e6375226cd"
     },
     {
+      "path": "docs/PROJECT_MAINTENANCE.md",
+      "byte_length": 10067,
+      "sha256": "3beae26195c38018af23459941f641d2d1c9bc756d842495245d495df2da438b"
+    },
+    {
       "path": "docs/PROJECT_STATUS.md",
-      "byte_length": 123434,
-      "sha256": "16b8acdc6dba957a900874a4b0ef43efe7626bd34e8c13bf4636e4ca70e48afd"
+      "byte_length": 123607,
+      "sha256": "fe876ebfb2c0463a70ffd3bf2ba8ddd4c8beba2f779329e675cb12a00ce865ea"
     },
     {
       "path": "docs/PROVENANCE_IR.md",
@@ -1182,8 +1232,8 @@
     },
     {
       "path": "docs/PUBLIC_README.md",
-      "byte_length": 20956,
-      "sha256": "202210d3f5467007b8154d736782a3eb42389b6ed8b8e866cf87616119ef0954"
+      "byte_length": 21480,
+      "sha256": "23f4996023ec02debf9079b793c57291604ea2441678c577ec3bb744231fddf0"
     },
     {
       "path": "docs/REPRESENTATIVE_DATASET_CAPTURE.md",
@@ -1903,7 +1953,7 @@
     {
       "path": "docs/reviews/common-calculation-inventory.json",
       "byte_length": 181407,
-      "sha256": "880b5fd99aa5ca4999b6b32dcc659d53659fa918f06876f27ca24f8423a7a9af"
+      "sha256": "b8ac809debd76a50a0848d528c19a3127fb40c20bffbc34b95fdb2a946e1c7b6"
     },
     {
       "path": "docs/schemas/deepbom-artifact-ir-v2.schema.json",
@@ -11097,13 +11147,13 @@
     },
     {
       "path": "examples/expected-output/README.md",
-      "byte_length": 1271,
-      "sha256": "32ee33eac404805a9a9d1080768871ea0dced59c17f6804a7f04f327c316975b"
+      "byte_length": 1748,
+      "sha256": "6c8707b017fa3e7c9eb6a720448a9312b8051d00000cf2735779e149c3e9d0b9"
     },
     {
       "path": "examples/expected-output/gpu-partition-probe.expected.json",
-      "byte_length": 1086,
-      "sha256": "fcbd92f751d65d3b48287b0e3a2c4caf964f6ed209c18bf2711d675ecbaba207"
+      "byte_length": 2098,
+      "sha256": "bf90202b1a86db2bcf895ec171dea1e4d4187a5182f2b0ddb12d14656122b9be"
     },
     {
       "path": "examples/expected-output/gpu-partition-probe.human.txt",
@@ -11327,13 +11377,13 @@
     },
     {
       "path": "package-lock.json",
-      "byte_length": 42100,
-      "sha256": "aa2428014e35ee9a1c45125f8e8144e1eefa3935c71d265d93349cf046e8afb5"
+      "byte_length": 42599,
+      "sha256": "8d2730f74cd67fec901843dd8fe55a6687b59154998d59253f5eedfdcd9d4ba6"
     },
     {
       "path": "package.json",
-      "byte_length": 30051,
-      "sha256": "fc94a34c2d480ff81fef8cfd3013482c90bba56f41c79ede2e9fe390573769f7"
+      "byte_length": 30219,
+      "sha256": "ab46c6c1b3dc41c905257b5d9b7c614ae3f7617c8f3d0136f633a9985969621b"
     },
     {
       "path": "pkg/LICENSE",
@@ -13492,8 +13542,8 @@
     },
     {
       "path": "scripts/build-pages.mjs",
-      "byte_length": 37978,
-      "sha256": "cae0ca4cd7f93346cc43167f9ec249e815b97e4acfdd80a6e7c948631adeeffe"
+      "byte_length": 38051,
+      "sha256": "5f9e8ed1906d4baa2be5b369132a423af05dcb19161a49353bc158999d978793"
     },
     {
       "path": "scripts/build-payload-checkpoint-boms.mjs",
@@ -13862,8 +13912,8 @@
     },
     {
       "path": "scripts/check-ci-deploy-contract.mjs",
-      "byte_length": 37819,
-      "sha256": "1590b5517b4a9b56408096659903546bdcb6eaa150221a5161cc5e808472590f"
+      "byte_length": 38060,
+      "sha256": "6428d019a8e46e242f2a82c355993f41313b886eddd17084d95962b44263e1fb"
     },
     {
       "path": "scripts/check-claude-app-metadata.mjs",
@@ -14062,8 +14112,8 @@
     },
     {
       "path": "scripts/check-dist-budget.mjs",
-      "byte_length": 7630,
-      "sha256": "b6d7a681bbba7622314feebf628574ff4365718e78b59cb7471d501f47f5f0ed"
+      "byte_length": 7739,
+      "sha256": "ccfef84299b1960dae45c52cc653a5cdbebf3acdc7cbdde3913121fa07c0c565"
     },
     {
       "path": "scripts/check-documentation-browser.mjs",
@@ -14172,8 +14222,8 @@
     },
     {
       "path": "scripts/check-expected-output.mjs",
-      "byte_length": 3635,
-      "sha256": "9fbcad1320cb6baadfbac65e958ccabcc9a35c9284feff6506b81c3e91fd1386"
+      "byte_length": 5007,
+      "sha256": "f5fa45bca4485d308dbaff5ed10fe34b1899cfa8084949a95b378a1a8cd455a3"
     },
     {
       "path": "scripts/check-explorer-question-view.mjs",
@@ -14317,8 +14367,8 @@
     },
     {
       "path": "scripts/check-git-privacy.mjs",
-      "byte_length": 12483,
-      "sha256": "b75e8a5420a2051537dbfc315c3f0d506a6ee4e91dfa7720c6015db5aa282377"
+      "byte_length": 13628,
+      "sha256": "2d7a9711ec668fa41663f0f2ec576a104e13a33f9d005272641146c76ed10d49"
     },
     {
       "path": "scripts/check-google-legacy-corpus.mjs",
@@ -14921,6 +14971,11 @@
       "sha256": "242ac20efeb8d236040acb640ec422b83b07a9f2dbf0c5a058a3fff62aa45e49"
     },
     {
+      "path": "scripts/check-project-docs.mjs",
+      "byte_length": 5325,
+      "sha256": "40ff05a35f55e1309502128d842492ade49fe419b45df9c3affb94fe9e49e9e8"
+    },
+    {
       "path": "scripts/check-protected-selector-viewer.mjs",
       "byte_length": 23203,
       "sha256": "2f294e496dc5a289c1315a5e291e1edce3e6e024a6dbf43ebfefb5c2a84ce948"
@@ -15207,8 +15262,8 @@
     },
     {
       "path": "scripts/check-source-budget.mjs",
-      "byte_length": 17126,
-      "sha256": "6ddbbc52ed36557a44f300ba85332eca6dd3fd4683012e09b030001588633c46"
+      "byte_length": 17307,
+      "sha256": "5cb1f92517d3656f122dc002aa8e368c11b4212b95d3174057949230b10a2c2e"
     },
     {
       "path": "scripts/check-spdx-30-artifact-export.mjs",
@@ -15704,6 +15759,11 @@
       "path": "scripts/generate-gguf-codebooks.mjs",
       "byte_length": 5518,
       "sha256": "b2c91d35b90ca65154532a6c1ccc64453b2ebf833baa143a1d83bf70679d46f9"
+    },
+    {
+      "path": "scripts/generate-inspection-reference.mjs",
+      "byte_length": 6441,
+      "sha256": "170d232c77b03fbc2b43369f5f6b856b065cc9127de8415a5117d542c941fa20"
     },
     {
       "path": "scripts/generate-model-hierarchy-schema.mjs",
@@ -17122,8 +17182,8 @@
     },
     {
       "path": "web/guides/docs-catalog.js",
-      "byte_length": 4745,
-      "sha256": "7bc09802f2d8a1d1c3c7f9a2bd570f24ba3062a1d4c4ac766d4799f50fd9d586"
+      "byte_length": 5435,
+      "sha256": "02f418257b9f435076902e5c3d60e8c198ab2e6b743517a1ffaf3cc6952bf2ae"
     },
     {
       "path": "web/guides/docs.css",
@@ -17377,8 +17437,8 @@
     },
     {
       "path": "web/guides/index.html",
-      "byte_length": 5884,
-      "sha256": "9dff44ca169687facbea05e93b802a974704cadb4308dbf84209da89b836f975"
+      "byte_length": 6256,
+      "sha256": "8422e23ff759179ff47d81adf5f1a910621e43cf070835c707df9c42813cd299"
     },
     {
       "path": "web/guides/inspect-gguf-tensor-encodings/index.html",
@@ -17389,6 +17449,16 @@
       "path": "web/guides/inspect-onnx-quantization/index.html",
       "byte_length": 4017,
       "sha256": "bb04f8882a1329e9248f26dc78ed50f39c80646c72d025b105d312424a933a36"
+    },
+    {
+      "path": "web/guides/inspectors/catalog.json",
+      "byte_length": 19305,
+      "sha256": "c121aea7b1339f131c5d9d0b123da3b0f2e3d95b321d39d48b972d6c9651b964"
+    },
+    {
+      "path": "web/guides/inspectors/index.html",
+      "byte_length": 14111,
+      "sha256": "e4a9e5c5286ee58f89df6b9c41d0eef001cca249f85055ccaacb972602b5e469"
     },
     {
       "path": "web/guides/jetson-orin-optimization/index.html",
@@ -17404,6 +17474,21 @@
       "path": "web/guides/omop-metadata/index.html",
       "byte_length": 6950,
       "sha256": "6df14e05fa558783c864b450459bd5b926e871ef64791b6cf126c3428920bf95"
+    },
+    {
+      "path": "web/guides/project/index.html",
+      "byte_length": 5995,
+      "sha256": "b60230d6c122d4578718bb3e39add8b5d3338f116a0f4b5e722b2f4b3085f46c"
+    },
+    {
+      "path": "web/guides/quickstart/index.html",
+      "byte_length": 4510,
+      "sha256": "0b836ec675784eb45671b825d5de0b3e55b71edc1f7499d46f4f9520cac35227"
+    },
+    {
+      "path": "web/guides/receipts/index.html",
+      "byte_length": 7041,
+      "sha256": "5da6d20b8bca1cb6ad1f2ff908eef64032955af4144ae48db4c666e44b0bc190"
     },
     {
       "path": "web/guides/reference/aibom-authoring/example.zip",
