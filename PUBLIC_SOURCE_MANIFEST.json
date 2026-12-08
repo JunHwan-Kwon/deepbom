@@ -853,12 +853,12 @@
     {
       "path": "corpus/major-model-evidence-2026-12-08/checksums.json",
       "byte_length": 581,
-      "sha256": "2ab19acf7cf9bc7512887845e361e4af6a82ff3ef94bf11232d830cd2ac2437e"
+      "sha256": "a0775e75fd8a910e0d65e84cab22e7a3964437b28c5fa95a7a33e617e4d12c54"
     },
     {
       "path": "corpus/major-model-evidence-2026-12-08/evidence.json.gz",
-      "byte_length": 229761,
-      "sha256": "4fb264781474088fcbf55b4cb20a73bd4c34dac3f5c995df219645ad4708533f"
+      "byte_length": 247976,
+      "sha256": "a53eadbce56f2c3f4f6a98bb959c99833b786e9e2c202c245fd0d2ad3bad1c44"
     },
     {
       "path": "corpus/major-model-evidence-2026-12-08/manifest.json.gz",
@@ -867,8 +867,8 @@
     },
     {
       "path": "corpus/major-model-evidence-2026-12-08/summary.json",
-      "byte_length": 51627,
-      "sha256": "d11dd627f24e8d054c2b1e0b8fdfa59fb08103110e97f8978e405c7f8515af7b"
+      "byte_length": 52203,
+      "sha256": "1e36221be25878a6d9313395fab3e471ca3bbadc63023cb4e0af6ce5fb9e8a15"
     },
     {
       "path": "corpus/major-model-graphs-2026-12-08.manifest.json",
@@ -1087,8 +1087,8 @@
     },
     {
       "path": "docs/MODEL_ARTIFACT_EVIDENCE.md",
-      "byte_length": 3194,
-      "sha256": "31d36a019d155ce75fdfcf0da098fab3dc0a1d51c08511b9143f13f0a92a3025"
+      "byte_length": 4041,
+      "sha256": "6d14389f1df4393b3fe7ea4aba27578e6328ab895db89e194bb0f2e95ce18125"
     },
     {
       "path": "docs/MODEL_DEVELOPMENT_WORKFLOW.md",
@@ -4342,8 +4342,8 @@
     },
     {
       "path": "scripts/build-major-model-evidence.mjs",
-      "byte_length": 7312,
-      "sha256": "4485bcdfa28a0f64f229505037ff1cde433c5ca729d5b72ef78843736753a85b"
+      "byte_length": 9852,
+      "sha256": "12545adc262d22a6f20681dc8ff3ae983407fac73d494b9ec6476e5ce96052ad"
     },
     {
       "path": "scripts/build-mcpb-bundle.mjs",
@@ -5307,8 +5307,8 @@
     },
     {
       "path": "scripts/check-major-model-evidence.mjs",
-      "byte_length": 4725,
-      "sha256": "eb9ce7d1ec4e6749b3f6906eb30c8228588ddf73785f3a1992341fa189b918bd"
+      "byte_length": 6077,
+      "sha256": "bdfb9a8094952a161153c4b03c7177c34e615b15ac9a1c21c486ef11a87587b3"
     },
     {
       "path": "scripts/check-managed-analysis.py",
@@ -6762,8 +6762,8 @@
     },
     {
       "path": "scripts/run-major-model-evidence.mjs",
-      "byte_length": 14648,
-      "sha256": "90186547f105d1dade3b7026a97f42e48ec1349377172ac683ccfd9edbe2f94f"
+      "byte_length": 14716,
+      "sha256": "89ead3ecae5595d528c4eb1bb176715ef91a985837a890a3f3c061442580c071"
     },
     {
       "path": "scripts/run-major-model-graph-evidence.mjs",

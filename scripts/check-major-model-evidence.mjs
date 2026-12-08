@@ -17,8 +17,31 @@ assert.equal(inputs.models.models.length,79);assert.equal(summary.models.length,
 assert.equal(summary.publishers,19);assert.equal(new Set(evidence.rows.map(r=>r.repository)).size,79);
 assert.equal(Object.values(summary.status_counts).reduce((a,b)=>a+b,0),79);
 assert.equal(evidence.summary.files,evidence.rows.reduce((n,r)=>n+r.files.length,0));
+assert.equal(summary.tensor_files,evidence.summary.files);
+assert.equal(evidence.summary.tensors,evidence.rows.reduce((n,r)=>n+(r.tensor_count||0),0));
+assert.equal(summary.serialized_tensors,evidence.summary.tensors);
+const runs=[evidence,...(evidence.additional_inspection_runs||[])];
+for(const run of runs){
+ assert.equal(sha256(Buffer.from(JSON.stringify(run.producer))),run.producer_sha256);
+ assert.equal(run.manifest_sha256,evidence.manifest_sha256);
+}
+for(const run of evidence.additional_inspection_runs||[]){
+ assert.match(run.source_evidence_sha256,/^[a-f0-9]{64}$/);
+ assert.equal(run.rows.length,inputs.models.models.filter(m=>m.gated).length);
+ assert.equal(new Set(run.rows.map(r=>r.repository)).size,run.rows.length);
+ for(const row of run.rows){
+  assert.equal(row.approved_access_requested,true);
+  assert.equal(row.producer_sha256,run.producer_sha256);
+  assert(['structure_verified','access_restricted'].includes(row.status));
+  assert.deepEqual(evidence.rows.find(r=>r.repository===row.repository),row);
+  const previous=evidence.previous_access_receipts.find(r=>r.repository===row.repository);
+  assert.equal(previous?.status,'access_restricted');assert.equal(previous.revision,row.revision);
+  assert.equal(previous.files.length,0);
+ }
+}
 for(const row of evidence.rows){
  const original=inputs.models.models.find(m=>m.repository===row.repository);
+ assert(runs.some(run=>run.producer_sha256===row.producer_sha256),'Missing row producer');
  assert.equal(row.revision,original.revision);assert.match(row.revision,/^[a-f0-9]{40}$/);
  assert.equal(row.model_execution,false);assert.equal(row.performance_or_accuracy_measured,false);
  assert.notEqual(row.status,'failed',`${row.repository}: ${row.error}`);

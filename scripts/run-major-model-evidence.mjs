@@ -74,7 +74,7 @@ await writeFile(path.join(root,'plan.json'),JSON.stringify(plans.map(p=>({reposi
 const rows=await mapLimit(plans,3,async(plan,index)=>{
  const model=plan.model,out=path.join(receipts,model.repository.replace('/','--')+'.json');
  try{
-  const prior=JSON.parse(await readFile(out,'utf8'));if(!args.includes('--retry')&&prior.revision===model.revision&&prior.producer_sha256===producerHash&&prior.requested_full===plan.full){console.log(`[${index+1}/${plans.length}] ${model.repository}: cached ${prior.status}`);return prior;}
+  const prior=JSON.parse(await readFile(out,'utf8'));if(!args.includes('--retry')&&['structure_verified','full_file_verified'].includes(prior.status)&&prior.revision===model.revision&&prior.producer_sha256===producerHash&&prior.requested_full===plan.full){console.log(`[${index+1}/${plans.length}] ${model.repository}: cached ${prior.status}`);return prior;}
  }catch(error){if(error.code!=='ENOENT')throw error;}
  const row={repository:model.repository,revision:model.revision,task:model.task,created_at:model.created_at,license_declaration:model.license_declaration,
   producer_sha256:producerHash,requested_full:plan.full,source:'https://huggingface.co/'+model.repository+'/tree/'+model.revision,

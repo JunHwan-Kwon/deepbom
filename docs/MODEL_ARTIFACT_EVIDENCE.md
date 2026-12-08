@@ -22,7 +22,7 @@ The supplemental graph runner records intentional input-limit failures and exits
 
 Use an account already authorized by each publisher. Configure `HF_TOKEN` in the environment or sign in with `hf auth login`; credentials are read only when `--include-approved-gated` is supplied. Tokens are not written to receipts or URLs, and authentication is stripped when a download redirects to another origin.
 
-For artifact inspection, use a fine-grained token with read access to the required gated repositories. A successful login does not grant publisher approval: visit each model page with the same account to request access. HTTP 401/403 responses are retained as `access_restricted`, including metadata downloads, and are not retried as transient failures.
+For artifact inspection, use a fine-grained token with read access to the required gated repositories. A successful login does not grant publisher approval: visit each model page with the same account to request access. HTTP 401/403 responses are retained as `access_restricted`, including metadata downloads, and are not retried as transient failures. Restricted or failed receipts are rechecked on the next invocation, so a later approval can be detected.
 
 ```sh
 node scripts/run-major-model-evidence.mjs \
@@ -32,6 +32,16 @@ node scripts/run-major-model-evidence.mjs \
 ```
 
 This writes a separate structure-only result. It does not alter the original public corpus, accept a publisher's terms, or grant access. Rejected credentials and missing repository approval remain access restrictions. Review new source identities and actual inspection results before publishing an updated corpus.
+
+After reviewing all follow-up receipts, merge them into the same pinned selection:
+
+```sh
+node scripts/build-major-model-evidence.mjs \
+  --approved-gated .local-validation/major-model-evidence-20261208/approved-gated/evidence.json
+node scripts/check-major-model-evidence.mjs
+```
+
+The merged download retains the initial producer identity, each additional run's producer and method, and the previous restricted receipts. Each model receipt references its actual producer digest. An approved structure inspection does not become a whole-file hash or payload-value check. The current publication includes five newly accessible repositories (29 tensor files, 11,993 tensors); four Meta repositories remain access-restricted at inspection time.
 
 ## Download and import
 

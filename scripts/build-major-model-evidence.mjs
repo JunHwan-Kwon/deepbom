@@ -5,7 +5,10 @@ import {sha256} from './major-model-evidence-lib.mjs';
 import {assertCycloneDx17} from './cyclonedx-17-schema.mjs';
 import {assertSpdx23} from './spdx-23-schema.mjs';
 import {assertSpdx30} from './spdx-30-schema.mjs';
-const root=process.argv[2]||'.local-validation/major-model-evidence-20261208';
+const args=process.argv.slice(2);
+const root=args[0]&&!args[0].startsWith('--')?args.shift():'.local-validation/major-model-evidence-20261208';
+if(args.length&&!(args.length===2&&args[0]==='--approved-gated'&&args[1]))throw Error('Expected optional --approved-gated evidence.json');
+const approvedPath=args[1];
 const output='corpus/major-model-evidence-2026-12-08';
 const read=async name=>JSON.parse(await readFile(`${root}/${name}`,'utf8'));
 const evidence=await read('evidence.json'),graphs=await read('graph-evidence.json'),numerics=await read('independent-numerics.json');
@@ -14,6 +17,24 @@ const graphManifest=JSON.parse(await readFile('corpus/major-model-graphs-2026-12
 if(sha256(manifestBytes)!==evidence.manifest_sha256)throw Error('Input manifest changed after inspection');
 if(evidence.rows.length!==manifest.models.length||new Set(evidence.rows.map(r=>r.repository)).size!==manifest.models.length)throw Error('Incomplete or duplicate model receipts');
 if(graphs.rows.length!==graphManifest.artifacts.length)throw Error('Incomplete supplemental receipts');
+const previousAccessReceipts=[],additionalInspectionRuns=[];
+if(approvedPath){
+ const bytes=await readFile(approvedPath),approved=JSON.parse(bytes);
+ const gated=manifest.models.filter(m=>m.gated);
+ if(approved.schema!=='deepbom.major_model_evidence.v1'||approved.manifest_sha256!==evidence.manifest_sha256)throw Error('Approved inspection manifest mismatch');
+ if(sha256(Buffer.from(JSON.stringify(approved.producer)))!==approved.producer_sha256)throw Error('Approved inspection producer mismatch');
+ if(approved.rows.length!==gated.length||new Set(approved.rows.map(r=>r.repository)).size!==gated.length)throw Error('Incomplete or duplicate approved inspection');
+ for(const row of approved.rows){
+  const source=gated.find(m=>m.repository===row.repository),index=evidence.rows.findIndex(r=>r.repository===row.repository);
+  if(!source||source.revision!==row.revision||index<0||evidence.rows[index].status!=='access_restricted')throw Error('Approved inspection must replace matching restricted receipts');
+  if(!row.approved_access_requested||row.producer_sha256!==approved.producer_sha256||!['structure_verified','access_restricted'].includes(row.status)||row.requested_full||row.model_execution!==false||row.performance_or_accuracy_measured!==false)throw Error('Invalid approved structure inspection');
+  if(row.status==='access_restricted'&&row.files.length)throw Error('Restricted receipt contains inspected files');
+  if(row.status==='structure_verified'&&!row.files.length)throw Error('Structure receipt contains no inspected files');
+  previousAccessReceipts.push(evidence.rows[index]);evidence.rows[index]=row;
+ }
+ additionalInspectionRuns.push({...approved,source_evidence_sha256:sha256(bytes)});
+ evidence.summary={...evidence.summary,status_counts:Object.fromEntries([...new Set(evidence.rows.map(r=>r.status))].map(status=>[status,evidence.rows.filter(r=>r.status===status).length])),files:evidence.rows.reduce((n,r)=>n+r.files.length,0),tensors:evidence.rows.reduce((n,r)=>n+(r.tensor_count||0),0)};
+}
 const files=evidence.rows.flatMap(r=>r.files.map(f=>({...f,repository:r.repository})));
 const full=files.filter(f=>f.verified_file_sha256&&f.format==='safetensors');
 if(numerics.rows.length!==full.length)throw Error('Missing independent numeric comparison');
@@ -48,10 +69,10 @@ const summary={schema:'deepbom.major_model_evidence_summary.v1',observed_date:ma
  status_counts:counts(models),tensor_files:files.length,serialized_tensors:evidence.summary.tensors,
  supplemental_artifacts:graphs.rows.length,supplemental_status_counts:counts(classifiedGraphs.map(g=>({status:g.assessment_status}))),
  independent_numeric_status_counts:numerics.status_counts,models};
-const complete={...evidence,supplemental_graph_evidence:{...graphs,rows:classifiedGraphs},independent_payload_numerics:numerics,
+const complete={...evidence,...(additionalInspectionRuns.length?{additional_inspection_runs:additionalInspectionRuns,previous_access_receipts:previousAccessReceipts}:{}),supplemental_graph_evidence:{...graphs,rows:classifiedGraphs},independent_payload_numerics:numerics,
  publication:{observed_date:manifest.observed_date,summary_status_counts:summary.status_counts,
   interpretation:'Only the named files and checks are covered. Header-only upstream digests are declarations; complete downloads are independently hashed. No model execution, training, performance, quality, safety or publisher-authenticity verification.',
-  source_channel:'Source checkout: each inspection receipt retains its analyzer version and source digests. Release numbers do not retroactively change those identities.'}};
+  source_channel:'Source checkout: row producer digests resolve to the initial producer or additional_inspection_runs. Follow-up runs retain their own analyzer version, method and timestamps; previous restricted receipts remain in previous_access_receipts. Release numbers do not retroactively change those identities.'}};
 await mkdir(output,{recursive:true});
 await writeFile(`${output}/summary.json`,JSON.stringify(summary,null,2)+'\n');
 await writeFile(`${output}/evidence.json.gz`,gzipSync(Buffer.from(JSON.stringify(complete)+'\n'),{level:9}));
