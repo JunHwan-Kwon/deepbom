@@ -22,8 +22,8 @@
 <ul><li><a href="example/observable.onnx" download>Model fixture</a> and <a href="example/SOURCES.md">filled source profile</a></li><li><a href="example/declaration.json">Native declaration input</a> and <a href="example/claims.json">per-claim source records</a></li><li><a href="example/model.cdx.json" download>Model CycloneDX 1.7 JSON</a> and <a href="example/product.cdx.json" download>combined product CycloneDX 1.7 JSON</a></li><li><a href="example/reconciliation.json">Artifact reconciliation</a>, <a href="example/validation.json">validation receipt</a> and <a href="example/release.manifest.json">unsigned file manifest</a></li></ul>
 <p>The receipt records schema and reference validation, preservation of imported declarations, independent CycloneDX CLI validation, and rejection of incorrect artifact hashes. Artifact reconciliation still reports claims that cannot be assessed from the file. A result with no covered contradictions is not a complete validation of every publisher claim.</p>
 <h2 id="cli">Local automation</h2>
-<p><strong>These commands require a newer CLI build.</strong> Published npm <code>deepbom@2.5.0</code> does not include <code>--bom-input-template</code>, <code>--bom-input</code> or <code>--merge-bom</code>. Use the <a href="/guides/reference/bom-input/">web declaration-input workflow</a> with that release. <a href="/guides/reference/versions/#bom-channels">Compare available channels</a>.</p>
-<pre><code>deepbom audit model.onnx --output-format cyclonedx --bom-input-template -o declaration.json
+<p>These commands are available in <code>deepbom@2.6.2</code>. The package includes this authoring skill. Older <code>2.5.0</code> lacks declaration input and product integration; upgrade or use the web workflow. <a href="/guides/reference/versions/#bom-channels">Compare available channels</a>.</p>
+<pre><code>deepbom audit model.onnx --output-format cyclonedx --bom-input-template -o template.json
 # The agent fills the native declaration fields from SOURCES.md.
 deepbom audit model.onnx --output-format cyclonedx --bom-input SOURCES.md -o model.cdx.json
 deepbom verify model.onnx --bom model.cdx.json --json -o reconciliation.json
@@ -35,7 +35,7 @@ cyclonedx-cli validate --input-file model.cdx.json --input-version v1_7 --fail-o
 <h2 id="signing">Sign a small manifest after validation</h2>
 <p>The bundled helper hashes an explicit list of files by streaming their bytes. It can prepare a small manifest for an existing signing service, keeping large model files at their original location.</p>
 <pre><code>node "&lt;skill-root&gt;/scripts/manifest.mjs" create --root . --out release.manifest.json \
-  model.onnx model.cdx.json SOURCES.md declaration.json claims.json reconciliation.json
+  model.onnx model.cdx.json SOURCES.md reconciliation.json
 node "&lt;skill-root&gt;/scripts/manifest.mjs" verify --root . --manifest release.manifest.json</code></pre>
 <p>Include all external/sharded model members and the file-set receipt when applicable. The helper covers the listed files; it does not discover missing package members. It creates no cryptographic signature. Pass the final manifest to your signer and retain its signature and verification material. A recipient verifies the signature under their trust policy and then recomputes the file hashes. Recreate and re-sign the manifest after any listed file changes.</p>
 <h2 id="versions">Released output and future guide examples</h2>

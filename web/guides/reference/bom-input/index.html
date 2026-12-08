@@ -60,7 +60,7 @@ await audit("model.onnx", {output: "spdx-3.0.1", bomInput: "declaration.json"});
 
 # Python SDK
 result = deepbom.audit("model.onnx", output="spdx-3.0.1", bom_input="declaration.json")</code></pre>
-<p>These options describe this source/web build. Published npm <code>deepbom@2.5.0</code> does not support declaration input or SPDX output. Use the web workflow above, or a CLI build that explicitly advertises these options. <a href="/guides/reference/versions/#bom-channels">Check feature availability by channel</a>. Template output is a declaration input, not a completed BOM.</p>
+<p>These options are available in <code>deepbom@2.6.2</code>. Older npm <code>2.5.0</code> lacks declaration input and SPDX export. <a href="/guides/reference/versions/#bom-channels">Check feature availability by channel</a>. Template output is declaration input, not a completed BOM.</p>
 <h2 id="receipt">Preservation and validation evidence</h2>
 <p>Each export preserves the complete original input, its canonical SHA-256, source, artifact binding, imported paths and <code>DECLARED_UNVERIFIED</code> classification. CycloneDX stores the receipt in <code>deepbom:bomInput</code>; SPDX 2 uses an Annotation comment; SPDX 3 uses an Annotation statement. No declaration is relabeled as an observed measurement.</p>
 <p>Offline validators use pinned official schemas. Additional checks cover unique IDs, local references, SPDX class cardinalities, AI license targets and SPDX 2 analyzed-package constraints. This is not universal OWL/SHACL, cryptographic signature or legal conformance certification. <a href="/guides/evidence-ir/standards/">The field matrix</a> separates automatic output from native declaration input.</p>
