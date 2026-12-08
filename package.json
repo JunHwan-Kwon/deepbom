@@ -1,6 +1,6 @@
 {
   "name": "deepbom",
-  "version": "2.6.4",
+  "version": "2.6.5",
   "mcpName": "io.github.JunHwan-Kwon/deepbom",
   "description": "Browser-native static audit tool for TFLite, ONNX, GGUF, SafeTensors, Core ML, and ExecuTorch deployment artifacts.",
   "homepage": "https://deepbom.org",
@@ -366,7 +366,8 @@
     "check:bom-integration": "node scripts/check-bom-integration.mjs && node scripts/check-bom-integration-mcp.mjs",
     "check:huggingface-input": "node scripts/check-huggingface-input.mjs",
     "generate:inspection-reference": "node scripts/generate-inspection-reference.mjs",
-    "check:project": "node scripts/check-project-docs.mjs"
+    "check:project": "node scripts/check-project-docs.mjs",
+    "check:usability": "node scripts/check-usability-browser.mjs"
   },
   "keywords": [],
   "author": "",

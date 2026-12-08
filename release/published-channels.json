@@ -1,0 +1,9 @@
+{
+  "schema": "deepbom.published_channels.v1",
+  "verified_at": "2026-12-08",
+  "npm": "2.6.4",
+  "python": "2.6.4",
+  "cargo": "2.6.4",
+  "mcpb": "2.6.4",
+  "desktop": "0.1.1"
+}

@@ -11545,3 +11545,6 @@ body.consent-only-modal #accountProfileStatus { display: none; }
 .hf-model-input select { max-width: 100%; width: 100%; margin-bottom: .65rem; padding: .6rem; }
 .hf-model-input pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 .hf-model-input [hidden] { display: none !important; }
+
+/* Keep the first visit focused on acquisition and the result. */
+.start-boundary{font-weight:600}.start-paths{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1rem}.project-credits{margin-top:1.5rem;grid-column:1/-1}.project-credits>summary{cursor:pointer}.project-credits .author-block{max-width:80ch}.review-summary-actions [data-review-summary-action="bom"]{background:var(--accent);color:var(--surface,#fff);font-weight:700}.bom-downloads{min-width:0}.bom-downloads>select{font:inherit;padding:.65rem;max-width:100%}.bom-downloads h3{margin-top:0}.finding-card[data-finding-kind="evidence_gap"] .finding-cat-badge{font-weight:600}.finding-card .finding-evidence{table-layout:fixed;width:100%}.finding-card td{overflow-wrap:anywhere}

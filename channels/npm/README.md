@@ -95,7 +95,7 @@ npx deepbom capabilities --format agent-text
 npx -y deepbom@2.6.4 mcp
 ```
 
-Claude Desktop can install the version-matched `deepbom-2.6.4.mcpb` asset
+Claude Desktop can install the version-matched `deepbom-2.6.5.mcpb` asset
 from the corresponding GitHub Release as a local desktop extension.
 
 ChatGPT developer-mode users can connect `https://deepbom.org/mcp` for one

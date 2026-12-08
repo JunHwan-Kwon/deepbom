@@ -42,6 +42,7 @@
     "web/lib/quant-research-applicability.js",
     "web/lib/quantization-contract-summary.js",
     "web/lib/quantization-lattice.js",
+    "web/lib/report-conformance-onnx.js",
     "web/lib/requantization-fidelity.js",
     "web/lib/research.js",
     "web/lib/residual-contract-distortion.js",

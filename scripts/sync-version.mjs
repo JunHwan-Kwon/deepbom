@@ -23,6 +23,7 @@ if (validateIndex >= 0) {
   process.exit(0);
 }
 
+const published = JSON.parse(await readFile(path.join(root, "release/published-channels.json"), "utf8"));
 const updates = new Map();
 await updateJson("package.json", (document) => ({ ...document, version: contract.npmVersion }));
 await updateJson("server.json", (document) => {
@@ -61,7 +62,7 @@ await updateRegex("web/index.html", /<meta name="deepbom-release" content="[^"]+
 await updateRegex("web/index.html", /"softwareVersion":\s*"[^"]+"/,
   `"softwareVersion": "${contract.displayVersion}"`);
 await updateRegex("web/for-agents/index.html", /deepbom@(?:&lt;verified-version&gt;|\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)/g,
-  `deepbom@${contract.displayVersion}`);
+  `deepbom@${published.npm}`);
 await updateRegex("web/for-agents/index.html", /(?:channels-v|deepbom-)\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g,
   (value) => `${value.startsWith("channels-v") ? "channels-v" : "deepbom-"}${contract.displayVersion}`);
 for (const relativePath of [
@@ -69,9 +70,14 @@ for (const relativePath of [
   "web/guides/inspect-onnx-quantization/index.html",
   "web/guides/inspect-gguf-tensor-encodings/index.html",
   "web/guides/compare-model-artifacts/index.html",
-]) await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${contract.displayVersion}`);
+]) await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${published.npm}`);
 await updateRegex("web/guides/cli/index.html", /(<span data-cli-version>)[^<]+(<\/span>)/,
   (_match, open, close) => `${open}${contract.displayVersion}${close}`);
+await updateRegex("web/get-started/index.html", /deepbom@\d+\.\d+\.\d+/g, `deepbom@${published.npm}`);
+await updateRegex("web/get-started/index.html", /(<strong data-npm-version>)[^<]+(<\/strong>)/, (_m,a,b)=>`${a}${published.npm}${b}`);
+await updateRegex("web/get-started/index.html", /(03 \/ npm analyzer )\d+\.\d+\.\d+/, (_m,a)=>`${a}${published.npm}`);
+await updateRegex("web/get-started/index.html", /deepbom==\d+\.\d+\.\d+/g, `deepbom==${published.python}`);
+await updateRegex("web/get-started/index.html", /cargo install deepbom --version \d+\.\d+\.\d+/g, `cargo install deepbom --version ${published.cargo}`);
 await updateJson("docs/chatgpt-app/submission-profile.json", (document) => ({
   ...document,
   agent_contract: AGENT_CONTRACT,
@@ -110,7 +116,7 @@ await updateRegex("docs/AGENT_DISTRIBUTION_OPERATIONS.md", /(?:channels-v|deepbo
 await updateRegex("docs/AGENT_DISTRIBUTION_OPERATIONS.md", /the \d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)? CLI/g,
   `the ${contract.displayVersion} CLI`);
 for (const relativePath of ["docs/PUBLIC_README.md", "channels/npm/README.md"]) {
-  await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${contract.displayVersion}`);
+  await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${published.npm}`);
   await updateRegex(relativePath, /deepbom-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\.mcpb/g, `deepbom-${contract.displayVersion}.mcpb`);
 }
 await updateRegex("examples/expected-output/gpu-partition-probe.human.txt", /^DEEPBOM\s+\S+\s+deployment-artifact audit/m,

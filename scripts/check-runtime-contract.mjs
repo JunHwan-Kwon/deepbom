@@ -459,9 +459,11 @@ const historyStorage = {
 };
 expectDeepEqual(
   readReportHistorySettings(historyStorage),
-  { enabled: true, retentionDays: 90, maxSnapshots: 50 },
-  "local report history should default to an explicit finite retention policy",
+  { enabled: false, retentionDays: 90, maxSnapshots: 50 },
+  "local report history should default off with an explicit finite retention policy",
 );
+writeReportHistorySettings({ enabled: true, retentionDays: 90 }, historyStorage);
+expectDeepEqual(readReportHistorySettings(historyStorage), {enabled:true,retentionDays:90,maxSnapshots:50}, "Explicit history opt-in remains enabled without an account");
 writeReportHistorySettings({ enabled: false, retentionDays: 365 }, historyStorage);
 expectDeepEqual(
   readReportHistorySettings(historyStorage),

@@ -1,6 +1,6 @@
 export const AGENT_CONTRACT = deepFreeze({
   id: "deepbom.agent_contract.v2",
-  version: "2.0.0",
+  version: "2.0.1",
   compatibility: "current_contract_only_v2",
 });
 

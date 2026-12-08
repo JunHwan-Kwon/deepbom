@@ -14,7 +14,7 @@ const DB_NAME = "deepbom-local-reports";
 const DB_VERSION = 1;
 const STORE = "snapshots";
 const SETTINGS_KEY = "deepbom.local-report-settings.v1";
-const DEFAULT_SETTINGS = Object.freeze({ enabled: true, retentionDays: 90, maxSnapshots: 50 });
+const DEFAULT_SETTINGS = Object.freeze({ enabled: false, retentionDays: 90, maxSnapshots: 50 });
 
 export function readReportHistorySettings(storage = null) {
   try {
@@ -22,7 +22,7 @@ export function readReportHistorySettings(storage = null) {
     const retentionDays = [0, 30, 90, 365].includes(Number(parsed.retentionDays))
       ? Number(parsed.retentionDays)
       : DEFAULT_SETTINGS.retentionDays;
-    return { enabled: parsed.enabled !== false, retentionDays, maxSnapshots: DEFAULT_SETTINGS.maxSnapshots };
+    return { enabled: parsed.enabled === true, retentionDays, maxSnapshots: DEFAULT_SETTINGS.maxSnapshots };
   } catch {
     return { ...DEFAULT_SETTINGS };
   }
@@ -30,7 +30,7 @@ export function readReportHistorySettings(storage = null) {
 
 export function writeReportHistorySettings(settings, storage = null) {
   const normalized = {
-    enabled: settings?.enabled !== false,
+    enabled: settings?.enabled === true,
     retentionDays: [0, 30, 90, 365].includes(Number(settings?.retentionDays)) ? Number(settings.retentionDays) : DEFAULT_SETTINGS.retentionDays,
     maxSnapshots: DEFAULT_SETTINGS.maxSnapshots,
   };

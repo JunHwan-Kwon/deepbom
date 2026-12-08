@@ -2,12 +2,50 @@ const status=document.getElementById('evidenceStatus'),body=document.getElementB
 const search=document.getElementById('modelSearch'),filter=document.getElementById('modelFilter');
 const names={full_file_verified:'Whole-file checks',structure_verified:'Structure checks',selected_artifacts_verified:'Selected artifacts',access_restricted:'Access required',no_selected_inspectable_weights:'No selected weight format',failed:'Needs investigation',input_limit:'Input limit'};
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
-let evidence,variants,inspection;
+const standard=document.getElementById('bomStandard'),variantChoice=document.getElementById('bomVariant');
+let evidence,variants,inspection,requestedRevision='';
+function readLocation(){
+ const params=new URL(location.href).searchParams;
+ search.value=params.get('q')||'';filter.value=params.get('inspection')||'';
+ standard.value=['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'].includes(params.get('standard'))?params.get('standard'):'cyclonedx-1.7';
+ variantChoice.value=params.get('variant')==='extended'?'extended':'standard';requestedRevision=params.get('revision')||'';
+}
+function locationFor(repository=null,revision=null){
+ const url=new URL(location.href);url.search='';url.hash='';
+ const q=repository||search.value.trim();if(q)url.searchParams.set('q',q);
+ if(filter.value&&!repository)url.searchParams.set('inspection',filter.value);
+ if(revision||requestedRevision)url.searchParams.set('revision',revision||requestedRevision);
+ url.searchParams.set('standard',standard.value);url.searchParams.set('variant',variantChoice.value);return url;
+}
+function update(){history.replaceState(null,'',locationFor());render();}
+function downloadsFor(row,variant){
+ const area=node('div',undefined,'model-downloads'),download=node('button','Download BOM'),copy=node('button','Copy model link'),message=node('p');
+ message.setAttribute('role','status');download.type=copy.type='button';
+ const chosenStandard=standard.value,chosenVariant=variantChoice.value;
+ const selected=variant?.downloads?.[chosenVariant]?.[chosenStandard]?.url;
+ if(selected){
+  const source=node('a','View source JSON');source.href=selected;source.target='_blank';source.rel='noopener';
+  download.onclick=async()=>{
+   download.disabled=true;message.textContent='Preparing download…';
+   try{
+    const url=new URL(selected);if(url.origin!=='https://raw.githubusercontent.com'||!url.pathname.startsWith('/JunHwan-Kwon/deepbom/'))throw Error('Unrecognized evidence source');
+    const response=await fetch(url,{signal:AbortSignal.timeout(60000)});if(!response.ok)throw Error(`HTTP ${response.status}`);
+    const blob=await response.blob(),href=URL.createObjectURL(blob),link=node('a');
+    link.href=href;link.download=`${row.repository.replaceAll('/','--')}--${row.revision.slice(0,12)}--${chosenStandard}.${chosenVariant}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(href),10000);
+    message.textContent='BOM download prepared. Its recorded scope is described below.';
+   }catch(error){message.textContent=`Download failed (${error.message}). Retry or open View source JSON.`;}finally{download.disabled=false;}
+  };
+  area.append(download,source);
+ }else area.append(node('p','No BOM published for this recorded inspection.'));
+ copy.onclick=async()=>{const url=locationFor(row.repository,row.revision).href;try{await navigator.clipboard.writeText(url);message.textContent='Model link copied, including artifact revision and BOM selection.';}catch{message.textContent=url;}};
+ area.append(copy,message);return area;
+}
+readLocation();window.addEventListener('popstate',()=>{readLocation();if(evidence)render();});
 function render(){
  const query=search.value.trim().toLowerCase();const passing=['full_file_verified','structure_verified','selected_artifacts_verified'];
  const current=row=>inspection?.models.find(m=>m.repository===row.repository&&m.revision===row.revision);
  const currentStatus=row=>current(row)?.listed_status||row.status;
- const rows=evidence.models.filter(row=>(!query||`${row.repository} ${row.task||''}`.toLowerCase().includes(query))&&(!filter.value||(filter.value==='attention'?(row.installed_bundle_index_limit_exceeded||(!current(row)?.supplemental?.length&&row.graph_limits?.length)):currentStatus(row)===filter.value)));
+ const rows=evidence.models.filter(row=>(!requestedRevision||row.revision===requestedRevision)&&(!query||`${row.repository} ${row.task||''}`.toLowerCase().includes(query))&&(!filter.value||(filter.value==='attention'?(row.installed_bundle_index_limit_exceeded||(!current(row)?.supplemental?.length&&row.graph_limits?.length)):currentStatus(row)===filter.value)));
  body.replaceChildren();
  for(const row of rows){
   const latest=current(row),payloadComplete=latest?.payload_status==='complete',displayStatus=currentStatus(row);
@@ -23,7 +61,7 @@ function render(){
   if(row.installed_bundle_index_limit_exceeded)details.append(node('p','The inspected index exceeds the installed package’s 16 MiB bundle-index limit. Per-file structure evidence does not imply that package import succeeds.'));
   if(row.error)details.append(node('p',row.error));
   for(const limit of row.graph_limits||[])details.append(node('p',`${latest?.supplemental?.length?'Initial snapshot limitation: ':''}${limit}`));
-  const variant=latest?.bom_directory?{downloads:Object.fromEntries(['standard','extended'].map(kind=>[kind,Object.fromEntries(['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'].map(standard=>[standard,{url:`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${latest.bom_directory}/${standard}.${kind}.json`}]))]))}:variants?.models.find(m=>m.repository===row.repository);if(variant){for(const [kind,label]of [['standard','Standard'],['extended','Extended · full analysis']]){const p=node('p');p.append(node('strong',label+' '));for(const [standard,title]of [['cyclonedx-1.7','CycloneDX 1.7'],['spdx-2.3','SPDX 2.3'],['spdx-3.0.1','SPDX 3.0.1']]){const a=node('a',title);a.href=variant.downloads[kind][standard].url;p.append(a,document.createTextNode(' · '));}details.append(p);}}
+  const variant=latest?.bom_directory?{downloads:Object.fromEntries(['standard','extended'].map(kind=>[kind,Object.fromEntries(['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'].map(standard=>[standard,{url:`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${latest.bom_directory}/${standard}.${kind}.json`}]))]))}:variants?.models.find(m=>m.repository===row.repository);more.append(downloadsFor(row,variant));
   const observed=latest;
   if(observed){
    details.append(node('p',`Serialized structure: ${observed.structure_status}. Quantization declarations retained: ${observed.raw_quantization_declarations}. Source-specific quantization validation: ${observed.quantization_status}.`));
@@ -33,7 +71,7 @@ function render(){
    for(const f of observed.supplemental){const p=node('p'),a=node('a',f.label||'Additional weight evidence');a.href=f.url;p.append(a);details.append(p);}
    if(observed.payload_status==='complete')checked.append(node('small',`New full payload check completed (${inspection.checkpoint})`));
   }
-  more.append(details);tr.append(model,checked,scope,more);body.append(tr);
+  more.append(details);[model,checked,scope,more].forEach((cell,i)=>cell.dataset.label=['Official model','Inspection','Observed scope','BOM and evidence'][i]);tr.append(model,checked,scope,more);body.append(tr);
  }
  status.textContent=`${rows.length} of ${evidence.models.length} models shown. ${evidence.publishers} official publishers. Initial snapshot ${evidence.observed_date}${inspection?`; newer payload checkpoint ${inspection.checkpoint}`:''}.`;
 }
@@ -48,5 +86,5 @@ try{
  const listedCounts={};for(const row of evidence.models){const state=inspection?.models.find(m=>m.repository===row.repository&&m.revision===row.revision)?.listed_status||row.status;listedCounts[state]=(listedCounts[state]||0)+1;}
  const counts=document.getElementById('evidenceCounts');
  for(const [label,value]of [['Named models',evidence.models.length],['Whole-file checks',listedCounts.full_file_verified||0],['Structure checks',listedCounts.structure_verified||0],['Selected artifact checks',listedCounts.selected_artifacts_verified||0]]){const card=node('div',undefined,'evidence-count');card.append(node('strong',String(value)),node('span',label));counts.append(card);}
- search.addEventListener('input',render);filter.addEventListener('change',render);render();
+ search.addEventListener('input',()=>{requestedRevision='';update();});for(const control of [filter,standard,variantChoice])control.addEventListener('change',update);render();
 }catch(error){status.textContent=`The evidence list could not be loaded (${error.message}). Use the downloadable receipts or retry.`;}

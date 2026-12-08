@@ -4,7 +4,7 @@ import {zipTextFile} from './report-utils.js';
 import {DEPENDENCY_TRACK_UPLOAD, INTEGRATION_README} from './bom-integration-delivery.js';
 const api = () => import('./bom-integration.js');
 
-export function mountBomIntegration(container, {getModelDocument, isReady = () => true, getIdentity = () => null, relationship = 'inventory', deliver = (blob, name) => downloadBlob(name, blob)} = {}) {
+export function mountBomIntegration(container, {getModelDocument, isReady = () => true, getIdentity = () => null, relationship = 'inventory', observePreparation = () => () => {}, deliver = (blob, name) => downloadBlob(name, blob)} = {}) {
   if (!container) return {render() {}};
   const el = (tag, text) => { const node = document.createElement(tag); if (text) node.textContent = text; return node; };
   container.classList.add('bom-integration');
@@ -47,7 +47,7 @@ export function mountBomIntegration(container, {getModelDocument, isReady = () =
   input.onchange = () => loadFile(input.files?.[0]);
   async function prepare(archive) {
     if (!source || busy || !isReady()) return;
-    const turn = ++revision, identity = getIdentity(), selected = source;
+    const turn = ++revision, identity = getIdentity(), selected = source, recordPrepared = observePreparation();
     busy = true; render(); setStatus('Validating and merging model evidence…');
     try {
       const {mergeModelBom, integrationFiles} = await api();
@@ -57,6 +57,7 @@ export function mountBomIntegration(container, {getModelDocument, isReady = () =
       const blob = archive ? createZipBlob(Object.entries({...files, 'README.md':INTEGRATION_README, 'upload-dependency-track.sh':DEPENDENCY_TRACK_UPLOAD}).map(([name,text])=>zipTextFile(name,text)))
         : new Blob([files['product.cdx.json']], {type:'application/vnd.cyclonedx+json; version=1.7'});
       await deliver(blob, archive ? 'deepbom-bom-integration.zip' : 'product.cdx.json');
+      recordPrepared();
       if (turn === revision) setStatus('Prepared CycloneDX 1.7 · model SHA-256 ' + result.receipt.artifact_sha256 + ' · ' + (select.value === 'dependency' ? 'declared dependency' : 'inventory component') + '. Original model evidence is preserved.');
     } catch (error) { if (turn === revision) setStatus(error.message); }
     finally { if (turn === revision) { busy = false; render(); } }

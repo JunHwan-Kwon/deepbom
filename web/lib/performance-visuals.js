@@ -1713,6 +1713,7 @@ export function createPerformanceVisualController({
         const node = document.createElement("button");
         node.type = "button";
         node.className = `flame-segment ${segment.tone || "neutral"}`;
+        node.setAttribute("aria-label", `${segment.label}: ${formatPercent(share)}`);
         node.style.flexBasis = `${Math.max(3, share * 100)}%`;
         const label = document.createElement("strong");
         label.textContent = share >= 0.045 ? segment.label : "";

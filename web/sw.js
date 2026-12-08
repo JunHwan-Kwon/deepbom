@@ -1,6 +1,29 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v619";
+const CACHE_NAME = "tflite-wasm-static-audit-v620";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/artifact-source-info.js",
+  "./lib/bom-authoring-source.js",
+  "./lib/bom-input-semantics.js",
+  "./lib/bom-input-view.js",
+  "./lib/bom-input.js",
+  "./lib/bom-integration-delivery.js",
+  "./lib/bom-integration-view.js",
+  "./lib/bom-integration.js",
+  "./lib/bom-validators/cdx-references.js",
+  "./lib/bom-validators/cyclonedx-1.4.js",
+  "./lib/bom-validators/cyclonedx-1.5.js",
+  "./lib/bom-validators/cyclonedx-1.6.js",
+  "./lib/bom-validators/cyclonedx-1.7.js",
+  "./lib/bom-validators/spdx-2.3.js",
+  "./lib/bom-validators/spdx-3.0.1.js",
+  "./lib/bom-validators/spdx-cardinalities.js",
+  "./lib/bom-variants.js",
+  "./lib/deepbom-property-taxonomy.js",
+  "./lib/floating-quantization-contract.js",
+  "./lib/huggingface-input.js",
+  "./lib/huggingface-picker.js",
+  "./lib/serialized-structure-evidence.js",
+
   "./",
   "./index.html",
   "./medical.html",

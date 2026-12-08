@@ -19,6 +19,7 @@ const sample = {
   service: [{ day: '2026-09-17', metric: 'http_request', format: 'unknown', count: 20 }],
   measurement: { population: 'Consenting browser estimates, not verified people.', limits: 'Synthetic test data only. Production has no backfilled usage.', retention_days: 90 },
 };
+sample.site = { measured_from: '2026-09-17T09:00:00Z', definition: 'Server requests, including bots; not visitors.', rows: [{day:'2026-09-17',surface:'workspace',status_group:'2xx',count:17}] };
 sample.events = sample.events.map((r) => ({ ...r, channel: 'chatgpt' }));
 sample.daily_browsers = sample.daily_browsers.map((r) => ({ ...r, channel: 'chatgpt' }));
 sample.weekly_browsers = [{ channel: 'chatgpt', week: '2026-09-14', browsers: 3, returning_browsers: 1 }];
@@ -43,7 +44,7 @@ try {
   });
   await page.goto('https://deepbom.test/');
   await page.getByRole('button', { name: 'Download evidence JSON' }).waitFor();
-  await page.waitForFunction(() => !document.querySelector('button:last-child')?.disabled && document.querySelectorAll('.admin-metric-card').length === 4);
+  await page.waitForFunction(() => !document.querySelector('button:last-child')?.disabled && document.querySelectorAll('.usage-analysis-metrics .admin-metric-card').length === 4);
   assert.equal(await page.getByText('Estimated active browsers', {exact:true}).count(),0,'No combined unique browser estimate');
   assert.match(await page.getByRole('table', {name:'Artifact format distribution'}).innerText(), /75.0%/);
   assert.equal(await page.getByRole('img',{name:'Daily completed analysis reports',exact:true}).locator('rect').count(),8,'Only covered dates have bars; pre-coverage Web dates are absent');
@@ -54,6 +55,10 @@ try {
   const csv = await readFile(await (await csvPromise).path(), 'utf8');
   assert.match(csv, /estimated_active_browsers/);
   assert.match(csv, /2026-09-17,chatgpt,public,partial_day,5,4,1,3,2,1/);
+  const siteDownload = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Download site CSV'}).click();
+  const siteCsv = await readFile(await (await siteDownload).path(),'utf8');
+  assert.match(siteCsv,/2026-09-17,workspace,public,2xx,17/);
   const jsonPromise = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Download evidence JSON' }).click();
   const document = JSON.parse(await readFile(await (await jsonPromise).path(), 'utf8'));
@@ -61,7 +66,7 @@ try {
   assert.match(csv,/2026-09-11,web,public,not_measured,,,,,,/);
   await page.getByLabel('Usage channel').selectOption('cli');
   await page.getByText('Execution is not measured for this channel.',{exact:false}).waitFor();
-  assert.equal(await page.locator('.admin-metric-card').count(),0);
+  assert.equal(await page.locator('.usage-analysis-metrics .admin-metric-card').count(),0);
   await page.getByLabel('Usage channel').selectOption('chatgpt');
   await page.getByText('Estimated active browsers',{exact:true}).waitFor();
   await page.getByLabel('Usage channel').selectOption('all');
@@ -76,9 +81,9 @@ try {
   await page.screenshot({ path: '.local-validation/usage/dashboard-mobile.png', fullPage: true });
   await page.evaluate(async()=>{window.failDownloads=true;await window.view.load()});
   assert.match(await page.locator('#adminUsage').innerText(),/Download statistics are unavailable/);
-  assert.equal(await page.locator('.admin-metric-card').count(),4,'Provider outage preserves first-party metrics');
+  assert.equal(await page.locator('.usage-analysis-metrics .admin-metric-card').count(),4,'Provider outage preserves first-party metrics');
   await page.evaluate(async () => { window.fail = true; await window.view.load(); });
-  assert.equal(await page.locator('.admin-metric-card').count(), 0, 'Failed authorization must clear previous data');
+  assert.equal(await page.locator('.usage-analysis-metrics .admin-metric-card').count(), 0, 'Failed authorization must clear previous data');
   assert(await page.getByRole('button', { name: 'Download evidence JSON' }).isDisabled());
   assert.deepEqual(errors, []);
   console.log('Usage dashboard passed: counts, share/rate labels, zero bars, cohort filter, CSV/JSON exports, mobile layout, and stale-data clearing. Screenshots contain synthetic fixture data only.');

@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased — documentation and project maintenance
+## 2.6.5 — 2026-12-08 — usable evidence and measured adoption
+
+- Link the result summary directly to Standard/Extended BOM downloads and render
+  the canonical Evidence JSON findings in the workspace, including evidence gaps.
+- Repair first-click sign-in, long-filename mobile reports and graph button names;
+  offer optional device-local history without an account.
+- Put model search and per-model BOM downloads first, retain revision/filter links,
+  keep raw evidence accessible and render the model library on narrow screens.
+- Separate anonymous site request counters, consenting input/analysis/export events
+  and package downloads in the administrator dashboard, with CSV/JSON exports.
+- Accept BOM variants in local MCP and handle `integrate --help` correctly.
+- Pin installation examples to independently verified published channels.
+- Review the website privacy additions as Agent 2.0.1 candidate metadata; this does
+  not submit or approve an OpenAI/Anthropic listing.
+
+Documentation and project maintenance:
 
 - Add quickstart, generated inspection reference, receipt/BOM guidance and project
   maintenance documentation with shared navigation and search.
@@ -13,7 +28,7 @@
 - Scope public CI to public contracts and retain private delivery measurements in
   the delivery workspace; pin existing synthetic fixtures by exact bytes.
 - Mark historical project-status notes explicitly and replace the stale local MCP
-  tool count with installed tool discovery. No new engine release is implied.
+  tool count with installed tool discovery.
 
 ## 2.6.4 — 2026-12-08 — official model evidence and inspection boundaries
 

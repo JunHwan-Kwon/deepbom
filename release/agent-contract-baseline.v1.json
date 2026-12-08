@@ -4,10 +4,10 @@
     "openai": "candidate_unsubmitted",
     "claude_remote": "candidate_unsubmitted"
   },
-  "captured_engine_version": "2.6.0",
+  "captured_engine_version": "2.6.5",
   "agent_contract": {
     "id": "deepbom.agent_contract.v2",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "compatibility": "current_contract_only_v2"
   },
   "evidence_contract": {
@@ -47,20 +47,20 @@
   },
   "surfaces": {
     "openai": {
-      "fingerprint": "d87c7d6908a5f25f3159ac9e3563702280f6b219b70152735f7669d715155610",
+      "fingerprint": "0bc1c69796d156f6a8f699d8adc22cbcec0423e10a3710610e35848178ff2123",
       "sections": {
         "endpoint": "65d495bd038797ad035c1c8d302f1c3d8cdb925acc605134d7a4ad72e1b2c066",
-        "plugin_package": "547ef50f6805a22e0d8aca1129905e1dc1ab5441af5b9cc4f1e49440f729ef82",
-        "privacy_and_transfer": "e878a7235626f98ea71859a7e37f276f2e7d841215f6b0db8ab5f645292ca559",
-        "mcp_metadata": "d619daced23c8862227e1843e72fb7cc3fb6d43059d7403ec64341743fa4b1da"
+        "plugin_package": "ace05f8620a544748a645416ce4f7ed2acbd2c8295f15c3317ac1c6e659aab12",
+        "privacy_and_transfer": "ab4eb2401888e3e866594895904d44f979afb1f5e60fb5d937c77f7116637812",
+        "mcp_metadata": "c9f4f05ff7639cd52aab9abccc90eda98b339a59d603f1427c015c61851d2904"
       }
     },
     "claude_remote": {
-      "fingerprint": "0e30bbb9d6b9b6db763377c15fda3ae47936989149181fb1a75319e2092da7c1",
+      "fingerprint": "1e4d052fe267167f0169ce6b614af4c15b260c9f8107ac6db95c0621fb995fba",
       "sections": {
         "endpoint": "1e6dba3d999068d978cdd39c1c2696c31f307985b8c9b1073177dea8a673754d",
         "listing_and_transfer": "06f1aec27dfc60fefe31998f51c32c9b61a0dbd0f3d82d37375f4a5902d237f6",
-        "mcp_metadata": "d9a70e734634aa0a6763290d7af85b87f3be3a9f8ee4f588d6bd9640400c488f"
+        "mcp_metadata": "d3ca955285e3c047ae64962ef8c2a106d6f5c72935fff363b17b4beceff44d04"
       }
     },
     "evidence": {

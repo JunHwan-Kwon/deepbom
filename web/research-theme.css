@@ -2556,3 +2556,15 @@ body:not([data-workflow-state="idle"]) .analysis-palette > header p { display: n
   color: var(--muted);
 }
 .analysis-tool-rail .workflow-step { min-height: 44px; padding-block: 6px; }
+
+/* Keep first-time input actions within a narrow screen; details remain available after selection. */
+@media(max-width:680px){
+  body[data-workflow-state="idle"] .artifact-intro #artifactContextTitle,
+  body[data-workflow-state="idle"] .artifact-intro #artifactContextCopy,
+  body[data-workflow-state="idle"] .artifact-intro .artifact-drop-target{display:none}
+  .session-anchor .upload-panel h2{font-size:24px;line-height:1.2}
+  .session-anchor .artifact-intro p{font-size:14px;line-height:1.4}
+  .topbar .topbar-meta{grid-template-areas:"navigation navigation" "theme auth" "status status"}
+  .topbar .topbar-meta .auth-widget{display:flex}
+  .session-anchor>.start-paths{margin:.25rem 0;font-size:13px}
+}

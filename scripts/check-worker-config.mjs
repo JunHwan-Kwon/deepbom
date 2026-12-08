@@ -101,6 +101,8 @@ expect(
 
 const runWorkerFirst = new Set(config.assets?.run_worker_first || []);
 const expectedWorkerFirst = new Set([
+  "/", "/index.html", "/web/", "/web/index.html",
+  "/get-started*", "/guides/*", "/evaluate/models*",
   "/mcp*",
   "/api/*",
   "/.well-known/openai-apps-challenge",
@@ -109,9 +111,9 @@ const expectedWorkerFirst = new Set([
 expect(
   runWorkerFirst.size === expectedWorkerFirst.size
     && [...expectedWorkerFirst].every((route) => runWorkerFirst.has(route)),
-  "wrangler.jsonc assets.run_worker_first must cover only dynamic and access-controlled routes.",
+  "wrangler.jsonc assets.run_worker_first must cover only dynamic, access-controlled and allowlisted site-counter routes.",
 );
-expect(!runWorkerFirst.has("/*"), "Public static assets must bypass Worker invocation accounting.");
+expect(!runWorkerFirst.has("/*"), "Uninstrumented static assets must bypass Worker invocation accounting.");
 expect(!runWorkerFirst.has("/medical") && !runWorkerFirst.has("/medical/*"), "/medical should be served as a generated static shell, not Worker-first.");
 expect(!workerSource.includes("routeMedicalWorkspace"), "worker/index.js should not use Worker compute for the static /medical shell.");
 expect(

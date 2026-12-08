@@ -69,15 +69,22 @@ export function createAdminUsage(container, apiFetch) {
   const cohort = select('Usage population', [['public', 'Public use'], ['test', 'Declared tests']], 'public');
   const channel = select('Usage channel', [['all', 'All measured channels'], ...Object.entries(LABELS)], 'all');
   const refresh = button('Refresh usage'), csv = button('Download daily CSV'), json = button('Download evidence JSON'); csv.disabled = json.disabled = true;
-  controls.append(period, channel, cohort, refresh, csv, json); head.append(title, controls);
+  const siteCsv = button('Download site CSV'); siteCsv.disabled = true;
+  controls.append(period, channel, cohort, refresh, csv, siteCsv, json); head.append(title, controls);
   const status = node('p', 'Sign in as an administrator to view usage.'); status.setAttribute('role', 'status');
-  const overview = node('div'), cards = node('div', '', 'admin-metrics'), charts = node('div'), tables = node('div', '', 'usage-tables');
-  const service = node('div'), packages = node('div'), limits = node('p', '', 'usage-note');
-  container.append(head, status, overview, cards, charts, tables, service, packages, limits);
+  const overview = node('div'), cards = node('div', '', 'admin-metrics usage-analysis-metrics'), charts = node('div'), tables = node('div', '', 'usage-tables');
+  const site = node('div'), service = node('div'), packages = node('div'), limits = node('p', '', 'usage-note');
+  container.append(head, status, site, overview, cards, charts, tables, service, packages, limits);
   let latest = null, requestId = 0;
   const card = (label, value, detail) => { const n = node('div', '', 'admin-metric-card'); n.append(node('span', label), node('strong', value == null ? 'Not measured' : String(value)), node('p', detail)); return n; };
   function render(data) {
     status.textContent = `${data.enabled ? 'Collection enabled' : 'Collection disabled'} · ${data.cohort === 'test' ? 'Declared tests only' : 'Declared tests excluded'} · Snapshot ${data.generated_at}`;
+    const surfaces = {workspace:'Workspace',get_started:'Get started',model_library:'Model library',documentation:'Documentation'};
+    const siteRows = data.site?.rows || [], since = data.site?.measured_from;
+    site.replaceChildren(node('h3','Site requests — separate from opt-in analysis'), node('p', data.site?.definition || 'Site request collection has not started.'), node('p', `Coverage begins: ${since || 'Not measured'}. The population filter applies; the analysis channel filter does not.`));
+    const siteCards = node('div','','admin-metrics');
+    for (const [id,label] of Object.entries(surfaces)) siteCards.append(card(label, since ? siteRows.filter(r=>r.surface===id).reduce((n,r)=>n+r.count,0) : null, 'Server requests; includes repeat visits and bots'));
+    site.append(siteCards, table(['UTC date','Page category','HTTP status','Requests'], siteRows.map(r=>[r.day,surfaces[r.surface],r.status_group,r.count]), 'Site request counts; never added to browser or analysis totals'));
     overview.replaceChildren(table(['Channel', 'Coverage begins (UTC)', 'Completed reports', 'Active browsers', 'Returning browsers'], data.channels.map((c) => [c.label, c.measured_from || 'Not measured', c.totals?.completed, c.totals?.unique_browsers, c.totals?.returning_browsers]), 'Channel coverage — browser counts are not additive across channels'));
     cards.replaceChildren(); charts.replaceChildren(); tables.replaceChildren();
     const t = data.totals, rows = dailyRows(data);
@@ -97,6 +104,7 @@ export function createAdminUsage(container, apiFetch) {
       const formats = [...new Set(data.events.filter((r) => r.event === 'analysis_completed').map((r) => r.format))].sort();
       const exports = [...new Set(selected.flatMap((c) => c.export_types))];
       tables.append(
+        table(['Input method', 'Started runs'], [['example','Example'],['local_file','Local file'],['local_package','Local package'],['hugging_face','Hugging Face']].map(([id,label])=>[label,count(data.events,'input_selected',id)]), 'Consenting web runs by input method; available from this release only'),
         table(['Format', 'Completed reports', 'Share'], formats.map((f) => { const n = count(data.events.filter((r) => r.format === f), 'analysis_completed'); return [f, n, rate(t.completed ? n / t.completed : null)]; }), 'Artifact format distribution'),
         table(['Export', 'Prepared', 'ChatGPT file handoffs'], exports.map((type) => [type, count(data.events, 'export_prepared', type), data.channel === 'web' ? 'Not offered' : count(data.events, 'file_shared', type)]), 'Export use — only instrumented export actions'),
         table(['View', 'Runs rendered'], [...new Set(data.events.filter((r) => r.event === 'visualization_rendered').map((r) => r.detail))].map((v) => [v, count(data.events, 'visualization_rendered', v)]), 'Visualizations rendered; not proof of human viewing'),
@@ -114,11 +122,11 @@ export function createAdminUsage(container, apiFetch) {
     packages.append(chart('Daily npm package downloads — excludes today', data.daily.map((r) => r.day), [{ label: 'npm downloads', color: '#8a6caa', values: data.daily.map((r) => r.downloads) }]), table(['UTC date', 'Reported downloads'], data.daily.map((r) => [r.day, r.downloads]), 'Distribution evidence; never added to analysis or browser totals'));
   }
   function clear(message) {
-    requestId++; latest = null; csv.disabled = json.disabled = true; status.textContent = message;
-    for (const section of [overview, cards, charts, tables, service, packages]) section.replaceChildren(); limits.textContent = '';
+    requestId++; latest = null; csv.disabled = siteCsv.disabled = json.disabled = true; status.textContent = message;
+    for (const section of [site, overview, cards, charts, tables, service, packages]) section.replaceChildren(); limits.textContent = '';
   }
   async function load() {
-    const id = ++requestId; refresh.disabled = true; csv.disabled = json.disabled = true; status.textContent = 'Loading usage evidence…';
+    const id = ++requestId; refresh.disabled = true; csv.disabled = siteCsv.disabled = json.disabled = true; status.textContent = 'Loading usage evidence…';
     try {
       const data = await apiFetch(`/api/admin/usage?days=${period.value}&cohort=${cohort.value}&channel=${channel.value}`);
       if (id !== requestId) return;
@@ -132,7 +140,7 @@ export function createAdminUsage(container, apiFetch) {
         latest = { ...data, package_downloads: { status: 'unavailable' } };
         packages.replaceChildren(node('h3', 'CLI / local MCP distribution — npm downloads'), node('p', 'Download statistics are unavailable. No zero counts have been substituted.'));
       }
-      csv.disabled = json.disabled = false;
+      csv.disabled = siteCsv.disabled = json.disabled = false;
     } catch (error) { if (id === requestId) { clear(error.message || 'Usage unavailable.'); refresh.disabled = false; } }
     finally { if (id === requestId) refresh.disabled = false; }
   }
@@ -144,6 +152,11 @@ export function createAdminUsage(container, apiFetch) {
     const header = 'utc_date,channel,cohort,measurement_status,started,completed,failed,estimated_active_browsers,export_preparations,file_handoffs';
     const rows = dailyRows(latest).map((r) => [r.day, r.channel, latest.cohort, r.measurement_status, r.started, r.completed, r.failed, r.browsers, r.exports, r.handoffs].map((v) => v ?? '').join(','));
     download(`deepbom-usage-${latest.channel}-${latest.cohort}-${latest.generated_at.slice(0, 10)}.csv`, '\uFEFF' + [header, ...rows].join('\r\n'), 'text/csv;charset=utf-8');
+  });
+  siteCsv.addEventListener('click', () => {
+    if (!latest) return;
+    const rows = (latest.site?.rows || []).map(r=>[r.day,r.surface,latest.cohort,r.status_group,r.count].join(','));
+    download(`deepbom-site-${latest.cohort}-${latest.generated_at.slice(0,10)}.csv`, '\uFEFF' + ['utc_date,surface,cohort,http_status_group,requests',...rows].join('\r\n'), 'text/csv;charset=utf-8');
   });
   return { load, clear };
 }

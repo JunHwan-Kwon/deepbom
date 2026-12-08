@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en" data-analysis-depth="deep">
 <head>
-  <meta name="deepbom-release" content="2.6.4" />
+  <meta name="deepbom-release" content="2.6.5" />
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta id="themeColor" name="theme-color" content="#fffefa" />
@@ -53,7 +53,7 @@
           "applicationSubCategory": "Machine Learning Tool",
           "operatingSystem": "Web Browser",
           "url": "https://deepbom.org/",
-          "softwareVersion": "2.6.4",
+          "softwareVersion": "2.6.5",
           "identifier": "https://doi.org/10.5281/zenodo.21834508",
           "sameAs": [
             "https://github.com/JunHwan-Kwon/deepbom",
@@ -201,45 +201,9 @@
       <div>
         <p class="eyebrow">AI DEPLOYMENT</p>
         <h1>DEEPBOM</h1>
-        <p class="product-deck">Model analysis and evidence for AI deployment</p>
+        <p class="product-deck">Inspect a model. Understand the evidence. Export a BOM.</p>
         <nav class="product-use-case-nav" aria-label="Use cases"><a href="/#use-cases">Explore use cases</a><a href="/#use-case-samd">SaMD development</a></nav>
-        <address class="author-block">
-          <div class="author-identity">
-            <span class="author-kicker">Developed by</span>
-            <strong>Jun-Hwan Kwon, Ph.D.</strong>
-          </div>
-          <div class="author-affiliation-block" aria-label="Author affiliation">
-            <span class="author-role">Research Assistant Professor</span>
-            <span class="author-affiliation">Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea</span>
-            <a
-              class="author-social-link"
-              href="https://www.linkedin.com/in/jun-hwan-kwon"
-              rel="me noopener"
-              target="_blank"
-              title="Jun-Hwan Kwon on LinkedIn"
-              aria-label="Jun-Hwan Kwon on LinkedIn"
-            ><span class="linkedin-mark" aria-hidden="true">in</span><span>LinkedIn</span></a>
-          </div>
-          <div class="author-details">
-            <div class="author-details-body">
-              <div class="citation-reference" aria-label="DEEPBOM citation">
-                <span class="citation-label">Citation</span>
-                <a class="citation-doi" href="https://doi.org/10.5281/zenodo.21834508" rel="noopener" target="_blank">doi:10.5281/zenodo.21834508</a>
-                <button
-                  class="citation-copy-button"
-                  id="copyCitationBtn"
-                  type="button"
-                  title="Copy the recommended DEEPBOM citation"
-                  aria-label="Copy the recommended DEEPBOM citation"
-                >Copy citation</button>
-              </div>
-              <a href="https://orcid.org/0000-0002-6464-3895" rel="me noopener" target="_blank">ORCID 0000-0002-6464-3895</a>
-              <a href="#contact" id="authorEmailLink" rel="nofollow">contact</a>
-              <span class="application-build" id="applicationBuild" hidden></span>
-              <span class="author-disclaimer">Independently developed research software. Institutional affiliation is provided for author identification and does not imply institutional endorsement.</span>
-            </div>
-          </div>
-        </address>
+
       </div>
       <div class="topbar-meta">
         <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Docs</a><a href="/evaluate/">Evaluate</a></nav>
@@ -453,10 +417,10 @@
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
             <p class="artifact-intro-kicker">Local static audit</p>
-            <h2>Inspect the AI model artifact that will actually run.</h2>
-            <p class="artifact-intro-lead">Find artifact defects, review cautions, and see which claims still need runtime or process evidence.</p>
-            <p><a href="/guides/evidence-ir/compatibility/?direction=input">Input schemas → Evidence IR compatibility</a></p>
-            <p><a href="/reports/optimization/">Optimization report · Before / After</a></p>
+            <h2>Inspect a model. Export its evidence.</h2>
+            <p class="artifact-intro-lead">Choose a file or verified example. Inspect the evidence and download a CycloneDX or SPDX BOM.</p>
+            <p class="start-boundary">No account or installation required. Static analysis runs on this device.</p>
+
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
             <p id="artifactContextCopy">Drop a supported file into this panel, or use the controls alongside. Analysis runs on this device.</p>
             <p class="artifact-drop-target">Drop a supported artifact anywhere in this panel</p>
@@ -466,7 +430,7 @@
             <label class="file-button file-button-formats artifact-picker">
               <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
               <span>Select artifact</span>
-              <small>(.tflite, .onnx, .gguf, .safetensors, .mlmodel, .pte, .ptd)</small>
+              <small>ONNX, TFLite, GGUF, SafeTensors and more</small>
             </label>
             <button class="run-audit-button" id="runAudit" type="button" disabled>Run Static Audit</button>
             <div class="sample-model-control">
@@ -575,6 +539,7 @@
           <div class="target-switcher-bar accelerator-switcher-bar" id="acceleratorSwitcherBar" aria-label="Source-backed accelerator eligibility profiles" hidden></div>
         </section>
 
+            <nav class="start-paths" aria-label="Ways to use DEEPBOM"><a href="/evaluate/models/">Download a model BOM</a><a href="/get-started/">Desktop, CLI &amp; AI tools</a><a href="/guides/quickstart/">Quickstart</a></nav>
         <section class="model-plan" id="modelPlan">
           <div>
             <span>Selected Artifact</span>
@@ -1171,7 +1136,7 @@
                 </div>
               </div>
               <details class="individual-export-menu report-export-panel">
-                <summary>Advanced exports</summary>
+                <summary>More report formats</summary>
                 <div>
                   <span>Separate files</span>
                   <p>These local derivatives are available without sign-in. They are separate from the three primary review artifacts above.</p>
@@ -1193,10 +1158,10 @@
                   <div>
                     <span>Local Reports</span>
                     <h3>Audit snapshots saved in this browser <em class="maturity-badge maturity-stable">Stable</em></h3>
-                    <p>When local history is enabled, compact artifact-audit snapshots are stored in this browser (identity, counts, contracts, quantization, delegation, and hotspots — never artifact bytes). Re-open, re-run, or compare two artifact versions by SHA-256.</p>
+                    <p>No account required. History is off by default. When enabled, compact artifact-audit snapshots are stored in this browser (identity, counts, contracts, quantization, delegation, and hotspots — never artifact bytes). Re-open, re-run, or compare two artifact versions by SHA-256.</p>
                   </div>
                   <div class="local-reports-actions">
-                    <label class="local-history-control"><input id="saveReportHistory" type="checkbox" checked> Save completed audits</label>
+                    <label class="local-history-control"><input id="saveReportHistory" type="checkbox"> Save completed audits</label>
                     <label class="local-history-control">Retention
                       <select id="reportHistoryRetention">
                         <option value="30">30 days</option>
@@ -1229,7 +1194,7 @@
               <header class="export-contract-head">
                 <div>
                   <span>Deployment contract exports</span>
-                  <h2>Machine-readable release evidence</h2>
+                  <h2>Download a model BOM</h2>
                   <p>Artifact observations remain distinct from declarations, inferred lineage, conditional runtime consequences, and unassessed fields.</p>
                   <p><a href="/guides/evidence-ir/compatibility/?direction=output">Evidence IR → output schemas: inspect compatibility</a></p>
                 </div>
@@ -1245,50 +1210,7 @@
                   <strong id="exportContractTarget">No analyzed target</strong>
                 </div>
               </div>
-              <section class="interface-contract-checker" aria-labelledby="productionContractTitle">
-                <header>
-                  <div>
-                    <span>Release binding</span>
-                    <h3 id="productionContractTitle">Production interface contract</h3>
-                  </div>
-                  <strong id="productionContractStatus" data-state="unbound">Unbound</strong>
-                </header>
-                <div class="interface-contract-actions">
-                  <label class="bundle-action" for="productionContractInput">Import contract</label>
-                  <input id="productionContractInput" type="file" accept=".json,.cdx.json,application/json,application/vnd.cyclonedx+json">
-                  <button id="clearProductionContract" type="button" disabled>Clear</button>
-                  <span id="productionContractSummary">No production declaration loaded</span>
-                </div>
-                <div class="contract-evidence-grid">
-                  <div>
-                    <h4>Field comparison</h4>
-                    <div class="contract-table-scroll">
-                      <table class="contract-diff-table">
-                        <thead><tr><th>Parameter</th><th>Field</th><th>Expected</th><th>Declared</th></tr></thead>
-                        <tbody id="productionContractDiffBody"><tr><td colspan="4">Not assessed</td></tr></tbody>
-                      </table>
-                    </div>
-                  </div>
-                  <div>
-                    <h4>Trust boundaries</h4>
-                    <div id="trustBoundaryBody" class="trust-boundary-list"></div>
-                  </div>
-                </div>
-              </section>
-              <section id="bomIntegration" aria-label="Product BOM integration"></section>
-              <section class="interface-contract-checker bom-input-panel" aria-labelledby="bomInputTitle">
-                <header><div><span>Publisher declarations</span><h3 id="bomInputTitle">Add information to a BOM</h3></div></header>
-                <p>Import a version-specific JSON declaration bound to this artifact. Native fields are validated; imported claims retain their source and remain unverified. Applies to the three standalone BOM exports below.</p>
-                <div class="interface-contract-actions">
-                  <label>Standard <select id="bomInputStandard"><option value="cyclonedx-1.7">CycloneDX 1.7</option><option value="spdx-2.3">SPDX 2.3</option><option value="spdx-3.0.1">SPDX 3.0.1</option></select></label>
-                  <button id="bomInputTemplate" type="button" disabled>Download input template</button>
-                  <button id="bomInputProfile" type="button" disabled>Download SOURCES.md</button>
-                  <button id="bomInputChoose" type="button" disabled>Import SOURCES.md or JSON</button><input aria-label="BOM declaration JSON or completed SOURCES.md file" id="bomInputFile" type="file" accept=".json,.md,application/json,text/markdown" disabled>
-                  <button id="bomInputClear" type="button" disabled>Clear input</button>
-                </div>
-                <p id="bomInputStatus" role="status" aria-live="polite">No declaration loaded. Download a template for the current artifact.</p>
-                <p><a href="/guides/reference/bom-input/">Input format, examples and required evidence →</a></p>
-              </section>
+              <section class="bom-downloads" aria-label="Download a model BOM"><h3>Choose a standard and download</h3><p>No additional input is required. Add publisher declarations or merge into a product BOM below when needed.</p>
               <label for="bomExportVariant">BOM contents</label>
               <select id="bomExportVariant">
                 <option value="standard">Standard — native fields for BOM tools</option>
@@ -1324,6 +1246,51 @@
                   <button id="downloadSpdx30Inventory" class="bundle-action" type="button" disabled>Download SPDX 3.0.1 JSON-LD</button>
                 </article>
               </div>
+              </section>
+              <section class="interface-contract-checker" aria-labelledby="productionContractTitle">
+                <header>
+                  <div>
+                    <span>Release binding</span>
+                    <h3 id="productionContractTitle">Production interface contract</h3>
+                  </div>
+                  <strong id="productionContractStatus" data-state="unbound">Unbound</strong>
+                </header>
+                <div class="interface-contract-actions">
+                  <label class="bundle-action" for="productionContractInput">Import contract</label>
+                  <input id="productionContractInput" type="file" accept=".json,.cdx.json,application/json,application/vnd.cyclonedx+json">
+                  <button id="clearProductionContract" type="button" disabled>Clear</button>
+                  <span id="productionContractSummary">No production declaration loaded</span>
+                </div>
+                <div class="contract-evidence-grid">
+                  <div>
+                    <h4>Field comparison</h4>
+                    <div class="contract-table-scroll">
+                      <table class="contract-diff-table">
+                        <thead><tr><th>Parameter</th><th>Field</th><th>Expected</th><th>Declared</th></tr></thead>
+                        <tbody id="productionContractDiffBody"><tr><td colspan="4">Not assessed</td></tr></tbody>
+                      </table>
+                    </div>
+                  </div>
+                  <div>
+                    <h4>Trust boundaries</h4>
+                    <div id="trustBoundaryBody" class="trust-boundary-list"></div>
+                  </div>
+                </div>
+              </section>
+              <section id="bomIntegration" aria-label="Product BOM integration"></section>
+              <section class="interface-contract-checker bom-input-panel" aria-labelledby="bomInputTitle">
+                <header><div><span>Publisher declarations</span><h3 id="bomInputTitle">Add information to a BOM</h3></div></header>
+                <p>Import a version-specific JSON declaration bound to this artifact. Native fields are validated; imported claims retain their source and remain unverified. Applies to the three standalone BOM exports above.</p>
+                <div class="interface-contract-actions">
+                  <label>Standard <select id="bomInputStandard"><option value="cyclonedx-1.7">CycloneDX 1.7</option><option value="spdx-2.3">SPDX 2.3</option><option value="spdx-3.0.1">SPDX 3.0.1</option></select></label>
+                  <button id="bomInputTemplate" type="button" disabled>Download input template</button>
+                  <button id="bomInputProfile" type="button" disabled>Download SOURCES.md</button>
+                  <button id="bomInputChoose" type="button" disabled>Import SOURCES.md or JSON</button><input aria-label="BOM declaration JSON or completed SOURCES.md file" id="bomInputFile" type="file" accept=".json,.md,application/json,text/markdown" disabled>
+                  <button id="bomInputClear" type="button" disabled>Clear input</button>
+                </div>
+                <p id="bomInputStatus" role="status" aria-live="polite">No declaration loaded. Download a template for the current artifact.</p>
+                <p><a href="/guides/reference/bom-input/">Input format, examples and required evidence →</a></p>
+              </section>
               <details class="export-contract-companions">
                 <summary>
                   <strong>Companion evidence</strong> / formulation, runtime, and lineage
@@ -2287,6 +2254,45 @@
       <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p>
       </details>
       <nav class="product-about-links product-about-resources" aria-label="Project information"><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a><a href="/evaluate/">Evaluation briefs</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+      <details class="project-credits"><summary>Project author, citation and build</summary>
+        <address class="author-block">
+          <div class="author-identity">
+            <span class="author-kicker">Developed by</span>
+            <strong>Jun-Hwan Kwon, Ph.D.</strong>
+          </div>
+          <div class="author-affiliation-block" aria-label="Author affiliation">
+            <span class="author-role">Research Assistant Professor</span>
+            <span class="author-affiliation">Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea</span>
+            <a
+              class="author-social-link"
+              href="https://www.linkedin.com/in/jun-hwan-kwon"
+              rel="me noopener"
+              target="_blank"
+              title="Jun-Hwan Kwon on LinkedIn"
+              aria-label="Jun-Hwan Kwon on LinkedIn"
+            ><span class="linkedin-mark" aria-hidden="true">in</span><span>LinkedIn</span></a>
+          </div>
+          <div class="author-details">
+            <div class="author-details-body">
+              <div class="citation-reference" aria-label="DEEPBOM citation">
+                <span class="citation-label">Citation</span>
+                <a class="citation-doi" href="https://doi.org/10.5281/zenodo.21834508" rel="noopener" target="_blank">doi:10.5281/zenodo.21834508</a>
+                <button
+                  class="citation-copy-button"
+                  id="copyCitationBtn"
+                  type="button"
+                  title="Copy the recommended DEEPBOM citation"
+                  aria-label="Copy the recommended DEEPBOM citation"
+                >Copy citation</button>
+              </div>
+              <a href="https://orcid.org/0000-0002-6464-3895" rel="me noopener" target="_blank">ORCID 0000-0002-6464-3895</a>
+              <a href="#contact" id="authorEmailLink" rel="nofollow">contact</a>
+              <span class="application-build" id="applicationBuild" hidden></span>
+              <span class="author-disclaimer">Independently developed research software. Institutional affiliation is provided for author identification and does not imply institutional endorsement.</span>
+            </div>
+          </div>
+        </address>
+      </details>
     </footer>
   </body>
 </html>

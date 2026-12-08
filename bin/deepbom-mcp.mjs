@@ -456,7 +456,7 @@ function validateToolArguments(name, args) {
   if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Tool arguments must be a JSON object.");
   const allowed = {
     deepbom_bom_input_template:["path","output_format","expected_sha256","external_data_dir"],
-    deepbom_export_bom:["path","bom_input","product_bom","output_format","relationship","expected_sha256","expected_bom_sha256","external_data_dir"],
+    deepbom_export_bom:["path","bom_input","bom_variant","product_bom","output_format","relationship","expected_sha256","expected_bom_sha256","external_data_dir"],
     deepbom_model_hierarchy: ["path", "expected_sha256", "parent_ref", "search", "offset", "limit"],
     deepbom_evidence_workflow:["path","files","expected_sha256","offset","limit"],
     deepbom_optimization_report: ["path","expected_sha256","section","subject","search","offset","limit","query_version","max_bytes","sort"],

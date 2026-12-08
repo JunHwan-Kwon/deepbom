@@ -148,7 +148,7 @@ function checkPrivacyAndAccessibilityContract() {
     [!html.includes('id="agreementBackdrop"'), "local static analysis must not be blocked by a privacy acknowledgement modal"],
     [!html.includes('id="consentGate"'), "static analysis must not be gated on optional research telemetry"],
     [!appSource.includes("initPrivacyAgreementUi") && !appSource.includes("agreementBackdrop"), "local static analysis must not retain a privacy acknowledgement controller"],
-    [html.includes("Inspect the AI model artifact that will actually run."), "first-visit surface must state the deployment-artifact problem before controls"],
+    [html.includes("Inspect a model. Export its evidence."), "first-visit surface must state the deployment-artifact problem before controls"],
     [html.includes('id="preAuditReference"') && html.includes('id="sampleEvidenceGlance"'), "first-visit evidence guide must preserve the selected hash-pinned baseline without forcing it into the task path"],
     [html.includes("Why this matters for medical AI"), "medical-AI relevance must remain visible without changing the general product scope"],
     [html.includes("zero-weight, shape/op/dtype/quantization-equivalent synthetic reconstruction"), "offline device path must distinguish its synthetic reconstruction from the original artifact"],

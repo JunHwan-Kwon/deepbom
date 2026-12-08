@@ -849,6 +849,7 @@ let pendingRuntimeProfile = null;
 let pendingModelFile = null;
 let pendingModelInspection = null;
 let pendingArtifactBundleFiles = [];
+let pendingInputMethod = "local_file";
 let analyzedArtifactBundleFiles = [];
 let analyzedModelFile = null;
 let pendingArtifactBundleName = "";
@@ -1335,6 +1336,7 @@ const huggingFacePicker = installHuggingFacePicker({
       if (loaded.sidecars.length) await stageExternalDataSelection(loaded.sidecars);
     }
     if (runAudit.disabled) throw new Error("The downloaded model could not be prepared. Review the input message above.");
+    pendingInputMethod = "hugging_face";
     runAudit.click();
   },
 });
@@ -1667,11 +1669,13 @@ registerTextExport(downloadMarkdown, TEXT_EXPORT_ARTIFACTS.engineeringReport, as
 }, textExportOptions);
 
 downloadReviewHtml?.addEventListener("click", async () => {
+  const recordPrepared = webUsage.observeExport("review_html");
   if (!current || !reportTargetBinding().canCopy) return;
   await withBusyButton(downloadReviewHtml, "Preparing", async () => {
     try {
       await ensureModelHash();
       downloadText(currentArtifactFilename("review.html"), currentReviewHtml(), "text/html");
+      recordPrepared();
       setStatus("Read-only review HTML downloaded", "ok");
     } catch (error) {
       setStatus(`Review HTML failed: ${shortError(error)}`, "error");
@@ -1680,6 +1684,7 @@ downloadReviewHtml?.addEventListener("click", async () => {
 });
 
 downloadEvidenceJson?.addEventListener("click", async () => {
+  const recordPrepared = webUsage.observeExport("evidence_json");
   if (!current || !reportTargetBinding().canCopy) return;
   await withBusyButton(downloadEvidenceJson, "Preparing", async () => {
     try {
@@ -1692,6 +1697,7 @@ downloadEvidenceJson?.addEventListener("click", async () => {
         runtimeEvidence: runtimeAssignmentEvidence,
       });
       downloadText(currentArtifactFilename("evidence.json"), jsonForDownload(envelope), "application/json");
+      recordPrepared();
       setStatus("Evidence JSON downloaded", "ok");
     } catch (error) {
       setStatus(`Evidence JSON failed: ${shortError(error)}`, "error");
@@ -1719,6 +1725,7 @@ const exportContractController = createExportContractController({
   getDocuments: buildCurrentDeploymentContractDocuments,
   getPublicDocuments: buildCurrentPublicCycloneDxDocuments,
   observeExportPreparation: webUsage.observeTextExport,
+  observeProductPreparation: () => webUsage.observeExport("product_bom"),
   getFilename: currentArtifactFilename,
   ensureAllowed: ensureRawExportAllowed,
   ensureHash: ensureModelHash,
@@ -1728,6 +1735,7 @@ const exportContractController = createExportContractController({
   onProductionComparison: updateProductionInterfaceFinding,
 });
 bindReviewSummaryActions(reviewSummaryPanel, {
+  bom: () => { navigateToWorkspace("output"); setActiveModule("export_contracts"); document.getElementById("bomExportVariant")?.focus({ preventScroll: true }); },
   findings: () => navigateToWorkspace("findings"),
   report: () => navigateToWorkspace("output"),
   explain: () => evidenceWhyController.open({
@@ -2036,7 +2044,8 @@ function updateProductionInterfaceFinding(comparison) {
       actions: ["Block release until every named external parameter and the implementation SHA-256 are bound to the audited artifact."],
     });
   }
-  renderFindings(findingsBody, currentAnalysisView());
+  renderFindings(findingsBody, currentAnalysisView(), { runtimeEvidence: runtimeAssignmentEvidence, onSelectEvidence: handleEvidenceSelection, onExplain: value => evidenceWhyController.open(value) });
+  renderCurrentReviewSummary(current);
 }
 
 downloadVisualPngs.addEventListener("click", async () => {
@@ -3794,7 +3803,7 @@ function syncFormatWorkflowVisibility(analysis = current) {
 }
 
 async function analyzeFile(file) {
-  webUsage.start(pendingModelInspection?.formatId || detectModelFormat(file.name));
+  webUsage.start(pendingModelInspection?.formatId || detectModelFormat(file.name), pendingInputMethod);
   const auditStarted = performance.now();
   try {
     setStatus("Analyzing");
@@ -3974,6 +3983,7 @@ async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleF
   if (pendingRuntimeProfile) runtimeProfileModal.close();
   reportVerification = null;
   pendingModelFile = file;
+  pendingInputMethod = publicSample ? "example" : bundleFiles.length ? "local_package" : "local_file";
   pendingArtifactBundleFiles = [...bundleFiles];
   pendingArtifactBundleName = bundleName;
   sampleLibraryController?.setActive(publicSample);
@@ -4587,6 +4597,7 @@ async function render(analysis, { keepTab = false, keepModule = false } = {}) {
   renderInferencePanel(artifactView);
   resetDeepBomPanel();
   renderFindings(findingsBody, artifactView, {
+    runtimeEvidence: runtimeAssignmentEvidence,
     onSelectEvidence: handleEvidenceSelection,
     onExplain: (explanation) => evidenceWhyController.open(explanation),
   });
@@ -5166,9 +5177,7 @@ const selectedSnapshotIds = new Set();
 let lastComparisonMarkdown = "";
 
 async function persistAuditSnapshot() {
-  // Audit history persistence is a signed-in benefit; anonymous sessions keep
-  // the current session's views/exports but nothing is written to IndexedDB.
-  if (!currentAuthUser) return;
+  // Optional device-local history does not require an account.
   const historySettings = readReportHistorySettings();
   if (!historySettings.enabled) return;
   if (!current || !current.model_sha256) return;
@@ -5209,23 +5218,6 @@ async function handlePendingRerun(file) {
 
 async function renderLocalReports() {
   if (!localReportsList) return;
-  if (!currentAuthUser) {
-    localReportsList.innerHTML = "";
-    const teaser = mk("div", "local-reports-teaser");
-    const copy = mk("p");
-    copy.textContent = "Sign in to keep your audit history in this browser: every completed audit is saved locally (never uploaded), so you can reopen past reports, re-run with the current rulepack, and compare artifact versions by SHA-256.";
-    const cta = mk("button", "secondary-action");
-    cta.type = "button";
-    cta.textContent = "Sign in to enable audit history";
-    cta.addEventListener("click", () => openAuthModal("signup", "Audit history, reopen, and version comparison are enabled for signed-in accounts. Analysis itself stays open without login."));
-    teaser.append(copy, cta);
-    localReportsList.append(teaser);
-    if (compareReportsBtn) compareReportsBtn.hidden = true;
-    if (clearReportsBtn) clearReportsBtn.hidden = true;
-    if (saveReportHistory) saveReportHistory.closest("label").hidden = true;
-    if (reportHistoryRetention) reportHistoryRetention.closest("label").hidden = true;
-    return;
-  }
   const historySettings = readReportHistorySettings();
   if (saveReportHistory) {
     saveReportHistory.closest("label").hidden = false;
@@ -5359,7 +5351,7 @@ compareReportsBtn?.addEventListener("click", () => { runComparison().catch((e) =
 saveReportHistory?.addEventListener("change", () => {
   const settings = writeReportHistorySettings({ ...readReportHistorySettings(), enabled: saveReportHistory.checked });
   setStatus(settings.enabled ? "Local audit history enabled" : "Local audit history paused; existing snapshots were retained", "ok");
-  renderLocalReports().catch((error) => console.warn(error));
+  (settings.enabled ? persistAuditSnapshot().then(renderLocalReports) : renderLocalReports()).catch((error) => console.warn(error));
 });
 reportHistoryRetention?.addEventListener("change", async () => {
   const settings = writeReportHistorySettings({ ...readReportHistorySettings(), retentionDays: Number(reportHistoryRetention.value) });

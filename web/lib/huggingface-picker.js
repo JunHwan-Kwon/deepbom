@@ -88,6 +88,7 @@ export function installHuggingFacePicker({ root, onArtifact, inspectOnnx = inspe
     command.textContent = selectedCommand();
     const row = catalog?.models.find(model => model.path === select.value);
     load.disabled = !row || (row.size !== null && row.size > HF_BROWSER_LIMIT);
+    if (row && load.disabled) command.closest('details').open = true;
     if (row && load.disabled) status.textContent = 'This file is larger than 256 MiB. Use the CLI command or download it and select the local file.';
     else if (row) status.textContent = 'Ready. The selected version and any required companion files will be used.';
   }

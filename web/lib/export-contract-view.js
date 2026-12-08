@@ -38,12 +38,13 @@ export function createExportContractController({
   onProductionContractChange,
   onProductionComparison,
   observeExportPreparation,
+  observeProductPreparation,
 }) {
   let busy = false;
   let productionContractSource = null;
   let comparisonRevision = 0;
   const bomInput=createBomInputController({elements,getEnvelope:buildEnvelope,buildDocument:buildBomDocument,ensureHash,isReady:ready,onStatus});
-  const integration=mountBomIntegration(elements.bomIntegration,{isReady:ready,getIdentity:()=>getContext()?.analysis,getModelDocument:async()=>{await ensureHash();return exportVariant('cyclonedx-1.7');}});
+  const integration=mountBomIntegration(elements.bomIntegration,{observePreparation:observeProductPreparation,isReady:ready,getIdentity:()=>getContext()?.analysis,getModelDocument:async()=>{await ensureHash();return exportVariant('cyclonedx-1.7');}});
 
   async function exportVariant(standard){
     const document=await bomInput.exportDocument(standard);

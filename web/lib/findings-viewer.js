@@ -1,4 +1,19 @@
 import { artifactIrOperators, artifactIrValues } from "./artifact-ir-selectors.js";
+import { buildArtifactEvidenceEnvelope } from "./artifact-evidence-envelope.js";
+const KIND_LABELS = { artifact_defect: "Artifact defect", caution: "Caution", evidence_gap: "Evidence needed" };
+
+// Parser findings are only a subset. Use the same register as the verdict.
+export function findingsForReview(analysis, runtimeEvidence = null) {
+  return buildArtifactEvidenceEnvelope(analysis, { runtimeEvidence }).findings.map(row => ({
+    ...row,
+    category: row.finding_kind,
+    confidence: row.evidence_class,
+    evidence_json_pointers: row.source_pointers,
+    evidence: (row.source_pointers?.length ? row.source_pointers : ["/findings"]).map(source => ({ source, text: row.summary })),
+    impact: row.interpretation || "Read the evidence and its stated limits before making a deployment decision.",
+    actions: row.recommendation ? [row.recommendation] : [],
+  }));
+}
 const EVIDENCE_PREVIEW_LIMIT = 420;
 const EVIDENCE_SEGMENT_LIMIT = 3;
 
@@ -42,14 +57,14 @@ function appendEvidenceRow(table, source, text) {
   table.append(tr);
 }
 
-export function renderFindings(findingsBody, analysis, { onSelectEvidence = null, onExplain = null } = {}) {
+export function renderFindings(findingsBody, analysis, { onSelectEvidence = null, onExplain = null, runtimeEvidence = null } = {}) {
   if (!findingsBody) return;
 
-  const findings = Array.isArray(analysis.findings) ? analysis.findings : [];
+  const findings = findingsForReview(analysis, runtimeEvidence);
   if (!findings.length) {
     const p = document.createElement("p");
     p.className = "findings-empty";
-    p.textContent = "No significant findings for this model.";
+    p.textContent = "No findings were emitted by the applicable checks. Review the analysis scope before drawing conclusions.";
     findingsBody.replaceChildren(p);
     return;
   }
@@ -68,6 +83,7 @@ export function renderFindings(findingsBody, analysis, { onSelectEvidence = null
     const card = document.createElement("details");
     card.className = `finding-card finding-${f.severity} finding-cat-${f.category}`;
     card.dataset.findingId = f.id;
+    card.dataset.findingKind = f.finding_kind;
     card.open = !compact || index === 0;
 
     // Header row: severity badge + category + title
@@ -78,7 +94,7 @@ export function renderFindings(findingsBody, analysis, { onSelectEvidence = null
     sevBadge.textContent = SEV_LABEL[f.severity] || f.severity.toUpperCase();
     const catBadge = document.createElement("span");
     catBadge.className = "finding-cat-badge";
-    catBadge.textContent = CAT_LABEL[f.category] ?? f.category;
+    catBadge.textContent = KIND_LABELS[f.finding_kind] || CAT_LABEL[f.category] || f.category;
     const title = document.createElement("h4");
     title.className = "finding-title";
     title.textContent = f.title;
@@ -178,7 +194,7 @@ export function renderFindings(findingsBody, analysis, { onSelectEvidence = null
   const medCount = findings.filter((item) => item.severity === "medium").length;
   const lowCount = findings.filter((item) => item.severity === "low").length;
   const infoCount = findings.filter((item) => item.severity === "informational").length;
-  summary.textContent = `${findings.length} findings - ${highCount} high / ${medCount} medium / ${lowCount} low / ${infoCount} informational`;
+  summary.textContent = `${findings.length} findings · ${findings.filter(f => f.finding_kind === "artifact_defect").length} artifact defects · ${findings.filter(f => f.finding_kind === "caution").length} cautions · ${findings.filter(f => f.finding_kind === "evidence_gap").length} evidence needed. Priority: ${highCount} high / ${medCount} medium / ${lowCount} low / ${infoCount} informational.`;
 
   const mobileActions = document.createElement("div");
   mobileActions.className = "findings-mobile-actions";

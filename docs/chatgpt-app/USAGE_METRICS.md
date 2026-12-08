@@ -111,7 +111,7 @@ Historical and current changes are recorded in
 2. Reconcile the privacy candidate with the pending plugin review in the portal.
    Repository files do not update that account-owned review automatically.
 3. Deploy through the existing Cloudflare workflow. It executes idempotent
-   `0012_usage_metrics.sql` and `0013_usage_channels.sql` before activating the
+   `0012_usage_metrics.sql`, `0013_usage_channels.sql`, and `0014_usage_site.sql` before activating the
    Worker and assets, without applying unrelated pending migrations.
    `USAGE_METRICS_ENABLED=true`, `DB`, `SESSION_SECRET`, the rate-limit binding,
    and the cleanup cron are required. Existing sessions remain readable.
@@ -124,3 +124,29 @@ historical administrator reads, and cleanup. Analysis/exports continue through
 collector outages. Do not delete tables to roll back. Existing account tables
 are unchanged. No paid analytics vendor or OpenAI inference API is added;
 requests, D1 work and storage consume existing Cloudflare quotas.
+
+## Website adoption counters (2.6.5)
+
+The site panel counts server-received GET requests for four fixed route groups:
+workspace, Get started, documentation and the model library. It stores only UTC
+date, category, HTTP status class, public/test cohort and a counter. It includes
+bots/reloads and excludes browser-cache/offline visits. These are not people or
+page views measured in the browser. The collection start is the first recorded
+request; earlier activity is not reconstructed. Export **Download site CSV** for
+these counters or **Download evidence JSON** for all definitions and aggregates.
+
+Optional web events additionally record exactly one input category per run:
+example, local file, local package or Hugging Face. Review HTML, Evidence JSON and
+product BOM preparation join the existing export counters. No model identity or
+input URL is sent. Do not calculate a user conversion rate between anonymous
+server requests and opt-in runs: they represent different populations.
+
+For automated website verification, send `X-Deepbom-Usage-Test: 1` only to the
+DEEPBOM origin. For consented analysis tests also enable the existing testing
+checkbox. This cohort is a declared testing label, not authenticated bot detection.
+Both public and test records expire after 90 days. The additive migration can be
+re-run safely; rolling back collection does not require deleting existing data.
+
+The privacy addition is tracked as Agent contract 2.0.1, candidate_unsubmitted.
+Remote MCP tool semantics and Evidence IR v1 remain unchanged. Platform review
+status is account-owned and is not asserted by this deployment.

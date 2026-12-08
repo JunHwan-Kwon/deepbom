@@ -9,3 +9,8 @@ reference/cyclonedx/2.0/review-evidence/** -whitespace
 
 # Keep the upstream schema bytes identical to the recorded SHA-256 (CRLF).
 reference/spdx/3.0.1/spdx-json-schema.json -text whitespace=cr-at-eol
+
+# Preserve pinned upstream/schema description bytes in vendored generated files.
+reference/spdx/3.0.1/spdx-model.ttl whitespace=-blank-at-eof
+web/lib/bom-validators/*.js whitespace=-blank-at-eol
+scripts/model-evidence-variants.mjs whitespace=-blank-at-eol

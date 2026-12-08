@@ -228,5 +228,26 @@ await assert.rejects(readPackageDownloads(8, { now: today, cache: null, fetcher:
 assert.equal((await worker.fetch(new Request('https://deepbom.org/api/admin/usage/downloads?days=7'), env)).status, 401);
 const memberCookie = createHash('sha256').update('test-member').digest('hex'); assert(db.prepare('SELECT id_hash FROM sessions WHERE id_hash = ?').get(memberCookie));
 assert.equal((await worker.fetch(new Request('https://deepbom.org/api/admin/usage/downloads?days=7', { headers: { cookie: 'audit_session=test-member' } }), env)).status, 403);
-db.close();
+
 console.log('Usage metrics passed: consent, privacy allowlists, signed tokens, state ordering, deduplication, UTC revisits, test exclusion, deletion, retention, admin authorization, and telemetry outage isolation.');
+
+// Anonymous first-party route counters are separate from consented runs.
+const {siteSurface,recordSiteRequest}=await import('../worker/usage-site.js');
+for (const [path,surface] of [['/','workspace'],['/get-started/','get_started'],['/guides/cli/audit/','documentation'],['/evaluate/models/','model_library'],['/api/usage/session',null],['/samples/private.onnx',null]]) assert.equal(siteSurface(path),surface);
+const siteRequest=(path,test=false)=>new Request('https://deepbom.org'+path,{headers:test?{'x-deepbom-usage-test':'1'}:{}});
+await recordSiteRequest(env,siteRequest('/?q=private-model.onnx'),new Response('ok'),today);
+await recordSiteRequest(env,siteRequest('/?q=private-model.onnx'),new Response('ok'),today);
+await recordSiteRequest(env,siteRequest('/guides/cli/',true),new Response('no',{status:404}),today);
+await recordSiteRequest(env,siteRequest('/api/secret'),new Response('ok'),today);
+await recordSiteRequest({...env,USAGE_METRICS_ENABLED:'false'},siteRequest('/'),new Response('ok'),today);
+const siteRows=db.prepare('SELECT * FROM usage_site_daily ORDER BY cohort').all();
+assert.equal(siteRows.length,2);assert.equal(siteRows[0].count,2);assert.equal(siteRows[1].cohort,'test');assert.equal(siteRows[1].status_group,'4xx');
+assert(!JSON.stringify(siteRows).includes('private-model'));
+assert.deepEqual(db.prepare('PRAGMA table_info(usage_site_daily)').all().map(r=>r.name),['day','surface','cohort','status_group','count']);
+const sourceToken=await session(key());
+await send(sourceToken,[event('analysis_started'),event('input_selected','hugging_face'),event('input_selected','example'),event('analysis_completed'),event('export_prepared','review_html'),event('export_prepared','evidence_json'),event('export_prepared','product_bom')]);
+const methods=db.prepare("SELECT detail FROM usage_events WHERE event='input_selected'").all();assert.deepEqual(methods.map(r=>r.detail),['hugging_face']);
+await pruneUsage(env,today+91*DAY);assert.equal(db.prepare('SELECT count(*) n FROM usage_site_daily').get().n,0);
+console.log('Site usage passed: route allowlist, anonymous schema, separate cohorts, status, disabled collection, single input attribution, export events and retention.');
+
+db.close();

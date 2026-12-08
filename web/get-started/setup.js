@@ -52,3 +52,6 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     noticeTimer = setTimeout(() => { status.textContent = ""; }, 4500);
   });
 }
+
+// Scrollable commands must also be reachable without a pointer.
+for (const pre of document.querySelectorAll("pre")) pre.tabIndex = 0;

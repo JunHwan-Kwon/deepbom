@@ -88,7 +88,7 @@ function requestApplication() {
 
 function requestsApplication(target) {
   return target instanceof Element && Boolean(target.closest(
-    "#fileInput, #artifactBundleInput, #runAudit, #trySampleModel, #dropzone, [data-sample-id], [data-target-id], [data-module]",
+    "#fileInput, #artifactBundleInput, #runAudit, #trySampleModel, #dropzone, #authOpen, #copyCitationBtn, #webUsageControls, [data-sample-id], [data-target-id], [data-module]",
   ));
 }
 

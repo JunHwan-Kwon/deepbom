@@ -4,6 +4,39 @@
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
+      "kind": "local_channel_build",
+      "command": "node scripts/build-channel-artifacts.mjs --output .local-validation/usability-fix-20261208/channels",
+      "version": "2.6.5",
+      "source_commit": "2a148de3335364f3cbc78798d90d4b2a658e0ff2",
+      "elapsed_seconds": 14.099,
+      "observed_at": "2026-12-08T11:32:41.337800+00:00",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured from the current source working tree on Linux x86-64. Includes actual packaged execution; no Windows/macOS execution, registry publication or platform listing approval is inferred."
+    },
+    {
+      "kind": "platform_channel_smoke",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --platform-smoke --artifacts .local-validation/usability-fix-20261208/channels",
+      "version": "2.6.5",
+      "source_commit": "2a148de3335364f3cbc78798d90d4b2a658e0ff2",
+      "elapsed_seconds": 70.359,
+      "observed_at": "2026-12-08T11:33:51.696972+00:00",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured from the current source working tree on Linux x86-64. Includes actual packaged execution; no Windows/macOS execution, registry publication or platform listing approval is inferred."
+    },
+    {
+      "kind": "release_contract_channel_equivalence",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --release-contract --artifacts .local-validation/usability-fix-20261208/channels",
+      "version": "2.6.5",
+      "source_commit": "2a148de3335364f3cbc78798d90d4b2a658e0ff2",
+      "elapsed_seconds": 268.645,
+      "observed_at": "2026-12-08T11:38:20.342986+00:00",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured from the current source working tree on Linux x86-64. Includes actual packaged execution; no Windows/macOS execution, registry publication or platform listing approval is inferred."
+    },
+    {
       "command": "node scripts/check-deploy.mjs --establish-observation",
       "elapsed_seconds": 315.028,
       "observed_at": "2026-10-21T00:47:28.728164+00:00",

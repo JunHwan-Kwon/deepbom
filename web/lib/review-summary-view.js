@@ -51,6 +51,7 @@ export function renderReviewSummary(root, summary) {
   const actions = doc.createElement("div");
   actions.className = "review-summary-actions";
   actions.append(
+    actionButton(doc, "Download BOM", "bom"),
     actionButton(doc, "Review findings", "findings"),
     actionButton(doc, "Open report", "report"),
     actionButton(doc, "Why these counts?", "explain"),
