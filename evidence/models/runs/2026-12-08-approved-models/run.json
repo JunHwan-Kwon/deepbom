@@ -1,0 +1,75 @@
+{
+  "schema": "deepbom.model_evidence_snapshot.v1",
+  "report_version": 1,
+  "id": "2026-12-08-approved-models",
+  "title": "Approved-access follow-up: five additional models inspected",
+  "previous_id": "2026-12-08-initial",
+  "observed_date": "2026-12-08",
+  "recorded_through": "2026-12-08T03:53:38.615Z",
+  "source_commit": "e4ce4c1765d954f96b7a219b21aa1ff4130c8f11",
+  "source_path": "corpus/major-model-evidence-2026-12-08",
+  "changes": [
+    {
+      "repository": "google/medgemma-2-E4B-it",
+      "previous_revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b",
+      "revision": "394ee9f08c07a240872abc64a7b63e0bb8cbc13b",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    },
+    {
+      "repository": "google/medgemma-2-26B-A4B-it",
+      "previous_revision": "7b3cfd24a9016d61812993108993b225c840f38e",
+      "revision": "7b3cfd24a9016d61812993108993b225c840f38e",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    },
+    {
+      "repository": "black-forest-labs/flux-3-image-klein",
+      "previous_revision": "3b767ff9b5261d71645e2ec49d87d298d955238d",
+      "revision": "3b767ff9b5261d71645e2ec49d87d298d955238d",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    },
+    {
+      "repository": "stabilityai/stable-diffusion-3.5-medium",
+      "previous_revision": "b940f670f0eda2d07fbb75229e779da1ad11eb80",
+      "revision": "b940f670f0eda2d07fbb75229e779da1ad11eb80",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    },
+    {
+      "repository": "CohereLabs/tiny-aya-global",
+      "previous_revision": "4694bd755a1e47bc65376ea9bc8d822d6911f4c1",
+      "revision": "4694bd755a1e47bc65376ea9bc8d822d6911f4c1",
+      "previous_status": "access_restricted",
+      "status": "structure_verified"
+    }
+  ],
+  "files": [
+    {
+      "file": "summary.json",
+      "sha256": "1e36221be25878a6d9313395fab3e471ca3bbadc63023cb4e0af6ce5fb9e8a15",
+      "bytes": 52203
+    },
+    {
+      "file": "evidence.json.gz",
+      "sha256": "a53eadbce56f2c3f4f6a98bb959c99833b786e9e2c202c245fd0d2ad3bad1c44",
+      "bytes": 247976
+    },
+    {
+      "file": "manifest.json.gz",
+      "sha256": "9380daec772dd8ab62b1507ffa93ee68a93f524a6104023cd5b68eca41a65071",
+      "bytes": 95182
+    },
+    {
+      "file": "bom-examples.zip",
+      "sha256": "178ac1def8d011780bb1a7a8d1a2e4ec7ff40d44f775d6058ab53dba567bbb70",
+      "bytes": 3717550
+    },
+    {
+      "file": "checksums.json",
+      "sha256": "a0775e75fd8a910e0d65e84cab22e7a3964437b28c5fa95a7a33e617e4d12c54",
+      "bytes": 581
+    }
+  ]
+}

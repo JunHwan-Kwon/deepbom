@@ -80,7 +80,9 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Reserve 16 KiB for tooling only; runtime and per-file caps are unchanged.
 // Preserve full standard/dependency license notices plus their generator.
 // Measured development sources: 2,450,240 bytes; add 64 KiB, retain runtime caps.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2464);
+// Model history and per-model BOM tooling: measured 2,542,509 bytes.
+// Reserve 32 KiB for development tools; runtime and distribution caps are unchanged.
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2496);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1216);

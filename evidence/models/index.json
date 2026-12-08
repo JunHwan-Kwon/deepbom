@@ -1,0 +1,42 @@
+{
+  "schema": "deepbom.model_evidence_history.v1",
+  "latest": "2026-12-08-approved-models",
+  "runs": [
+    {
+      "id": "2026-12-08-initial",
+      "title": "Initial official-model inspection",
+      "observed_date": "2026-12-08",
+      "recorded_through": "2026-12-08T03:14:35.426Z",
+      "source_commit": "64288a77b9969806ced8db3a59e69922b70e1aba",
+      "models": 79,
+      "publishers": 19,
+      "status_counts": {
+        "structure_verified": 45,
+        "full_file_verified": 22,
+        "access_restricted": 9,
+        "selected_artifacts_verified": 2,
+        "input_limit": 1
+      },
+      "changed_models": 79,
+      "metadata_sha256": "38a4883e005d50447a3f2d80c67ac8fcd5ce00467d5b7f2b89ed1130b0c7623a"
+    },
+    {
+      "id": "2026-12-08-approved-models",
+      "title": "Approved-access follow-up: five additional models inspected",
+      "observed_date": "2026-12-08",
+      "recorded_through": "2026-12-08T03:53:38.615Z",
+      "source_commit": "e4ce4c1765d954f96b7a219b21aa1ff4130c8f11",
+      "models": 79,
+      "publishers": 19,
+      "status_counts": {
+        "structure_verified": 50,
+        "full_file_verified": 22,
+        "access_restricted": 4,
+        "selected_artifacts_verified": 2,
+        "input_limit": 1
+      },
+      "changed_models": 5,
+      "metadata_sha256": "3e1f2b196d8e7243067dd657001f9f701bb698666ef07cc44631a8e3cb228325"
+    }
+  ]
+}

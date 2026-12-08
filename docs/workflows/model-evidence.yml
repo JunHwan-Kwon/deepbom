@@ -1,0 +1,47 @@
+name: Model evidence and BOMs
+
+on:
+  push:
+    branches: [main]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
+  pull_request:
+    branches: [main]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-recorded-evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.12.0
+          cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install pinned schema validators
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify recorded artifacts and standard BOM schemas
+        run: |
+          node scripts/check-major-model-evidence.mjs
+          node scripts/model-evidence-boms.mjs check
+      - name: Verify immutable history and source commits
+        env:
+          DEEPBOM_HISTORY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [ -n "$DEEPBOM_HISTORY_BASE" ]; then
+            node scripts/model-evidence-history.mjs check --verify-source-commits true --base "$DEEPBOM_HISTORY_BASE"
+          else
+            node scripts/model-evidence-history.mjs check --verify-source-commits true
+          fi
+      - name: Verify public source ledger
+        run: node scripts/verify-public-source-export.mjs . --skip-executable-imports

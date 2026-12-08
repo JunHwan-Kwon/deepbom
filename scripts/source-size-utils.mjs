@@ -252,7 +252,10 @@ export function isVerificationSourcePath(relativePath) {
 
 export function isIgnoredSourceFile(relativePath) {
   const normalized = normalizePath(relativePath.trim());
-  return DEFAULT_IGNORED_FILES.has(normalized)
+  // Generated, immutable downloads have independent byte limits and hash/schema
+  // checks in model-evidence-history.mjs and model-evidence-boms.mjs.
+  return /^evidence\/models\/(?:runs|boms|consumer-checks)\/.+\.(?:json|md)$/.test(normalized)
+    || DEFAULT_IGNORED_FILES.has(normalized)
     || normalized.endsWith("/package-lock.json")
     || DEFAULT_IGNORED_FILE_SUFFIXES.some((suffix) => normalized.endsWith(suffix));
 }
