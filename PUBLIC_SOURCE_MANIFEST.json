@@ -26,6 +26,11 @@
       "sha256": "2d736b05ab7234a68b49c60aaa518fa92677ada4aab85f96e770108d9d87c96b"
     },
     {
+      "path": ".github/workflows/model-evidence.yml",
+      "byte_length": 1827,
+      "sha256": "fa06edd1fadc635550900a2f83a190b9ab19183926d8d1f6c1a39141d34af647"
+    },
+    {
       "path": ".github/workflows/public-quality.yml",
       "byte_length": 2012,
       "sha256": "7bd5519ab209bae319d4e3742a13a3c321b7baa231d3f13401d064fc5c408be6"
@@ -92,8 +97,8 @@
     },
     {
       "path": "README.md",
-      "byte_length": 20875,
-      "sha256": "e07fd9c7454dc7c5323d04df22ed204c7f2a8636e26dcfdf14722ae39ec475ea"
+      "byte_length": 20908,
+      "sha256": "cb6bc69a7ed8b87bdf3173f4767ce991e91af62626243bf9a2a59b5ecffb71d7"
     },
     {
       "path": "SECURITY.md",
@@ -577,8 +582,8 @@
     },
     {
       "path": "config/public-source-files.v1.txt",
-      "byte_length": 160243,
-      "sha256": "362a5ddc9e2b8481db3d629b9772beaf94708ffc8a0eff7e147e4de6b697b8f6"
+      "byte_length": 160246,
+      "sha256": "45c73a0d0ae416c9d4fe466e29257ea86725c5538b3b8a80208c9d3fe4f58828"
     },
     {
       "path": "config/scalar-types.v1.json",
@@ -1087,8 +1092,8 @@
     },
     {
       "path": "docs/MODEL_ARTIFACT_EVIDENCE.md",
-      "byte_length": 7325,
-      "sha256": "0ac0e1b1cea2800f1b6f08db692338f13327d3e676f238b2dbbd17baabaea3a4"
+      "byte_length": 7341,
+      "sha256": "0ec3ab2629e2bcb30340a27ee9f093bf110e630fdb6152c50bf297096b2c8a80"
     },
     {
       "path": "docs/MODEL_DEVELOPMENT_WORKFLOW.md",
@@ -1157,8 +1162,8 @@
     },
     {
       "path": "docs/PUBLIC_README.md",
-      "byte_length": 20875,
-      "sha256": "e07fd9c7454dc7c5323d04df22ed204c7f2a8636e26dcfdf14722ae39ec475ea"
+      "byte_length": 20908,
+      "sha256": "cb6bc69a7ed8b87bdf3173f4767ce991e91af62626243bf9a2a59b5ecffb71d7"
     },
     {
       "path": "docs/REPRESENTATIVE_DATASET_CAPTURE.md",
@@ -1969,11 +1974,6 @@
       "path": "docs/schemas/deepbom-weight-analysis-v1.schema.json",
       "byte_length": 40800,
       "sha256": "03a4089448cf128f84c47ec7d89a5754bf9538a4fcb47d12c97f8d2902db4e57"
-    },
-    {
-      "path": "docs/workflows/model-evidence.yml",
-      "byte_length": 1827,
-      "sha256": "fa06edd1fadc635550900a2f83a190b9ab19183926d8d1f6c1a39141d34af647"
     },
     {
       "path": "docs/zenodo-validation-metadata.json",

@@ -16,11 +16,11 @@ values that cannot be assessed statically.
 
 ## Model BOM downloads and inspection history
 
-[Automated verification workflow, ready to activate](docs/workflows/model-evidence.yml)
+[![Model evidence and BOMs](https://github.com/JunHwan-Kwon/deepbom/actions/workflows/model-evidence.yml/badge.svg)](https://github.com/JunHwan-Kwon/deepbom/actions/workflows/model-evidence.yml)
 
 **[Download a BOM for each of the 79 models](evidence/models/boms/2026-12-08-approved-models/README.md)** — CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 JSON, individual raw links, SHA-256 checksums and an all-model ZIP. **[Read the accumulated inspection history](evidence/models/README.md)** for model-by-model results and changes between preserved snapshots.
 
-The current selection includes 74 models with completed static checks and five declaration-only inventories (four access restrictions and one input limit). Whole-file, structure-only and selected-artifact checks remain distinct. Model weights, runtime performance and training provenance are not verified by a declaration-only BOM. The included validators check schemas, receipt hashes and preservation of earlier snapshots without rerunning remote model inspections. Automated GitHub Actions registration awaits workflow permission.
+The current selection includes 74 models with completed static checks and five declaration-only inventories (four access restrictions and one input limit). Whole-file, structure-only and selected-artifact checks remain distinct. Model weights, runtime performance and training provenance are not verified by a declaration-only BOM. GitHub Actions checks schemas, receipt hashes and preservation of earlier snapshots without rerunning remote model inspections.
 
 [Interactive results](https://deepbom.org/evaluate/models/) · [Reproduce or add a snapshot](docs/MODEL_ARTIFACT_EVIDENCE.md) · [Automation catalog](evidence/models/boms/2026-12-08-approved-models/catalog.json)
 

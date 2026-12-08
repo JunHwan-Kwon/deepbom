@@ -66,7 +66,7 @@ node scripts/model-evidence-history.mjs check --verify-source-commits true
 node scripts/model-evidence-boms.mjs check
 ```
 
-Commit the new directories, updated index and generated overview, then push both commits together so CI sees a complete archive. The recorder refuses to overwrite a snapshot. The prepared GitHub workflow compares previous archives with the base commit, verifies source-commit bindings, checks the latest snapshot against the current corpus, and validates every model BOM and downloadable ZIP. This verifies the published evidence without downloading models or requiring Hugging Face credentials.
+Commit the new directories, updated index and generated overview, then push both commits together so CI sees a complete archive. The recorder refuses to overwrite a snapshot. The GitHub workflow compares previous archives with the base commit, verifies source-commit bindings, checks the latest snapshot against the current corpus, and validates every model BOM and downloadable ZIP. This verifies the published evidence without downloading models or requiring Hugging Face credentials.
 
 Every named model has a CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 **file-inventory BOM**. Model pages and `catalog.json` expose raw download URLs and SHA-256 checksums; the ZIP includes all model documents and their individual evidence. For a fixed Git commit URL, use GitHub's Copy permalink and replace `main` in raw URLs with that commit. The snapshot paths are retained unchanged by the history check.
 
@@ -74,4 +74,4 @@ The inventory includes declared repository files and the precise checks performe
 
 The [independent consumer receipt](../evidence/models/consumer-checks/2026-12-08-approved-models.json) records official CycloneDX CLI 0.33.1 validation and JSON conversion for all 79 model BOMs. Model identity, components, verified hashes, properties and relationships survived the roundtrip. SPDX documents are checked against their pinned official schemas and local semantic constraints; compatibility with every downstream consumer is not claimed.
 
-GitHub Actions activation is pending workflow permission. The reviewed workflow is [ready to install](workflows/model-evidence.yml); copy it to `.github/workflows/model-evidence.yml` with an authorized account. The same verification commands have already passed locally.
+The [Model evidence and BOMs workflow](https://github.com/JunHwan-Kwon/deepbom/actions/workflows/model-evidence.yml) runs these checks on relevant pushes and pull requests. It can also be started manually; its [definition](../.github/workflows/model-evidence.yml) is versioned with the evidence.
