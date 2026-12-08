@@ -2,22 +2,22 @@
 export const ANALYZER_BUILD_COMMIT = "2a148de3335364f3cbc78798d90d4b2a658e0ff2";
 export const ANALYZER_BUILD_SOURCE_STATE = "clean";
 export const ANALYZER_SOURCE_DISTRIBUTION = "public_channel";
-export const ANALYZER_BUNDLE_CONTENT_SHA256 = "e645bb2f4b8d93ce0cdc288e46fe0ec3d506723d7e0969abc383ed1e8ef5503e";
+export const ANALYZER_BUNDLE_CONTENT_SHA256 = "6c6a8a5cf7a21ff9a7545160efba5c19d7e77a3bb1615bc3f92d9607a4dd9910";
 export const ANALYZER_BUNDLE_CONTENT_HASH_METHOD = "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1";
 export const ANALYZER_BUNDLE_HASH_BASIS = Object.freeze([
   "755 files",
   "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-  "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 bae9f5fdc846b054067e6d5f558c51acf80043249e194a33b094ab5a1e616156",
+  "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 ad7da88387e70e7ca40c305ed89f514ee580a2a0c48ebecdb42cfdaee1c4424f",
   "roots: web, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
   "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
   "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
   "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
 ]);
-export const ANALYZER_BUNDLE_CONTENT_MANIFEST_SHA256 = "bae9f5fdc846b054067e6d5f558c51acf80043249e194a33b094ab5a1e616156";
+export const ANALYZER_BUNDLE_CONTENT_MANIFEST_SHA256 = "ad7da88387e70e7ca40c305ed89f514ee580a2a0c48ebecdb42cfdaee1c4424f";
 export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
   "schema": "deepbom.analyzer_build_content_manifest.v1",
   "content_digest": {
-    "sha256": "e645bb2f4b8d93ce0cdc288e46fe0ec3d506723d7e0969abc383ed1e8ef5503e",
+    "sha256": "6c6a8a5cf7a21ff9a7545160efba5c19d7e77a3bb1615bc3f92d9607a4dd9910",
     "method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
     "canonicalization": "RFC8785-JCS",
     "digest_set_schema": "deepbom.analyzer_build_file_digest_set.v1"
@@ -74,12 +74,12 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "Cargo.lock",
       "size": 9773,
-      "sha256": "639e841717288e185ae05a34a95b3b5c20dda2f701c9ca7d22e3acf49450f5b5"
+      "sha256": "219c405bcfb7d46914a0fccf8b5ae523c654ea02636296745dd4358ca21c8ec8"
     },
     {
       "path": "Cargo.toml",
       "size": 1089,
-      "sha256": "e8d64f0da63ff0018bff4fedf128174f2fae1239fb2274f9a3c4bf0bd1fe402f"
+      "sha256": "a75e6c7fea9c069caf5d7088bcc6598c6cd24ffa9c34e306147bb983d25b3b1e"
     },
     {
       "path": "build.rs",
@@ -89,12 +89,12 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "package-lock.json",
       "size": 42100,
-      "sha256": "c2e65b2bbd0df7e307ebdc47739d5f7b414300dfe6a3d859c0992f7b3f1301a9"
+      "sha256": "dfea130513c56a7a3eb7c921fba19f7cd82eeb8c8f546f930e481855b1178aa9"
     },
     {
       "path": "package.json",
       "size": 29976,
-      "sha256": "8cb2022fa7fdc94c050a68851beabe7c8bf70bab8034b437353650506cdf6cac"
+      "sha256": "23c64304435c7c25a290ee21776521a8da97afce54f499125064e172833b8228"
     },
     {
       "path": "pkg/tflite_wasm_audit.js",
@@ -744,7 +744,7 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/for-agents/index.html",
       "size": 10599,
-      "sha256": "c3fa5959d44309add0867628ff3219532b2b64e506b3233670362f412ee42eeb"
+      "sha256": "8733831aee00f5932d48b6514c01755af054b3386066bfa73e6bef1abc349a77"
     },
     {
       "path": "web/get-started/index.html",
@@ -774,22 +774,22 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/guides/cli/index.html",
       "size": 23856,
-      "sha256": "83a65865025e0b56bc4d4c6b7746d6b65c9c66374bd7693b1263e3aa6b75104e"
+      "sha256": "f9c4d80a819d0c4fe1211a8b2d595b0472b34a11edb02eb96b4e5052616a7449"
     },
     {
       "path": "web/guides/cli/reference/help.txt",
       "size": 14428,
-      "sha256": "7dce1884342d534a5f7b5b3dbf10e972a4fdfc08d7654731a6f3c3938592c1dc"
+      "sha256": "afce3012dac2c3469d069c0802c1018d97fe5cece5b43b2be3f3cd9af7088b5a"
     },
     {
       "path": "web/guides/cli/reference/index.html",
       "size": 26282,
-      "sha256": "eefad36b8b6289a38e3ed0faf754a188735e3033f5d1fd9d85aa97943356e902"
+      "sha256": "0ee33adfe81b0202e15bf599b66cf771fa9c661bc0e2a2a643db766e207e0a04"
     },
     {
       "path": "web/guides/compare-model-artifacts/index.html",
       "size": 3566,
-      "sha256": "78b8e153cf7e9fa9a8b3eeda235dd255448ca290aab348adb235c7d8ad0772ac"
+      "sha256": "64c74b038765f74eaaa76f2ae9a20657e31306ad9e6531b3c4581f469b2a9d09"
     },
     {
       "path": "web/guides/docs-catalog.js",
@@ -1054,12 +1054,12 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/guides/inspect-gguf-tensor-encodings/index.html",
       "size": 3681,
-      "sha256": "4220eb8bfba065f8004321dd224c912820d06a89adcaecf9df500c6ca043f6f4"
+      "sha256": "827ee7f7e098095e423edd7f5adba22c1a10b11e44e66d36ad7de7187d3cce2b"
     },
     {
       "path": "web/guides/inspect-onnx-quantization/index.html",
       "size": 4017,
-      "sha256": "93c2f6ec4dde447e5ce2ddf987191cf2988ad46325dd12a42a67bc973b6dc52b"
+      "sha256": "3615c35ab539be2793ca0e96d979f81b6b0856fb536e6450501ba1f48e70f513"
     },
     {
       "path": "web/guides/jetson-orin-optimization/index.html",
@@ -1078,8 +1078,8 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     },
     {
       "path": "web/guides/reference/aibom-authoring/example.zip",
-      "size": 46200,
-      "sha256": "b1255e24505b6228a030554135b543e283fcd5df7647840e79fa8afe9e8c1116"
+      "size": 46202,
+      "sha256": "96b12b2293c196135084d04e2d5113a88f11702fb9db7f8165a9ea976b4d9524"
     },
     {
       "path": "web/guides/reference/aibom-authoring/example/LICENSE",
@@ -1109,7 +1109,7 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/guides/reference/aibom-authoring/example/model.cdx.json",
       "size": 35084,
-      "sha256": "d0e434bcab3c787d1eecf3e78b9f7a7d0a7e53e33ab7da13139ff5f88937382a"
+      "sha256": "7bd235a0b7dfd1d101af43d623fefacbf9594d8190db086759f6ea16bba49233"
     },
     {
       "path": "web/guides/reference/aibom-authoring/example/observable.onnx",
@@ -1119,17 +1119,17 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/guides/reference/aibom-authoring/example/product.cdx.json",
       "size": 78329,
-      "sha256": "3b528ed19a9d702d28da9ac30457c29c607ba9a7a73c7b9a3077a359d8ae533c"
+      "sha256": "2a1279cc805dff7d4ca5d9224068c04552f142ad4e2c4c01e6a39091a467ba42"
     },
     {
       "path": "web/guides/reference/aibom-authoring/example/reconciliation.json",
       "size": 40188,
-      "sha256": "f4f7590f141aa0cd9238f614537fbb2fdbb7738b68d9d1117697b7fac4ccfc0d"
+      "sha256": "53fb88a0e8e5c5d284788df6c382a79b662d4da4ef42e0f9b4f37e4489ad96d8"
     },
     {
       "path": "web/guides/reference/aibom-authoring/example/release.manifest.json",
       "size": 1748,
-      "sha256": "ff8df91a8b7dacd8c667b0a91eb94c63884ad2978dd433939a89cdde3d484859"
+      "sha256": "7b73b2496c94728db8266bcb196d7a3d885e9b4c67e07e7062b19206f4205cfd"
     },
     {
       "path": "web/guides/reference/aibom-authoring/example/software.cdx.json",
@@ -1139,7 +1139,7 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/guides/reference/aibom-authoring/example/validation.json",
       "size": 1534,
-      "sha256": "338ed1829c2f813bf6302f36919cea685356ceefea59923daf78ff72cbe1e613"
+      "sha256": "7aea51b9f514fe69bdaa842fda972ca5bf4f9f7c7653932946a56b9204c86bd5"
     },
     {
       "path": "web/guides/reference/aibom-authoring/index.html",
@@ -1148,8 +1148,8 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     },
     {
       "path": "web/guides/reference/bom-input/index.html",
-      "size": 11011,
-      "sha256": "9f797c383aa74950fa911597fbfbd68da6cac25288650d07004ad249d6b5edce"
+      "size": 11308,
+      "sha256": "cc53776e9b5b8668f7cbacd19293753854eaa692ffcee349ecf77d9579fa69d8"
     },
     {
       "path": "web/guides/reference/bom-integration/index.html",
@@ -1204,7 +1204,7 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/index.html",
       "size": 148524,
-      "sha256": "86a54de1062fd32b71719d857f62e8f1c374e956c624460b41e2d08676e73a02"
+      "sha256": "ab28c3b6202b5e4665a7452491af2527c99e038765057434e914115b30a54d71"
     },
     {
       "path": "web/legal/privacy.html",
@@ -1304,7 +1304,7 @@ export const ANALYZER_BUNDLE_CONTENT_MANIFEST = Object.freeze({
     {
       "path": "web/lib/app-config.js",
       "size": 4782,
-      "sha256": "162db8b810b54800af23d9e91037e44925730dc60f0ec97244a26e8c677e21f6"
+      "sha256": "ece715e0cbea8e35dfe353fc5822f30c54507bc4c57df74e8faec7d65903b14a"
     },
     {
       "path": "web/lib/app-deepbom-workspace.js",

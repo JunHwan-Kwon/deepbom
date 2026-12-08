@@ -50,6 +50,7 @@
   "suppliedBy": {"type": "Organization", "name": "Example publisher"}
 }</code></pre>
 <p>Additional native AI fields go in <code>subject</code>; datasets, license objects and relationships go in <code>document.@graph</code>. AI Packages require exactly one declared-license and one concluded-license relationship, targeting AnyLicenseInfo. Default unknown targets remain explicit until supplied. Dataset packages require their own origin agent, dates, type and download location.</p>
+<p>For Markdown input, <code>authoring.source_profile_sha256</code> hashes the UTF-8 text outside the declaration block after trimming its outer whitespace. The release manifest separately hashes the exact complete <code>SOURCES.md</code> file bytes. Neither hash authenticates the publisher.</p>
 <h2 id="cli">CLI and SDK</h2>
 <pre><code>deepbom audit "model.onnx" --output-format spdx-3.0.1 --bom-input-template -o "declaration.json"
 # Edit source, ai_package and native fields in declaration.json.

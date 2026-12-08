@@ -73,7 +73,7 @@ const dist = path.resolve("dist");
 // Add 160 KiB for preserved history; startup and per-file ceilings are unchanged.
 // Immutable 0.58.7 adds about 133 KiB; reserve 160 KiB, keeping startup/per-file ceilings.
 // Authoring panels bundle native validators for three standards; and retain immutable catalog history.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 100.875);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 101);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

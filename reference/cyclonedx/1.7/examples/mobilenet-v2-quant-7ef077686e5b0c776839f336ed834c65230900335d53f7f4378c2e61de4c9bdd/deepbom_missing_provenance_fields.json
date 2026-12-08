@@ -714,11 +714,11 @@
   ],
   "provenance": {
     "analyzer": "deepbom",
-    "analyzer_semantic_version": "2.6.1",
+    "analyzer_semantic_version": "2.6.2",
     "analyzer_build_version": "2026-08-03",
     "analyzer_build_commit": "2a148de3335364f3cbc78798d90d4b2a658e0ff2",
     "analyzer_build_source_state": "clean",
-    "analyzer_bundle_content_sha256": "e645bb2f4b8d93ce0cdc288e46fe0ec3d506723d7e0969abc383ed1e8ef5503e",
+    "analyzer_bundle_content_sha256": "6c6a8a5cf7a21ff9a7545160efba5c19d7e77a3bb1615bc3f92d9607a4dd9910",
     "analyzer_bundle_content_hash_method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
     "rulepack_version": "deepbom.rulepack.2026-07-24.63",
     "rulepack_sha256": "4e1af3ed77c4d95c1bcf6c1dc60e9473aab66e5747e1a5cff7296566a0aa7455",

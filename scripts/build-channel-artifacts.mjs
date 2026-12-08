@@ -126,6 +126,8 @@ const engineBuildResult = await build({
   bundle: true,
   platform: "node",
   format: "cjs",
+  // SEA exposes the executable as __filename. Use its real, platform-correct URL.
+  banner: { js: 'const __deepbomModuleUrl = require("node:url").pathToFileURL(__filename).href;' },
   target: `node${process.versions.node.split(".")[0]}`,
   minify: true,
   sourcemap: false,
@@ -135,7 +137,7 @@ const engineBuildResult = await build({
     __DEEPBOM_RELEASE_VERSION__: JSON.stringify(packageDocument.version),
     __DEEPBOM_TFLITE_WASM_SHA256__: JSON.stringify(wasmSha256),
     __DEEPBOM_SELF_TEST_SHA256__: JSON.stringify(selfTestSha256),
-    "import.meta.url": JSON.stringify("file:///deepbom-cli-cjs-placeholder.mjs"),
+    "import.meta.url": "__deepbomModuleUrl",
   },
 });
 assertPublicBundleInputs(engineBuildResult.metafile, "standalone engine");

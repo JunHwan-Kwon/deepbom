@@ -31,7 +31,7 @@
     {
       "path": "model.cdx.json",
       "size": 35084,
-      "sha256": "d0e434bcab3c787d1eecf3e78b9f7a7d0a7e53e33ab7da13139ff5f88937382a"
+      "sha256": "7bd235a0b7dfd1d101af43d623fefacbf9594d8190db086759f6ea16bba49233"
     },
     {
       "path": "observable.onnx",
@@ -41,12 +41,12 @@
     {
       "path": "product.cdx.json",
       "size": 78329,
-      "sha256": "3b528ed19a9d702d28da9ac30457c29c607ba9a7a73c7b9a3077a359d8ae533c"
+      "sha256": "2a1279cc805dff7d4ca5d9224068c04552f142ad4e2c4c01e6a39091a467ba42"
     },
     {
       "path": "reconciliation.json",
       "size": 40188,
-      "sha256": "f4f7590f141aa0cd9238f614537fbb2fdbb7738b68d9d1117697b7fac4ccfc0d"
+      "sha256": "53fb88a0e8e5c5d284788df6c382a79b662d4da4ef42e0f9b4f37e4489ad96d8"
     },
     {
       "path": "software.cdx.json",
@@ -56,7 +56,7 @@
     {
       "path": "validation.json",
       "size": 1534,
-      "sha256": "338ed1829c2f813bf6302f36919cea685356ceefea59923daf78ff72cbe1e613"
+      "sha256": "7aea51b9f514fe69bdaa842fda972ca5bf4f9f7c7653932946a56b9204c86bd5"
     }
   ]
 }
