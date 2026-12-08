@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Model Artifact Evidence | DEEPBOM</title>
-<meta name="description" content="Reproducible DEEPBOM checks of official model releases. Inspect exact revisions, tensor calculations, whole-file verification, access restrictions and analyzer limits.">
+<meta name="description" content="Reproducible DEEPBOM checks of official model releases. Inspect exact revisions, tensor calculations, whole-file verification and analyzer limits.">
 <link rel="canonical" href="https://deepbom.org/evaluate/models/">
 <meta name="theme-color" content="#fffefa"><meta property="og:title" content="Model Artifact Evidence | DEEPBOM"><meta property="og:type" content="article"><meta property="og:url" content="https://deepbom.org/evaluate/models/">
 <link rel="stylesheet" href="../evaluation.css"><link rel="stylesheet" href="./models.css">
@@ -12,7 +12,7 @@
 <body>
 <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/get-started/">Get started</a><a href="/guides/">Guides</a><a href="/evaluate/" aria-current="location">Evaluate</a></nav></header>
 <main class="brief-main">
-<section class="evidence-intro"><h2>Standard or Extended BOM</h2><p>Download native inventory fields for BOM tools, or choose Extended to include every recorded analysis field in the same standards-valid file. Each model has CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 downloads under Scope and limits.</p><p><a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/BOM_VARIANTS.md">Format and extraction instructions</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/tree/main/evidence/models/variants/2026-12-08-full-analysis">All Standard and Extended downloads</a></p></section>
+<section class="evidence-intro"><h2>Standard or Extended BOM</h2><p>Download native inventory fields for BOM tools, or choose Extended to include every recorded analysis field in the same standards-valid file. Each model has CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 downloads under Scope and limits.</p><p><a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/BOM_VARIANTS.md">Format and extraction instructions</a> · <a href="./inspection-progress.json" download>Download current model list</a></p></section>
 
 <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/evaluate/">Evaluate</a></li><li><span aria-current="page">Model evidence</span></li></ol></nav>
 <p class="eyebrow">Official model releases · Snapshot 8 December 2026</p>
@@ -26,15 +26,16 @@
 <li><strong>Graph and BOM examples:</strong> selected ONNX, TFLite, GGUF and checkpoint artifacts exercise the CLI and CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 schema validation.</li></ul>
 <p>The structure sweep supplies bounded HTTP ranges to the artifact adapter. It does not test full-model import in the hosted workspace or installed CLI; the separately listed CLI artifacts exercise that path.</p>
 <p>Serialized element counts include stored scales and other tensors; they are not inferred trainable or active parameter counts. Weight-container inspection does not supply an executable graph. Unknown architecture projections and input limits remain visible.</p>
-<p><a href="/evidence/models/2026-12-08/summary.json" download>Download summary JSON</a> · <a href="/evidence/models/2026-12-08/evidence.json.gz" download>Download complete evidence</a> · <a href="/evidence/models/2026-12-08/manifest.json.gz" download>Download pinned inputs</a> · <a href="/evidence/models/2026-12-08/bom-examples.zip" download>Download example BOMs</a> · <a href="/evidence/models/2026-12-08/checksums.json">Download checksums</a></p>
-<p><a href="https://github.com/JunHwan-Kwon/deepbom/tree/main/evidence/models/boms/2026-12-08-meta-access">Download a BOM for each model on GitHub</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/tree/main/evidence/models">Read the accumulated inspection history</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/MODEL_BOM_REUSE.md">Use this evidence in your BOM</a></p>
-<p class="evidence-note">Model weights are not redistributed. Source links retain the original repository and license terms. Access-restricted models require approval from their publishers; they are not counted as inspected.</p>
+<p><a href="./inspection-progress.json" download>Download current model list (JSON)</a></p>
+<p>Original inspection snapshot: <a href="/evidence/models/2026-12-08/evidence.json.gz" download>Download complete evidence</a> · <a href="/evidence/models/2026-12-08/manifest.json.gz" download>Download pinned inputs</a> · <a href="/evidence/models/2026-12-08/bom-examples.zip" download>Download example BOMs</a> · <a href="/evidence/models/2026-12-08/checksums.json">Download checksums</a></p>
+<p><a href="https://github.com/JunHwan-Kwon/deepbom/tree/main/evidence/models/boms/2026-12-08-meta-access">Browse archived model BOMs on GitHub</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/tree/main/evidence/models">Read the accumulated inspection history</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/MODEL_BOM_REUSE.md">Use this evidence in your BOM</a></p>
+<p class="evidence-note">Model weights are not redistributed. Source links retain the original repository and license terms. The current list includes models with recorded artifact analysis.</p>
 </section>
 <section class="brief-section" aria-labelledby="resultsTitle"><h2 id="resultsTitle">Find a model</h2>
-<div class="evidence-controls"><label>Model or publisher <input id="modelSearch" type="search" placeholder="Qwen, Gemma, Phi, embeddings…"></label><label>Inspection <select id="modelFilter"><option value="">All results</option><option value="full_file_verified">Whole-file checks</option><option value="structure_verified">Structure checks</option><option value="selected_artifacts_verified">Selected graph or checkpoint artifacts</option><option value="access_restricted">Access required</option><option value="attention">Limits or failures</option></select></label></div>
+<div class="evidence-controls"><label>Model or publisher <input id="modelSearch" type="search" placeholder="Qwen, Gemma, Phi, embeddings…"></label><label>Inspection <select id="modelFilter"><option value="">All results</option><option value="full_file_verified">Whole-file checks</option><option value="structure_verified">Structure checks</option><option value="selected_artifacts_verified">Selected graph or checkpoint artifacts</option><option value="attention">Inspection limits</option></select></label></div>
 <p id="evidenceStatus" role="status">Loading the recorded evidence…</p>
 <div class="evidence-table-wrap"><table class="fact-table"><thead><tr><th scope="col">Official model</th><th scope="col">Inspection</th><th scope="col">Observed scope</th><th scope="col">Details</th></tr></thead><tbody id="modelRows"></tbody></table></div>
-<noscript><p>JavaScript is optional for the downloads above. Open the summary JSON to review every recorded model and status.</p></noscript>
+<noscript><p>JavaScript is optional for the downloads above. Open the current model list JSON to review the available inspection records.</p></noscript>
 </section>
 <section class="brief-section"><h2>Reproduce and interpret</h2><p>The pinned input manifest, inspection scripts and receipt hashes are available in the <a href="https://github.com/JunHwan-Kwon/deepbom">public repository</a>. The evidence records the analyzer sources used for each run. New releases do not retroactively validate earlier receipts.</p>
 <pre><code>node scripts/run-major-model-evidence.mjs \

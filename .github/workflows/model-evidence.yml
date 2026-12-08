@@ -3,10 +3,10 @@ name: Model evidence and BOMs
 on:
   push:
     branches: [main]
-    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml", "scripts/*payload*", "scripts/*pytorch*", "scripts/*model-observations*", "scripts/*serialized-structure*", "scripts/*floating-quantization*", "web/lib/*quantization*", "web/lib/*safetensors-contract*", "web/lib/serialized-structure-evidence.js", "config/payload-decoder-sources.json", "examples/integrations/requirements-full-payload.txt"]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml", "scripts/*payload*", "scripts/*pytorch*", "scripts/*model-observations*", "scripts/*serialized-structure*", "scripts/*floating-quantization*", "web/lib/*quantization*", "web/lib/*safetensors-contract*", "web/lib/serialized-structure-evidence.js", "config/payload-decoder-sources.json", "examples/integrations/requirements-full-payload.txt", "web/evaluate/models/**", "scripts/build-model-inspection-index.py"]
   pull_request:
     branches: [main]
-    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml", "scripts/*payload*", "scripts/*pytorch*", "scripts/*model-observations*", "scripts/*serialized-structure*", "scripts/*floating-quantization*", "web/lib/*quantization*", "web/lib/*safetensors-contract*", "web/lib/serialized-structure-evidence.js", "config/payload-decoder-sources.json", "examples/integrations/requirements-full-payload.txt"]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml", "scripts/*payload*", "scripts/*pytorch*", "scripts/*model-observations*", "scripts/*serialized-structure*", "scripts/*floating-quantization*", "web/lib/*quantization*", "web/lib/*safetensors-contract*", "web/lib/serialized-structure-evidence.js", "config/payload-decoder-sources.json", "examples/integrations/requirements-full-payload.txt", "web/evaluate/models/**", "scripts/build-model-inspection-index.py"]
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,7 @@ jobs:
           python scripts/check-payload-numerics.py
           python scripts/check-pytorch-payload.py
           python scripts/check-full-payload-snapshots.py
+          python scripts/build-model-inspection-index.py --check
           node scripts/build-payload-checkpoint-boms.mjs --check
           node scripts/check-serialized-structure-evidence.mjs
           node scripts/check-floating-quantization.mjs

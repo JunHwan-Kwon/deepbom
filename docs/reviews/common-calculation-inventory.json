@@ -1409,10 +1409,10 @@
     },
     {
       "file": "web/evaluate/models/models.js",
-      "sha256": "69a80e9eb9ac61f1240100affbb371390d7410cc87dedd9d8df4ecde5c65756f",
+      "sha256": "c59f94d6df3d18c0874610c047be87cc18027d94ddc80fcb1212b72a27902570",
       "language": "js",
       "role": "runtime",
-      "functions": 10,
+      "functions": 13,
       "calculation_candidates": 0
     },
     {

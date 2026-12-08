@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.public_source_export.v1",
-  "source_commit": "531f54ced2f67b9774cad4cb9bf17e1d69e4e99a",
+  "source_commit": "c6fb0628c8b563070f635b7e43559667b11c14f9",
   "source_state": "dirty",
   "license": "Apache-2.0",
   "file_count": 4042,
@@ -27,8 +27,8 @@
     },
     {
       "path": ".github/workflows/model-evidence.yml",
-      "byte_length": 3454,
-      "sha256": "94964a0e64b36c11dc7de20449b02e50a0260fe0b0bba5040bee995e7613009f"
+      "byte_length": 3657,
+      "sha256": "00433ca6e157b14bd4b7379a8b02585da807d17402c31b3bc132cbcef1321c39"
     },
     {
       "path": ".github/workflows/public-quality.yml",
@@ -1903,7 +1903,7 @@
     {
       "path": "docs/reviews/common-calculation-inventory.json",
       "byte_length": 181407,
-      "sha256": "3cfc15f86d84b0095d22c19c6fb29b88710cffad8a7947c775539fa14cfde62a"
+      "sha256": "880b5fd99aa5ca4999b6b32dcc659d53659fa918f06876f27ca24f8423a7a9af"
     },
     {
       "path": "docs/schemas/deepbom-artifact-ir-v2.schema.json",
@@ -13472,8 +13472,8 @@
     },
     {
       "path": "scripts/build-model-inspection-index.py",
-      "byte_length": 2002,
-      "sha256": "87adb83c550908750b1a2e79bc932d85ce8e922d4e3258735af14228a40ad682"
+      "byte_length": 2835,
+      "sha256": "60a9b4baeef30735cd484166c47e75c6f4b74879ccd90100670813bfdf1baa91"
     },
     {
       "path": "scripts/build-model-observations.mjs",
@@ -14467,8 +14467,8 @@
     },
     {
       "path": "scripts/check-major-model-evidence-browser.mjs",
-      "byte_length": 3856,
-      "sha256": "e65960c4e8c0daa166e66ce8d9c8fa4ce664f25119141071a4071203fb664442"
+      "byte_length": 4398,
+      "sha256": "29b811aa885fff1336b063e854e6b2559b74d148ba02c12914fa1af871b24a28"
     },
     {
       "path": "scripts/check-major-model-evidence.mjs",
@@ -17017,13 +17017,13 @@
     },
     {
       "path": "web/evaluate/models/index.html",
-      "byte_length": 7604,
-      "sha256": "4df3f2063c53f5796a1edc36c4e069eaef5e00f2593f0fd52da150e9cf7bbe84"
+      "byte_length": 7460,
+      "sha256": "33d54c7abbadfd65796de5d70535cc5cab44a1c25153226dc3a17f32e32b4f01"
     },
     {
       "path": "web/evaluate/models/inspection-progress.json",
-      "byte_length": 65174,
-      "sha256": "bb2eea57bd3be5bfed02a1d84e689563dc102961053211a946f3f73ff902afb8"
+      "byte_length": 67506,
+      "sha256": "51512f3f9d1991a28dc2afc3b78e4a1600a676b49bdc39d27c9e5c78f40f3923"
     },
     {
       "path": "web/evaluate/models/models.css",
@@ -17032,8 +17032,8 @@
     },
     {
       "path": "web/evaluate/models/models.js",
-      "byte_length": 7104,
-      "sha256": "69a80e9eb9ac61f1240100affbb371390d7410cc87dedd9d8df4ecde5c65756f"
+      "byte_length": 7731,
+      "sha256": "c59f94d6df3d18c0874610c047be87cc18027d94ddc80fcb1212b72a27902570"
     },
     {
       "path": "web/evaluate/quality/index.html",
