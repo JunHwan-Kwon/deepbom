@@ -1289,6 +1289,12 @@
                 <p id="bomInputStatus" role="status" aria-live="polite">No declaration loaded. Download a template for the current artifact.</p>
                 <p><a href="/guides/reference/bom-input/">Input format, examples and required evidence →</a></p>
               </section>
+              <label for="bomExportVariant">BOM contents</label>
+              <select id="bomExportVariant">
+                <option value="standard">Standard — native fields for BOM tools</option>
+                <option value="extended">Extended — standard BOM plus complete DEEPBOM analysis</option>
+              </select>
+              <p>Extended preserves every JSON field from the current analysis in a lossless attachment inside the BOM. Unperformed checks remain unassessed. Both variants follow the selected standard.</p>
               <div class="export-contract-list export-contract-primary-list">
                 <article class="export-contract-row export-contract-primary">
                   <div class="export-contract-code">
@@ -1297,7 +1303,7 @@
                   </div>
                   <div>
                     <h3>Standalone machine-readable artifact record</h3>
-                    <p>Available without sign-in: exact file identity, format and graph totals, plus the complete external I/O contract ledger.</p>
+                    <p>Available without sign-in: file identity and native model fields. Choose Extended to include tensor details, graph results and inspection boundaries.</p>
                   </div>
                   <button id="downloadCycloneDxEvidence" class="bundle-action" type="button" disabled>Download CDX JSON</button>
                 </article>
@@ -1308,13 +1314,13 @@
                   </div>
                   <div>
                     <h3>Model file identity and evidence</h3>
-                    <p>Available without sign-in: SHA-256 identities for the model and verified external files, with static evidence annotations. Software dependencies and license conclusions are not inferred.</p>
+                    <p>Available without sign-in: SHA-256 identities for the model and verified external files, with complete static evidence in Extended. Software dependencies and license conclusions are not inferred.</p>
                   </div>
                   <button id="downloadSpdxInventory" class="bundle-action" type="button" disabled>Download SPDX 2.3 JSON</button>
                 </article>
                 <article class="export-contract-row export-contract-primary">
                   <div class="export-contract-code"><span>SPDX 3.0.1</span><strong>Artifact Evidence</strong></div>
-                  <div><h3>Version 3 JSON-LD</h3><p>Core, Software and SimpleLicensing inventory with the complete evidence envelope and observed license declarations. Missing AI release and supplier declarations remain explicit. <a href="./guides/evidence-ir/standards/">Compare supported versions and fields</a>.</p></div>
+                  <div><h3>Version 3 JSON-LD</h3><p>Core, Software and SimpleLicensing inventory with observed license declarations; Extended also includes the complete analysis. Missing AI release and supplier declarations remain explicit. <a href="./guides/evidence-ir/standards/">Compare supported versions and fields</a>.</p></div>
                   <button id="downloadSpdx30Inventory" class="bundle-action" type="button" disabled>Download SPDX 3.0.1 JSON-LD</button>
                 </article>
               </div>

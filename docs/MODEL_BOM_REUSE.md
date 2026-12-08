@@ -1,5 +1,7 @@
 # Use published model evidence in your BOM
 
+For native-only or complete-analysis exports, see [Standard and Extended BOMs](BOM_VARIANTS.md). The new [six-file model collection](../evidence/models/variants/2026-12-08-full-analysis/README.md) preserves complete inspection results inside Extended BOMs. Earlier receipt-only snapshots remain available.
+
 [Choose a model and download its BOM](../evidence/models/README.md) · [CycloneDX reference example](../examples/model-bom-reuse/product-reference.cdx.json) · [SPDX 2.3 reference example](../examples/model-bom-reuse/product-reference.spdx.json)
 
 You can reference a published model BOM from your own BOM, or download it and use its model/file inventory as input to a BOM authoring tool. Each model has CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 JSON, an `evidence.json` receipt, and download hashes in `catalog.json`. The receipts are ordinary JSON evidence, not another standard BOM format.

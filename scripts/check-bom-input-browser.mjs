@@ -16,6 +16,7 @@ try{
  assert.match(await page.locator('#status').textContent(),/audit run complete/i);
  await page.locator('[data-workflow-step="output"]').click();
  await page.locator('[data-module-tab="export_contracts"]').click();
+ await page.locator('#bomExportVariant').selectOption('extended');
  for(const [standard,button]of [['cyclonedx-1.7','downloadCycloneDxEvidence'],['spdx-2.3','downloadSpdxInventory'],['spdx-3.0.1','downloadSpdx30Inventory']]){
   await page.locator('#bomInputStandard').selectOption(standard);const declaration=await download('bomInputTemplate');
   assert.match(declaration.artifact_sha256,/^[a-f0-9]{64}$/);

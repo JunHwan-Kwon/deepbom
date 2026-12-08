@@ -3,10 +3,10 @@ name: Model evidence and BOMs
 on:
   push:
     branches: [main]
-    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
   pull_request:
     branches: [main]
-    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
+    paths: ["evidence/models/**", "corpus/major-model*", "corpus/major-model*/**", "scripts/model-evidence-*.mjs", "web/lib/bom-variants.js", "scripts/check-bom-variants.mjs", "scripts/extract-extended-bom.py", "scripts/check-major-model-evidence.mjs", ".github/workflows/model-evidence.yml"]
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ permissions:
 jobs:
   verify-recorded-evidence:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
         with:
@@ -34,6 +34,10 @@ jobs:
         run: |
           node scripts/check-major-model-evidence.mjs
           node scripts/model-evidence-boms.mjs check
+          node scripts/check-bom-variants.mjs
+          node scripts/check-model-variant-budget.mjs
+          node scripts/model-evidence-variants.mjs check
+          node scripts/check-extended-consumer-receipt.mjs
       - name: Verify immutable history and source commits
         env:
           DEEPBOM_HISTORY_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}

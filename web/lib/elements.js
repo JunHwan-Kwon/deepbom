@@ -430,6 +430,7 @@ export function bindAppElements(doc = document) {
     exportContractModel: doc.getElementById("exportContractModel"),
     exportContractTarget: doc.getElementById("exportContractTarget"),
     exportContractStatus: doc.getElementById("exportContractStatus"),
+    bomExportVariant: doc.getElementById("bomExportVariant"),
     downloadCycloneDxEvidence: doc.getElementById("downloadCycloneDxEvidence"),
     downloadSpdxInventory: doc.getElementById("downloadSpdxInventory"),
     downloadSpdx30Inventory: doc.getElementById("downloadSpdx30Inventory"),

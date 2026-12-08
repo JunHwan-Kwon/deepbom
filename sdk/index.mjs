@@ -43,6 +43,7 @@ export async function audit(artifact, options = {}) {
   if(options.mergeBom!=null){if(output!=='cyclonedx')throw new TypeError('mergeBom requires cyclonedx output');argv.push('--merge-bom',localPath(options.mergeBom));}
   if(options.bomRelationship!=null){if(!options.mergeBom||!['inventory','dependency'].includes(options.bomRelationship))throw new TypeError('bomRelationship requires mergeBom and inventory/dependency');argv.push('--bom-relationship',options.bomRelationship);}
   if(options.expectedBomSha256!=null){if(!options.mergeBom||!/^[a-fA-F0-9]{64}$/.test(options.expectedBomSha256))throw new TypeError('expectedBomSha256 requires mergeBom and a SHA-256');argv.push('--expected-bom-sha256',options.expectedBomSha256);}
+  if(options.bomVariant!=null){if(!['cyclonedx','spdx','spdx-3.0.1'].includes(output))throw new TypeError('bomVariant requires a BOM output');argv.push('--bom-variant',choice(options.bomVariant,'bomVariant',['standard','extended']));}
   if(options.bomInput!=null){if(!['cyclonedx','spdx','spdx-3.0.1'].includes(output))throw new TypeError('bomInput requires a BOM output');argv.push('--bom-input',localPath(options.bomInput));}
   if (sections.length) argv.push("--section", sections.join(","));
   if (output !== "analysis") argv.push("--output-format", output);

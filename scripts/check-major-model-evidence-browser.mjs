@@ -12,6 +12,8 @@ try{
  assert.equal((await page.goto(base+'/evaluate/models/')).status(),200);
  await page.waitForFunction(()=>document.querySelectorAll('#modelRows tr').length===79);
  assert.equal(await page.locator('html').getAttribute('lang'),'en');
+ assert.equal(await page.locator('#modelRows a[href$=".standard.json"]').count(),79*3);
+ assert.equal(await page.locator('#modelRows a[href$=".extended.json"]').count(),79*3);
  assert.equal(await page.locator('h1').textContent(),'Inspect the model. Retain the evidence.');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  await page.locator('#modelSearch').fill('Qwen4');assert.equal(await page.locator('#modelRows tr').count(),2);

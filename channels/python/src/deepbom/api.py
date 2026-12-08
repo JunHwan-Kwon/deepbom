@@ -75,6 +75,7 @@ def audit(path: os.PathLike[str] | str, *, output: Optional[str] = None,
           gate: Optional[str] = None, policy: Optional[str] = None,
           expected_sha256: Optional[str] = None,
           tf_metagraph: Optional[int] = None,
+          bom_variant: Optional[str] = None,
           bom_input: Optional[os.PathLike[str] | str] = None,
           merge_bom: Optional[os.PathLike[str] | str] = None,
           bom_relationship: Optional[str] = None,
@@ -113,6 +114,10 @@ def audit(path: os.PathLike[str] | str, *, output: Optional[str] = None,
         if merge_bom is None or not isinstance(expected_bom_sha256, str) or len(expected_bom_sha256) != 64 or any(c not in "0123456789abcdefABCDEF" for c in expected_bom_sha256):
             raise ValueError("expected_bom_sha256 requires merge_bom and a SHA-256")
         argv.extend(["--expected-bom-sha256", expected_bom_sha256])
+    if bom_variant is not None:
+        if bom_variant not in ("standard", "extended") or output not in ("cyclonedx", "spdx", "spdx-3.0.1"):
+            raise ValueError("bom_variant requires standard|extended and a BOM output")
+        argv.extend(["--bom-variant", bom_variant])
     if bom_input is not None:
         if resolved_output not in {"cyclonedx", "spdx", "spdx-3.0.1"}:
             raise ValueError("bom_input requires a BOM output")

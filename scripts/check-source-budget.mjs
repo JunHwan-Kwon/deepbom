@@ -58,7 +58,8 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Preserve immutable 0.58.7 for declaration observation protection; add 160 KiB only to docs.
 // Retain the immutable 0.58.8–0.58.10 compatibility snapshots (about 384 KiB).
 // Retain immutable 0.58.11 (about 128 KiB) and the Hugging Face input guide.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10496);
+// Standard/Extended docs and two retained compatibility snapshots add a bounded 192 KiB allowance.
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10688);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
@@ -67,7 +68,8 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 10496);
 // Include Python regression checks: measured 4,446,256 verification bytes.
 // Documentation link/anchor, source-digest, search and mobile regressions add ~10 KiB.
 // Hugging Face ONNX worker cancellation and browser-thread regression checks add ~2 KiB.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4580);
+// New lossless-export, browser-download and independent receipt checks add a bounded 32 KiB.
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4612);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.
@@ -82,7 +84,8 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Measured development sources: 2,450,240 bytes; add 64 KiB, retain runtime caps.
 // Model history and per-model BOM tooling: measured 2,542,509 bytes.
 // Reserve 32 KiB for development tools; runtime and distribution caps are unchanged.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2496);
+// Cache replay, variant generation and the standalone extractor add a bounded 32 KiB.
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2528);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1216);

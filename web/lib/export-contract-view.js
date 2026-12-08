@@ -1,3 +1,4 @@
+import {buildBomVariant} from './bom-variants.js';
 import {mountBomIntegration} from './bom-integration-view.js';
 import {createBomInputController} from './bom-input-view.js';
 import { downloadBlob, downloadTextArtifact } from "./download.js";
@@ -42,7 +43,13 @@ export function createExportContractController({
   let productionContractSource = null;
   let comparisonRevision = 0;
   const bomInput=createBomInputController({elements,getEnvelope:buildEnvelope,buildDocument:buildBomDocument,ensureHash,isReady:ready,onStatus});
-  const integration=mountBomIntegration(elements.bomIntegration,{isReady:ready,getIdentity:()=>getContext()?.analysis,getModelDocument:async()=>{await ensureHash();return bomInput.exportDocument('cyclonedx-1.7');}});
+  const integration=mountBomIntegration(elements.bomIntegration,{isReady:ready,getIdentity:()=>getContext()?.analysis,getModelDocument:async()=>{await ensureHash();return exportVariant('cyclonedx-1.7');}});
+
+  async function exportVariant(standard){
+    const document=await bomInput.exportDocument(standard);
+    const context=getContext();
+    return buildBomVariant(document,{variant:elements.bomExportVariant?.value||'standard',analysis:context.analysis,evidence:{envelope:await buildEnvelope()}});
+  }
 
   elements?.productionContractInput?.addEventListener("change", async () => {
     const file = elements.productionContractInput.files?.[0];
@@ -81,9 +88,9 @@ export function createExportContractController({
       const documentBuilder = publicExport ? getPublicDocuments || getDocuments : getDocuments;
       try {
         await downloadTextArtifact({
-          artifact,
+          artifact:publicExport?{...artifact,suffix:(elements.bomExportVariant?.value||"standard")+"."+artifact.suffix}:artifact,
           buildText: async () => jsonForDownload(publicExport
-            ? await bomInput.exportDocument(documentName==='spdx_30_artifact_inventory'?'spdx-3.0.1':documentName==='spdx_artifact_inventory'?'spdx-2.3':'cyclonedx-1.7')
+            ? await exportVariant(documentName==='spdx_30_artifact_inventory'?'spdx-3.0.1':documentName==='spdx_artifact_inventory'?'spdx-2.3':'cyclonedx-1.7')
             : (await documentBuilder()).documents[documentName]),
           getFilename,
           isReady: () => ready(),

@@ -180,6 +180,8 @@ async function start() {
   let weightEvidence = null;
   const exportActions = {
     bomEnvelope:()=>envelope,
+    bomAnalysis:()=>analysis,
+    bomVariant:input.bom_variant||"extended",
     bomInput:input.bom_input||null,
     bomExportRequested:Boolean(input.bom_export),
     bomOutputFormat:input.output_format||null,
@@ -890,7 +892,7 @@ function appendModelIrVisualization(container, result, openai, modelIr, exports,
     downloads.scrollIntoView({ block: "nearest" });
   };
   const authoringHost=document.createElement('section');section.append(authoringHost);
-  const authoring=mountBomAuthoring(authoringHost,{getEnvelope:exports.bomEnvelope,buildDocument:exports.buildBom,deliver:exports.offerDownload,initialInput:exports.bomInput});
+  const authoring=mountBomAuthoring(authoringHost,{getEnvelope:exports.bomEnvelope,buildDocument:exports.buildBom,deliver:exports.offerDownload,initialInput:exports.bomInput,getAnalysis:exports.bomAnalysis,initialVariant:exports.bomVariant});
   for(const [key,standard]of [['cyclonedx','cyclonedx-1.7'],['spdx','spdx-2.3'],['spdx3','spdx-3.0.1']])exports[key]=()=>authoring.exportDocument(standard);
   if(exports.bomOutputFormat)authoringHost.querySelector('select').value={cyclonedx:'cyclonedx-1.7',spdx:'spdx-2.3','spdx-3.0.1':'spdx-3.0.1'}[exports.bomOutputFormat];
   const bomIntegration = document.createElement('section');

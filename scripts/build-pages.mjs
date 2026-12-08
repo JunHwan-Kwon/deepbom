@@ -781,3 +781,7 @@ function runtimeFileFromNodeModulesSuffix(suffix) {
 
   return { packageName, packageRelative };
 }
+
+// Large Extended BOMs stay in the public repository; the site ships the small download index.
+await mkdir(path.join(dist,'evidence/models/variants'),{recursive:true});
+await copyFile(path.join(root,'evidence/models/variants/2026-12-08-full-analysis/catalog.json'),path.join(dist,'evidence/models/variants/catalog.json'));

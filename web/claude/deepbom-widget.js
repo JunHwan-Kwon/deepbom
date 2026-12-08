@@ -78,7 +78,7 @@ async function prepareSandboxWorker() {
 }
 
 app.ontoolinput = ({ arguments: args }) => {
-  bomOptions={bom_input:args?.bom_input||null,output_format:args?.output_format||null};
+  bomOptions={bom_variant:args?.bom_variant||"extended",bom_input:args?.bom_input||null,output_format:args?.output_format||null};
   analysisDepth = args?.analysis_depth === "payload_integrity" ? "payload_integrity" : "structure";
   updateDepthText();
 };
@@ -311,7 +311,7 @@ function renderResult(result, modelSummary, weightEvidence, context) {
   root.querySelector('#result').append(bomIntegration);
   const authoringHost=document.createElement('section');bomIntegration.before(authoringHost);
   const deliver=(blob,name)=>offerMcpBomFile(bomIntegration,app,blob,name,result);
-  const authoring=mountBomAuthoring(authoringHost,{getEnvelope:()=>context.envelope,buildDocument:(standard,input)=>standard==='cyclonedx-1.7'?buildPublicCycloneDx17ArtifactContract(context.analysis,{hash:result.artifact.sha256,fileSizeBytes:result.artifact.byte_length,artifactIr:context.artifactIr}):buildSpdxArtifactDocument(context.envelope,{version:standard.slice(5),aiPackageDeclaration:input?.ai_package}),deliver,initialInput:context.bomOptions?.bom_input});
+  const authoring=mountBomAuthoring(authoringHost,{getEnvelope:()=>context.envelope,buildDocument:(standard,input)=>standard==='cyclonedx-1.7'?buildPublicCycloneDx17ArtifactContract(context.analysis,{hash:result.artifact.sha256,fileSizeBytes:result.artifact.byte_length,artifactIr:context.artifactIr}):buildSpdxArtifactDocument(context.envelope,{version:standard.slice(5),aiPackageDeclaration:input?.ai_package}),deliver,initialInput:context.bomOptions?.bom_input,getAnalysis:()=>context.analysis,initialVariant:context.bomOptions?.bom_variant||"extended"});
   if(context.bomOptions?.output_format)authoringHost.querySelector('select').value={cyclonedx:'cyclonedx-1.7',spdx:'spdx-2.3','spdx-3.0.1':'spdx-3.0.1'}[context.bomOptions.output_format];
   mountBomIntegration(bomIntegration,{isReady:()=>bomIntegration.isConnected,getIdentity:()=>bomIntegration.parentElement,getModelDocument:()=>authoring.exportDocument('cyclonedx-1.7'),deliver});
 

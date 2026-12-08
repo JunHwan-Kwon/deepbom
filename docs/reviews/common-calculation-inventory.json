@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 679,
+  "source_file_count": 680,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -65,7 +65,7 @@
     },
     {
       "file": "bin/deepbom-mcp.mjs",
-      "sha256": "d395185e9e3623588c7780086e504d84cc1643a1bc5ee57fc4ec2f8feebff63d",
+      "sha256": "b54a7dc45c37f685e428b054cbf8cbb4f7c34eeca9b8d9b5202f56ac707f4bb6",
       "language": "mjs",
       "role": "runtime",
       "functions": 60,
@@ -97,7 +97,7 @@
     },
     {
       "file": "bin/deepbom.mjs",
-      "sha256": "42a122f28b34abfe433a27686ae787bf9dfb82b294cc1f3dbd53ce590c852c67",
+      "sha256": "ed91e64a7db6efeea4e6790cd2e13cee59b0988bd5c463c4ebd2014f49e5bd7b",
       "language": "mjs",
       "role": "runtime",
       "functions": 207,
@@ -305,7 +305,7 @@
     },
     {
       "file": "channels/python/src/deepbom/api.py",
-      "sha256": "157400124d62cb413ffb3158aeff856e6394ea2e6921c6efb1224de16cee1c8a",
+      "sha256": "c0f27f0f83b02b4d4e5a8049bbe1b6cb62788f55130c92433e47f29ee242e8a2",
       "language": "py",
       "role": "runtime",
       "functions": 28,
@@ -1393,26 +1393,26 @@
     },
     {
       "file": "web/chatgpt/deepbom-widget.js",
-      "sha256": "b245146e44b57167e6b365e0933258dde229d717c1a733a5c60b0c1e399d4bfa",
+      "sha256": "24319d48c889969280617d97513caa0ca1d11e7570297925ea31be78a9a9a406",
       "language": "js",
       "role": "runtime",
-      "functions": 125,
+      "functions": 126,
       "calculation_candidates": 4
     },
     {
       "file": "web/claude/deepbom-widget.js",
-      "sha256": "86a36d7323bbff4285cf6fd7264266646fb04c04ddc4e1f9132643a4de3a93ed",
+      "sha256": "4ab6024c7817bf18056bc5ba84e5d70958f8458f5848185e1da94c9fdc370b86",
       "language": "js",
       "role": "runtime",
-      "functions": 39,
+      "functions": 40,
       "calculation_candidates": 1
     },
     {
       "file": "web/evaluate/models/models.js",
-      "sha256": "afe0d13f88cad75071c534e33ab8d20728889b47916c18fe888a4faa3524904e",
+      "sha256": "6905b3c5a70ae356b72487fb82cc474c125836cb045ba762fea2df577a665169",
       "language": "js",
       "role": "runtime",
-      "functions": 3,
+      "functions": 4,
       "calculation_candidates": 0
     },
     {
@@ -1905,7 +1905,7 @@
     },
     {
       "file": "web/lib/bom-authoring-transport.js",
-      "sha256": "4f4361efae757443d13c836a31093091070c2ace78345669901c8c319f7aa9ff",
+      "sha256": "fd559065d0a6d1bf782b3eef2e20958ca85f77d724b22134bd2b2eea944550c6",
       "language": "js",
       "role": "runtime",
       "functions": 1,
@@ -1913,10 +1913,10 @@
     },
     {
       "file": "web/lib/bom-authoring-view.js",
-      "sha256": "b98fba610f387d8157631589401d6af11481d25b3f8bef47352d5f5f0039d19a",
+      "sha256": "6963d77a8a3ac79ac09f7077af728766cd754a9df00d93b2731b1959d4066365",
       "language": "js",
       "role": "runtime",
-      "functions": 7,
+      "functions": 8,
       "calculation_candidates": 0
     },
     {
@@ -2029,6 +2029,14 @@
       "language": "js",
       "role": "runtime",
       "functions": 0,
+      "calculation_candidates": 0
+    },
+    {
+      "file": "web/lib/bom-variants.js",
+      "sha256": "a09e1a72e7e9c26c4682d01de824ce4b8dcb2c4de050c14c9744e92bbf5808aa",
+      "language": "js",
+      "role": "runtime",
+      "functions": 27,
       "calculation_candidates": 0
     },
     {
@@ -2401,7 +2409,7 @@
     },
     {
       "file": "web/lib/elements.js",
-      "sha256": "1a899dfdfbb615f65fbf7737d164d47635a9716e1045fac0e4589583818667bb",
+      "sha256": "2717c798af127b009caf2d250a6d49cb2db46f10ff7627df7b062276a39d556a",
       "language": "js",
       "role": "runtime",
       "functions": 1,
@@ -2673,10 +2681,10 @@
     },
     {
       "file": "web/lib/export-contract-view.js",
-      "sha256": "899f54f934d062d2f9fae58511085176c64aa4364ad6e39c4f987fd4293d311c",
+      "sha256": "ff0ab87ccb0c66459acb2d0b2719682fd3fb59d54b0b4d8e6ce402af55486d29",
       "language": "js",
       "role": "runtime",
-      "functions": 21,
+      "functions": 22,
       "calculation_candidates": 0
     },
     {
@@ -5612,7 +5620,7 @@
         {
           "file": "web/chatgpt/deepbom-widget.js",
           "name": "formatBytes",
-          "line": 1266
+          "line": 1268
         },
         {
           "file": "web/claude/deepbom-widget.js",

@@ -3,7 +3,7 @@ import { EVIDENCE_IR_LAYERS, PROVENANCE_INPUT_SCHEMA } from "../web/lib/evidence
 import { PUBLIC_PRODUCT_CONTRACTS } from "../web/lib/public-product-contracts.js";
 import { AUDIT_OUTPUT_CONTRACTS } from "../web/lib/audit-output-contracts.js";
 
-export const CATALOG_VERSION = "0.58.12";
+export const CATALOG_VERSION = "0.58.14";
 const native = {
   tflite: ["TFLite", "Model / SubGraph / Tensor / Buffer", "src/lib.rs", "scripts/check-artifact-ir.mjs"],
   onnx: ["ONNX", "ModelProto.graph / NodeProto / ValueInfoProto / TensorProto", "web/onnx.js", "scripts/check-model-ir-source-contracts.mjs"],
@@ -270,3 +270,5 @@ for(const output of ['cyclonedx','spdx','spdx-3.0.1'])map(`bom-input-${output}`,
 // Merge existing product inventories without inferring runtime dependencies.
 nodes.push(node('input-product-bom','input','Product CycloneDX BOM','CycloneDX JSON 1.4 / 1.5 / 1.6 / 1.7','Caller-supplied inventory and claims; shape/reference checks do not establish truth.'));
 map('product-bom-integration','input-product-bom','output-cyclonedx','conditional',[field('existing inventory + analyzed model BOM','components[] + remapped references + source BOM preservation'),field('explicit relationship selection','optional declared product dependency')],['web/lib/bom-integration.js'],['scripts/check-bom-integration.mjs','scripts/check-bom-integration-mcp.mjs'],'Web, CLI, SDK and MCP. Output CycloneDX 1.7; preserve source model JSON and mirror model-card extension properties for consumer compatibility. Signed inputs, duplicate model hashes and conflicting declarations fail closed. No automatic server upload.');
+
+for(const target of ['output-cyclonedx','output-spdx','output-spdx-3.0.1'])map(`analysis-bom-variants-${target}`,'analysis',target,'implemented',[field('native artifact inventory and declarations','Standard: native fields only'),field('complete unfiltered analysis JSON and source evidence','Extended: lossless gzip+base64 blocks in standard-permitted properties or annotations')],['web/lib/bom-variants.js','scripts/model-evidence-variants.mjs','scripts/model-evidence-full.mjs'],['scripts/check-bom-variants.mjs'],'Both variants retain the selected native standard. Extended preserves all produced JSON fields; unperformed inspections remain unassessed. Published collection recovery verifies original receipt hashes. No model weights or invented AI-profile declarations.');

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import {buildBomVariant} from '../web/lib/bom-variants.js';
 import {bindBomInput,bomInputTemplate,applyBomInput,validateStandardBom,BOM_INPUT_LIMIT} from '../web/lib/bom-input.js';
 import { buildSpdxArtifactDocument } from "../web/lib/spdx-artifact-export.js";
 import { finishArtifactEvidenceWorkflow } from "../web/lib/artifact-evidence-workflow.js";
@@ -138,6 +139,7 @@ async function main(argv) {
   await initializeNumericalWasm();
   if ((parsed.metadata || parsed.metadataTemplate || parsed.evidenceFiles) && !["audit", "gguf"].includes(parsed.command)) throw new Error("Metadata options apply only to audit or gguf.");
   if (parsed.evidenceFiles && !parsed.metadata) throw new Error("--evidence-files requires --metadata.");
+  if(parsed.bomVariant && (!['standard','extended'].includes(parsed.bomVariant)||!['audit','gguf'].includes(parsed.command)||!['cyclonedx','spdx','spdx-3.0.1'].includes(parsed.outputFormat)||parsed.sections.length||parsed.pointer||parsed.bomInputTemplate))throw Error('--bom-variant standard|extended requires an unfiltered audit BOM output.');
   if ((parsed.mergeBom || parsed.mcpBomExport) && (!['audit','gguf'].includes(parsed.command) || !['cyclonedx','spdx','spdx-3.0.1'].includes(parsed.outputFormat) || parsed.sections.length || parsed.pointer || parsed.listSections || parsed.tensorTable || parsed.encodingInventory || parsed.metadataTemplate || parsed.bomInputTemplate)) throw Error('BOM integration/export requires an unfiltered audit BOM output.');
   if (parsed.mergeBom && parsed.outputFormat !== 'cyclonedx') throw Error('--merge-bom requires --output-format cyclonedx.');
   if ((parsed.bomRelationship || parsed.expectedBomSha256) && !parsed.mergeBom) throw Error('BOM relationship/hash options require --merge-bom.');
@@ -551,6 +553,7 @@ async function main(argv) {
         : analysis;
   if (parsed.outputFormat === "cyclonedx" && analysis.provenance_ir) completeDocument = projectProvenanceToCycloneDx(completeDocument, analysis.provenance_ir, artifactIrContext.model_ir);
   if(bomInput)completeDocument=applyBomInput(completeDocument,bomInput,envelope);
+  if(bomStandard){completeDocument=await buildBomVariant(completeDocument,{variant:parsed.bomVariant||'extended',analysis,evidence:{envelope,artifact_ir:artifactIrContext.artifact_ir,model_ir:artifactIrContext.model_ir,bom_input:bomInput}});validateStandardBom(completeDocument,bomStandard);}
   let mergeReceipt = null;
   if (parsed.mergeBom) {
     const {mergeModelBom,BOM_MERGE_LIMIT}=await import('../web/lib/bom-integration.js');
@@ -563,7 +566,7 @@ async function main(argv) {
     validateStandardBom(completeDocument,bomStandard);
     const data=Buffer.from(JSON.stringify(completeDocument,null,2)+'\n');
     const spdx3=parsed.outputFormat==='spdx-3.0.1';
-    completeDocument={schema:'deepbom.bom_export.v1',validation:{native_schema_and_references:'pass',declarations_verified:false},artifact_sha256:artifactSha256,format:parsed.outputFormat,filename:parsed.outputFormat==='cyclonedx'?(parsed.mergeBom?'product.cdx.json':'model.cdx.json'):spdx3?'model.spdx3.jsonld':'model.spdx.json',mime_type:parsed.outputFormat==='cyclonedx'?'application/vnd.cyclonedx+json; version=1.7':spdx3?'application/ld+json':'application/spdx+json',byte_length:data.length,file_sha256:createHash('sha256').update(data).digest('hex'),merged:Boolean(parsed.mergeBom),merge_receipt:mergeReceipt,data_base64:data.toString('base64')};
+    completeDocument={schema:'deepbom.bom_export.v1',validation:{native_schema_and_references:'pass',declarations_verified:false},artifact_sha256:artifactSha256,format:parsed.outputFormat,bom_variant:parsed.bomVariant||'extended',filename:parsed.outputFormat==='cyclonedx'?(parsed.mergeBom?'product.cdx.json':'model.cdx.json'):spdx3?'model.spdx3.jsonld':'model.spdx.json',mime_type:parsed.outputFormat==='cyclonedx'?'application/vnd.cyclonedx+json; version=1.7':spdx3?'application/ld+json':'application/spdx+json',byte_length:data.length,file_sha256:createHash('sha256').update(data).digest('hex'),merged:Boolean(parsed.mergeBom),merge_receipt:mergeReceipt,data_base64:data.toString('base64')};
   }
 
   const document = ["analysis", "summary"].includes(parsed.outputFormat)
@@ -2720,6 +2723,7 @@ function parseArguments(argv) {
     else if (token === "--metadata") parsed.metadata = requiredValue(values, token);
     else if (token === "--evidence-files") parsed.evidenceFiles = requiredValue(values, token);
     else if (token === "--metadata-template") parsed.metadataTemplate = requiredValue(values, token);
+    else if (token === "--bom-variant") parsed.bomVariant = requiredValue(values, token);
     else if (token === "--bom-input") parsed.bomInput = requiredValue(values, token);
     else if (token === "--bom-input-template") parsed.bomInputTemplate = true;
     else if (token === "--merge-bom") parsed.mergeBom = requiredValue(values, token);
@@ -3026,6 +3030,7 @@ function printHelp(command) {
   process.stdout.write("\nFormat-neutral Keras-style model summary:\n  deepbom model-summary <artifact> --level auto --format table\n  --level <kind>          auto (hierarchy table/Markdown; stable operation/storage JSON), operation, block, storage, or source\n  --source-group <ref>    Focus and expand a source group\n  --source-query         JSON page of groups; --source-group becomes parent filter\n  --source-offset <n>    Group query offset (default 0)\n  --source-limit <n>     Group query size 1–100 (default 40)\n  --source-search <text> Filter group paths/classes (maximum 256 characters)\n  --format <kind>         table, markdown, json, or json-compact\n  Rows are projections of deepbom.model_ir.v1; storage is not relabeled as trainable parameters and display order is not runtime order.\n");
   process.stdout.write("\nTensorRT optimized-engine option:\n  --tensorrt-engine-inspector <json>\n                          Import identity-bound TensorRT optimized-engine inspector evidence\n");
   process.stdout.write("\nExecuTorch selected-build option:\n  --executorch-build <json>\n                          Bind backend/operator inventories and runtime binary digests to a PTE audit\n");
+  process.stdout.write("\nBOM variants (CycloneDX 1.7, SPDX 2.3 / 3.0.1):\n  --bom-variant standard|extended  Standard fields, or full analysis in permitted extension fields (default: extended)\n");
   process.stdout.write("\nProduct BOM integration (audit/gguf --output-format cyclonedx):\n  --merge-bom <json>            Add this model to an existing CycloneDX 1.4–1.7 BOM\n  --bom-relationship <kind>     inventory (default) or explicitly declared dependency\n  --expected-bom-sha256 <hex>   Verify the original product BOM file digest\n  --mcp-bom-export             Return generated BOM file data for the MCP transport\n");
   process.stdout.write("\nBOM declarations (audit/gguf with CycloneDX or SPDX output):\n  --bom-input-template   Create artifact-bound declaration JSON; fill source.name\n  --bom-input <file>     Import declaration JSON or completed SOURCES.md with claim records\n");
   process.stdout.write("\nArtifact reconciliation and baseline capture:\n  deepbom verify <artifact> --bom <cyclonedx-1.7.json> [--component-ref <bom-ref>]\n  deepbom contract capture <artifact> [-o baseline.interface-contract.json]\n  deepbom diff <baseline> <candidate> --tensors\n  --render markdown      Render audit, diff, or verify results as Markdown\n");

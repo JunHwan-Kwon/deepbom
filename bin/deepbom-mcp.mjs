@@ -43,7 +43,7 @@ const TOOLS = Object.freeze([
   {
     name: "deepbom_export_bom", title: "Export a model BOM or add the model to a product BOM",
     description: "Analyze one local model and return a downloadable native CycloneDX 1.7, SPDX 2.3 or SPDX 3.0.1 BOM as an embedded MCP resource. To add the model to an existing product inventory, set product_bom to a local CycloneDX 1.4–1.7 JSON path and use cyclonedx output. Preserves the complete source model BOM, remaps references and rejects duplicate model hashes. relationship=dependency explicitly declares a product dependency; inventory is the default. Use bom_input for completed SOURCES.md or native declaration JSON; source records remain DECLARED_UNVERIFIED. No model execution, uploads or user-file writes. The MCP host controls saving; large files can use CLI --merge-bom. Existing BOM declarations are not verified facts.",
-    inputSchema: {type:"object",properties:{path:{type:"string",description:"Local model or package under allowed roots."},bom_input:{type:"string",description:"Completed SOURCES.md or declaration JSON under allowed roots, up to 2 MiB. Native fields, artifact binding and claim-source coverage are validated."},product_bom:{type:"string",description:"Optional existing CycloneDX JSON path; maximum 8 MiB."},output_format:{type:"string",enum:["cyclonedx","spdx","spdx-3.0.1"],default:"cyclonedx"},relationship:{type:"string",enum:["inventory","dependency"],default:"inventory"},expected_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},expected_bom_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},external_data_dir:{type:"string"}},required:["path"],additionalProperties:false},
+    inputSchema: {type:"object",properties:{path:{type:"string",description:"Local model or package under allowed roots."},bom_input:{type:"string",description:"Completed SOURCES.md or declaration JSON under allowed roots, up to 2 MiB. Native fields, artifact binding and claim-source coverage are validated."},bom_variant:{type:"string",enum:["standard","extended"],default:"extended",description:"Standard fields only, or standards-valid DEEPBOM extensions preserving the complete analysis."},product_bom:{type:"string",description:"Optional existing CycloneDX JSON path; maximum 8 MiB."},output_format:{type:"string",enum:["cyclonedx","spdx","spdx-3.0.1"],default:"cyclonedx"},relationship:{type:"string",enum:["inventory","dependency"],default:"inventory"},expected_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},expected_bom_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},external_data_dir:{type:"string"}},required:["path"],additionalProperties:false},
     outputSchema:{type:"object",properties:{schema:{const:"deepbom.bom_export.v1"}},required:["schema"],additionalProperties:true},
     annotations:READ_ONLY_ANNOTATIONS,
   },
@@ -367,7 +367,7 @@ function commandArguments(name, args, roots) {
     return argv;
   }
   if (name === "deepbom_export_bom") {
-    const argv=["audit",requiredLocalPath(args.path,"path",roots),"--output-format",args.output_format||"cyclonedx","--mcp-bom-export"];
+    const argv=["audit",requiredLocalPath(args.path,"path",roots),"--output-format",args.output_format||"cyclonedx","--mcp-bom-export","--bom-variant",args.bom_variant||"extended"];
     if(args.bom_input)argv.push("--bom-input",requiredLocalPath(args.bom_input,"bom_input",roots));
     if(args.product_bom)argv.push("--merge-bom",requiredLocalPath(args.product_bom,"product_bom",roots));
     if(args.relationship)argv.push("--bom-relationship",args.relationship);
@@ -507,6 +507,7 @@ function validateToolArguments(name, args) {
     return;
   }
   if(name==="deepbom_export_bom"||name==="deepbom_bom_input_template"){
+    if(args.bom_variant&&!['standard','extended'].includes(args.bom_variant))throw Error('Unsupported BOM variant');
     if(args.output_format&&!['cyclonedx','spdx','spdx-3.0.1'].includes(args.output_format))throw Error('Unsupported BOM output_format');
     if(args.product_bom&&args.output_format&&args.output_format!=='cyclonedx')throw Error('Product BOM merge requires cyclonedx');
     if(args.relationship&&!['inventory','dependency'].includes(args.relationship))throw Error('relationship must be inventory or dependency');

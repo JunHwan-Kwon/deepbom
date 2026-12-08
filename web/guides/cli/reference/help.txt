@@ -219,6 +219,9 @@ ExecuTorch selected-build option:
   --executorch-build <json>
                           Bind backend/operator inventories and runtime binary digests to a PTE audit
 
+BOM variants (CycloneDX 1.7, SPDX 2.3 / 3.0.1):
+  --bom-variant standard|extended  Standard fields, or full analysis in permitted extension fields (default: extended)
+
 Product BOM integration (audit/gguf --output-format cyclonedx):
   --merge-bom <json>            Add this model to an existing CycloneDX 1.4–1.7 BOM
   --bom-relationship <kind>     inventory (default) or explicitly declared dependency

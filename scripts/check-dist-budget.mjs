@@ -75,7 +75,9 @@ const dist = path.resolve("dist");
 // Authoring panels bundle native validators for three standards; and retain immutable catalog history.
 // The separate model evidence downloads add about 3.9 MiB; measured deploy 104.84 MiB.
 // Preserve the 16 MiB per-file and unchanged startup budgets.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 105);
+// Standard/Extended controls, compatibility 0.58.13 and the download-only catalog measure 105.33 MiB.
+// Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 105.5);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

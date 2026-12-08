@@ -9,6 +9,7 @@ export interface InspectOptions extends Limits {
   policy?: "engineering" | "regulatory";
 }
 export interface AuditOptions extends InspectOptions {
+  bomVariant?: 'standard' | 'extended';
   bomInput?: string;
   mergeBom?: string;
   bomRelationship?: "inventory" | "dependency";
