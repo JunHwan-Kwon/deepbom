@@ -8,7 +8,7 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.8.2",
-      "buildCommit": "a25e62bf4359f91831f081939f57f0d98c513b35",
+      "buildCommit": "40feb8378f32b3c0558070953973bd0ce187f90f",
       "buildSourceState": "clean",
       "buildContentSha256": "2b7d194f487a0e066cc4e97c54835c46f6575da72ddd30e3ac5dab5485e7b103",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
@@ -386,15 +386,15 @@
     "wasm_sha256": "b6fa6723d2df21fed665ca485f156a9267dc2f0a2cedacd0c655fb085e350aa4"
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "041179d8c2b2b7c92bbf2fc4f8aa793ad78287ac2429ade2e2fc0dece53d4e24",
-    "deepbom_artifact_evidence_envelope.json": "2b051dbefa9d043c91cda8884d93c1f2b9da23ba3a520dd02233f9fc6d487d0d",
+    "deepbom_cyclonedx_evidence.cdx.json": "c47d40a7071cc8f1ccb81cfd6994a7e0a74cf2e3eb5af5669c15a5c57103b9b3",
+    "deepbom_artifact_evidence_envelope.json": "881d3297e0180ed4b2e9f8737ea1e773d09a62ebae0e7cde1842a8a551498c38",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "adb5abd6002f89a540b2f17bbd1a26e9802d167d2064bd84f3c96f7c2eb9d7d2",
-    "deepbom_observed_formulation.cdx.json": "ddd5ecc1287752b790079b0c7add811a2767d68d7022502e42413f7beb348420",
-    "deepbom_runtime_requirements.json": "831171aef73e475e7f54420c74d88a8674ce3f9b8fba18a5c59526c3dea9fdff",
-    "deepbom_missing_provenance_fields.json": "35f527c1394a2b349de62a80798ee690fa206946bfcfa75819b399aafe38ec77"
+    "deepbom_interface_contracts.json": "a4565118b849a7094e3cd0d16199a4d3983bd918125a699e8d7ea7e1757a54aa",
+    "deepbom_observed_formulation.cdx.json": "0f8d7916c55b9c981253cb15de8414e29bf1e8512e0349af3306555ec6fcf7ea",
+    "deepbom_runtime_requirements.json": "43a204961f12629883b57053e1074b9dda3a7a0aa72f13717d4c330c07fde6ef",
+    "deepbom_missing_provenance_fields.json": "d52445e1ede1e785f78bed2054ff81ad87bdfb3e88b6fa1e0f5eeab72e48e5d2"
   },
-  "directory": "mobilenet-v2-quant-32e454daae383a8380d3b1f42413a797aecd6939421c920d1f30df44ad70a62e",
-  "manifest_sha256": "d0424bf4e2ed0a01094a47e90b6a7cb0ca41b5bb2e20697c0a1031f2cebae477"
+  "directory": "mobilenet-v2-quant-6e62b237eb0415848be591cf9a325ac4e89f68e7d8a80ca27bc02bc6131c2963",
+  "manifest_sha256": "9d854cc4493d4b95d3d4997c55c226b3fbafe6a34dddd2e1b4304b3d9f4f12da"
 }

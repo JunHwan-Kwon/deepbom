@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "722faadc6f81a383c88167bc93b6d7b63134ce1acafe469995c2436e8bc8011d",
+      "sha256": "948c03a3c164c8a94634fa6316d07ea4a54adedb9960c7cfc5be1a15afa1ce72",
       "language": "js",
       "role": "runtime",
       "functions": 0,

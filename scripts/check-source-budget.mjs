@@ -99,7 +99,8 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Model history and per-model BOM tooling: measured 2,542,509 bytes.
 // Reserve 32 KiB for development tools; runtime and distribution caps are unchanged.
 // Cache replay, variant generation and the standalone extractor add a bounded 32 KiB.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2684);
+// Allow the append-only export entries for the qualified 2.8.2 reference sets.
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2692);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1504);
