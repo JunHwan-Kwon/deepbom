@@ -1,0 +1,48 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {chromium} from 'playwright';
+import {createStaticTestServer} from './static-test-server.mjs';
+let server,base=process.argv[2];
+if(!base){server=createStaticTestServer(resolve('dist'));server.prependListener('request',request=>{const url=new URL(request.url,'http://local');if(url.pathname.endsWith('/')){url.pathname+=url.pathname==='/'?'web/index.html':'index.html';request.url=url.pathname+url.search;}});await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}`;}
+const out=process.env.DEEPBOM_SEARCH_OUTPUT_DIR;if(out)await mkdir(out,{recursive:true});
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:1440,height:1000},extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage();
+const errors=[],requests=[];page.on('pageerror',error=>errors.push(error.message));context.on('request',request=>requests.push({method:request.method(),url:request.url(),body:request.postData()}));
+try{
+ assert.equal((await page.goto(base+'/search/')).status(),200);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),{timeout:90000});
+ assert((await page.locator('#catalogStats').textContent()).includes('49'));assert.equal(await page.locator('#modelRows tr').count(),12);
+ await page.locator('#filter').fill('zz-no-such-model');assert((await page.locator('#modelRows').textContent()).includes('No models match'));
+ await page.locator('#filter').fill('');await page.locator('#publisher').selectOption('BAAI');assert.equal(await page.locator('#modelRows tr').count(),2);
+ await page.locator('#publisher').selectOption('');await page.locator('#sort').selectOption('downloads');assert.equal(await page.locator('#scoreHeading').textContent(),'Hub downloads');
+ await page.locator('#filter').fill('Qwen/Qwen3.5-0.8B');await page.locator('#modelRows [data-model-action=query]').first().click();
+ await page.waitForFunction(()=>!document.getElementById('queryPanel').hidden&&!document.getElementById('localFiles').disabled,{timeout:90000});
+ assert.equal(await page.locator('#filter').inputValue(),'');assert((await page.locator('#selectedTitle').textContent()).includes('Qwen3.5-0.8B'));assert.equal(await page.locator('#sort').inputValue(),'similarity');
+ assert(await page.locator('#relationshipGraph svg').isVisible());await page.locator('#modelRows [data-model-action=compare]').first().click();
+ await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});assert(await page.locator('#comparisonPanel').isVisible());
+ assert((await page.locator('#payloadSummary').textContent()).includes('Payload evidence'));assert((await page.locator('#moduleFilter option').count())>1);
+ await page.locator('#moduleFilter').selectOption({index:1});await page.waitForFunction(()=>!document.getElementById('moduleSummary').textContent.startsWith('All modules'));
+ await page.locator('#tensorFilter').fill('zz-no-tensor');await page.waitForFunction(()=>document.getElementById('tensorRows').textContent.includes('No tensors match'));
+ await page.locator('#tensorFilter').fill('');await page.locator('#moduleFilter').selectOption('');await page.waitForFunction(()=>document.getElementById('tensorRows').textContent.includes('Query:'));
+ const downloadPromise=page.waitForEvent('download');await page.locator('#exportComparison').click();const download=await downloadPromise;const comparison=JSON.parse(await readFile(await download.path()));
+ assert.equal(comparison.schema,'deepbom.model_search_comparison.v1');assert(comparison.rows.length>100);assert(comparison.evidence.query.provenance.length>0);assert.equal(comparison.graph_similarity,null);
+ const sharedURL=page.url();assert(sharedURL.includes('&compare='));await page.goto(sharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
+ if(out)await page.screenshot({path:out+'/search-comparison.png',fullPage:true});
+ await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);
+ const header=Buffer.from(JSON.stringify({'model.layers.0.self_attn.q_proj.weight':{dtype:'F32',shape:[2,3],data_offsets:[0,24]}})),prefix=Buffer.alloc(8);prefix.writeBigUInt64LE(BigInt(header.length));
+ const privateName='PRIVATE-DO-NOT-UPLOAD.safetensors';await page.locator('#localFiles').setInputFiles({name:privateName,mimeType:'application/octet-stream',buffer:Buffer.concat([prefix,header,Buffer.alloc(24)])});
+ await page.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='PRIVATE-DO-NOT-UPLOAD.safetensors'&&!document.getElementById('localFiles').disabled,{timeout:90000});assert.equal(new URL(page.url()).hash,'');
+ assert((await page.locator('#queryFacts').textContent()).includes('0 supplied payload digests'));
+ const profileDownload=page.waitForEvent('download');await page.locator('#exportQuery').click();const local=JSON.parse(await readFile(await(await profileDownload).path()));assert.equal(local.summary.tensor_count,1);assert.equal(local.scope.payload_status,'not_scanned');assert.equal(local.identity.local,true);
+ await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});assert((await page.locator('#payloadSummary').textContent()).includes('not compared'));
+ assert(!requests.some(r=>r.url.includes(privateName)||r.body?.includes(privateName)));assert(!requests.some(r=>r.method!=='GET'));assert(!requests.some(r=>r.url.includes('/api/')));
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile page overflow');
+ if(out)await page.screenshot({path:out+'/search-mobile.png',fullPage:true});await page.emulateMedia({colorScheme:'dark'});if(out)await page.screenshot({path:out+'/search-dark.png'});
+ await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);
+ // Invalid model input gives a visible, recoverable error without a network fallback.
+ await page.locator('#localFiles').setInputFiles({name:'bad.safetensors',mimeType:'application/octet-stream',buffer:Buffer.from('invalid')});await page.waitForFunction(()=>document.getElementById('status').dataset.error==='true');assert(await page.locator('#localFiles').isEnabled());
+ await page.locator('#filter').fill('Qwen/Qwen3.5-0.8B');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('queryPanel').hidden&&!document.getElementById('localFiles').disabled,{timeout:90000});
+ assert.deepEqual(errors,[]);
+ const nojs=await browser.newContext({javaScriptEnabled:false});const staticPage=await nojs.newPage();await staticPage.goto(base+'/search/');assert(await staticPage.locator('#method').isVisible());assert(await staticPage.locator('noscript a').first().isVisible());await nojs.close();
+ console.log(JSON.stringify({status:'passed',base,publicQuery:true,filters:true,sharedComparison:true,modules:true,allRowsDownload:true,localSafeTensors:true,noUpload:true,noPrivateNamesInURLs:true,unknownHashes:true,mobile:true,dark:true,noJavaScriptMethod:true,inputErrorRecovery:true,pageErrors:errors}));
+}catch(error){console.error(JSON.stringify({statusText:await page.locator('#status').textContent(),pageErrors:errors,recentRequests:requests.slice(-8).map(r=>r.url)}));throw error;}finally{await browser.close();if(server)await new Promise(r=>server.close(r));}

@@ -26,6 +26,7 @@ export const DOCUMENTATION_PAGES = [
   page('reference/sdk/', 'SDK & agent interfaces', 'interfaces', 'Node, Python and local/remote AI connections with explicit execution boundaries.', '개발 통합 MCP 에이전트'),
   page('inspect-onnx-quantization/', 'Inspect ONNX quantization', 'workflows', 'Read serialized quantization contracts without executing the model.', 'ONNX 양자화'),
   page('inspect-gguf-tensor-encodings/', 'Read GGUF encodings', 'workflows', 'Inspect mixed tensor encodings and serialized storage.', 'GGUF 정밀도 저장'),
+  page('model-search/', 'Model Search & structural spread', 'workflows', 'Compare public or local tensor structures, inspect declared lineage and reproduce catalog-scoped spread scores.', 'search architecture similarity weights lineage rank impact 구조 검색 유사도 계보'),
   page('compare-model-artifacts/', 'Compare two artifacts', 'workflows', 'Review baseline/candidate differences with explicit comparison coverage.', '비교 변경 배포'),
   page('omop-metadata/', 'Connect OMOP metadata', 'workflows', 'Connect data, cohorts and model lineage without inferring clinical validity.', '의료 출처 데이터'),
   page('jetson-orin-optimization/', 'Jetson & external evaluations', 'workflows', 'Connect CUDA/Jetson candidates with external MLflow evaluation evidence.', '최적화 측정'),

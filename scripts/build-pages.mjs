@@ -61,6 +61,8 @@ await rm(path.join(root, "pkg", ".gitignore"), { force: true });
 await rm(path.join(root, ...protectedDeepBomPackage, ".gitignore"), { force: true });
 
 await copyDir(path.join(root, "web"), path.join(dist, "web"));
+await copyDir(path.join(root, "web", "search"), path.join(dist, "search"));
+await rm(path.join(dist, "web", "search"), { recursive: true, force: true });
 await copyDir(path.join(root, "web", "evaluate"), path.join(dist, "evaluate"));
 await copyDir(path.join(root, "web", "for-agents"), path.join(dist, "for-agents"));
 await copyDir(path.join(root, "web", "get-started"), path.join(dist, "get-started"));
@@ -296,6 +298,7 @@ await writeFile(path.join(dist, "llms.txt"), [
   "- [Evidence IR](https://deepbom.org/guides/evidence-ir/): common IR family, schemas, compatibility and evidence boundaries",
   "- [BOM standard versions](https://deepbom.org/guides/evidence-ir/standards/): 1,900 schema-derived CycloneDX 1.7 and SPDX 2.3 / 3.0.1 fields, support status, normative conditions, output paths and executed examples",
   "- [Compatibility explorer](https://deepbom.org/guides/evidence-ir/compatibility/): versioned input-to-IR and IR-to-output mappings, schemas and implementation references",
+  "- [Model Search](https://deepbom.org/search/): compare tensor structures, declared relationships and catalog-scoped structural spread; private inputs stay local",
   "- [Evaluate DEEPBOM](https://deepbom.org/evaluate/): choose an engineering, quality, or regulatory evaluation brief",
   "- [Regulatory brief](https://deepbom.org/evaluate/regulatory/): what the records can support in a controlled process, and where they stop",
   "- [Quality brief](https://deepbom.org/evaluate/quality/): validating an installed analyzer before relying on it",
@@ -317,6 +320,10 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "  <url>",
   "    <loc>https://deepbom.org/</loc>",
   ...sitemapLastmod("web/index.html", { cwd: root }),
+  "  </url>",
+  "  <url>",
+  "    <loc>https://deepbom.org/search/</loc>",
+  ...sitemapLastmod("web/search/index.html", { cwd: root }),
   "  </url>",
   "  <url>",
   "    <loc>https://deepbom.org/get-started/</loc>",

@@ -1,0 +1,48 @@
+import {rankSearch,compareSearchProfiles,validateSearchProfile,SEARCH_METHOD} from '/web/lib/model-search.js';
+import {fetchSearchAsset,profileFromSearchFiles} from '/web/lib/model-search-io.js';
+let index=null,query=null,comparison=null,queryId=null;
+const cache=new Map(),base=new URL('./data/',import.meta.url);
+const present=profile=>({identity:profile.identity,summary:{tensor_count:profile.summary.tensor_count,elements:profile.summary.elements,payload_hash_count:profile.summary.payload_hash_count,excluded_tensor_count:profile.summary.excluded_tensor_count,declared_architecture:profile.summary.declared_architecture,dtypes:profile.summary.dtypes},scope:profile.scope});
+async function profile(id){
+ if(cache.has(id)){const value=cache.get(id);cache.delete(id);cache.set(id,value);return value;}
+ const model=index.models.find(m=>m.id===id);if(!model)throw Error('Model is not in this public snapshot.');
+ const raw=await fetchSearchAsset(base,model.profile),value=validateSearchProfile(raw);
+ if(value.identity.repository!==model.repository||value.identity.revision!==model.revision||value.summary.tensor_count!==model.summary.tensor_count)throw Error('Profile identity mismatch.');
+ cache.set(id,value);while(cache.size>3)cache.delete(cache.keys().next().value);return value;
+}
+const publicRows=()=>index.models.map(({summary,profile,...model})=>({...model,profile,summary:{tensor_count:summary.tensor_count,elements:summary.elements,payload_hash_count:summary.payload_hash_count,declared_architecture:summary.declared_architecture,dtypes:summary.dtypes},impact:index.impact.find(r=>r.id===model.id)}));
+let queue=Promise.resolve();
+self.onmessage=({data})=>{queue=queue.then(async()=>{
+ const {id,operation,payload={}}=data;
+ const status=message=>self.postMessage({id,type:'status',message});
+ try{
+  let result;
+  if(operation==='init'){
+   const response=await fetch(new URL('catalog.json',base),{credentials:'omit',referrerPolicy:'no-referrer'});if(!response.ok)throw Error(`Catalog could not load (${response.status}).`);
+   const text=await response.text();if(text.length>1024*1024)throw Error('Catalog exceeds its limit.');const catalog=JSON.parse(text);
+   if(catalog.schema!=='deepbom.model_search_catalog.v1'||catalog.method!==SEARCH_METHOD)throw Error('Unsupported search catalog.');
+   status('Checking the public index digest…');index=await fetchSearchAsset(base,catalog.index);
+   if(index.schema!=='deepbom.model_search_index.v1'||index.method!==SEARCH_METHOD||index.snapshot!==catalog.snapshot)throw Error('Index method or snapshot mismatch.');
+   result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary};
+  }else{
+   if(!index)throw Error('Load the catalog first.');
+   if(operation==='query'){
+    query=payload.files?await profileFromSearchFiles(payload.files,status):await profile(payload.id);queryId=payload.files?null:payload.id;comparison=null;
+    const ranked=rankSearch(query.summary,index.models).filter(row=>row.id!==queryId).map(row=>({id:row.id,comparison:row.comparison}));
+    result={query:present(query),queryId,ranked};
+   }else if(operation==='compare'){
+    if(!query)throw Error('Choose a query model first.');const candidate=await profile(payload.id);comparison=compareSearchProfiles(query,candidate);
+    result={...comparison,rows:undefined,candidate:present(candidate),row_count:comparison.rows.length};
+   }else if(operation==='rows'){
+    if(!comparison)throw Error('Choose a comparison first.');const offset=Number.isSafeInteger(payload.offset)&&payload.offset>=0?payload.offset:0;
+    const term=String(payload.term||'').slice(0,4096).toLowerCase(),rows=comparison.rows.filter(r=>(!payload.module||r.module===payload.module)&&(!term||`${r.query?.name||''} ${r.candidate?.name||''}`.toLowerCase().includes(term)));
+    result={total:rows.length,offset,rows:rows.slice(offset,offset+100)};
+   }else if(operation==='export'){
+    const value=payload.kind==='query'?query:comparison;if(!value)throw Error('Choose a model first.');
+    result=new Blob([JSON.stringify({...(payload.kind==='query'?{}:{schema:'deepbom.model_search_comparison.v1',snapshot:index.snapshot}),...value},null,2)],{type:'application/json'});
+   }else if(operation==='reset'){query=null;queryId=null;comparison=null;result={reset:true};}
+   else throw Error('Unknown Search operation.');
+  }
+  self.postMessage({id,type:'result',result});
+ }catch(error){self.postMessage({id,type:'error',message:error.message||'Search failed.'});}
+ });};

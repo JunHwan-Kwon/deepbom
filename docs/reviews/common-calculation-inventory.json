@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 684,
+  "source_file_count": 688,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -1441,7 +1441,7 @@
     },
     {
       "file": "web/guides/docs-catalog.js",
-      "sha256": "02f418257b9f435076902e5c3d60e8c198ab2e6b743517a1ffaf3cc6952bf2ae",
+      "sha256": "c8fdeadccac11997e4081f3d487cd63079aa6c43ab1b84f5f455351e4faae738",
       "language": "js",
       "role": "runtime",
       "functions": 1,
@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "45f41753ef1893e9dacb67ab87a6d80065dcab55443d224301ae67b431e49900",
+      "sha256": "d0089aeda55c869a4b14d8783a43dc3a03f7a0f9154fe6c4d333b99f5cf329eb",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -3294,6 +3294,22 @@
       "role": "runtime",
       "functions": 16,
       "calculation_candidates": 0
+    },
+    {
+      "file": "web/lib/model-search-io.js",
+      "sha256": "cd24e5775cec8076c0efea046f4cca95c6d88d6637a57cd357e500403954e85c",
+      "language": "js",
+      "role": "runtime",
+      "functions": 17,
+      "calculation_candidates": 0
+    },
+    {
+      "file": "web/lib/model-search.js",
+      "sha256": "3146c4dbd5986b4b9dd4b9809476d7f25389d7e26d261d6a58a2f88979a28e64",
+      "language": "js",
+      "role": "runtime",
+      "functions": 43,
+      "calculation_candidates": 2
     },
     {
       "file": "web/lib/model-source-metadata.js",
@@ -5438,6 +5454,22 @@
       "role": "runtime",
       "functions": 491,
       "calculation_candidates": 54
+    },
+    {
+      "file": "web/search/search-worker.js",
+      "sha256": "f7f575719db40d725e70acde8e1cb4ca0dc95d53771b6b71929df106be183925",
+      "language": "js",
+      "role": "runtime",
+      "functions": 12,
+      "calculation_candidates": 0
+    },
+    {
+      "file": "web/search/search.js",
+      "sha256": "4c3701e7e8d16b6cc7d2adc4ff78e78850f869c184b9a05b9f5d69c57ba1b71d",
+      "language": "js",
+      "role": "runtime",
+      "functions": 64,
+      "calculation_candidates": 0
     },
     {
       "file": "web/sw.js",

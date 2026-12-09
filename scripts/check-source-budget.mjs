@@ -28,7 +28,8 @@ import {
 // Measured runtime 14,444,702 bytes; keep all per-file caps unchanged.
 // Four guide pages and the downloadable inspection catalog add about 50 KiB of web source.
 // Reserve 64 KiB for these documentation assets; keep every per-file ceiling unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14384);
+// Search adds a bounded worker, tensor comparison core, local import and a standalone page (~70 KiB).
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14480);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -76,7 +77,7 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 11600);
 // New lossless-export, browser-download and independent receipt checks add a bounded 32 KiB.
 // Browser usability regression and anonymous usage-storage checks add 16 KiB.
 // Includes executable expiry, conformance-tamper and input-domain regressions (~7 KiB).
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4644);
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4676);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.
@@ -92,7 +93,7 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Model history and per-model BOM tooling: measured 2,542,509 bytes.
 // Reserve 32 KiB for development tools; runtime and distribution caps are unchanged.
 // Cache replay, variant generation and the standalone extractor add a bounded 32 KiB.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2612);
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2644);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1216);

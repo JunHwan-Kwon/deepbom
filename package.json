@@ -367,7 +367,10 @@
     "check:huggingface-input": "node scripts/check-huggingface-input.mjs",
     "generate:inspection-reference": "node scripts/generate-inspection-reference.mjs",
     "check:project": "node scripts/check-project-docs.mjs",
-    "check:usability": "node scripts/check-usability-browser.mjs"
+    "check:usability": "node scripts/check-usability-browser.mjs",
+    "check:model-search": "node scripts/check-model-search.mjs && node scripts/build-model-search.mjs --check",
+    "check:model-search-browser": "node scripts/check-model-search-browser.mjs",
+    "build:model-search": "node scripts/build-model-search.mjs"
   },
   "keywords": [],
   "author": "",

@@ -16,6 +16,7 @@ values that cannot be assessed statically.
 
 ## Documentation and project
 
+[Model Search](https://deepbom.org/search/) ·
 [Quickstart](https://deepbom.org/guides/quickstart/) ·
 [Inspection reference](https://deepbom.org/guides/inspectors/) ·
 [Receipts and BOM downloads](https://deepbom.org/guides/receipts/) ·
@@ -25,6 +26,15 @@ The inspection reference is generated from executable format contracts and links
 to source/check entry points. See [contribution guidance](CONTRIBUTING.md) and the
 [maintainer procedure](docs/PROJECT_MAINTENANCE.md) for correctness reports,
 validation and delivery. Published checks retain their actual scope and producer.
+
+## Search public model structures
+
+[DEEPBOM Search](https://deepbom.org/search/) compares local or public tensor
+structures across 49 models from 15 publisher namespaces. Inspect block-level
+matches, available weight-digest agreement and publisher-declared relationships.
+The structure-spread ranking measures recurrence within this pinned catalog;
+it does not infer training ancestry. Private files stay in your browser.
+[Method, selection and downloads](docs/MODEL_SEARCH.md).
 
 ## Model BOM downloads and inspection history
 

@@ -1,0 +1,100 @@
+{
+  "schema": "deepbom.model_search_validation.v1",
+  "snapshot": "2026-12-09-v1",
+  "observed_at": "2026-12-09T02:31:57.798735+00:00",
+  "engine_version": "2.6.8",
+  "scope": "Public Search web feature; no new installed engine release or real ChatGPT/Claude host test claimed.",
+  "source_files": [
+    {
+      "path": "web/lib/model-search.js",
+      "sha256": "3146c4dbd5986b4b9dd4b9809476d7f25389d7e26d261d6a58a2f88979a28e64"
+    },
+    {
+      "path": "web/lib/model-search-io.js",
+      "sha256": "cd24e5775cec8076c0efea046f4cca95c6d88d6637a57cd357e500403954e85c"
+    },
+    {
+      "path": "web/search/search-worker.js",
+      "sha256": "f7f575719db40d725e70acde8e1cb4ca0dc95d53771b6b71929df106be183925"
+    },
+    {
+      "path": "web/search/search.js",
+      "sha256": "4c3701e7e8d16b6cc7d2adc4ff78e78850f869c184b9a05b9f5d69c57ba1b71d"
+    },
+    {
+      "path": "scripts/build-model-search.mjs",
+      "sha256": "e7d52472a75fa2cbd77f3a1c3403bb9be6562b2f8b1fb9c47f22e653f4ecf3be"
+    },
+    {
+      "path": "scripts/check-model-search.mjs",
+      "sha256": "c10ecf5224dc202d62a9821026291cb40423ccac237259d2b767b535fd777bd2"
+    },
+    {
+      "path": "scripts/check-model-search-browser.mjs",
+      "sha256": "e67c1f4a958196c037eecbc8e6b4a0a57c81725dea65e6b881662ec6e3186fad"
+    },
+    {
+      "path": "config/model-search.v1.json",
+      "sha256": "d9177e0955b74996779c58700f2a81edec86d5339ad034946b2852f72554e6e0"
+    },
+    {
+      "path": "web/search/data/catalog.json",
+      "sha256": "27ab87787f33c7a4f25ae6963afb04e0d8c48f49e0c32e97f58a2b32933965d2"
+    }
+  ],
+  "arithmetic_and_inventory": {
+    "command": "npm run check:model-search",
+    "status": "passed",
+    "models": 49,
+    "tensors": 547395,
+    "payload_digests": 397613,
+    "cases": [
+      "multiset and directional coverage",
+      "position/template separation",
+      "dtype and unknowns",
+      "duplicate matching",
+      "payload identity and constants",
+      "exact large cardinalities",
+      "exclusion round-trip",
+      "publisher-balanced spread",
+      "no popularity contribution",
+      "forged summary recomputation",
+      "bounded decompression and hash rejection",
+      "private local header inputs",
+      "bidirectional shard closure without reading weights",
+      "all public profile hashes and self-similarity",
+      "byte-identical rebuild from frozen receipts"
+    ]
+  },
+  "browser": {
+    "status": "passed",
+    "base": "http://127.0.0.1:43105",
+    "publicQuery": true,
+    "filters": true,
+    "sharedComparison": true,
+    "modules": true,
+    "allRowsDownload": true,
+    "localSafeTensors": true,
+    "noUpload": true,
+    "noPrivateNamesInURLs": true,
+    "unknownHashes": true,
+    "mobile": true,
+    "dark": true,
+    "noJavaScriptMethod": true,
+    "inputErrorRecovery": true,
+    "pageErrors": []
+  },
+  "other_passed_checks": [
+    "check-project-docs",
+    "check-web-imports",
+    "check-browser-import-contract",
+    "check-html-entrypoints",
+    "check-evaluation-briefs",
+    "check-js",
+    "check-public-product-contracts",
+    "check-common-calculation-rules",
+    "check-source-budget",
+    "check-dist-budget"
+  ],
+  "boundary": "A successful structural comparison is not graph equivalence, numerical weight similarity, training ancestry, model quality or license clearance."
+}

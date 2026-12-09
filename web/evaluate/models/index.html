@@ -10,7 +10,7 @@
 <script type="module" src="./models.js"></script>
 </head>
 <body>
-<header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/get-started/">Get started</a><a href="/guides/">Guides</a><a href="/evaluate/" aria-current="location">Evaluate</a></nav></header>
+<header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/search/">Search</a><a href="/get-started/">Get started</a><a href="/guides/">Guides</a><a href="/evaluate/" aria-current="location">Evaluate</a></nav></header>
 <main class="brief-main">
 
 
@@ -20,6 +20,7 @@
 <p class="lede">Current model families and established reference models from official publishers, checked at exact repository commits. Every result states which files were inspected and which claims remain untested.</p>
 <p class="decision-line">This is a finite, named selection. A successful artifact check does not establish model quality, runtime performance, training provenance or endorsement by its publisher.</p>
 <div id="evidenceCounts" class="evidence-counts" aria-label="Inspection totals"></div>
+<p><a href="/search/">Search public tensor structures and compare your own model →</a></p>
 <section class="evidence-intro"><h2>Standard or Extended BOM</h2><p>Download native inventory fields for BOM tools, or choose Extended to include the recorded analysis fields in the same standards-valid file. Each model has CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 downloads below.</p><p><a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/BOM_VARIANTS.md">Format and extraction instructions</a> · <a href="./inspection-progress.json" download>Download current model list</a></p></section>
 <section class="brief-section" aria-labelledby="resultsTitle"><h2 id="resultsTitle">Find a model</h2>
 <div class="evidence-controls"><label>Model or publisher <input id="modelSearch" type="search" placeholder="Qwen, Gemma, Phi, embeddings…"></label><label>Inspection <select id="modelFilter"><option value="">All results</option><option value="full_file_verified">Whole-file checks</option><option value="structure_verified">Structure checks</option><option value="selected_artifacts_verified">Selected graph or checkpoint artifacts</option><option value="attention">Inspection limits</option></select></label></div>

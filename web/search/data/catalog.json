@@ -1,0 +1,55 @@
+{
+  "schema": "deepbom.model_search_catalog.v1",
+  "method": "deepbom.model_search_method.v1",
+  "snapshot": "2026-12-09-v1",
+  "index": {
+    "file": "index-2026-12-09-v1.json.gz",
+    "sha256": "a93847e647c8c0e8bd13f55704de9727e376d65e5d7c647b92e583f12d8f26c0",
+    "decoded_sha256": "187030a42cdd30fcb2d7e666d0bce05418e976177f0cb763e55971ff336c9c97",
+    "bytes": 202901,
+    "decoded_bytes": 3831599
+  },
+  "scope": {
+    "selected_models": 79,
+    "indexed_models": 49,
+    "indexed_publishers": 15,
+    "excluded_counts": {
+      "license_requires_separate_review": 14,
+      "not_anonymously_public": 9,
+      "no_named_tensor_inventory": 1,
+      "outside_initial_publisher_selection": 6
+    }
+  },
+  "producer": [
+    {
+      "path": "config/model-search.v1.json",
+      "sha256": "d9177e0955b74996779c58700f2a81edec86d5339ad034946b2852f72554e6e0"
+    },
+    {
+      "path": "scripts/build-model-search.mjs",
+      "sha256": "e7d52472a75fa2cbd77f3a1c3403bb9be6562b2f8b1fb9c47f22e653f4ecf3be"
+    },
+    {
+      "path": "web/lib/model-search.js",
+      "sha256": "3146c4dbd5986b4b9dd4b9809476d7f25389d7e26d261d6a58a2f88979a28e64"
+    }
+  ],
+  "sources": [
+    {
+      "path": "corpus/major-model-evidence-2026-12-08.manifest.json",
+      "sha256": "45a551566bc47ef152b8227aacf1dcee1371d718fd48a2cf9e1d29adc8f76703"
+    },
+    {
+      "path": "evidence/models/observations/2026-12-08-expanded/catalog.json",
+      "sha256": "3a690b35b616d3f2d66a26d09eea77f2ff22d079269b2860b78f2ea8519a9360"
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/catalog.json",
+      "sha256": "371dd875d71cc12226c119714aa28368d51ab8a48d05b402bd6ddcf0e6a86ed6"
+    },
+    {
+      "path": "evidence/search/hub-2026-12-09-search-v1.json.gz",
+      "sha256": "5c0bfd25519644a68a4fe6eebbab0346d828028f529622694e0ec8bce1470d92"
+    }
+  ]
+}

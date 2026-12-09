@@ -1,5 +1,11 @@
 # Changelog
 
+## Web Search v1 — 2026-12-09
+
+- Add a Search tab with 49 public model profiles, local header/JSON comparison, complete tensor correspondence downloads and declared relationship views.
+- Rank structural recurrence across 15 publisher namespaces; keep download counts, payload digest agreement and ancestry declarations separate.
+- Pin profile, source and producer hashes; retain immutable snapshots. Inspection engine and installed channels remain 2.6.8.
+
 ## 2.6.8
 
 - Pin installation commands inside the npm package README to that package's release version. Website installation links continue to follow independently verified registry versions. Runtime calculation and verification behavior is unchanged from 2.6.7.
