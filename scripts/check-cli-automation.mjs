@@ -198,7 +198,7 @@ assert.equal(summarySelection.sections.summary.schema, "deepbom.review_summary.v
 assert.equal(summarySelection.sections.summary.evidence_envelope_sha256, envelope.envelope_sha256);
 assert.equal(summarySelection.sections.summary.reproduction.schema, "deepbom.reproduction_command.v1");
 assert.equal(summarySelection.sections.summary.reproduction.expected_sha256, summarySelection.artifact.sha256);
-assert.match(summarySelection.sections.summary.reproduction.shell_command, /npx -y deepbom@\d+\.\d+\.\d+ audit/);
+assert.match(summarySelection.sections.summary.reproduction.shell_command, /npx -y https:\/\/github\.com\/JunHwan-Kwon\/deepbom\/releases\/download\/channels-v(\d+\.\d+\.\d+)\/deepbom-\1\.tgz audit/);
 assert.match(summarySelection.sections.summary.reproduction.shell_command, /--expected-sha256 [a-f0-9]{64} --summary$/);
 const pointerSelection = JSON.parse(run(["audit", onnxPath, "--pointer", "/format", "--compact"]).stdout);
 assert.equal(pointerSelection.schema, "deepbom.analysis_pointer_result.v1");

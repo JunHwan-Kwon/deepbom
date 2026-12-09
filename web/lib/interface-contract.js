@@ -1,3 +1,4 @@
+import { normalizeInputDomain, compareInputDomain } from "./declared-input-domain.js";
 import { canonicalJson } from "./report-utils.js";
 import { sha256TextHex } from "./sha256-sync.js";
 
@@ -193,6 +194,11 @@ export function parseProductionInterfaceContract(source) {
 
 function comparisonResult(status, expected, parsed, diffs, expectedArtifactSha256) {
   const mismatch = status.startsWith("contradiction") || status === "invalid_declaration";
+  const inputDomainChecks = (parsed.contract?.parameters || []).map((declared) => {
+    const observed = expected.find((row) => row.direction === declared.direction && row.ordinal === declared.ordinal);
+    return observed ? compareInputDomain(observed, declared.input_domain) : null;
+  }).filter(Boolean);
+  if (!mismatch && inputDomainChecks.some((row) => row.status === "not_assessable")) status = "not_assessable_input_domain";
   return {
     schema: "deepbom.interface_contract_comparison.v1",
     status,
@@ -206,6 +212,7 @@ function comparisonResult(status, expected, parsed, diffs, expectedArtifactSha25
     declared_parameter_count: parsed.contract?.parameters?.length || 0,
     mismatch_count: diffs.length,
     mismatches: diffs,
+    input_domain_checks: inputDomainChecks,
     declaration_validation: {
       source_kind: parsed.source_kind,
       valid: parsed.valid,
@@ -219,6 +226,11 @@ function comparisonResult(status, expected, parsed, diffs, expectedArtifactSha25
 function compareParameter(expectedRow, declaredRow, diffs, key) {
   const expectedPayload = interfaceContractPayload(expectedRow);
   const base = `/parameters/${escapePointer(key)}`;
+  const domain = compareInputDomain(expectedRow, declaredRow.input_domain);
+  if (domain?.status === "mismatch") {
+    diffs.push(diff(expectedRow.parameter_id, "input_domain", domain.representable || domain.reason,
+      declaredRow.input_domain, `${base}/input_domain`));
+  }
   const declaredHash = normalizeSha256(declaredRow.interface_contract_sha256);
   if (!declaredRow.has_structured_contract) {
     if (declaredHash !== expectedRow.interface_contract_sha256) {
@@ -272,6 +284,7 @@ function normalizeDeclaredParameter(row, fallbackOrdinal) {
   const interfaceHash = validatedOptionalSha256(row.interface_contract_sha256, "interface_contract_sha256", errors);
   const axis = validatedOptionalInteger(quant.axis ?? row.axis ?? row.quantized_dimension, "quantization.axis", errors);
   const blockSize = validatedOptionalInteger(quant.block_size ?? row.block_size, "quantization.block_size", errors, { positive: true });
+  const inputDomain = normalizeInputDomain(row.input_domain, direction, errors);
   const noAffine = granularity === "not_quantized" || (!scales.length && !zeroPoints.length);
   const status = String(quant.status || row.status || (noAffine ? "not_quantized" : "complete"));
   const scheme = normalizeScheme(quant.scheme || row.scheme, noAffine);
@@ -298,6 +311,7 @@ function normalizeDeclaredParameter(row, fallbackOrdinal) {
       },
       interface_contract_sha256: interfaceHash || "",
       has_structured_contract: hasStructured,
+      ...(inputDomain ? { input_domain: inputDomain } : {}),
     },
   };
 }

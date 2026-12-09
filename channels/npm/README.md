@@ -95,7 +95,7 @@ npx deepbom capabilities --format agent-text
 npx -y deepbom@2.6.4 mcp
 ```
 
-Claude Desktop can install the version-matched `deepbom-2.6.5.mcpb` asset
+Claude Desktop can install the version-matched `deepbom-2.6.6.mcpb` asset
 from the corresponding GitHub Release as a local desktop extension.
 
 ChatGPT developer-mode users can connect `https://deepbom.org/mcp` for one
@@ -126,6 +126,25 @@ not an approved production contract. `verify --contract` fails closed on
 interface contradictions, `diff` preserves the
 canonical multi-target TFLite delta ledger, and `explore` exposes deterministic
 WASM Pareto candidates. These commands do not add a second analysis engine.
+
+Starting with 2.6.6, the public engine has no date-based expiration. Earlier
+packages remain immutable; upgrade them to retain TFLite analysis.
+
+To check a declared input range, capture an interface baseline, then add an
+`input_domain` to its input parameter in a separate production declaration:
+
+```json
+"input_domain": {
+  "stage": "post_preprocessing", "unit": "normalized input",
+  "minimum": -1, "maximum": 1, "allowed_clipping": 0.0078125
+}
+```
+
+Run `deepbom verify model.tflite --contract production-interface.json`. The
+range must use the model input's units after preprocessing. Clipping allowance
+is explicit and defaults to zero. A common range must fit every quantized
+channel. Missing affine evidence returns PENDING; contradictions return BLOCK.
+This check does not measure task accuracy or validate the supplied preprocessing.
 
 The package contains one generated JavaScript analysis bundle and the canonical
 TFLite WebAssembly module. It does not send model bytes or results over the

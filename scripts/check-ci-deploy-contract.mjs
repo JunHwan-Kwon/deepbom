@@ -287,7 +287,7 @@ expect(
   !workflow.includes("deploy --config wrangler.jsonc"),
   "CI must not reconcile dashboard-managed production routes during a Worker code deployment.",
 );
-for (const snippet of ["--untracked-files=all", "RELEASE_GENERATED_TRACKED_ARTIFACTS", "sourceMetadataSnapshot", 'DEEPBOM_RELEASE_BUILD: "1"', "APP_EXPIRES_AT_EPOCH_MS", "APP_NOT_BEFORE_EPOCH_MS", "Formal release builds require a clean source tree"]) {
+for (const snippet of ["--untracked-files=all", "RELEASE_GENERATED_TRACKED_ARTIFACTS", "sourceMetadataSnapshot", 'DEEPBOM_RELEASE_BUILD: "1"', "Formal release builds require a clean source tree"]) {
   expect(releaseBuildSource.includes(snippet), `Release build gate should contain: ${snippet}`);
 }
 expect(buildMetadataSource.includes("RELEASE_GENERATED_TRACKED_ARTIFACTS"), "Build metadata clean-tree gate should share the release-generated artifact inventory.");
@@ -316,7 +316,7 @@ expect(formatTierBlock.includes("check-external-review-tflite-correctness.mjs"),
 expect(!formatTierBlock.includes("validate-supported-formats.mjs"), "The fast format-contract tier must not run full browser evidence capture.");
 expect(formatEvidenceTierBlock.includes("validate-supported-formats.mjs"), "The explicit format-evidence tier must retain full browser evidence capture.");
 expect(formatEvidenceTierBlock.includes("verify-supported-format-outputs.mjs"), "The explicit format-evidence tier must independently verify captured outputs.");
-expect(wasmBuildSource.includes("Math.floor(Date.now() / 86400_000) * 86400_000"), "Development WASM expiry epochs should be byte-reproducible within one UTC build day.");
+expect(!wasmBuildSource.includes("APP_EXPIRES_AT") && !releaseBuildSource.includes("APP_EXPIRES_AT"), "Public builds must not depend on wall-clock expiry epochs.");
 for (const artifact of ["pkg/tflite_wasm_audit_bg.wasm", "web/protected/deepbom/pkg/deepbom_wasm_bg.wasm"]) {
   expect(wasmBuildSource.includes(artifact) && wasmBuildSource.includes("hardenWasmFile"), `Release WASM build should harden: ${artifact}`);
   expect(buildPagesSource.includes(artifact) && buildPagesSource.includes("hardenWasmFile"), `Deploy assembly should re-harden before hashing and copying: ${artifact}`);
@@ -439,7 +439,6 @@ for (const stepName of [
 ]) expectStepIf(stepName, "steps.deployable.outputs.changed == 'true'");
 expectStepIf("Run private WASM build/load smoke", "steps.deployable.outputs.private_wasm_check == 'true'");
 for (const stepName of [
-  "Set rolling build expiry",
   "Build Worker static asset artifact",
   "Check static deploy artifact",
 ]) expectStepIf(stepName, "steps.deployable.outputs.changed == 'true'");

@@ -44,7 +44,7 @@ export function buildSpdxArtifactDocument(envelope, { generatedAt = new Date().t
     dataLicense: "CC0-1.0",
     SPDXID: "SPDXRef-DOCUMENT",
     name: `DEEPBOM artifact inventory: ${identity.filename}`,
-    creationInfo: { created, creators: [creator], licenseListVersion: SPDX_LICENSE_LIST_VERSION },
+    creationInfo: { created, creators: [creator], licenseListVersion: SPDX_LICENSE_LIST_VERSION.split(".").slice(0, 2).join(".") },
     documentDescribes: ["SPDXRef-Artifact"],
     packages,
     ...(license.extracted ? {hasExtractedLicensingInfos:[license.extracted]} : {}),

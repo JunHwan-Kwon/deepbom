@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.6.6 — 2026-12-09 — reproducible inspection and stricter BOM verification
+
+- Remove wall-clock expiration from the public TFLite engine, including old expiry environment overrides; audit and verification remain usable after release.
+- Recompute LiteRT conformance properties during BOM verification and block altered statuses, counts and profiles. A unique model with a conflicting SHA-256 now blocks; multiple ambiguous models remain pending.
+- Accept ONNX QLinearMatMul per-row, per-column and batched quantizers. Retain singleton scale/zero-point shape violations as compatibility cautions; invalid numeric scales remain defects.
+- Emit SPDX 2.3 license-list versions in the required major.minor form.
+- Include TFLite delegation repair in CLI/SDK/MCP analysis, matching web findings. Link reproduction commands to the same-version GitHub archive.
+- Compare explicitly declared post-preprocessing input domains against affine input ranges. Preserve units, clipping allowance and unassessed outcomes; no calibration-quality claim is inferred.
+
 ## 2.6.5 — 2026-12-08 — usable evidence and measured adoption
 
 - Link the result summary directly to Standard/Extended BOM downloads and render

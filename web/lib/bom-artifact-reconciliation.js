@@ -117,6 +117,17 @@ function selectSubject(inventory, artifactSha256, componentRef, duplicateRefs) {
   const digest = String(artifactSha256 || "").toLowerCase();
   const matches = inventory.filter((entry) => componentHashes(entry.component).includes(digest));
   const valid = SHA256.test(digest) && matches.length === 1;
+  // A single model is an unambiguous subject even when its claimed hash differs.
+  // Multiple model components still require an explicit selection.
+  const modelSubjects = inventory.filter((entry) => entry.component.type === "machine-learning-model");
+  if (SHA256.test(digest) && matches.length === 0 && modelSubjects.length === 1
+    && rawSha256Hashes(modelSubjects[0].component).length) {
+    return { ...modelSubjects[0], binding: {
+      status: "selected_by_single_model", method: "single_model_component",
+      candidates: [modelSubjects[0].pointer], reason: "sha256_mismatch",
+      diagnostics: [],
+    } };
+  }
   const declarations = inventory.flatMap((entry) => rawSha256Hashes(entry.component)
     .map((hash) => ({ pointer: entry.pointer, sha256: hash })));
   const reason = valid ? "unique_sha256_match" : !SHA256.test(digest) ? "invalid_artifact_sha256"

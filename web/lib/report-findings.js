@@ -1,3 +1,4 @@
+import { isSingletonQuantShapeMismatch } from "./onnx-matmul-quantization.js";
 import { artifactIrOperators, artifactIrValues } from "./artifact-ir-selectors.js";
 import { alignmentLabel, bottleneckDistributionData, predictedPartitionBoundaryInventory } from "./analysis.js";
 import { formatBytes, formatNumber, formatPercent, formatPercentRange, formatScientific, formatUs, maxBy, padOp } from "./format.js";
@@ -2009,21 +2010,24 @@ export function buildFindingsRegister(analysis, {
   const biasMismatches = (quantizationContracts.bias_scale?.details || []).filter((item) => item.status === "fail");
   const onnxParameterIssues = (quantizationContracts.parameter_integrity?.details || []).filter((item) => item.status !== "pass");
   if (onnxParameterIssues.length) {
+    const compatibilityOnly = onnxParameterIssues.every(isSingletonQuantShapeMismatch);
     const failures = onnxParameterIssues.filter((item) => item.status === "fail");
     const top = failures[0] || onnxParameterIssues[0];
     findings.push(finding({
       id: "EA-QNT-0105",
-      category: failures.length ? "integrity" : "quantization",
-      title: failures.length ? "ONNX quantization parameter contract is invalid" : "ONNX quantization parameters could not be fully assessed",
+      category: failures.length && !compatibilityOnly ? "integrity" : "quantization",
+      title: compatibilityOnly ? "ONNX singleton scale and zero-point shapes differ" : failures.length ? "ONNX quantization parameter contract is invalid" : "ONNX quantization parameters could not be fully assessed",
       evidence: "DERIVED",
-      priority: failures.length ? "High" : "Medium",
+      priority: failures.length && !compatibilityOnly ? "High" : "Medium",
       op: `#${padOp(top.op_index)} ${top.op_name}`,
       tensor: top.tensor_name || "-",
       observation: `${formatNumber(failures.length)} invalid and ${formatNumber(onnxParameterIssues.length - failures.length)} unresolved Q/DQ or QLinear parameter binding(s). Representative ${top.role}: ${(top.reasons || [top.status]).join(", ")}.`,
       interpretation: failures.length
         ? "Embedded scale, zero-point, axis, dtype, or cardinality values violate the selected ONNX standard operator contract."
         : "The artifact references quantization parameters that are missing, external, unsupported, or not shape-resolvable in this browser-only input set.",
-      recommendation: failures.length
+      recommendation: compatibilityOnly
+        ? "Normalize the scalar and one-element parameter shapes to the same shape, then verify behavior on the selected runtime. The standard shape violation remains recorded; runtime acceptance is not established by static inspection."
+        : failures.length
         ? "Block release of this artifact until the ONNX quantization parameters are regenerated or independently corrected and output parity is verified."
         : "Supply the external initializer data or regenerate a self-contained artifact, then rerun the deterministic contract check.",
       relevance: "ONNX quantization numerical contract",

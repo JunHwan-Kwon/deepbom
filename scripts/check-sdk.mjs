@@ -41,7 +41,7 @@ try {
   const hash = bom.metadata.component.hashes.find(row => row.alg === "SHA-256");
   hash.content = "0".repeat(64);
   await writeFile(bomPath, JSON.stringify(bom));
-  await assert.rejects(sdk.verifyBom(artifact, bomPath), error => error instanceof sdk.DeepBomIncompleteBinding && error.exitCode === 3 && !!error.document);
+  await assert.rejects(sdk.verifyBom(artifact, bomPath), error => error instanceof sdk.DeepBomPolicyBlocked && error.exitCode === 2 && error.document?.gate_result === "block");
   await assert.rejects(sdk.inspect(artifact, { expectedSha256: "0".repeat(64) }), error => error instanceof sdk.DeepBomIdentityMismatch && error.exitCode === 4 && error.code === "IDENTITY_MISMATCH");
   await assert.rejects(sdk.audit(artifact, { maxOutputBytes: 1 }), sdk.DeepBomOutputTooLarge);
   await assert.rejects(sdk.audit(artifact, { timeoutMs: 1 }), sdk.DeepBomTimeout);

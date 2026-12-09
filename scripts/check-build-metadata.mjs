@@ -84,8 +84,8 @@ for (const excludedPattern of excludedStandardsPathPatterns) {
   }
 }
 if ((process.env.CI || process.env.DEEPBOM_RELEASE_BUILD) && ANALYZER_BUILD_SOURCE_STATE !== "clean") throw new Error("CI/release metadata must identify a clean source tree.");
-if (process.env.DEEPBOM_RELEASE_BUILD && [manifest.release_inputs?.app_expires_at_epoch_ms, manifest.release_inputs?.app_not_before_epoch_ms].some((value) => !/^\d{13}$/.test(String(value || "")))) {
-  throw new Error("Release build metadata must bind explicit runtime-guard epoch inputs.");
+if (manifest.release_inputs?.runtime_expiration !== "none") {
+  throw new Error("Public build metadata must declare no runtime expiration.");
 }
 
 const packageMetadata = JSON.parse(await readFile("package.json", "utf8"));

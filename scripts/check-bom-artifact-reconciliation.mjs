@@ -56,8 +56,16 @@ unbound.metadata.component.hashes[0].content = "0".repeat(64);
 const unboundPath = path.join(scratch, "unbound.cdx.json");
 await writeFile(unboundPath, `${JSON.stringify(unbound, null, 2)}\n`, "utf8");
 const ambiguous = jsonRun(["verify", artifact, "--bom", unboundPath, "--compact"]);
-assert.equal(ambiguous.status, 3, ambiguous.stderr);
-assert.equal(ambiguous.document.status, "ambiguous_subject");
+assert.equal(ambiguous.status, 2, ambiguous.stderr);
+assert.equal(ambiguous.document.binding.status, "selected_by_single_model");
+assert.equal(ambiguous.document.gate_result, "block");
+const multiple = structuredClone(unbound);
+multiple.components = [{ ...structuredClone(unbound.metadata.component), "bom-ref": "second-model" }];
+const multiplePath = path.join(scratch, "multiple-unbound.cdx.json");
+await writeFile(multiplePath, JSON.stringify(multiple));
+const multipleResult = jsonRun(["verify", artifact, "--bom", multiplePath, "--compact"]);
+assert.equal(multipleResult.status, 3);
+assert.equal(multipleResult.document.binding.status, "ambiguous_subject");
 
 const explicit = jsonRun(["verify", artifact, "--bom", unboundPath, "--component-ref", unbound.metadata.component["bom-ref"], "--compact"]);
 assert.equal(explicit.status, 2, explicit.stderr);

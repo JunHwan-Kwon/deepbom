@@ -6,6 +6,15 @@ export const DEEPBOM_PROPERTY_TAXONOMY_SCHEMA = "deepbom.property_taxonomy.v1";
 
 export const DEEPBOM_RECONCILABLE_COMPONENT_PROPERTIES = Object.freeze([
   "deepbom:contract:schema",
+  // Recomputed from serialized operators/tensors, never publisher assertions.
+  "deepbom:conformance:profile",
+  "deepbom:conformance:profileScope",
+  "deepbom:conformance:status",
+  "deepbom:conformance:violationCount",
+  "deepbom:conformance:violationCodes",
+  "deepbom:conformance:legacyQu8Artifact",
+  "deepbom:conformance:source",
+  "deepbom:conformance:interpretationBoundary",
   "deepbom:model:artifactIrSchema",
   "deepbom:model:artifactIrSha256",
   "deepbom:model:format",

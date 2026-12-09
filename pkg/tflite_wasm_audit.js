@@ -1927,10 +1927,6 @@ function __wbg_get_imports() {
             const ret = getObject(arg0).next;
             return addHeapObject(ret);
         },
-        __wbg_now_d2e0afbad4edbe82: function() {
-            const ret = Date.now();
-            return ret;
-        },
         __wbg_prototypesetcall_d721637c7ca66eb8: function(arg0, arg1, arg2) {
             Uint8Array.prototype.set.call(getArrayU8FromWasm0(arg0, arg1), getObject(arg2));
         },

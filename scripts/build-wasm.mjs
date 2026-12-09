@@ -17,15 +17,6 @@ process.env.RUSTFLAGS = [process.env.RUSTFLAGS, remap].filter(Boolean).join(" ")
 
 const target = process.argv[2] || "main";
 if (target === "main") {
-  // Re-stamp the build-expiry (TTL) for each UTC build day so manual local
-  // deploys cannot retain an old expiry while concurrent/same-day builds remain
-  // byte-reproducible. Formal releases supply explicit epochs through CI.
-  if (!process.env.APP_EXPIRES_AT_EPOCH_MS && !process.env.APP_EXPIRES_AT) {
-    const days = Number(process.env.APP_EXPIRY_DAYS) || 30;
-    const utcBuildDay = Math.floor(Date.now() / 86400_000) * 86400_000;
-    process.env.APP_EXPIRES_AT_EPOCH_MS = String(utcBuildDay + days * 86400_000);
-    process.env.APP_NOT_BEFORE_EPOCH_MS = String(utcBuildDay - 86400_000);
-  }
   await normalizeGeneratedRepository("pkg/package.json");
   await runCommand("wasm-pack", ["build", "--target", "web", "--release"]);
   await ensureTrailingNewline("pkg/package.json");

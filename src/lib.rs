@@ -163,8 +163,6 @@ const PACKING_WARN_OVERHEAD_US: f64 = 10.0;
 const MEANINGFUL_CHAIN_MAC_PERCENT: f64 = 0.01;
 const MEANINGFUL_FALLBACK_BYTE_PERCENT: f64 = 0.01;
 const RUNTIME_OK: u32 = 0;
-const RUNTIME_EXPIRED: u32 = 1;
-const RUNTIME_CLOCK_INVALID: u32 = 2;
 const WEIGHT_NEAR_ZERO_EPS: f64 = 1e-8;
 
 fn hex_lower(bytes: &[u8]) -> String {
@@ -176,8 +174,6 @@ fn hex_lower(bytes: &[u8]) -> String {
     }
     out
 }
-
-include!(concat!(env!("OUT_DIR"), "/build_info.rs"));
 
 #[wasm_bindgen]
 pub fn runtime_guard() -> u32 {
@@ -429,23 +425,12 @@ pub fn target_profiles() -> Result<JsValue, JsValue> {
         .map_err(|err| JsValue::from_str(&err.to_string()))
 }
 
+// Retain the exported guard ABI for older clients, without wall-clock gating.
 fn ensure_runtime_allowed() -> Result<(), JsValue> {
-    match runtime_guard_code() {
-        RUNTIME_OK => Ok(()),
-        RUNTIME_EXPIRED => Err(JsValue::from_str("APP_RUNTIME_EXPIRED")),
-        RUNTIME_CLOCK_INVALID => Err(JsValue::from_str("APP_RUNTIME_CLOCK_INVALID")),
-        _ => Err(JsValue::from_str("APP_RUNTIME_LOCKED")),
-    }
+    Ok(())
 }
 
 fn runtime_guard_code() -> u32 {
-    let now_ms = js_sys::Date::now();
-    if !now_ms.is_finite() || now_ms < APP_NOT_BEFORE_EPOCH_MS {
-        return RUNTIME_CLOCK_INVALID;
-    }
-    if now_ms > APP_EXPIRES_AT_EPOCH_MS {
-        return RUNTIME_EXPIRED;
-    }
     RUNTIME_OK
 }
 

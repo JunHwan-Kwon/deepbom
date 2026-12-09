@@ -73,6 +73,7 @@ const CHECKS = [
   "scripts/check-web-usage.mjs",
   "scripts/check-chatgpt-widget.mjs",
   "scripts/check-spdx-artifact-export.mjs",
+  "scripts/check-external-review-regressions.mjs",
   "scripts/check-chatgpt-app-metadata.mjs",
   "scripts/check-plugin-package.mjs",
   "scripts/check-agent-contract-release.mjs",

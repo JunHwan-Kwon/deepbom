@@ -1,3 +1,4 @@
+import { assessMatMulQuantShape } from "./lib/onnx-matmul-quantization.js";
 import { buildOnnxSerializedDeclarations } from "./lib/onnx-serialized-declarations.js";
 import { protobufWireFields, protobufPackedFloats } from "./lib/portable-protobuf.js";
 import { ONNX_TENSOR_TYPES as TENSOR_TYPES } from "./lib/onnx-tensor-types.js";
@@ -1564,8 +1565,8 @@ function bindOnnxQuantization(graph, tensorMap, opsets, irVersion, functions = [
     }
     if (node.opType === "QLinearMatMul") {
       for (const spec of [
-        { role: "activation_input", tensorName: node.inputs[0], scaleName: node.inputs[1], zeroPointName: node.inputs[2], axisMode: "scalar" },
-        { role: "kernel_weight", tensorName: node.inputs[3], scaleName: node.inputs[4], zeroPointName: node.inputs[5], axisMode: "scalar" },
+        { role: "activation_input", tensorName: node.inputs[0], scaleName: node.inputs[1], zeroPointName: node.inputs[2], axisMode: "matrix_row" },
+        { role: "kernel_weight", tensorName: node.inputs[3], scaleName: node.inputs[4], zeroPointName: node.inputs[5], axisMode: "matrix_column" },
         { role: "activation_output", tensorName: node.outputs[0], scaleName: node.inputs[6], zeroPointName: node.inputs[7], axisMode: "scalar" },
       ]) {
         const binding = buildOnnxQuantBinding({ node, nodeIndex, importedOpset, ...spec, zeroPointOptional: false, tensorMap, initializers });
@@ -1753,7 +1754,11 @@ function buildOnnxQuantBinding({ node, nodeIndex, importedOpset, role, tensorNam
   const blockSize = Math.max(0, attrInt(node, "block_size", 0));
   let axis = null;
   let axisSource = "not_applicable_per_tensor";
-  if (axisMode === "fixed_zero") {
+  const matrixMode = axisMode === "matrix_row" || axisMode === "matrix_column";
+  if (matrixMode && scaleCount > 1) {
+    axis = (tensor?.shape?.length || 0) - (axisMode === "matrix_row" ? 2 : 1);
+    axisSource = "qlinearmatmul_operator_semantics";
+  } else if (axisMode === "fixed_zero") {
     axis = 0;
     axisSource = "operator_semantics";
   } else if (axisMode === "attribute" && (scaleCount > 1 || blockSize > 0)) {
@@ -1762,11 +1767,11 @@ function buildOnnxQuantBinding({ node, nodeIndex, importedOpset, role, tensorNam
     axisSource = explicit ? "attribute" : importedOpset != null && importedOpset >= 13 ? "schema_default_axis_1" : "unresolved_before_opset_13";
   }
   if (axis != null && tensor?.shape?.length && axis < 0) axis += tensor.shape.length;
-  const parameterization = blockSize > 0 ? "blocked" : scaleCount > 1 ? "per_axis" : scaleCount === 1 ? "per_tensor" : "unresolved";
+  const parameterization = blockSize > 0 ? "blocked" : matrixMode && scaleCount > 1 && scale.shape.length > 1 ? "per_matrix_axis" : scaleCount > 1 ? "per_axis" : scaleCount === 1 ? "per_tensor" : "unresolved";
   const reasons = [];
   if (scale.status !== "assessed") reasons.push(`scale:${scale.status}`);
   if (!["assessed", "defaulted"].includes(zeroPoint.status)) reasons.push(`zero_point:${zeroPoint.status}`);
-  const allowedScaleDtypes = ["QLinearConv", "QLinearMatMul"].includes(node.opType) || (importedOpset != null && importedOpset < 19)
+  const allowedScaleDtypes = node.opType === "QLinearConv" || (node.opType === "QLinearMatMul" && (importedOpset == null || importedOpset < 21)) || (importedOpset != null && importedOpset < 19)
     ? ["FLOAT32"]
     : ["FLOAT16", "FLOAT32", "BFLOAT16"];
   if (scale.dtype !== "UNKNOWN" && !allowedScaleDtypes.includes(scale.dtype)) reasons.push(`scale_dtype_${scale.dtype}_not_allowed_for_${node.opType}_opset_${importedOpset ?? "unknown"}`);
@@ -1782,7 +1787,8 @@ function buildOnnxQuantBinding({ node, nodeIndex, importedOpset, role, tensorNam
   if (parameterization === "per_axis" && scale.shape.length !== 1) reasons.push("per_axis_scale_must_be_rank_one");
   if (blockSize > 0 && (node.opType !== "QuantizeLinear" && node.opType !== "DequantizeLinear" || importedOpset == null || importedOpset < 21)) reasons.push("block_size_not_supported_by_operator_opset");
   if (axisSource === "unresolved_before_opset_13") reasons.push("per_axis_axis_not_defined_by_imported_opset");
-  const cardinality = assessOnnxQuantCardinality(tensor, scale.shape, scaleCount, parameterization, axis, blockSize);
+  const cardinality = matrixMode ? assessMatMulQuantShape(tensor?.shape || [], scale.shape, scaleCount, axisMode)
+    : assessOnnxQuantCardinality(tensor, scale.shape, scaleCount, parameterization, axis, blockSize);
   if (cardinality.status === "fail") reasons.push(cardinality.reason);
   const unresolved = scale.status !== "assessed" || !["assessed", "defaulted"].includes(zeroPoint.status) || cardinality.status.startsWith("not_assessed");
   return {
@@ -1886,10 +1892,10 @@ function applyOnnxQuantBinding(tensorMap, binding) {
   const tensor = tensorMap.get(binding.tensor_name);
   if (!tensor) return;
   const prior = tensor.onnxQuantizationBindings || [];
-  const structural = ["per_tensor", "per_axis", "blocked"].includes(binding.parameterization)
+  const structural = ["per_tensor", "per_axis", "per_matrix_axis", "blocked"].includes(binding.parameterization)
     && binding.cardinality_status !== "fail";
   const comparable = binding.scale_values.length > 0 && ["pass", "fail"].includes(binding.status);
-  const previous = prior.find((item) => ["per_tensor", "per_axis", "blocked"].includes(item.parameterization));
+  const previous = prior.find((item) => ["per_tensor", "per_axis", "per_matrix_axis", "blocked"].includes(item.parameterization));
   const structuralConflict = previous && structural && (previous.axis !== binding.axis
     || previous.block_size !== binding.block_size
     || previous.parameterization !== binding.parameterization);

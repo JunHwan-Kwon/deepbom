@@ -106,6 +106,7 @@ import {
 import {
   analyze_tflite_for_target,
   compute_deployment_delta,
+  compute_delegation_repair,
   explore_tflite_redesign_pareto,
   initSync as initTfliteWasm,
   runtime_guard,
@@ -121,7 +122,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.6.5";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.6.6";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -1410,9 +1411,11 @@ async function analyzeArtifact({ input, filename, format, target, externalDataRo
   if (format === "tflite") {
     const bytes = await readCliFileBytes(input);
     await initializeTfliteWasm();
-    return normalizeTfliteAnalysisContract(
+    const analysis = normalizeTfliteAnalysisContract(
       analyze_tflite_for_target(bytes, filename, target || DEFAULT_TARGET),
     );
+    analysis.delegation_repair = compute_delegation_repair(bytes, filename, target || DEFAULT_TARGET);
+    return analysis;
   }
   if (format === "onnx") {
     const bytes = await readCliFileBytes(input);

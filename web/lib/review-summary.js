@@ -118,7 +118,10 @@ export function validateReviewSummary(summary) {
 function buildReproductionCommand(envelope, analysis) {
   const filename = envelope.identity?.filename || "artifact";
   const target = analysis?.target_profile?.id || analysis?.cpu_cost_target_binding?.profile_id || null;
-  const argv = ["-y", `deepbom@${ANALYZER_SEMANTIC_VERSION}`, "audit", "<artifact-path>"];
+  // Hosted updates can precede npm publication. Pin the same-version release
+  // archive, which is published before deploying the corresponding website.
+  const packageSource = `https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v${ANALYZER_SEMANTIC_VERSION}/deepbom-${ANALYZER_SEMANTIC_VERSION}.tgz`;
+  const argv = ["-y", packageSource, "audit", "<artifact-path>"];
   if (target) argv.push("--target", target);
   argv.push("--expected-sha256", envelope.identity?.sha256 || "", "--summary");
   return {
@@ -126,6 +129,7 @@ function buildReproductionCommand(envelope, analysis) {
     executable: "npx",
     argv,
     package_version: ANALYZER_SEMANTIC_VERSION,
+    package_source: packageSource,
     artifact_filename: filename,
     expected_sha256: envelope.identity?.sha256 || null,
     shell_command: ["npx", ...argv].map(shellToken).join(" "),

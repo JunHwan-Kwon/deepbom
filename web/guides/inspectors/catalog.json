@@ -39,7 +39,7 @@
       "sources": [
         {
           "path": "src/lib.rs",
-          "sha256": "fd4c95ad2afe0a84f4116a760e96d331b3ec1ab6e048abe4c48563453abac454",
+          "sha256": "391bb77731b73bcb8c8e18c6b7e2b0f7258f338ab33a97114e6ea42a7628893e",
           "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/src/lib.rs"
         },
         {
@@ -76,7 +76,7 @@
       "sources": [
         {
           "path": "web/onnx.js",
-          "sha256": "826325159d95c6a5c09d8b52203ce23cbc98d18e5da126689c4fbeea61bd4e09",
+          "sha256": "5a210cf2696cd6432d9bcc346d4e143888c7d4f5c7ec9b730a4ba50be875232c",
           "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/onnx.js"
         },
         {

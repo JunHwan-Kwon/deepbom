@@ -3,9 +3,9 @@ import { runNode } from "./run-utils.mjs";
 // Keep the production gate deterministic and fast. Browser matrices, corpus
 // sweeps, and exhaustive research checks run in the Full Quality workflow.
 const CHECKS = [
+  "scripts/write-build-metadata.mjs",
   "scripts/generate-evidence-workflow-schema.mjs --check",
   "scripts/check-evidence-workflow.mjs",
-  "scripts/write-build-metadata.mjs",
   "scripts/check-build-metadata.mjs",
   "scripts/check-js.mjs",
   "scripts/check-wasm-hardening.mjs",
@@ -34,6 +34,7 @@ const CHECKS = [
   "scripts/check-regulatory-bundle-contract.mjs",
   "scripts/check-export-artifact-contract.mjs",
   "scripts/check-spdx-artifact-export.mjs",
+  "scripts/check-external-review-regressions.mjs",
   "scripts/check-export-contract-documents.mjs",
   "scripts/check-conversion-receipt.mjs --no-browser",
   "scripts/check-artifact-ir.mjs",

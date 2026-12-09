@@ -14,6 +14,7 @@ const envelope = buildArtifactEvidenceEnvelope(analysis, { hash, fileSizeBytes: 
 const options = { generatedAt: "2026-09-16T00:00:00Z" };
 const document = buildSpdxArtifactDocument(envelope, options);
 assertSpdx23(document);
+assert.match(document.creationInfo.licenseListVersion, /^\d+\.\d+$/, "SPDX 2.3 requires license-list M.N, not M.N.P");
 assert.deepEqual(document, buildSpdxArtifactDocument(envelope, options));
 assert.equal(document.packages[0].packageFileName, "mnist-8.onnx");
 assert.equal(document.packages[0].primaryPackagePurpose, "FILE");

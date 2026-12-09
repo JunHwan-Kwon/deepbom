@@ -17,12 +17,6 @@ if (status) {
   throw new Error(`Formal release builds require a clean source tree. Commit or remove these changes first:\n${status}`);
 }
 
-for (const name of ["APP_EXPIRES_AT_EPOCH_MS", "APP_NOT_BEFORE_EPOCH_MS"]) {
-  if (!/^\d{13}$/.test(String(process.env[name] || ""))) {
-    throw new Error(`Formal release builds require an explicit 13-digit ${name} so runtime-guard bytes are reproducible.`);
-  }
-}
-
 const delegateRulepackVerification = spawnSync(process.execPath, ["scripts/generate-xnnpack-delegate-rulepack.mjs", "--check"], {
   stdio: "inherit",
 });

@@ -39,11 +39,7 @@ const manifest = {
 };
 await writeManifest();
 
-const expiry = releaseGuardEpochs();
-const releaseEnvironment = {
-  APP_NOT_BEFORE_EPOCH_MS: String(expiry.not_before_epoch_ms),
-  APP_EXPIRES_AT_EPOCH_MS: String(expiry.expires_at_epoch_ms),
-};
+const releaseEnvironment = {};
 
 try {
   if (selected("quality")) {
@@ -81,7 +77,7 @@ try {
 } finally {
   manifest.completed_at = new Date().toISOString();
   manifest.duration_seconds = secondsBetween(startedAt, manifest.completed_at);
-  manifest.release_guard = expiry;
+  manifest.release_guard = { runtime_expiration: "none" };
   await writeManifest();
   console.log(`Release validation manifest: ${manifestPath}`);
 }
@@ -159,18 +155,6 @@ async function collectArtifactRecords() {
     }
   }
   return records;
-}
-
-function releaseGuardEpochs() {
-  const days = Number.parseInt(process.env.DEEPBOM_VALIDATION_EXPIRY_DAYS || "30", 10);
-  if (!Number.isSafeInteger(days) || days < 1 || days > 90) throw new Error("DEEPBOM_VALIDATION_EXPIRY_DAYS must be 1-90.");
-  const utcDay = Math.floor(Date.now() / 86_400_000) * 86_400_000;
-  return {
-    derivation: "validation_utc_day",
-    expiry_days: days,
-    not_before_epoch_ms: utcDay - 86_400_000,
-    expires_at_epoch_ms: utcDay + days * 86_400_000,
-  };
 }
 
 function sourceState() {

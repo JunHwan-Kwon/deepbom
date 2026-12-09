@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
 import {createServer} from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -23,6 +24,13 @@ try{
   await p.locator('[data-review-summary-action=findings]').click();const ids=await p.locator('#findingsBody [data-finding-id]').evaluateAll(els=>els.map(e=>e.dataset.findingId));
   await p.locator('[data-review-summary-action=bom]').click();await p.locator('#bomExportVariant').waitFor({state:'visible'});await p.locator('#downloadCycloneDxEvidence').waitFor({state:'visible'});
   await p.locator('[data-module-tab=engineering_report]').click();let pending=p.waitForEvent('download');await p.locator('#downloadEvidenceJson').click();let d=await pending;const evidence=JSON.parse(await fs.readFile(await d.path(),'utf8'));assert.deepEqual(ids.sort(),evidence.findings.map(f=>f.id).sort());
+  if(file.endsWith('.tflite')){
+   const cli=spawnSync(process.execPath,['bin/deepbom.mjs','audit','web/samples/'+file,'--target','android_mid_a55','--format','envelope'],{encoding:'utf8',maxBuffer:32*1024*1024,timeout:60000});
+   assert.equal(cli.status,0,cli.stderr);const cliEvidence=JSON.parse(cli.stdout);
+   assert.equal(cliEvidence.identity.sha256,evidence.identity.sha256);
+   assert.deepEqual(cliEvidence.findings,evidence.findings,'Web and CLI must emit identical findings for the same artifact and target');
+   results.push({test:'web/CLI complete finding parity',file,findings:evidence.findings.length,passed:true});
+  }
   if(file==='gpu_partition_probe.onnx'){assert.equal(await p.locator('#saveReportHistory').isChecked(),false);await p.locator('#saveReportHistory').check();await p.waitForFunction(async()=>{const m=await import('/web/lib/report-store.js');return (await m.listSnapshots()).length===1});await p.locator('#saveReportHistory').uncheck();await p.locator('#clearReportsBtn').click();await p.waitForFunction(async()=>{const m=await import('/web/lib/report-store.js');return (await m.listSnapshots()).length===0});results.push({test:'anonymous opt-in local history/save/delete',passed:true});}
   pending=p.waitForEvent('download');await p.locator('#downloadReviewHtml').click();d=await pending;const htmlPath=path.resolve(out,file+'.html');await d.saveAs(htmlPath);
   const offline=await context.newPage();await offline.setViewportSize({width:390,height:844});await offline.goto('file://'+htmlPath);const dimensions=await offline.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth}));assert(dimensions.scroll<=dimensions.width+1,JSON.stringify({file,...dimensions}));await offline.close();

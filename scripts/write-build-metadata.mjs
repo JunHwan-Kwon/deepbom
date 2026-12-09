@@ -10,6 +10,7 @@ const outputPath = path.join(root, "web", "lib", "build-metadata.js");
 
 const ONNX_RULEPACK_SOURCES = [
   "web/onnx.js",
+  "web/lib/onnx-matmul-quantization.js",
   "web/lib/onnx-serialized-declarations.js",
   "web/lib/onnx-container-inference.js",
   "web/lib/onnx-domain-analysis.js",
@@ -350,6 +351,8 @@ const RULEPACK_SOURCE_SLICES = [
     label: "ONNX rule/reconstruction",
     path: sourcePath,
   })),
+  { label: "declared input domain comparison", path: "web/lib/declared-input-domain.js" },
+  { label: "external interface contract comparison", path: "web/lib/interface-contract.js" },
   {
     label: "authoritative finding rules",
     path: "web/lib/report-findings.js",
@@ -513,11 +516,7 @@ function computeBundleContentDigest({ publicDistribution = false } = {}) {
         wasm_pack: toolVersion("wasm-pack", ["--version"]),
       },
     },
-    release_inputs: {
-      app_expires_at_epoch_ms: process.env.APP_EXPIRES_AT_EPOCH_MS || "not_set",
-      app_not_before_epoch_ms: process.env.APP_NOT_BEFORE_EPOCH_MS || "not_set",
-      app_expiry_days: process.env.APP_EXPIRY_DAYS || "not_set",
-    },
+    release_inputs: { runtime_expiration: "none" },
     files: fileDigests,
   };
   const manifestSha256 = sha256Hex(canonicalJson(manifest));
