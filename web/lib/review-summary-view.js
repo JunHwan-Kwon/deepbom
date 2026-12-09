@@ -133,7 +133,14 @@ function graphCopy(summary) {
   const graph = summary.graph || {};
   if (graph.operator_count == null && graph.mac_confidence === "not_applicable") return "Executable graph: not serialized by this artifact format.";
   if (graph.operator_count == null && graph.tensor_count == null) return "";
-  const macs = graph.total_macs == null ? "MAC total not assessable" : `${Number(graph.total_macs).toLocaleString("en-US")} MACs`;
+  const scenario = graph.batch_one_projection;
+  const conditionalMacs = scenario?.status === "assumption_bound_batch_one"
+    && /^\d+$/.test(scenario.projected_total_macs_decimal || "")
+    ? `${BigInt(scenario.projected_total_macs_decimal).toLocaleString("en-US")} MACs at assumed N=1 (${(scenario.input_shapes || []).map(input => `${input.name}: ${input.shape.join("×")}`).join("; ")}; ASSUMPTION_BOUND)`
+    : null;
+  const macs = graph.total_macs == null
+    ? conditionalMacs || `MAC total requires shape or operation evidence${scenario?.reason ? `: ${scenario.reason}` : ""}`
+    : `${Number(graph.total_macs).toLocaleString("en-US")} MACs`;
   return `Graph: ${graph.operator_count ?? "unknown"} operators, ${graph.tensor_count ?? "unknown"} tensors, ${macs}.`;
 }
 

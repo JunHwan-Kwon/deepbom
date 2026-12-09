@@ -3452,6 +3452,51 @@
       "platform": "linux-x64",
       "check_count": 104,
       "qualification": "Clean source; all 104 deployment checks passed while the independent full-payload model scan continued. Subsequent edits synchronize descriptive Agent contract text and generated documentation; targeted documentation and contract checks are recorded separately."
+    },
+    {
+      "kind": "local_channel_build",
+      "command": "node scripts/build-channel-artifacts.mjs --output .local-validation/channels-final",
+      "elapsed_seconds": 14.697,
+      "observed_at": "2026-12-09T03:30:06.557299+00:00",
+      "source_commit": "bf956e3a9922f1b9e79e09e9291554592bb0b36f",
+      "version": "2.6.9",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured locally on the clean 2.6.9 ONNX input-domain and conditional MAC release candidate. Includes QDQ pass/block regression, unchanged golden evidence, and independent nominal MAC checks. Installed channel checks cover Linux x86-64; GitHub platform publication and subsequent web-only summary rendering are validated separately."
+    },
+    {
+      "kind": "platform_channel_smoke",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --platform-smoke --artifacts .local-validation/channels-final",
+      "elapsed_seconds": 71.981,
+      "observed_at": "2026-12-09T03:31:18.543164+00:00",
+      "source_commit": "bf956e3a9922f1b9e79e09e9291554592bb0b36f",
+      "version": "2.6.9",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured locally on the clean 2.6.9 ONNX input-domain and conditional MAC release candidate. Includes QDQ pass/block regression, unchanged golden evidence, and independent nominal MAC checks. Installed channel checks cover Linux x86-64; GitHub platform publication and subsequent web-only summary rendering are validated separately."
+    },
+    {
+      "kind": "release_contract_channel_equivalence",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --release-contract --artifacts .local-validation/channels-final",
+      "elapsed_seconds": 256.683,
+      "observed_at": "2026-12-09T03:35:35.231322+00:00",
+      "source_commit": "bf956e3a9922f1b9e79e09e9291554592bb0b36f",
+      "version": "2.6.9",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured locally on the clean 2.6.9 ONNX input-domain and conditional MAC release candidate. Includes QDQ pass/block regression, unchanged golden evidence, and independent nominal MAC checks. Installed channel checks cover Linux x86-64; GitHub platform publication and subsequent web-only summary rendering are validated separately."
+    },
+    {
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 363.568,
+      "observed_at": "2026-12-09T03:37:23.993210+00:00",
+      "source_commit": "bf956e3a9922f1b9e79e09e9291554592bb0b36f",
+      "version": "2.6.9",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 104,
+      "qualification": "Measured locally on the clean 2.6.9 ONNX input-domain and conditional MAC release candidate. Includes QDQ pass/block regression, unchanged golden evidence, and independent nominal MAC checks. Installed channel checks cover Linux x86-64; GitHub platform publication and subsequent web-only summary rendering are validated separately."
     }
   ],
   "budgets": {

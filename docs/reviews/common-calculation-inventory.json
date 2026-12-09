@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "1a7a0e50691093218fb3474f6b0d6b4d57bc19afacac31344e26cf24267ed110",
+      "sha256": "7ab2a59b523a71846c576e18ca580ba7bc0aaee3a8bbfccb10e35cf4132606b3",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -4761,10 +4761,10 @@
     },
     {
       "file": "web/lib/review-summary-view.js",
-      "sha256": "e2154e3e5dc32a08b3fccd48079b712e235d81562cea3cfedb4f6af9b60682b5",
+      "sha256": "48f8612f3c05f24ab6b4e0f4459314f60e23cccc411dd545e82ed4cd636dd9ae",
       "language": "js",
       "role": "runtime",
-      "functions": 14,
+      "functions": 15,
       "calculation_candidates": 4
     },
     {
