@@ -1,8 +1,53 @@
 {
   "schema": "deepbom.delivery_operations.v1",
-  "recorded_at": "2026-10-20T05:32:30.866977+00:00",
+  "recorded_at": "2026-12-09T00:12:12.080844+00:00",
   "scope": "Public installation channels and private web delivery",
   "observations": [
+    {
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 401.249,
+      "observed_at": "2026-12-09T00:12:12.080844+00:00",
+      "kind": "private_web_preflight_basis",
+      "version": "2.6.6",
+      "source_commit": "0bba4fbb900f6b4620390cbaed12de6508e5f519",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 104,
+      "qualification": "Clean source; 104 deployment checks including public-engine future-date execution, conformance forgery, matrix quantization and declared input domains. Measured while the independent full-payload scan continued."
+    },
+    {
+      "kind": "local_channel_build",
+      "command": "node scripts/build-channel-artifacts.mjs --output .local-validation/fix-release-2.6.6",
+      "elapsed_seconds": 14.999,
+      "observed_at": "2026-12-08T23:55:38.968907+00:00",
+      "version": "2.6.6",
+      "source_commit": "df2815aab9325c50f9d63e5274ffedfbef090617",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Installed npm, Python, Cargo and MCP execution and equivalence on Linux x64. Platform matrix publication is tracked by the tagged GitHub Actions release."
+    },
+    {
+      "kind": "platform_channel_smoke",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --platform-smoke --artifacts .local-validation/fix-release-2.6.6",
+      "elapsed_seconds": 73.002,
+      "observed_at": "2026-12-08T23:56:51.971562+00:00",
+      "version": "2.6.6",
+      "source_commit": "df2815aab9325c50f9d63e5274ffedfbef090617",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Installed npm, Python, Cargo and MCP execution and equivalence on Linux x64. Platform matrix publication is tracked by the tagged GitHub Actions release."
+    },
+    {
+      "kind": "release_contract_channel_equivalence",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --release-contract --artifacts .local-validation/fix-release-2.6.6",
+      "elapsed_seconds": 286.179,
+      "observed_at": "2026-12-09T00:01:38.151778+00:00",
+      "version": "2.6.6",
+      "source_commit": "df2815aab9325c50f9d63e5274ffedfbef090617",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Installed npm, Python, Cargo and MCP execution and equivalence on Linux x64. Platform matrix publication is tracked by the tagged GitHub Actions release."
+    },
     {
       "kind": "private_web_preflight_basis",
       "command": "node scripts/check-deploy.mjs --establish-observation",

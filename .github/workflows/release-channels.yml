@@ -303,6 +303,10 @@ jobs:
         with:
           name: deepbom-mcpb
           path: release
+      - uses: actions/download-artifact@v6
+        with:
+          name: deepbom-npm
+          path: release
       - name: Create draft, attach all assets, then publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -498,7 +502,16 @@ jobs:
           mkdir npm-readback
           cd npm-readback
           npm init -y >/dev/null
-          npm install --ignore-scripts --save-exact "deepbom@${RELEASE_VERSION}"
+          # Registry metadata can appear before its tarball reaches every CDN edge.
+          installed=false
+          for attempt in $(seq 1 18); do
+            if npm install --ignore-scripts --save-exact "deepbom@${RELEASE_VERSION}"; then
+              installed=true
+              break
+            fi
+            sleep 10
+          done
+          [[ "$installed" == "true" ]]
           npm audit signatures --json --include-attestations > ../npm-signature-readback.json
       - name: Verify PyPI integrity records and one wheel cryptographically
         env:

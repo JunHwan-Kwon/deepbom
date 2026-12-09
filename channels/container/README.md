@@ -5,8 +5,8 @@ unprivileged `node` user. Model bytes remain inside the mounted local
 filesystem unless the caller explicitly selects a remote input command.
 
 ```bash
-docker build --build-arg DEEPBOM_VERSION=2.6.6 -t deepbom:2.6.6 -f channels/container/Dockerfile .
-docker run --rm -v "$PWD:/workspace:ro" deepbom:2.6.6 audit model.onnx --summary
+docker build --build-arg DEEPBOM_VERSION=2.6.7 -t deepbom:2.6.7 -f channels/container/Dockerfile .
+docker run --rm -v "$PWD:/workspace:ro" deepbom:2.6.7 audit model.onnx --summary
 ```
 
 The tag is only a convenience label. Release automation must record the image

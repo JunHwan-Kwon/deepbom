@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.6.7
+
+- Include the verified npm archive before locking GitHub releases, so artifact-bound reproduction commands resolve to an available same-version package.
+- Synchronize installer URLs with verified published channel versions and allow bounded registry readback retries during CDN propagation.
+
 ## 2.6.6 — 2026-12-09 — reproducible inspection and stricter BOM verification
 
 - Remove wall-clock expiration from the public TFLite engine, including old expiry environment overrides; audit and verification remain usable after release.

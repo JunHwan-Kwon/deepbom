@@ -78,6 +78,47 @@ await updateRegex("web/get-started/index.html", /(<strong data-npm-version>)[^<]
 await updateRegex("web/get-started/index.html", /(03 \/ npm analyzer )\d+\.\d+\.\d+/, (_m,a)=>`${a}${published.npm}`);
 await updateRegex("web/get-started/index.html", /deepbom==\d+\.\d+\.\d+/g, `deepbom==${published.python}`);
 await updateRegex("web/get-started/index.html", /cargo install deepbom --version \d+\.\d+\.\d+/g, `cargo install deepbom --version ${published.cargo}`);
+// Keep the install links and their displayed versions tied to registry readback,
+// including channels whose publication may lag the source release.
+await updateRegex("web/get-started/index.html", /https:\/\/pypi\.org\/project\/deepbom\/\d+\.\d+\.\d+\//g,
+  `https://pypi.org/project/deepbom/${published.python}/`);
+await updateRegex("web/get-started/index.html", /https:\/\/crates\.io\/crates\/deepbom\/\d+\.\d+\.\d+/g,
+  `https://crates.io/crates/deepbom/${published.cargo}`);
+await updateRegex("web/get-started/index.html", /https:\/\/www\.npmjs\.com\/package\/deepbom\/v\/\d+\.\d+\.\d+/g,
+  `https://www.npmjs.com/package/deepbom/v/${published.npm}`);
+await updateRegex("web/get-started/index.html", /channels-v\d+\.\d+\.\d+\/deepbom-\d+\.\d+\.\d+\.mcpb/g,
+  `channels-v${published.mcpb}/deepbom-${published.mcpb}.mcpb`);
+await updateRegex("web/get-started/index.html", /deepbom\/releases\/tag\/channels-v\d+\.\d+\.\d+/g,
+  `deepbom/releases/tag/channels-v${published.npm}`);
+await updateRegex("web/get-started/index.html", /deepbom-\d+\.\d+\.\d+\.mcpb/g, `deepbom-${published.mcpb}.mcpb`);
+await updateRegex("web/get-started/index.html", /channels-v\d+\.\d+\.\d+\/deepbom-\d+\.\d+\.\d+\.tgz/g,
+  `channels-v${contract.displayVersion}/deepbom-${contract.displayVersion}.tgz`);
+await updateRegex("web/get-started/index.html", /(Latest fixes · CLI and local MCP )\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${contract.displayVersion}`);
+await updateRegex("web/get-started/index.html", /tflite_wasm_audit_bg-\d+\.\d+\.\d+\.wasm/g,
+  `tflite_wasm_audit_bg-${published.cargo}.wasm`);
+await updateRegex("web/get-started/index.html", /(deepbom-desktop\/releases\/(?:tag|download)\/v)\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.desktop}`);
+await updateRegex("web/get-started/index.html", /(DEEPBOM-Desktop-)\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.desktop}`);
+await updateRegex("web/get-started/index.html", /(Desktop (?:<strong>)?)\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.desktop}`);
+await updateRegex("web/get-started/index.html", /(deepbom-review(?:\/releases\/tag\/v|#v))\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.review}`);
+await updateRegex("web/get-started/index.html", /(Review )\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.review}`);
+for (const name of ["gemini", "antigravity"]) {
+  await updateRegex("web/get-started/index.html", new RegExp(`(deepbom-${name}/releases/tag/v)\\d+\\.\\d+\\.\\d+`, "g"),
+    (_m, before) => `${before}${published[name]}`);
+}
+await updateRegex("web/get-started/index.html", /(Extension )\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.gemini}`);
+await updateRegex("web/get-started/index.html", /(plugin )\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.antigravity}`);
+await updateRegex("web/get-started/index.html", /(bundles analyzer )\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.gemini_engine}`);
+await updateRegex("web/get-started/index.html", /(archive includes analyzer )\d+\.\d+\.\d+/g,
+  (_m, before) => `${before}${published.antigravity_engine}`);
 await updateJson("docs/chatgpt-app/submission-profile.json", (document) => ({
   ...document,
   agent_contract: AGENT_CONTRACT,
