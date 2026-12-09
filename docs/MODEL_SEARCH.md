@@ -8,7 +8,7 @@ DEEPBOM 2.8.0 connects three separate observations: serialized graph similarity,
 | --- | --- | --- |
 | Raw graph | Two-hop operator neighborhoods, input/output ports, attributes, dimensions and dtype | Neighborhood overlap is not graph isomorphism. Nested graphs and local function bodies are not expanded. |
 | Width-independent graph | Same neighborhood calculation with tensor ranks instead of dimensions | Does not claim a common training history or equal computation. |
-| Operator-family graph | Explicit ONNX/TFLite operator aliases and port-labelled neighborhoods; dimensions, dtype and attributes omitted | Coarse candidate retrieval, labelled separately from exact descriptors. |
+| Operator-family graph | Explicit ONNX/TFLite operator aliases and port-labelled neighborhoods at radii 0, 1 and 2; dimensions, ranks, dtype and attributes omitted | Coarse candidate retrieval, labelled separately from exact descriptors. |
 | Tensor inventory | Name-template and exact-shape multiset Dice; directional coverage | Available for SafeTensors and GGUF files without an executable graph. |
 | Weight values | Every supported paired value; cosine, relative L2, RMSE, maximum error and equality counts | Zero norms and nonfinite values have explicit unavailable/partial status. No ancestry threshold. |
 | Conversion | Exact affine nearest-even/half-step checks, FP16/BF16 rounding and optional ONNX Conv-BN folding | Converter hypothesis and coverage are part of the receipt. QAT, AdaRound, fine-tuning and distillation are not tested as ordinary affine derivation. |
@@ -91,3 +91,7 @@ The independent checker requires NumPy and ONNX; it parses files without running
 ```
 
 Replace the schematic receipt with a complete validated receipt. Control receipts and labels are imported assertions; they are not re-executed or authenticated. The output is a descriptive empirical rank, never an ancestry probability or p-value. The browser exposes the same optional input alongside declaration and tensor mapping files.
+
+The v3 catalog uses `deepbom.operator_family_neighborhoods.v2` for candidate retrieval. Each operator contributes one feature at each radius 0, 1 and 2; Dice and directional coverage use these feature counts. This preserves a coarse signal when conversion changes a two-hop neighborhood. Missing intermediate ranks do not become negative evidence in this coarse view. Raw graph scores and exact correspondence still retain the original descriptor requirements. Previous profiles and the v2 catalog remain immutable.
+
+The coarse retrieval view additionally omits known unary activations, constant parameter ports and Constant nodes, and normalizes documented Microsoft QLinear compute ports and Gemm to MatMul. Every omission is recorded in `family_normalization`; raw graph correspondence still displays activations, attributes and dimensions. This score retrieves candidates and cannot certify architecture equivalence.

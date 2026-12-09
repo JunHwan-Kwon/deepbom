@@ -95,9 +95,9 @@ function topology(graph) {
   }
   return {producer,consumers,incoming,outgoing,edges};
 }
-function signature(node,{shape=true,family=false}={}) {
+function signature(node,{shape=true,family=false,coarse=false}={}) {
   // Width-independent retrieval drops dimensions, not rank/port count or attrs.
-  const tensor=t=>shape?[t.shape,t.dtype]:[t.shape?.length??null];
+  const tensor=t=>coarse?null:shape?[t.shape,t.dtype]:[t.shape?.length??null];
   return hash([family?(families[node.op]||node.op):node.op,family?'family_only':node.domain,
     family?null:node.opset,family?null:node.attributes,node.inputs.map(tensor),node.outputs.map(tensor)]);
 }
@@ -118,25 +118,47 @@ function overlap(left,right,frequencies,documents) {
   for(const [k,n]of b)wb+=n*weight(k);
   return {matched_nodes:common,query_nodes:left.length,candidate_nodes:right.length,similarity:pct(2*common,left.length+right.length),query_coverage:pct(common,left.length),candidate_coverage:pct(common,right.length),rarity_weighted_similarity:pct(2*weightedCommon,wa+wb)};
 }
+const FAMILY_METHOD='deepbom.operator_family_neighborhoods.v2';
+function familyFeatures(graph){
+  const aliases=new Map(),omitted=[],constantOutputs=new Set(graph.nodes.filter(n=>standard(n)&&n.op==='Constant').flatMap(n=>n.outputs.map(t=>t.tensor)));
+  const activations=new Set(['Relu','Relu6','Clip','Sigmoid','Tanh','LeakyRelu','Elu','HardSigmoid','HardSwish','RELU','RELU6','LOGISTIC','TANH','LEAKY_RELU','HARD_SWISH']);
+  const resolve=t=>{const seen=new Set();while(aliases.has(t)&&!seen.has(t)){seen.add(t);t=aliases.get(t);}return t;};
+  for(const n of graph.nodes)if(standard(n)&&activations.has(n.op)&&n.inputs[0]&&n.outputs.length===1&&n.inputs.slice(1).every(t=>t.initializer||constantOutputs.has(t.tensor))){aliases.set(n.outputs[0].tensor,n.inputs[0].tensor);omitted.push({node:n.id,op:n.op,reason:'activation omitted in coarse retrieval; retained in raw correspondence'});}
+  const removed=new Set(omitted.map(n=>n.node));
+  const nodes=graph.nodes.filter(n=>!removed.has(n.id)&&!(standard(n)&&n.op==='Constant')).map(original=>{
+    const n={...original,inputs:original.inputs.map(t=>({...t,tensor:resolve(t.tensor)}))};
+    if(n.domain==='com.microsoft'&&n.opset===1){const ports={QLinearAdd:[0,3],QLinearMul:[0,3],QLinearAveragePool:[0],QLinearGlobalAveragePool:[0]}[n.op];if(ports){omitted.push({node:n.id,op:n.op,reason:'documented contrib compute ports; affine parameters omitted in coarse retrieval'});n.inputs=ports.map(i=>n.inputs[i]);n.op=n.op.slice(7);}}
+    const parameters=n.inputs.filter(t=>t?.initializer||constantOutputs.has(t?.tensor));if(parameters.length)omitted.push({node:n.id,op:n.op,reason:'constant parameter ports omitted in coarse retrieval',ports:parameters.length});
+    n.inputs=n.inputs.filter(t=>t&&!t.initializer&&!constantOutputs.has(t.tensor));if(n.op==='Gemm')n.op='MatMul';return n;
+  });
+  graph={...graph,nodes};
+  const topo=topology(graph);let labels=new Map(graph.nodes.map(n=>[n.id,signature(n,{shape:false,family:true,coarse:true})]));const values=[];
+  for(let radius=0;radius<=2;radius++){
+    for(const label of labels.values())values.push(hash([FAMILY_METHOD,radius,label]));
+    if(radius===2)break;
+    const before=labels;labels=new Map(graph.nodes.map(n=>[n.id,hash([before.get(n.id),topo.incoming.get(n.id).map(e=>[e.input,e.output,before.get(e.from)]).sort(),topo.outgoing.get(n.id).map(e=>[e.output,e.input,before.get(e.to)]).sort()])]));
+  }
+  return {values,omitted};
+}
 export function graphSummary(graph) {
   if(!graph)return null;
-  const raw=graphView(graph,'raw'),skeleton=graphView(graph,'compute_skeleton');
+  const raw=graphView(graph,'raw'),skeleton=graphView(graph,'compute_skeleton'),family=familyFeatures(skeleton);
   return {method:GRAPH_METHOD,node_count:raw.nodes.length,edge_count:topology(raw).edges.length,
     raw:[...features(raw).labels.values()],width_independent:[...features(skeleton,{shape:false}).labels.values()],
-    family_graph:[...features(skeleton,{shape:false,family:true}).labels.values()],
+    family_graph:family.values,family_graph_method:FAMILY_METHOD,family_normalization:family.omitted,
     operators:raw.nodes.map(n=>`${n.domain}:${n.op}`),nested_scopes:graph.nested_scopes?.length||0};
 }
 export function graphCorpusStatistics(models,snapshot) {
   const frequencies={},family_frequencies={},graphs=models.map(m=>m.summary?.graph).filter(Boolean);
   for(const g of graphs)for(const key of new Set(g.raw))frequencies[key]=(frequencies[key]||0)+1;
   for(const g of graphs)for(const key of new Set(g.family_graph||[]))family_frequencies[key]=(family_frequencies[key]||0)+1;
-  return {method:GRAPH_METHOD,snapshot,documents:graphs.length,frequencies,family_frequencies};
+  return {method:GRAPH_METHOD,family_graph_method:FAMILY_METHOD,snapshot,documents:graphs.length,frequencies,family_frequencies};
 }
 export function compareGraphSummaries(a,b,corpus=null) {
   if(!a||!b)return {status:'not_assessed',reason:'serialized_graph_missing',similarity:null};
   return {status:'assessed',method:GRAPH_METHOD,...overlap(a.raw,b.raw,corpus?.frequencies,corpus?.documents),
     width_independent:overlap(a.width_independent,b.width_independent),operator_inventory:overlap(a.operators,b.operators),
-    operator_family_graph:a.family_graph&&b.family_graph?overlap(a.family_graph,b.family_graph,corpus?.family_frequencies,corpus?.documents):null,
+    operator_family_graph:a.family_graph&&b.family_graph&&a.family_graph_method===b.family_graph_method?{...overlap(a.family_graph,b.family_graph,corpus?.family_graph_method===a.family_graph_method?corpus?.family_frequencies:null,corpus?.family_graph_method===a.family_graph_method?corpus?.documents:null),method:a.family_graph_method||'deepbom.operator_family_neighborhoods.v1',feature_unit:a.family_graph_method===FAMILY_METHOD?'operator neighborhoods at radii 0, 1 and 2; counts describe features, not unique nodes':'two-hop neighborhoods'}:null,
     corpus:corpus?{snapshot:corpus.snapshot,documents:corpus.documents}:null,
     boundary:'Two-hop port-labelled graph neighborhood overlap; not a graph-isomorphism or ancestry proof.'};
 }

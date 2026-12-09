@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.model_search_selection.v1",
-  "snapshot": "2026-12-09-graph-v2",
+  "snapshot": "2026-12-09-graph-v3",
   "manifest": "corpus/major-model-evidence-2026-12-08.manifest.json",
   "hub_observations": "evidence/search/hub-2026-12-09-search-v1.json.gz",
   "observations": "evidence/models/observations/2026-12-08-expanded/catalog.json",

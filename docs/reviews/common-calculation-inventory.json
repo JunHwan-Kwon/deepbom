@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "2df6f810ec70744f519785f2c6e7bdf2c476ba440d467f7ab8e5a6f287fbe3b0",
+      "sha256": "0194b282b251b551a02f4fa9f28a588ade839ac33cd74caaae334cf6a4bee6b6",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -3321,10 +3321,10 @@
     },
     {
       "file": "web/lib/model-search-graph.js",
-      "sha256": "874950e9130427be8c39639374fe88cadd57dd807b2c324102761d6ee8a02b82",
+      "sha256": "98bb9de5d7a8cc77d367add73455c31d92190bce9da81289d69c532d1df280f5",
       "language": "js",
       "role": "runtime",
-      "functions": 83,
+      "functions": 100,
       "calculation_candidates": 3
     },
     {
@@ -5569,7 +5569,7 @@
     },
     {
       "file": "web/search/search.js",
-      "sha256": "10e7674550544cd33509560c320d16e396696bee5e9831971250f37a6b1444e5",
+      "sha256": "5b66f3075bd6d773031db6e0a37bfbcb10fab747ca8b7cc6df146a92f8e129d4",
       "language": "js",
       "role": "runtime",
       "functions": 68,

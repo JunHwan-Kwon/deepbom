@@ -51,6 +51,7 @@ const ONNX_RULEPACK_SOURCES = [
 ];
 
 const RULEPACK_SOURCE_SLICES = [
+  ...["web/lib/weight-similarity.js", "web/lib/weight-permutation.js", "web/lib/lineage-sources.js", "web/lib/lineage-declaration.js", "web/lib/model-search-graph.js", "web/lib/model-search.js"].map(path => ({label:"graph search and complete-value lineage methods",path})),
   ...["web/lib/weight-lineage.js", "web/lib/change-policy.js", "web/lib/onnx-quantization-merge.js", "web/lib/onnx-mac-scenario.js"].map(path => ({label:"ONNX paired weights and conditional cost",path})),
   ...["web/lib/hdf5-source.js", "web/lib/hdf5-attributes.js", "web/lib/metadata-model-adapters.js", "web/lib/artifact-evidence-envelope.js", "web/lib/spdx-artifact-export.js", "web/lib/spdx-30-artifact-export.js", "web/lib/spdx-license-declaration.js", "web/lib/spdx-license-identifiers.js"].map(path => ({label:"artifact metadata and SPDX projection",path})),
   { label: "common Evidence IR schema identities", path: "web/lib/evidence-ir.js" },

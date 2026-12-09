@@ -28,3 +28,13 @@ const wasm=await initializeNumericalWasm(),bytes=readFileSync('corpus/external-r
 const tg=graphFromAnalysis(wasm.analyze_tflite_for_target(bytes,'sample.tflite','android_mid_a55'));assert.equal(tg.inputs[0],'tensor:0');assert.equal(tg.outputs[0],'tensor:3');assert(tg.nodes[0].attributes.spatial);
 const local=await profileFromSearchFiles([new File([bytes],'local.tflite')]);assert(local.graph);assert.equal(local.identity.local,true);assert.equal(local.identity.artifact_sha256.length,64);
 console.log(JSON.stringify({status:'passed',checks:['order-sensitive topology','port bindings','attributes','width-only score','renamed nodes','normalization ledger','ambiguous graph rejection','rarity corpus','repeated chain alignment','directional containment','TFLite local import and options']}));
+// Pinned real conversions must remain retrievable despite fused activations,
+// missing intermediate shapes and storage-only parameter ports.
+const {gunzipSync}=await import('node:zlib');
+const references=JSON.parse(readFileSync('evidence/search/graph-records-2026-12-09-graph-v2.json'));
+const publicGraph=name=>{const r=references.models.find(m=>m.repository==='onnxmodelzoo/'+name);return JSON.parse(gunzipSync(readFileSync(references.root+'/'+r.profile.file))).graph;};
+const mobile=graphSummary(publicGraph('mobilenetv2-12')),mobileQuant=graphSummary(publicGraph('mobilenetv2-12-int8')),resnet=graphSummary(publicGraph('resnet50-v1-12')),resnetQuant=graphSummary(publicGraph('resnet50-v1-12-int8'));
+const mq=compareGraphSummaries(mobile,mobileQuant).operator_family_graph,rq=compareGraphSummaries(resnet,resnetQuant).operator_family_graph;
+assert(mq.similarity>90);assert(rq.similarity>90);assert(mq.similarity>compareGraphSummaries(mobile,resnet).operator_family_graph.similarity);assert(mobile.family_normalization.some(n=>n.reason.includes('activation')));
+assert(!compareGraphs(publicGraph('mobilenetv2-12'),publicGraph('mobilenetv2-12-int8')).correspondence.exact_serialized_main_graph);
+console.log(JSON.stringify({public_conversion_retrieval:'passed',method:mq.method,mobilenetv2:mq.similarity,resnet50:rq.similarity,not_graph_equivalence:true}));

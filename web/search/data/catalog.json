@@ -1,13 +1,13 @@
 {
   "schema": "deepbom.model_search_catalog.v1",
   "method": "deepbom.model_search_method.v1",
-  "snapshot": "2026-12-09-graph-v2",
+  "snapshot": "2026-12-09-graph-v3",
   "index": {
-    "file": "index-2026-12-09-graph-v2.json.gz",
-    "sha256": "5ab7ec9b195e8eee5b60ef152f00553b94094daa49a555151607ee423951faec",
-    "decoded_sha256": "37471d7f58414e5c27bf84e3208add66ac98943b5a756da0ca77a3793234e33e",
-    "bytes": 1419824,
-    "decoded_bytes": 13077280
+    "file": "index-2026-12-09-graph-v3.json.gz",
+    "sha256": "ab6d47df7654432c2d48bad0f426dc0204355b3435486a6e8cf490c82a762677",
+    "decoded_sha256": "5e55c5ef750e59fdd9032d1f262bdc85857371b1bf66331720a2c7566b9a2412",
+    "bytes": 1680533,
+    "decoded_bytes": 18083850
   },
   "scope": {
     "selected_models": 79,
@@ -24,7 +24,7 @@
   "producer": [
     {
       "path": "config/model-search.v1.json",
-      "sha256": "ee3a9e070910540362b47bdc2344fa46fb1f3c5c87cf764e4418e974019e133e"
+      "sha256": "e72b50d293a7893bb252f579dc0242117e131dacfbb99114490337ab80f501c0"
     },
     {
       "path": "scripts/build-model-search.mjs",
@@ -36,7 +36,7 @@
     },
     {
       "path": "web/lib/model-search-graph.js",
-      "sha256": "874950e9130427be8c39639374fe88cadd57dd807b2c324102761d6ee8a02b82"
+      "sha256": "98bb9de5d7a8cc77d367add73455c31d92190bce9da81289d69c532d1df280f5"
     },
     {
       "path": "web/lib/lineage-declaration.js",
