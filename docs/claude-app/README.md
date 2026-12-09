@@ -9,7 +9,7 @@ depend on remote-host compatibility.
 
 ## Local installation review
 
-1. Download `deepbom-2.6.7.mcpb` from the `channels-v2.6.7` GitHub Release.
+1. Download `deepbom-2.6.8.mcpb` from the `channels-v2.6.8` GitHub Release.
 2. In Claude Desktop, open Settings, Extensions, Advanced settings, and Install
    Extension. Select a dedicated model directory as `allowed_root`.
 3. Start a new chat. Confirm that `deepbom_capabilities`, `deepbom_audit`,

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.6.8
+
+- Pin installation commands inside the npm package README to that package's release version. Website installation links continue to follow independently verified registry versions. Runtime calculation and verification behavior is unchanged from 2.6.7.
+
 ## 2.6.7
 
 - Include the verified npm archive before locking GitHub releases, so artifact-bound reproduction commands resolve to an available same-version package.

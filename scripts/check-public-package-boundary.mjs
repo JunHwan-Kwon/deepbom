@@ -56,6 +56,12 @@ for (const keyword of ["static-analysis", "agent-skills", "model-context-protoco
   assert(packageDocument.keywords?.includes(keyword), `npm discovery keyword is missing: ${keyword}`);
 }
 
+const packagedReadme = await readFile(path.join(packageRoot, "README.md"), "utf8");
+const installVersions = [...packagedReadme.matchAll(/deepbom@(\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)/g)].map(match => match[1]);
+assert(installVersions.length > 0, "Package README must include an explicit installation version.");
+assert(installVersions.every(version => version === packageDocument.version),
+  "Package README installation commands must use the packaged version, not a previously published engine.");
+
 const publicLicense = await readFile(path.join(root, "channels", "LICENSE"));
 const packagedLicense = await readFile(path.join(packageRoot, "LICENSE"));
 assert(sha256(publicLicense) === sha256(packagedLicense), "Packaged license differs from the public channel license.");

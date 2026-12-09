@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Versions &amp; document scope | DEEPBOM Documentation</title><meta name="description" content="The web build, installed package, IR contract and external standard are independent identities. Select the version that answers your question."><link rel="canonical" href="https://deepbom.org/guides/reference/versions/"><link rel="stylesheet" href="/evaluate/evaluation.css"></head><body class="agent-guide"><main class="brief-main"><p class="eyebrow">DEEPBOM documentation</p><h1>Versions &amp; document scope</h1><p class="lede">The web build, installed package, IR contract and external standard are independent identities. Select the version that answers your question.</p>
-<h2 id="current">Current web documentation</h2>
+<p>Use the <a href="/get-started/">current verified installation</a>. Version numbers below describe feature milestones. TFLite engine expiration was removed in 2.6.6; historical minimum versions are not installation recommendations.</p><h2 id="current">Current web documentation</h2>
 <p>This documentation describes the current deployed website and corresponding source implementation. The sidebar shows its source version label and a shortened build digest. The <a href="/guides/sources.json">document source manifest</a> records the full build digest and individual page source hashes.</p>
 <p>A web fix can precede the next downloadable package. Examples for a newer capability apply only when the installed executable advertises it. Read <code>deepbom --version</code>, <code>deepbom capabilities --compact</code> and the installed help. There is no archived package-documentation selector on this site; a current page must not be presented as an immutable old release manual.</p>
 <h2 id="bom-channels">BOM features by distribution</h2>
 <p>Release <a href="https://github.com/JunHwan-Kwon/deepbom/releases/tag/channels-v2.6.2">2.6.2</a> provides these features in npm, Python wheels, the Cargo launcher and the local MCP desktop bundle. Windows, macOS and Linux x64/ARM64 installation checks passed. Inspect <code>deepbom --version</code> and the installed capabilities before assuming a feature is present.</p>
-<table><thead><tr><th>Feature</th><th>Current web workspace</th><th>2.6.2 CLI / local MCP</th><th>Hosted ChatGPT / Claude MCP</th></tr></thead><tbody>
+<table><thead><tr><th>Feature</th><th>Current web workspace</th><th>Current CLI / local MCP</th><th>Hosted ChatGPT / Claude MCP</th></tr></thead><tbody>
 <tr><td>CycloneDX 1.7 artifact BOM</td><td>Available</td><td>Available</td><td>Available in the app panel</td></tr>
 <tr><td>SPDX 2.3 / 3.0.1 export</td><td>Available</td><td>Available</td><td>Available in the app panel</td></tr>
 <tr><td>Publisher declaration input</td><td>Completed SOURCES.md or JSON</td><td><code>--bom-input</code>; MCP template and export tools</td><td>Completed profile text or panel import</td></tr>
@@ -13,7 +13,7 @@
 <tr><td>Merge into a product BOM</td><td>Available</td><td><code>--merge-bom</code> or <code>deepbom_export_bom</code></td><td>Available through the export panel</td></tr>
 <tr><td>Authoring skill</td><td><a href="/skills/deepbom-aibom.zip">Downloadable ZIP</a></td><td>Included in npm and MCPB</td><td><a href="/guides/reference/aibom-authoring/">Source profile workflow</a></td></tr>
 </tbody></table>
-<p>Older npm <code>deepbom@2.5.0</code> lacks declaration import, SPDX export and the local BOM export tool. Upgrade to <code>2.6.2</code> or use the hosted workspace. Opening a hosted MCP panel is not a completed file transfer; require the actual download or completed resource.</p>
+<p>Older npm <code>deepbom@2.5.0</code> lacks declaration import, SPDX export and the local BOM export tool. Upgrade to the <a href="/get-started/">current verified release</a> or use the hosted workspace. Opening a hosted MCP panel is not a completed file transfer; require the actual download or completed resource.</p>
 <p>Hugging Face model/file links and automatic single-file SafeTensors configuration binding are available from <code>2.6.3</code>. Older releases require a full-commit <code>hf://</code> locator; use a local package to include single-file configuration.</p>
 <h2 id="identities">Which version should I use?</h2>
 <table><thead><tr><th>Identity</th><th>What it versions</th><th>Where to inspect it</th></tr></thead><tbody>

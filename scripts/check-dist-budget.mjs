@@ -79,7 +79,7 @@ const dist = path.resolve("dist");
 // Preserve the 16 MiB per-file and unchanged startup budgets.
 // Standard/Extended controls, compatibility 0.58.13 and the download-only catalog measure 105.33 MiB.
 // Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 106.4);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 106.6);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

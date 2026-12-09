@@ -7,21 +7,21 @@
       "name": "deepbom",
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
-      "semanticVersion": "2.6.7",
-      "buildCommit": "64e0f8e7c028cb3bf58b43f8d2b8639fb2be9599",
+      "semanticVersion": "2.6.8",
+      "buildCommit": "729b43c4dec8666d50c66c3cee91b7d37572c6fd",
       "buildSourceState": "clean",
-      "buildContentSha256": "512b618ebb406a8d8b9f26d000d349d854405b243b187446b18cc53f19c5e16d",
+      "buildContentSha256": "98fe4a39b2f48d9f709d5e5ee6d9cbc3adec208561b6cedcd9a4dae78487f730",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
       "buildContentHashBasis": [
         "771 files",
         "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 9b56c0df87de153385b099e84daa1fe40efc90f7595bfbb369adf9b24c433f3e",
+        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 e15a42124fed50bde660a4c501cec6f3185875158b80d20984eb818b69f45af3",
         "roots: web, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
         "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
         "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
         "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
       ],
-      "buildContentManifestSha256": "9b56c0df87de153385b099e84daa1fe40efc90f7595bfbb369adf9b24c433f3e",
+      "buildContentManifestSha256": "e15a42124fed50bde660a4c501cec6f3185875158b80d20984eb818b69f45af3",
       "rulepackVersion": "deepbom.rulepack.2026-07-24.63",
       "rulepackSha256": "0e472f178b20a413f681d656d4e34f78fa985c2ea2ff3842386455de027299c3",
       "rulepackHashBasis": [
@@ -373,18 +373,18 @@
         "regulatoryBundle": "deepbom.regulatory_bundle.v1.50"
       }
     },
-    "wasm_sha256": "7b00c83c2f6cd060a51bc467a48f46defd93778dc0efb5a313726e354fdd3123"
+    "wasm_sha256": "ec7b24dd8253eda6587f7c1417234cf959e9a9ea2399cbd1a096367eefe6cb21"
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "57e1b661096fe0b47fa38589a27e06b97014a322dc001b743a641ab7d2b67456",
-    "deepbom_artifact_evidence_envelope.json": "eb84fd781eead4e96ae14700a1a471701d87a69712c0a73bc56c3122c99f80ef",
+    "deepbom_cyclonedx_evidence.cdx.json": "5aa88a4dda18b681603790841492b73eccc5cf68dd38cd4f3206b36a57f90e10",
+    "deepbom_artifact_evidence_envelope.json": "80396fbbd106ae7657723fe53c455e71ced40b403756bc6bd931020d8f2eab2f",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "2069c14fe94928f07d347a5f035c6bb93540e48f5b9fc0f93ffff7ceab271b64",
-    "deepbom_observed_formulation.cdx.json": "b674fa7f140cf6ab75d5e2bdeb0e72a53fef6bd6c0179e73583424e878b94dd6",
-    "deepbom_runtime_requirements.json": "f369c4469fe3fe1029b30c7628b835ff24e90613abfce3b9b6999b828f34d319",
-    "deepbom_missing_provenance_fields.json": "c771c3b281f51dc57b67a939f4658cbf4e3b5c897e937c6b29cb905a70dcaa83"
+    "deepbom_interface_contracts.json": "9559c28b93152cebfc523e5f9912c350660a02428476ac63a4655afcb8e4cdf3",
+    "deepbom_observed_formulation.cdx.json": "f5d437d70fcd58975495db7875ba241f52ba0d38c65f54b35d96330effd92887",
+    "deepbom_runtime_requirements.json": "ce2a7883e79ebe47839f2a94c67a5eb3920d02691b246b03c4d1d946157249ba",
+    "deepbom_missing_provenance_fields.json": "4b6e17b347f5663e4047f2552d9595d085ccdcedd668d3dd18980439525d052c"
   },
-  "directory": "mobilenet-v2-quant-02e5c2991ff68e2e02b543f4b5756bb61d41b7183ad343f2e620e89fa66d1d45",
-  "manifest_sha256": "db4bde793c2c55aa689ad9eaccc235e475179c14fd605909808f0221c1364ce7"
+  "directory": "mobilenet-v2-quant-fe58647aeb9d82a3aefb7b21dc7e48e3f4c739a0c713e1d87d2de2b802611176",
+  "manifest_sha256": "39e8053931dd5e8962ac75d6ddc78a0e3fde05a2f03ce413ee8197ba4de8c8ce"
 }

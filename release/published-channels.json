@@ -1,14 +1,14 @@
 {
   "schema": "deepbom.published_channels.v1",
-  "verified_at": "2026-12-08",
-  "npm": "2.6.4",
-  "python": "2.6.4",
-  "cargo": "2.6.4",
-  "mcpb": "2.6.4",
-  "desktop": "0.1.1",
-  "gemini": "1.0.0",
-  "gemini_engine": "1.103.0",
-  "antigravity": "1.0.0",
-  "antigravity_engine": "1.103.0",
-  "review": "0.1.0"
+  "verified_at": "2026-12-09",
+  "npm": "2.6.7",
+  "python": "2.6.7",
+  "cargo": "2.6.7",
+  "mcpb": "2.6.7",
+  "desktop": "0.1.2",
+  "gemini": "1.0.1",
+  "gemini_engine": "2.6.7",
+  "antigravity": "1.0.1",
+  "antigravity_engine": "2.6.7",
+  "review": "0.1.1"
 }
