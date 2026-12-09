@@ -3,7 +3,8 @@ import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {gzipSync,gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
-import {standardBom,attachExtendedEvidence,embeddedEvidence,EXTENDED_EVIDENCE_SCHEMA} from '../web/lib/bom-variants.js';
+import {embeddedEvidence,EXTENDED_EVIDENCE_SCHEMA} from '../web/lib/bom-variants.js';
+import {modelBomGenerationRecipe} from './model-bom-generation-recipe.mjs';
 import {validateStandardBom} from '../web/lib/bom-input.js';
 const args=process.argv.slice(2),mode=args.shift();assert(['build','check'].includes(mode));
 const opt=(name,fallback)=>{const i=args.indexOf(name);return i<0?fallback:args[i+1];};
@@ -12,7 +13,7 @@ const base=`evidence/models/variants/${id}`,raw=p=>'https://raw.githubuserconten
 const hash=b=>createHash('sha256').update(b).digest('hex'),encode=v=>JSON.stringify(v)+'\n';
 const prior=JSON.parse(await readFile(`evidence/models/boms/${source}/catalog.json`,'utf8'));
 const generatedAt=opt('--timestamp','2026-12-08T06:21:19Z');
-const generator={path:'scripts/model-evidence-variants.mjs',sha256:hash(await readFile(new URL(import.meta.url)))};
+const {generator,standardBom,attachExtendedEvidence}=modelBomGenerationRecipe({path:'scripts/model-evidence-variants.mjs',sha256:hash(await readFile(new URL(import.meta.url))),recorded:mode==='check'?JSON.parse(await readFile(`${base}/catalog.json`)).generator:null});
 const standards=['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'];
 async function save(p,bytes){bytes=Buffer.isBuffer(bytes)?bytes:Buffer.from(bytes);assert(bytes.length<95*1024**2,`GitHub file exceeds limit: ${p}`);if(mode==='build')await writeFile(p,bytes);else assert.deepEqual(await readFile(p),bytes,`Published variant changed: ${p}`);return {path:p,url:raw(p),sha256:hash(bytes),bytes:bytes.length};}
 function blockValue(b){assert.equal(b.encoding,'gzip+base64');const zipped=Buffer.from(b.content,'base64');assert.equal(hash(zipped),b.compressed_sha256);const bytes=gunzipSync(zipped,{maxOutputLength:512*1024**2});assert.equal(bytes.length,b.byte_length);assert.equal(hash(bytes),b.sha256);return JSON.parse(bytes);}

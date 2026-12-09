@@ -51,3 +51,25 @@ for(const projected of [standardCdx,extendedCdx]){
 assert.notEqual(standardCdx.serialNumber,extendedCdx.serialNumber);
 assert.equal((await buildBomVariant(sourceCdx,{variant:'extended',analysis})).serialNumber,extendedCdx.serialNumber);
 console.log('CycloneDX projections receive distinct deterministic document identities.');
+
+// Historical catalogs keep their original producer and exact byte recipe.
+const {modelBomGenerationRecipe}=await import('./model-bom-generation-recipe.mjs');
+const generatorPath='scripts/build-payload-checkpoint-boms.mjs';
+const historical={path:generatorPath,sha256:'845fda2e87d8bd1aad22c12de09ac5123236b6c52760b4786ff560c654293947'};
+const historicalRecipe=modelBomGenerationRecipe({path:generatorPath,sha256:'f'.repeat(64),recorded:historical});
+assert.deepEqual(historicalRecipe.generator,historical);
+const recipeDocument=JSON.parse(await readFile(`${dir}/cyclonedx-1.7.standard.json`));
+const recipePayload=embeddedEvidence(JSON.parse(await readFile(`${dir}/cyclonedx-1.7.extended.json`)));
+assert(!Object.hasOwn(historicalRecipe.standardBom(recipeDocument),'serialNumber'));
+assert(!Object.hasOwn(historicalRecipe.attachExtendedEvidence(recipeDocument,recipePayload),'serialNumber'));
+const currentRecipe=modelBomGenerationRecipe({path:generatorPath,sha256:'a'.repeat(64)});
+assert(currentRecipe.generator.recipe);assert(currentRecipe.standardBom(recipeDocument).serialNumber);
+assert(currentRecipe.attachExtendedEvidence(recipeDocument,recipePayload).serialNumber);
+const replay=modelBomGenerationRecipe({path:generatorPath,sha256:'b'.repeat(64),recorded:currentRecipe.generator});
+assert.deepEqual(replay.generator,currentRecipe.generator);
+assert.deepEqual(replay.standardBom(recipeDocument),currentRecipe.standardBom(recipeDocument));
+assert.throws(()=>modelBomGenerationRecipe({path:generatorPath,recorded:{...historical,sha256:'f'.repeat(64)}}),/Unrecognized historical/);
+assert.throws(()=>modelBomGenerationRecipe({path:generatorPath,recorded:{...historical,recipe:'unknown'}}),/Unsupported BOM generation recipe/);
+console.log('Historical byte recipes, immutable producer metadata and current document identities passed.');
+
+assert.throws(()=>modelBomGenerationRecipe({path:generatorPath,recorded:{...historical,recipe:''}}),/Unsupported BOM generation recipe/);

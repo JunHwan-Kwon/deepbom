@@ -11,7 +11,8 @@ This review covers the shared artifact evidence pipeline, numerical lineage, sta
 | Exact MAC counts above the safe integer range disappeared from summaries | Preserve the exact decimal string in the envelope and review summary. Reject conflicting numeric/decimal representations. A shared CLI/browser formatter gives explicitly supplied shapes precedence over default batch-one scenarios and labels assumptions. |
 | Valid bitsandbytes analysis failed engineering-report conformance | Reconstruct the complete current quantization contract, including semantic status, tensor observations and supplied declarations. Four modified-contract cases remain rejected. Sidecars remain declarations, not authenticated publisher facts. |
 | Property taxonomy listed retired structured violation codes as stable scalar output | Remove the retired name from the scalar contract, retain it in the legacy reconciliation set, and enforce disjoint stable/deprecated inventories. |
-| Full quality omitted existing lineage, Search and BOM variant checks | Add 14 checks and require the deployment gate's checks to be represented in the full matrix. Keep parser isolation as the stronger full-quality equivalent. |
+| Full quality omitted existing lineage, Search and BOM variant checks | Add 18 checks and require the deployment gate's checks to be represented in the full matrix. Keep parser isolation as the stronger full-quality equivalent. |
+| Public CI regenerated historical BOMs with the current document-identity recipe | Select the known archived recipe by the recorded generator digest; new builds record a recipe ID. Keep native-field, schema, payload/hash and exact-byte checks. Reject unknown historical generators. Four archive/consumer checks now run in full quality. |
 | UI checks and generated documentation drifted from current contracts | Restore 44 px mobile input controls and guide metadata, synchronize source-pinned catalogs, and wait for asynchronous download/why-drawer completion. Test the canonical findings register rather than treating raw parser signals as verdicts. |
 
 ## Numerical and public-model evidence
@@ -34,3 +35,11 @@ A local microbenchmark of 2,000,000 finite pairs, seven alternating repetitions 
 ## Boundaries
 
 A numerical match is consistency with an explicit conversion hypothesis, not historical ancestry. Coordinate permutations and additional training can reduce similarity. Missing shapes, unsupported operators and missing payloads must retain an explicit incomplete/not-assessed result; they must not become fabricated numeric totals. Existing immutable receipts are preserved rather than rewritten under the new method.
+
+## Qualification record
+
+The [machine-readable review record](validation/alignment-2.8.3.json) lists all 323 checks. They passed across the review and corrected reruns, not one uninterrupted full-matrix invocation. The clean deployment gate separately passed 111 checks in 476.380 seconds; installed channel equivalence passed in 275.236 seconds. The first concurrent gate also passed its checks but exceeded the 480-second budget by 2.614 seconds; that observation is retained separately in the delivery ledger.
+
+The deployed build passed a local browser replay of all X-ray values with external requests blocked. Live-origin checks were read-only HTTP and MCP initialization; no model file was selected on the live site.
+
+The historical follow-up validated 474 Standard/Extended BOMs, 474 base BOMs and 216 payload-checkpoint BOMs without rewriting their bytes. The recovered complete analyses conserve 1,179 artifacts and 1,951,953 serialized tensor records; 158 CycloneDX documents retain their independent consumer validation receipt. All six platform jobs and the [2.8.3 installation release](https://github.com/JunHwan-Kwon/deepbom/actions/runs/48289897149) passed; npm, PyPI and crates.io read back 2.8.3.

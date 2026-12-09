@@ -2,12 +2,14 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
-import {standardBom,embeddedEvidence,attachExtendedEvidence} from '../web/lib/bom-variants.js';
+import {embeddedEvidence} from '../web/lib/bom-variants.js';
+import {modelBomGenerationRecipe} from './model-bom-generation-recipe.mjs';
 import {validateStandardBom} from '../web/lib/bom-input.js';
 const args=process.argv.slice(2),check=args.includes('--check'),checkpoint=args.find(a=>!a.startsWith('--'))||'2026-12-08-progress-01';
 assert(/^[a-zA-Z0-9-]+$/.test(checkpoint));
 const base=`evidence/models/payload-checks/${checkpoint}`,out=`${base}/boms`,sha=b=>createHash('sha256').update(b).digest('hex');
 const catalogBytes=await readFile(`${base}/catalog.json`),payloads=JSON.parse(catalogBytes);
+const {generator,standardBom,attachExtendedEvidence}=modelBomGenerationRecipe({path:'scripts/build-payload-checkpoint-boms.mjs',sha256:sha(await readFile(new URL(import.meta.url))),recorded:check?JSON.parse(await readFile(`${out}/catalog.json`)).generator:null});
 const previous=JSON.parse(await readFile('evidence/models/variants/2026-12-08-full-analysis/catalog.json'));
 const observations=JSON.parse(await readFile('evidence/models/observations/2026-12-08-expanded/catalog.json'));
 const raw=p=>'https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/'+p;
@@ -39,7 +41,7 @@ function updateNative(document,model){
  return doc;
 }
 if(!check)await mkdir(out,{recursive:true});
-const result={schema:'deepbom.payload_checkpoint_boms.v1',checkpoint,generator:{path:'scripts/build-payload-checkpoint-boms.mjs',sha256:sha(await readFile(new URL(import.meta.url)))},source_catalog_sha256:sha(catalogBytes),models:[]};
+const result={schema:'deepbom.payload_checkpoint_boms.v1',checkpoint,generator,source_catalog_sha256:sha(catalogBytes),models:[]};
 for(const model of payloads.models.filter(m=>m.status==='complete')){
  const prior=previous.models.find(m=>m.repository===model.repository),observed=observations.models.find(m=>m.repository===model.repository);assert.equal(model.revision,prior.revision);
  const directory=`${out}/${prior.directory}`;if(!check)await mkdir(directory,{recursive:true});

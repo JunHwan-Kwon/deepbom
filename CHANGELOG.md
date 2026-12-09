@@ -8,6 +8,8 @@
 - Reconstruct complete bitsandbytes contracts during report conformance, including observed declarations and semantic status; reject changed observations. Remove the retired structured violation-code field from the stable scalar taxonomy.
 - Restore mobile touch-target sizing, documentation metadata and asynchronous UI checks. Include lineage, Search and BOM-variant checks in the full quality gate and require every deployment check to be represented there.
 
+- Preserve archived BOM byte recipes by recorded generator identity, record explicit recipes for new catalogs, and include the historical BOM/consumer checks in full quality.
+
 ## 2.8.2 — Quantizer arithmetic and verification corrections
 
 - Reconcile regenerated finding summaries, including `highSeverityCount`; retain comparison coverage and detect modified duplicate property occurrences.

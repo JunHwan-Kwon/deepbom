@@ -1,4 +1,4 @@
-// 2.8.3 retains one immutable compatibility snapshot and its review (+160 KiB docs); runtime and per-file caps unchanged.
+// 2.8.3 retains two immutable compatibility snapshots and their review (+320 KiB docs); runtime and per-file caps unchanged.
 // 2.8.2 retains two source-pinned compatibility snapshots and arithmetic/reproduction documentation (+400 KiB docs).
 // 34 compact graph records, queue state and public pair receipts add bounded corpus evidence; model bytes are excluded.
 // 2.8.0 adds graph search, full-value streaming metrics, declarations, bounded index collectors and regressions. Reserve 96 KiB runtime / 32 KiB tooling / 32 KiB checks; per-file caps unchanged.
@@ -72,7 +72,7 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Standard/Extended docs and two retained compatibility snapshots add a bounded 192 KiB allowance.
 // Retain immutable compatibility 0.58.16 and its source-pinned index (+144 KiB).
 // 0.58.17 adds one immutable compatibility snapshot; runtime file caps stay unchanged.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 13060);
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 13220);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
@@ -101,7 +101,8 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Reserve 32 KiB for development tools; runtime and distribution caps are unchanged.
 // Cache replay, variant generation and the standalone extractor add a bounded 32 KiB.
 // Allow the append-only export entries for the qualified 2.8.2 reference sets.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2692);
+// 2.8.3 retains five measured delivery observations (+4 KiB tooling records).
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2696);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1504);
