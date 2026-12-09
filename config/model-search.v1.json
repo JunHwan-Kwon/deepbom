@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.model_search_selection.v1",
-  "snapshot": "2026-12-09-graph-v3",
+  "snapshot": "2026-12-09-lineage-v4",
   "manifest": "corpus/major-model-evidence-2026-12-08.manifest.json",
   "hub_observations": "evidence/search/hub-2026-12-09-search-v1.json.gz",
   "observations": "evidence/models/observations/2026-12-08-expanded/catalog.json",
@@ -36,5 +36,5 @@
   "redistribution": "Derived structural observations and digests only; no weights, executable model code or copied model-card prose. Original model terms remain with the publisher.",
   "spread_threshold": 80,
   "graph_records": "evidence/search/graph-records-2026-12-09-graph-v2.json",
-  "conversion_pairs": "evidence/search/conversion-pairs/2026-12-09-v3/index.json"
+  "conversion_pairs": "evidence/search/conversion-pairs/2026-12-09-v4/index.json"
 }
