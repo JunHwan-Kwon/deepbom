@@ -4,7 +4,7 @@ import {
   opLogicalRowPayloadBytes,
   predictedPartitionBoundaryInventory,
 } from "./analysis.js";
-import { deriveTfliteBatchOneProjection } from "./dynamic-shape-cost.js";
+import { deriveBatchOneProjection } from "./onnx-mac-scenario.js";
 import { buildQuantResearchCoverage } from "./quant-research-applicability.js";
 
 export const CACHE_WATCH_RATIO = 0.9;
@@ -242,7 +242,7 @@ function padFusionDirectConsumerInventory(ops) {
 export function buildModelAtGlance(analysis, cacheOptions = {}) {
   const onnx = String(analysis?.format || "").toLowerCase() === "onnx";
   const ops = artifactIrOperators(analysis) || [];
-  const batchOneProjection = onnx ? null : deriveTfliteBatchOneProjection(analysis);
+  const batchOneProjection = deriveBatchOneProjection(analysis);
   const batchOneBound = batchOneProjection?.status === "assumption_bound_batch_one";
   const shapeBindingRequired = batchOneProjection?.status === "requires_explicit_shape_binding"
     || batchOneProjection?.status === "batch_one_projection_formula_incomplete";

@@ -33,6 +33,7 @@
     "web/lib/numerical-ir/weight-sources.js",
     "web/lib/on-device-llm-contract.js",
     "web/lib/onnx-contract-conflict.js",
+    "web/lib/onnx-input-domain.js",
     "web/lib/onnx-runtime-shape-binding.js",
     "web/lib/ort-compatibility-evidence.js",
     "web/lib/ort-reduced-operator-config.js",

@@ -94,3 +94,4 @@ assert.equal(compareInterfaceContracts(unassessable,declaration,hash).gate_resul
 const invalid=structuredClone(declaration);invalid.parameters[0].input_domain.stage='raw_image';
 assert.equal(compareInterfaceContracts(ledger,invalid,hash).status,'invalid_declaration');
 console.log('Declared input-domain regressions passed: matching range, 1024x clipping, missing affine evidence and invalid stage.');
+await import('./check-onnx-input-domain-and-mac.mjs');

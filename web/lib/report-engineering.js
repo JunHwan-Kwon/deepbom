@@ -5,7 +5,7 @@ import { FINDING_PRIORITIES, sortFindingsByPriority } from "./finding-contract.j
 import { ANALYZER_METADATA, RUNTIME_COMPATIBILITY_EVIDENCE_LABEL, TARGET_PROFILE_SOURCE_BASIS, scopeAndEvidenceBoundaryMarkdown } from "./report-metadata.js";
 import { buildFindingsRegister } from "./report-findings.js";
 import { collectArtifactIntegrity, reportBodyForFingerprint, REPORT_VERIFICATION_SENTINEL } from "./report-integrity.js";
-import { deriveTfliteBatchOneProjection } from "./dynamic-shape-cost.js";
+import { deriveBatchOneProjection } from "./onnx-mac-scenario.js";
 import { buildQuantizationContractChecks } from "./report-quantization-contracts.js";
 import { buildQuantResearchCoverage } from "./quant-research-applicability.js";
 import { quantResearchEvidenceMarkdown } from "./report-engineering-quant-research.js";
@@ -2220,7 +2220,7 @@ export function buildEngineeringReportArtifacts(analysis, {
   const executionPlacement = executionPlacementEvidence || buildExecutionPlacementEvidence(analysis, runtimeEvidence);
   const acceleratorBindings = collectAcceleratorBindings(analysis, runtimeEvidence);
   const quant = modelQuantizationStatus(analysis);
-  const batchOneProjection = deriveTfliteBatchOneProjection(analysis);
+  const batchOneProjection = deriveBatchOneProjection(analysis);
   const findings = buildFindingsRegister(analysis, {
     runtimeEvidence,
     runtimeBasinResult,
@@ -2384,6 +2384,7 @@ export function buildEngineeringReportArtifacts(analysis, {
           : batchOneProjection.status === "requires_explicit_shape_binding"
             ? "shape-dependent; bind non-batch dynamic axes"
             : formatNumber(analysis.total_macs ?? identity.total_macs ?? 0)],
+      ...(onnx && batchOneProjection.status === "assumption_bound_batch_one" ? [["MACs at assumed N=1", `${batchOneProjection.projected_total_macs_decimal} MACs; ASSUMPTION_BOUND; inputs ${JSON.stringify(batchOneProjection.input_shapes)}; formula ${batchOneProjection.macs_formula.expression || batchOneProjection.macs_formula.status}`]] : []),
       ...(onnx ? [["MAC assessment exclusions", `${formatNumber(analysis.mac_assessment?.not_assessed_compute_ops || 0)} compute op(s) not assessed; denominator contains assessed MACs only`]] : []),
       ...(onnx ? [["Algorithm-dependent arithmetic", `${formatNumber(analysis.mac_assessment?.algorithm_dependent_arithmetic_ops || 0)} transform op(s) excluded from the nominal tensor-contraction MAC denominator because the serialized operator does not select an implementation algorithm`]] : []),
       ...(onnx ? [["Assessed arithmetic operations", `${analysis.mac_assessment?.total_assessed_ops_decimal ?? formatNumber(analysis.mac_assessment?.total_assessed_ops ?? analysis.total_ops ?? 0)}; numeric mirror ${analysis.mac_assessment?.total_assessed_ops == null ? "withheld outside safe integer range" : formatNumber(analysis.mac_assessment.total_assessed_ops)}; ${analysis.mac_assessment?.safe_number_mirror_status || "mirror status not emitted"}`]] : []),

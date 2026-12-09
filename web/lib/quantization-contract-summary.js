@@ -1,4 +1,5 @@
 import { safeIntegerCodeRange as dtypeCodeRange } from "./tensor-size.js";
+import { createOnnxInputDomainReader } from "./onnx-input-domain.js";
 import {
   canonicalContractSha256,
   contractHashDescriptor,
@@ -195,8 +196,9 @@ export function buildIoDequantizationCheck(analysis) {
 }
 
 export function buildInterfaceQuantizationContractLedger(analysis = {}) {
+  const readInputDomain = createOnnxInputDomainReader(analysis);
   const parameters = [
-    ...(analysis.inputs || []).map((tensor, ordinal) => interfaceParameter(analysis, tensor, "input", ordinal)),
+    ...(analysis.inputs || []).map((tensor, ordinal) => interfaceParameter(analysis, tensor, "input", ordinal, readInputDomain(tensor))),
     ...(analysis.outputs || []).map((tensor, ordinal) => interfaceParameter(analysis, tensor, "output", ordinal)),
   ];
   const complete = parameters.filter((row) => row.quantization.status === "complete");
@@ -323,7 +325,7 @@ export function buildInputQuantizationConventionCheck(analysis) {
   };
 }
 
-function interfaceParameter(analysis, tensor, direction, ordinal) {
+function interfaceParameter(analysis, tensor, direction, ordinal, inputQuantizers = null) {
   const rawScales = numericContractValues(tensor?.interface_scale_values, tensor?.scale_sample);
   const rawZeroPoints = numericContractValues(tensor?.interface_zero_point_values, tensor?.zero_point_sample);
   const scaleCount = declaredCount(tensor?.quant_scales, rawScales.length);
@@ -445,6 +447,7 @@ function interfaceParameter(analysis, tensor, direction, ordinal) {
       : normalizePreprocessingStatus(inputContract?.source_data_to_tensor_preprocessing_status),
     quantization,
   };
+  if (inputQuantizers) contract.input_domain_quantizers = inputQuantizers;
   const legacyInterfacePayload = {
     direction, ordinal, name: contract.tensor_name, dtype: contract.dtype,
     shape, shape_signature: contract.shape_signature, quantization: legacySemantics,

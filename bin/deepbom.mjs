@@ -122,7 +122,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.6.8";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.6.9";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -1804,7 +1804,10 @@ function buildHumanSummary(summary) {
 function graphSummaryLine(graph = {}) {
   if (graph.operator_count == null && graph.mac_confidence === "not_applicable") return "Graph: executable graph not serialized by this artifact format";
   if (graph.operator_count == null && graph.tensor_count == null) return "Graph: not serialized by this artifact format";
-  const macs = graph.total_macs == null ? "MACs not assessable" : `${Number(graph.total_macs).toLocaleString("en-US")} MACs`;
+  const scenario = graph.batch_one_projection;
+  const macs = graph.total_macs == null ? (scenario?.status === "assumption_bound_batch_one"
+    ? `${BigInt(scenario.projected_total_macs_decimal).toLocaleString("en-US")} MACs at assumed N=1; inputs ${JSON.stringify(scenario.input_shapes)} (ASSUMPTION_BOUND)`
+    : `MACs require shape/operation evidence${scenario?.reason ? `: ${scenario.reason}` : ""}`) : `${Number(graph.total_macs).toLocaleString("en-US")} MACs`;
   return `Graph: ${graph.operator_count ?? "unknown"} operators | ${graph.tensor_count ?? "unknown"} tensors | ${macs} (${graph.mac_confidence || "partial"})`;
 }
 

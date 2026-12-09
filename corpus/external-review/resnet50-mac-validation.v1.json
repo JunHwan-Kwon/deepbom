@@ -1,0 +1,669 @@
+{
+  "schema": "deepbom.public_model_mac_validation.v1",
+  "artifact": "onnx/models/resnet50-v1-12.onnx",
+  "source_url": "https://media.githubusercontent.com/media/onnx/models/main/validated/vision/classification/resnet/model/resnet50-v1-12.onnx",
+  "sha256": "3f03fdef724b22947eed826f1eef1dc5c34151bb4c37d634f1db89dfa2dd1526",
+  "input_shapes": {
+    "data": [
+      1,
+      3,
+      224,
+      224
+    ]
+  },
+  "evidence_class": "ASSUMPTION_BOUND",
+  "onnx_oracle_version": "1.23.2",
+  "method": "Official ONNX shape inference after explicit N=1 binding; independent integer Conv/Gemm/MatMul contraction formulas. No DEEPBOM shape or cost functions used by oracle.",
+  "total_macs_decimal": "3857973248",
+  "compute_ops": 54,
+  "matches_deepbom": true,
+  "operators": [
+    {
+      "index": 0,
+      "name": "resnetv17_conv0_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        64,
+        112,
+        112
+      ],
+      "macs": 118013952
+    },
+    {
+      "index": 4,
+      "name": "resnetv17_stage1_conv0_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        64,
+        56,
+        56
+      ],
+      "macs": 12845056
+    },
+    {
+      "index": 7,
+      "name": "resnetv17_stage1_conv1_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        64,
+        56,
+        56
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 10,
+      "name": "resnetv17_stage1_conv2_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        56,
+        56
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 12,
+      "name": "resnetv17_stage1_conv3_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        56,
+        56
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 16,
+      "name": "resnetv17_stage1_conv4_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        64,
+        56,
+        56
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 19,
+      "name": "resnetv17_stage1_conv5_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        64,
+        56,
+        56
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 22,
+      "name": "resnetv17_stage1_conv6_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        56,
+        56
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 26,
+      "name": "resnetv17_stage1_conv7_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        64,
+        56,
+        56
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 29,
+      "name": "resnetv17_stage1_conv8_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        64,
+        56,
+        56
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 32,
+      "name": "resnetv17_stage1_conv9_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        56,
+        56
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 36,
+      "name": "resnetv17_stage2_conv0_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 25690112
+    },
+    {
+      "index": 39,
+      "name": "resnetv17_stage2_conv1_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 42,
+      "name": "resnetv17_stage2_conv2_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        28,
+        28
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 44,
+      "name": "resnetv17_stage2_conv3_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        28,
+        28
+      ],
+      "macs": 102760448
+    },
+    {
+      "index": 48,
+      "name": "resnetv17_stage2_conv4_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 51,
+      "name": "resnetv17_stage2_conv5_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 54,
+      "name": "resnetv17_stage2_conv6_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        28,
+        28
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 58,
+      "name": "resnetv17_stage2_conv7_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 61,
+      "name": "resnetv17_stage2_conv8_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 64,
+      "name": "resnetv17_stage2_conv9_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        28,
+        28
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 68,
+      "name": "resnetv17_stage2_conv10_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 71,
+      "name": "resnetv17_stage2_conv11_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        128,
+        28,
+        28
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 74,
+      "name": "resnetv17_stage2_conv12_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        28,
+        28
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 78,
+      "name": "resnetv17_stage3_conv0_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 25690112
+    },
+    {
+      "index": 81,
+      "name": "resnetv17_stage3_conv1_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 84,
+      "name": "resnetv17_stage3_conv2_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        1024,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 86,
+      "name": "resnetv17_stage3_conv3_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        1024,
+        14,
+        14
+      ],
+      "macs": 102760448
+    },
+    {
+      "index": 90,
+      "name": "resnetv17_stage3_conv4_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 93,
+      "name": "resnetv17_stage3_conv5_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 96,
+      "name": "resnetv17_stage3_conv6_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        1024,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 100,
+      "name": "resnetv17_stage3_conv7_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 103,
+      "name": "resnetv17_stage3_conv8_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 106,
+      "name": "resnetv17_stage3_conv9_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        1024,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 110,
+      "name": "resnetv17_stage3_conv10_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 113,
+      "name": "resnetv17_stage3_conv11_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 116,
+      "name": "resnetv17_stage3_conv12_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        1024,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 120,
+      "name": "resnetv17_stage3_conv13_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 123,
+      "name": "resnetv17_stage3_conv14_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 126,
+      "name": "resnetv17_stage3_conv15_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        1024,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 130,
+      "name": "resnetv17_stage3_conv16_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 133,
+      "name": "resnetv17_stage3_conv17_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        256,
+        14,
+        14
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 136,
+      "name": "resnetv17_stage3_conv18_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        1024,
+        14,
+        14
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 140,
+      "name": "resnetv17_stage4_conv0_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        7,
+        7
+      ],
+      "macs": 25690112
+    },
+    {
+      "index": 143,
+      "name": "resnetv17_stage4_conv1_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        7,
+        7
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 146,
+      "name": "resnetv17_stage4_conv2_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        2048,
+        7,
+        7
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 148,
+      "name": "resnetv17_stage4_conv3_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        2048,
+        7,
+        7
+      ],
+      "macs": 102760448
+    },
+    {
+      "index": 152,
+      "name": "resnetv17_stage4_conv4_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        7,
+        7
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 155,
+      "name": "resnetv17_stage4_conv5_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        7,
+        7
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 158,
+      "name": "resnetv17_stage4_conv6_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        2048,
+        7,
+        7
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 162,
+      "name": "resnetv17_stage4_conv7_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        7,
+        7
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 165,
+      "name": "resnetv17_stage4_conv8_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        512,
+        7,
+        7
+      ],
+      "macs": 115605504
+    },
+    {
+      "index": 168,
+      "name": "resnetv17_stage4_conv9_fwd",
+      "op": "Conv",
+      "output_shape": [
+        1,
+        2048,
+        7,
+        7
+      ],
+      "macs": 51380224
+    },
+    {
+      "index": 174,
+      "name": "resnetv17_dense0_fwd",
+      "op": "Gemm",
+      "output_shape": [
+        1,
+        1000
+      ],
+      "macs": 2048000
+    }
+  ],
+  "oracle_command": "uv run --with onnx==1.23.2 python scripts/check-public-onnx-macs.py <resnet50-v1-12.onnx>"
+}

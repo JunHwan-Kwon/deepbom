@@ -9,7 +9,7 @@ import {
 } from "./analysis.js";
 import { insightCard, signalItem, td } from "./dom.js";
 import { formatBytes, formatExactInteger, formatNumber, formatPercent, formatUs, humanizeStageKey, padOp } from "./format.js";
-import { deriveTfliteBatchOneProjection } from "./dynamic-shape-cost.js";
+import { deriveBatchOneProjection } from "./onnx-mac-scenario.js";
 import { buildQuantResearchCoverage } from "./quant-research-applicability.js";
 import { buildTensorInventory, classifyTensorRoles, TENSOR_ROLE_ORDER } from "./tensor-inventory.js";
 import { formatEvidenceScope } from "./format-evidence-scope.js";
@@ -243,12 +243,12 @@ export function summaryMetricCards(analysis) {
   const tensorInventoryAssessed = analysis.tensor_count != null;
   const inventory = buildTensorInventory(analysis);
   const version = formatVersionEvidence(analysis, format);
-  const batchProjection = deriveTfliteBatchOneProjection(analysis);
+  const batchProjection = deriveBatchOneProjection(analysis);
   const batchOne = batchProjection.status === "assumption_bound_batch_one"
-    && Number.isFinite(Number(batchProjection.projected_total_macs));
+    && batchProjection.projected_total_macs != null && Number.isFinite(batchProjection.projected_total_macs);
   const completeMacTotal = batchOne || analysis.total_macs != null;
   const macs = batchOne ? Number(batchProjection.projected_total_macs) : completeMacTotal ? Number(analysis.total_macs) : null;
-  const ops = batchOne ? Number(analysis.total_ops) : analysis.total_ops == null ? null : Number(analysis.total_ops);
+  const ops = batchOne ? (onnx ? batchProjection.projected_total_ops : Number(analysis.total_ops)) : analysis.total_ops == null ? null : Number(analysis.total_ops);
   const nonMacOps = macs == null || ops == null ? null : Math.max(0, ops - 2 * macs);
   const dynamic = analysis?.dynamic_shape_cost_contract;
   const shapeDependent = dynamic
@@ -260,7 +260,7 @@ export function summaryMetricCards(analysis) {
   const dynamicDetail = shapeDependent
     ? `${formatNumber(dynamic.symbol_count || 0)} internal shape symbol(s); ${formulaGuards ? `${formatNumber(formulaGuards)} exact integer guard(s)` : `${formatNumber(formulaTerms)} exact polynomial term(s)`}; bind an approved non-batch shape profile for a numeric total`
     : batchOne
-      ? `ASSUMPTION_BOUND: exact polynomial projection at serialized batch N=1; 0 non-batch dynamic input axes; ${formatNumber(batchProjection.internal_symbol_count)} propagated internal batch symbol(s)`
+      ? `ASSUMPTION_BOUND: exact formula evaluation with ${onnx ? "assumed" : "serialized"} batch N=1; 0 non-batch dynamic input axes; ${formatNumber(batchProjection.internal_symbol_count)} propagated internal batch symbol(s)`
       : "";
   const incompleteMacDetail = !completeMacTotal && !shapeDependent
     ? `${formatNumber(analysis.mac_assessment?.assessed_compute_ops || 0)}/${formatNumber(analysis.mac_assessment?.compute_ops || 0)} compute operators assessed; assessed subtotal ${formatNumber(analysis.mac_assessment?.total_assessed_macs_decimal || 0)} MACs; unresolved rows are excluded and no complete total is claimed`
@@ -352,7 +352,7 @@ export function summaryMetricCards(analysis) {
       "metric-wide",
     ]]),
     ...(!graphFormat ? [] : [[
-      shapeDependent
+      batchOne && onnx ? "MACs at assumed N=1" : shapeDependent
         ? "MACs / Ops ratio"
         : !completeMacTotal
           ? "MACs / Ops ratio"
@@ -360,7 +360,7 @@ export function summaryMetricCards(analysis) {
       shapeDependent ? "Shape-dependent" : !completeMacTotal ? "Not fully assessed" : formatNumber(macs),
       shapeDependent || batchOne ? dynamicDetail : incompleteMacDetail,
     ], [
-      shapeDependent
+      batchOne && onnx ? "Contraction operations (2 × MACs)" : shapeDependent
         ? "Ops / Non-MAC"
         : !completeMacTotal
           ? "Ops / Non-MAC"
@@ -371,7 +371,7 @@ export function summaryMetricCards(analysis) {
         : !completeMacTotal
           ? incompleteMacDetail
         : batchOne
-          ? `${dynamicDetail}; Ops and non-MAC counts use the same serialized N=1 graph projection`
+          ? `${dynamicDetail}; ${onnx ? "Ops = 2*MACs; non-contraction operations are excluded" : "Ops and non-MAC counts use the same serialized N=1 graph projection"}`
         : analysis.mac_assessment
         ? `${analysis.mac_assessment.assessed_compute_ops}/${analysis.mac_assessment.compute_ops} compute operators MAC-assessed`
         : "",

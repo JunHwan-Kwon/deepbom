@@ -1,4 +1,5 @@
 import { assessMatMulQuantShape } from "./lib/onnx-matmul-quantization.js";
+import { deriveOnnxBatchOneProjection } from "./lib/onnx-mac-scenario.js";
 import { buildOnnxSerializedDeclarations } from "./lib/onnx-serialized-declarations.js";
 import { protobufWireFields, protobufPackedFloats } from "./lib/portable-protobuf.js";
 import { ONNX_TENSOR_TYPES as TENSOR_TYPES } from "./lib/onnx-tensor-types.js";
@@ -389,6 +390,9 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
   const outputs = graph.outputs.map((output) => tensors[tensorIdByName.get(output.name)]).filter(Boolean);
   const inputContracts = buildOnnxInputContracts(inputs, ops);
   const dynamicShapeCostContract = buildOnnxDynamicShapeCostContract(tensors, ops);
+  macAssessment.batch_one_projection = deriveOnnxBatchOneProjection({
+    format: "onnx", inputs, dynamic_shape_cost_contract: dynamicShapeCostContract,
+  });
   for (const op of ops) {
     op.mac_percent = op.macs_status === "assessed"
       ? exactNonnegativeRatio(op.macs_decimal ?? op.macs, exactMacTotals.total_assessed_macs_decimal)

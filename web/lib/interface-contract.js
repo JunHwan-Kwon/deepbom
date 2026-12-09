@@ -228,7 +228,7 @@ function compareParameter(expectedRow, declaredRow, diffs, key) {
   const base = `/parameters/${escapePointer(key)}`;
   const domain = compareInputDomain(expectedRow, declaredRow.input_domain);
   if (domain?.status === "mismatch") {
-    diffs.push(diff(expectedRow.parameter_id, "input_domain", domain.representable || domain.reason,
+    diffs.push(diff(expectedRow.parameter_id, "input_domain", domain.representable || domain.quantizer_checks || domain.reason,
       declaredRow.input_domain, `${base}/input_domain`));
   }
   const declaredHash = normalizeSha256(declaredRow.interface_contract_sha256);

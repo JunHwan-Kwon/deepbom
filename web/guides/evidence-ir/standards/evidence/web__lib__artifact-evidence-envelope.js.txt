@@ -381,6 +381,7 @@ export function buildArtifactEvidenceEnvelope(analysis = {}, options = {}) {
       mac_confidence: deriveMacConfidence(analysis),
       mac_assessment_status: macCoverage.status,
       mac_coverage: macCoverage,
+      ...(analysis.mac_assessment?.batch_one_projection ? { batch_one_projection: analysis.mac_assessment.batch_one_projection } : {}),
     },
     external_files: files,
     metadata: observedMetadata(analysis),

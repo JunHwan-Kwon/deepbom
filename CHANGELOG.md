@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.9
+
+- Check declared input ranges against ONNX QuantizeLinear boundaries, including QDQ, per-axis parameters, multiple branches and value-preserving layout paths. Keep the original float interface unchanged.
+- Show exact MAC formula evaluations at an explicitly assumed N=1 when only leading input dimensions are dynamic. Preserve unconditional totals, unresolved operators, input shapes and assumptions separately.
+- Independently verify official ResNet50 v1-12: 3,857,973,248 nominal contraction MACs at 1×3×224×224, across 54 compute operators.
+
 ## Web Search v1 — 2026-12-09
 
 - Add a Search tab with 49 public model profiles, local header/JSON comparison, complete tensor correspondence downloads and declared relationship views.
