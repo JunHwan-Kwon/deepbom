@@ -390,9 +390,10 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
   const outputs = graph.outputs.map((output) => tensors[tensorIdByName.get(output.name)]).filter(Boolean);
   const inputContracts = buildOnnxInputContracts(inputs, ops);
   const dynamicShapeCostContract = buildOnnxDynamicShapeCostContract(tensors, ops);
-  macAssessment.batch_one_projection = deriveOnnxBatchOneProjection({
-    format: "onnx", inputs, dynamic_shape_cost_contract: dynamicShapeCostContract,
+  const batchOneProjection = deriveOnnxBatchOneProjection({
+    format: "onnx", inputs, mac_assessment: macAssessment, dynamic_shape_cost_contract: dynamicShapeCostContract,
   });
+  if (batchOneProjection.status !== "not_applicable") macAssessment.batch_one_projection = batchOneProjection;
   for (const op of ops) {
     op.mac_percent = op.macs_status === "assessed"
       ? exactNonnegativeRatio(op.macs_decimal ?? op.macs, exactMacTotals.total_assessed_macs_decimal)

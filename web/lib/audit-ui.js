@@ -245,9 +245,9 @@ export function summaryMetricCards(analysis) {
   const version = formatVersionEvidence(analysis, format);
   const batchProjection = deriveBatchOneProjection(analysis);
   const batchOne = batchProjection.status === "assumption_bound_batch_one"
-    && batchProjection.projected_total_macs != null && Number.isFinite(batchProjection.projected_total_macs);
+    && /^\d+$/.test(batchProjection.projected_total_macs_decimal || "");
   const completeMacTotal = batchOne || analysis.total_macs != null;
-  const macs = batchOne ? Number(batchProjection.projected_total_macs) : completeMacTotal ? Number(analysis.total_macs) : null;
+  const macs = batchOne ? batchProjection.projected_total_macs : completeMacTotal ? Number(analysis.total_macs) : null;
   const ops = batchOne ? (onnx ? batchProjection.projected_total_ops : Number(analysis.total_ops)) : analysis.total_ops == null ? null : Number(analysis.total_ops);
   const nonMacOps = macs == null || ops == null ? null : Math.max(0, ops - 2 * macs);
   const dynamic = analysis?.dynamic_shape_cost_contract;
@@ -357,7 +357,8 @@ export function summaryMetricCards(analysis) {
         : !completeMacTotal
           ? "MACs / Ops ratio"
           : `${analysis.mac_assessment ? "Assessed " : ""}MACs / Ops ratio 1:${macs ? (ops / macs).toFixed(2) : "N/A"}`,
-      shapeDependent ? "Shape-dependent" : !completeMacTotal ? "Not fully assessed" : formatNumber(macs),
+      batchOne ? formatExactInteger(batchProjection.projected_total_macs_decimal, macs)
+        : shapeDependent ? "Shape-dependent" : !completeMacTotal ? "Not fully assessed" : formatNumber(macs),
       shapeDependent || batchOne ? dynamicDetail : incompleteMacDetail,
     ], [
       batchOne && onnx ? "Contraction operations (2 × MACs)" : shapeDependent
@@ -365,7 +366,8 @@ export function summaryMetricCards(analysis) {
         : !completeMacTotal
           ? "Ops / Non-MAC"
           : `Ops / Non-MAC ${formatNumber(nonMacOps)} (${ops ? (100 * nonMacOps / ops).toFixed(2) : "N/A"}%)`,
-      shapeDependent ? "Shape-dependent" : !completeMacTotal ? "Not fully assessed" : formatNumber(ops),
+      batchOne && onnx ? formatExactInteger(batchProjection.projected_total_ops_decimal, ops)
+        : shapeDependent ? "Shape-dependent" : !completeMacTotal ? "Not fully assessed" : formatNumber(ops),
       shapeDependent
         ? dynamicDetail
         : !completeMacTotal

@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { analyzeOnnxModel } from '../web/onnx.js';
 import { buildInterfaceQuantizationContractLedger } from '../web/lib/quantization-contract-summary.js';
@@ -69,7 +69,16 @@ assert.equal(projection.macs_formula.expression, '12*D0');
 assert.doesNotThrow(() => JSON.stringify(projection));
 const fixed = matmul([2, 3], [2, 4]);
 assert.equal(fixed.total_macs, 24);
-assert.equal(fixed.mac_assessment.batch_one_projection.status, 'not_applicable');
+assert.equal(fixed.mac_assessment.batch_one_projection, undefined);
+const dynamicNonCompute = analyzeOnnxModel(readFileSync('web/samples/gpu_partition_probe.onnx'), 'probe.onnx');
+assert.equal(dynamicNonCompute.total_macs, 6912);
+assert.equal(deriveOnnxBatchOneProjection(dynamicNonCompute).status, 'not_applicable');
+assert.equal(dynamicNonCompute.mac_assessment.batch_one_projection, undefined);
+const huge = structuredClone(dynamic);
+huge.dynamic_shape_cost_contract.total_macs_formula.terms[0].coefficient_decimal = String(2n**70n);
+const hugeProjection = deriveOnnxBatchOneProjection(huge);
+assert.equal(hugeProjection.projected_total_macs, null);
+assert.equal(hugeProjection.projected_total_macs_decimal, String(2n**70n));
 assert.equal(matmul(['N', 'K'], ['N', 4]).mac_assessment.batch_one_projection.status, 'requires_explicit_shape_binding');
 const conv = analyzeOnnxModel(model([node('Conv','conv',['x','w'],['y'])], [tensor('w',1,[2,3,3,3],float32(Array(54).fill(1)))],
   [symbolicValue('x',['N',3,8,8])],[symbolicValue('y',['N',2,6,6])],13),'dynamic-conv.onnx');

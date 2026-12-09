@@ -76,7 +76,7 @@
       "sources": [
         {
           "path": "web/onnx.js",
-          "sha256": "e3daeb06da75c025546e9d0ea86bffcee226edef879f3961c6e299d3c39e19cf",
+          "sha256": "3031e20d88374d1049af02aec8a846e70e225fcd3a84ce36467567916246a599",
           "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/onnx.js"
         },
         {

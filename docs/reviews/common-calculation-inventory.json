@@ -1841,7 +1841,7 @@
     },
     {
       "file": "web/lib/audit-ui.js",
-      "sha256": "9813bb9563b9dbedd949441be1f37f253ec8eea4d0095661a3d8770b53e46e0f",
+      "sha256": "dfd2b0e386913c84b541b19d81e2bb1094b42a0588617d6585e9b224f7b7259c",
       "language": "js",
       "role": "runtime",
       "functions": 67,
@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "3149434295abf3f1125a56e5212492f3b0738d185891c7f93f098975fec6eb7b",
+      "sha256": "1a7a0e50691093218fb3474f6b0d6b4d57bc19afacac31344e26cf24267ed110",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -3649,7 +3649,7 @@
     },
     {
       "file": "web/lib/onnx-mac-scenario.js",
-      "sha256": "f99a893beabf55565206731220179fefa8269e32d6026f11dbb75074b4bb6eb3",
+      "sha256": "ff66c114816bcc8953dea75307a9e35cfda41aa79d5c79af56d3226f830c07a5",
       "language": "js",
       "role": "runtime",
       "functions": 14,
@@ -5465,7 +5465,7 @@
     },
     {
       "file": "web/onnx.js",
-      "sha256": "e3daeb06da75c025546e9d0ea86bffcee226edef879f3961c6e299d3c39e19cf",
+      "sha256": "3031e20d88374d1049af02aec8a846e70e225fcd3a84ce36467567916246a599",
       "language": "js",
       "role": "runtime",
       "functions": 491,
@@ -5489,7 +5489,7 @@
     },
     {
       "file": "web/sw.js",
-      "sha256": "48864f848576c718bc8a957162e7902fab33dabb241e52ecb3049aed4bafb4f4",
+      "sha256": "a790e89bb10618af93408fd3de917ac3538036c8e8ec421ae08499a036329fa8",
       "language": "js",
       "role": "runtime",
       "functions": 18,

@@ -6,6 +6,9 @@ export function deriveBatchOneProjection(analysis) {
 }
 
 export function deriveOnnxBatchOneProjection(analysis) {
+  // Dynamic non-contraction tensors (for example NonZero) do not make an
+  // already complete MAC total conditional on an input-shape assumption.
+  if (analysis?.total_macs != null || analysis?.mac_assessment?.status === 'assessed') return { status: 'not_applicable' };
   const contract = analysis?.dynamic_shape_cost_contract;
   const absent = reason => ({ status: 'requires_explicit_shape_binding', evidence_class: 'NOT_ASSESSED', reason });
   if (!contract || contract.status === 'not_applicable_static_shapes') return { status: 'not_applicable' };

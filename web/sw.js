@@ -295,6 +295,8 @@ const APP_ASSETS = [
   "./reference/quant-policy-boundary-validation.v1.json",
   "./lib/interface-contract.js",
   "./lib/declared-input-domain.js",
+  "./lib/onnx-input-domain.js",
+  "./lib/onnx-mac-scenario.js",
   "./lib/format.js",
   "./lib/findings-viewer.js",
   "./lib/format-audit-tabs.js",
