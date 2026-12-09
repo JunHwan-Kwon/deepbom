@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "d959a19b52e83a112cc51b8c0852bc9b0daf444fe9b1f3315953ef7405607bdc",
+      "sha256": "45f41753ef1893e9dacb67ab87a6d80065dcab55443d224301ae67b431e49900",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -4209,7 +4209,7 @@
     },
     {
       "file": "web/lib/public-product-contracts.js",
-      "sha256": "86bac1f8bac2cc0fb958764d996360ff72d42acbcfad9b3e0a220d30278385c2",
+      "sha256": "4a4f4636abc1341c481478ea020a127a077e86f4a79971e324077a417ff8ab3b",
       "language": "js",
       "role": "runtime",
       "functions": 6,

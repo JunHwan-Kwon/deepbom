@@ -4,7 +4,7 @@
   "basis": [
     {
       "path": "web/lib/public-product-contracts.js",
-      "sha256": "86bac1f8bac2cc0fb958764d996360ff72d42acbcfad9b3e0a220d30278385c2",
+      "sha256": "4a4f4636abc1341c481478ea020a127a077e86f4a79971e324077a417ff8ab3b",
       "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/public-product-contracts.js"
     },
     {

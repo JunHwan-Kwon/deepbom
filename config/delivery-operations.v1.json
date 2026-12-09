@@ -3398,6 +3398,60 @@
       "conclusion": "success",
       "observed_at": "2026-09-21T02:39:40.774406+00:00",
       "qualification": "Installed npm, local MCP, Python, standalone and Cargo execution/visualization equivalence. Subsequent empty-tensor correction has a separately passed Artifact IR regression."
+    },
+    {
+      "kind": "local_channel_build",
+      "command": "npm run build:channels",
+      "version": "2.6.8",
+      "source_commit": "e91d04fbe1578568bdcb15d8aadd161e61716123",
+      "run_id": 48203501675,
+      "job": "Wheel linux-x64",
+      "step": "Build installation channels",
+      "elapsed_seconds": 15.0,
+      "observed_at": "2026-12-09T01:18:37Z",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured step duration from the published GitHub Actions installation-channel release; includes installed package execution on the named runner, not a new local workstation measurement. All six targets completed successfully."
+    },
+    {
+      "kind": "platform_channel_smoke",
+      "command": "npm run check:channels -- --no-build --platform-smoke",
+      "version": "2.6.8",
+      "source_commit": "e91d04fbe1578568bdcb15d8aadd161e61716123",
+      "run_id": 48203501675,
+      "job": "Wheel windows-x64",
+      "step": "Verify platform engine and wheel smoke",
+      "elapsed_seconds": 89.0,
+      "observed_at": "2026-12-09T01:22:45Z",
+      "conclusion": "success",
+      "platform": "windows-x64",
+      "qualification": "Measured step duration from the published GitHub Actions installation-channel release; includes installed package execution on the named runner, not a new local workstation measurement. All six targets completed successfully."
+    },
+    {
+      "kind": "release_contract_channel_equivalence",
+      "command": "npm run check:channels -- --no-build --release-contract",
+      "version": "2.6.8",
+      "source_commit": "e91d04fbe1578568bdcb15d8aadd161e61716123",
+      "run_id": 48203501675,
+      "job": "Wheel linux-x64",
+      "step": "Verify full installed channel equivalence",
+      "elapsed_seconds": 297.0,
+      "observed_at": "2026-12-09T01:23:34Z",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured step duration from the published GitHub Actions installation-channel release; includes installed package execution on the named runner, not a new local workstation measurement. All six targets completed successfully."
+    },
+    {
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 337.889,
+      "observed_at": "2026-12-09T01:45:34.109033+00:00",
+      "source_commit": "f9b6f432bc8a974237b250439bcf641c7004edb3",
+      "kind": "private_web_preflight_basis",
+      "version": "2.6.8",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 104,
+      "qualification": "Clean source; all 104 deployment checks passed while the independent full-payload model scan continued. Subsequent edits synchronize descriptive Agent contract text and generated documentation; targeted documentation and contract checks are recorded separately."
     }
   ],
   "budgets": {

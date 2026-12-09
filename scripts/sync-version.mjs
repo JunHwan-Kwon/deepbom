@@ -25,6 +25,8 @@ if (validateIndex >= 0) {
 
 const published = JSON.parse(await readFile(path.join(root, "release/published-channels.json"), "utf8"));
 const updates = new Map();
+await updateRegex("web/lib/public-product-contracts.js", /agent_contract: "deepbom\.agent_contract\.v\d+@[^;]+;/,
+  `agent_contract: "${AGENT_CONTRACT.id}@${AGENT_CONTRACT.version};`);
 await updateJson("package.json", (document) => ({ ...document, version: contract.npmVersion }));
 await updateJson("server.json", (document) => {
   document.version = contract.npmVersion;

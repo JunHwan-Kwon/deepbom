@@ -44,7 +44,7 @@ export const PUBLIC_PRODUCT_CONTRACTS = deepFreeze({
     schema: "deepbom.release_channel_policy.v1",
     version_axes: {
       engine: "release/version.json; changes with product releases",
-      agent_contract: "deepbom.agent_contract.v2@2.0.0; changes only with the reviewed Agent surface",
+      agent_contract: "deepbom.agent_contract.v2@2.0.1; changes only with the reviewed Agent surface",
       evidence_contract: "deepbom.artifact_evidence_envelope.v1@1.0.0; changes only with incompatible evidence semantics",
     },
     stable_channel: {
