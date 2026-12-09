@@ -206,3 +206,5 @@ raw private traces, unreleased research modules, and rulepack-generation inputs
 remain outside the public export. Private GitHub may retain manifests and
 non-sensitive receipts; large or restricted bytes belong in access-controlled
 object storage or local verified caches, not ordinary Git history.
+
+The 2.6.6 deployment gate includes clock-independent execution and conformance-tamper regressions. Its bounded preflight budget is 420 seconds (previously 360); the full-payload scan can run concurrently. Channel and hosted client results remain separately measured.

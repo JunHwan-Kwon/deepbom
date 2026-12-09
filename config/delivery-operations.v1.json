@@ -3358,7 +3358,7 @@
   "budgets": {
     "installation_release_critical_path_seconds": 720,
     "failed_registry_job_retry_seconds": 120,
-    "private_web_preflight_seconds": 360,
+    "private_web_preflight_seconds": 420,
     "local_channel_build_seconds": 300,
     "platform_channel_smoke_seconds": 300,
     "public_pr_channel_equivalence_seconds": 90,

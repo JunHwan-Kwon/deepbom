@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v620";
+const CACHE_NAME = "tflite-wasm-static-audit-v621";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/artifact-source-info.js",
@@ -275,6 +275,7 @@ const APP_ASSETS = [
   "./lib/spdx-license-declaration.js",
   "./lib/spdx-license-identifiers.js",
   "./lib/onnx-serialized-declarations.js",
+  "./lib/onnx-matmul-quantization.js",
   "./lib/hdf5-attributes.js",
 
   "./lib/export-contract-view.js",
@@ -293,6 +294,7 @@ const APP_ASSETS = [
   "./lib/onnx-external-data-status.js",
   "./reference/quant-policy-boundary-validation.v1.json",
   "./lib/interface-contract.js",
+  "./lib/declared-input-domain.js",
   "./lib/format.js",
   "./lib/findings-viewer.js",
   "./lib/format-audit-tabs.js",
