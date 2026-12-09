@@ -1,3 +1,4 @@
+import {replaceSpdxDocumentIdentity} from './spdx-document-identity.js';
 import validateCdx from './bom-validators/cyclonedx-1.7.js';
 import validateSpdx2 from './bom-validators/spdx-2.3.js';
 import validateSpdx3 from './bom-validators/spdx-3.0.1.js';
@@ -105,7 +106,7 @@ export function applyBomInput(document,value,envelope){
  const doc=structuredClone(document),subject=subjectFor(doc,standard,input.artifact_sha256);if(!subject)fail('generated subject was not found');
  const subjectId=subject['bom-ref']||subject.SPDXID||subject.spdxId;
  const root=standard==='spdx-3.0.1'?doc['@graph'].find(r=>r.type==='SpdxDocument'):null;
- if(root){const old=root.spdxId;root.spdxId=`${old}/declared-${sha256TextHex(canonicalJson(input))}`;root.element=root.element.map(id=>id===old?root.spdxId:id);}
+ if(root)replaceSpdxDocumentIdentity(doc,`${root.spdxId}/declared-${sha256TextHex(canonicalJson(input))}`);
  const symbols={'urn:deepbom:subject':subjectId,'urn:deepbom:document':root?.spdxId||doc.SPDXID||doc.serialNumber,'urn:deepbom:creation-info':subject.creationInfo||'', 'urn:deepbom:creator':doc['@graph']?.find(r=>r.type==='CreationInfo')?.createdBy[0]||''};
  const patch=replaceSymbols(input,symbols),changes=[];
  assertDeclarationKeys(patch.subject);assertDeclarationKeys(patch.document);

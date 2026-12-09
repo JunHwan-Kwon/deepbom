@@ -220,6 +220,7 @@ deepbom-artifact-evidence-skill.zip
 docs/AGENT_CONTRACT_1_1_0.md
 docs/AGENT_CONTRACT_VERSIONING.md
 docs/AGENT_DISTRIBUTION_OPERATIONS.md
+docs/ALIGNMENT_REVIEW_2_8_3.md
 docs/AUTOMATIC_DEVELOPMENT_INTEGRATION.md
 docs/BOM_VARIANTS.md
 docs/CLI_AUTOMATION.md
@@ -393,6 +394,7 @@ docs/evidence-ir/compatibility/0.58.27.json
 docs/evidence-ir/compatibility/0.58.28.json
 docs/evidence-ir/compatibility/0.58.29.json
 docs/evidence-ir/compatibility/0.58.3.json
+docs/evidence-ir/compatibility/0.58.30.json
 docs/evidence-ir/compatibility/0.58.4.json
 docs/evidence-ir/compatibility/0.58.5.json
 docs/evidence-ir/compatibility/0.58.6.json
@@ -3932,6 +3934,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-69740585c0543bf966a3ac2625ff
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-69740585c0543bf966a3ac2625ff980fc4ba0dd1598fe7220f68b366be517313/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-69740585c0543bf966a3ac2625ff980fc4ba0dd1598fe7220f68b366be517313/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-69740585c0543bf966a3ac2625ff980fc4ba0dd1598fe7220f68b366be517313/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7d535bbdb6e457e71f890908d22db9c3f150071b8f96f0c3bf477803ca36fd22/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7e1a420a1a4d9b65c25d2537a2a5ed40f49fa8d24b80e9f39f252739a238fc38/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7e1a420a1a4d9b65c25d2537a2a5ed40f49fa8d24b80e9f39f252739a238fc38/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7e1a420a1a4d9b65c25d2537a2a5ed40f49fa8d24b80e9f39f252739a238fc38/deepbom_cyclonedx_evidence.cdx.json
@@ -5148,6 +5159,7 @@ web/guides/evidence-ir/standards/evidence/scripts__check-spdx-30-artifact-export
 web/guides/evidence-ir/standards/evidence/scripts__check-spdx-30-semantics.py.txt
 web/guides/evidence-ir/standards/evidence/scripts__check-spdx-artifact-export.mjs.txt
 web/guides/evidence-ir/standards/evidence/scripts__cyclonedx-17-schema.mjs.txt
+web/guides/evidence-ir/standards/evidence/scripts__generate-bom-validators.mjs.txt
 web/guides/evidence-ir/standards/evidence/scripts__generate-standard-field-support.mjs.txt
 web/guides/evidence-ir/standards/evidence/scripts__spdx-23-schema.mjs.txt
 web/guides/evidence-ir/standards/evidence/scripts__spdx-30-schema.mjs.txt
@@ -5157,11 +5169,13 @@ web/guides/evidence-ir/standards/evidence/web__lib__artifact-evidence-envelope.j
 web/guides/evidence-ir/standards/evidence/web__lib__artifact-source-info.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__bom-input-semantics.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__bom-input.js.txt
+web/guides/evidence-ir/standards/evidence/web__lib__bom-validators__spdx-identity-terms.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__cyclonedx-component-metadata.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__public-cyclonedx-export.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__report-export-contracts.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__spdx-30-artifact-export.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__spdx-artifact-export.js.txt
+web/guides/evidence-ir/standards/evidence/web__lib__spdx-document-identity.js.txt
 web/guides/evidence-ir/standards/evidence/web__lib__spdx-license-declaration.js.txt
 web/guides/evidence-ir/standards/examples/cyclonedx-1.7.input.json
 web/guides/evidence-ir/standards/examples/observable.onnx
@@ -5284,6 +5298,7 @@ web/lib/bom-validators/cyclonedx-1.7.js
 web/lib/bom-validators/spdx-2.3.js
 web/lib/bom-validators/spdx-3.0.1.js
 web/lib/bom-validators/spdx-cardinalities.js
+web/lib/bom-validators/spdx-identity-terms.js
 web/lib/bom-variants.js
 web/lib/browser-asset-url.js
 web/lib/builtin-metrics.js
@@ -5664,6 +5679,7 @@ web/lib/signing-key-trust.js
 web/lib/snapshot-ir.js
 web/lib/spdx-30-artifact-export.js
 web/lib/spdx-artifact-export.js
+web/lib/spdx-document-identity.js
 web/lib/spdx-license-declaration.js
 web/lib/spdx-license-identifiers.js
 web/lib/static-audit-worker-client.js

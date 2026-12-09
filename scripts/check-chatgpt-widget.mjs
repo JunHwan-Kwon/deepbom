@@ -648,8 +648,13 @@ try {
   const exportFrame = exportPage.frame({ name: "widget" });
   await exportFrame.waitForFunction(() => document.querySelector("#status")?.textContent === "Static evidence ready");
   await exportFrame.click('[data-action="explore-structure"]');
+  const prepareExport = async (action) => {
+    await exportFrame.click(`[data-action="${action}"]`);
+    await exportFrame.waitForFunction(name => !document.querySelector(`[data-action="${name}"]`).disabled, action);
+    assert.equal(await exportFrame.locator(".visual-status.error").count(), 0);
+  };
   for (const kind of ["cyclonedx", "spdx"]) {
-    await exportFrame.click(`[data-action="download-${kind}"]`);
+    await prepareExport(`download-${kind}`);
     const row = exportFrame.locator(".visual-downloads > div").last();
     assert.equal(await row.locator('[data-action="save-file-chatgpt"]').count(), 1, "Blocked local downloads need a host file-save action");
     assert.equal(uploadedFiles.size, hostDownloads.length, "Preparing a local export must not upload it");
@@ -675,7 +680,7 @@ try {
     window.__realDownloadUrl = window.openai.getFileDownloadUrl;
     window.openai.getFileDownloadUrl = async () => { throw new Error("Download URL unavailable"); };
   });
-  await exportFrame.click('[data-action="download-cyclonedx"]');
+  await prepareExport('download-cyclonedx');
   let fileRow = exportFrame.locator(".visual-downloads > div").last();
   await fileRow.locator('[data-action="save-file-chatgpt"]').click();
   await exportFrame.waitForFunction(() => document.querySelector(".visual-status.error")?.textContent.includes("Download URL unavailable"));
@@ -696,14 +701,14 @@ try {
   assert((await exportFrame.evaluate(() => window.__exportFollowUps[0].prompt)).includes(openedFiles.at(-1).href));
   assert.equal(uploadedFiles.size, 3);
   await exportFrame.evaluate(() => { window.openai.uploadFile = async () => { throw new Error("This file type is unavailable"); }; });
-  await exportFrame.click('[data-action="download-spdx"]');
+  await prepareExport('download-spdx');
   fileRow = exportFrame.locator(".visual-downloads > div").last();
   await fileRow.locator('[data-action="save-file-chatgpt"]').click();
   await exportFrame.waitForFunction(() => document.querySelector(".visual-status.error")?.textContent.includes("This file type is unavailable"));
   assert.equal(hostDownloads.length, 3);
   assert.equal(await fileRow.locator('[data-action="send-file-link-chat"]').isVisible(), false);
   await exportFrame.evaluate(() => { delete window.openai.uploadFile; });
-  await exportFrame.click('[data-action="download-spdx"]');
+  await prepareExport('download-spdx');
   fileRow = exportFrame.locator(".visual-downloads > div").last();
   assert.equal(await fileRow.locator('[data-action="save-file-chatgpt"]').isDisabled(), true);
   assert.match(await fileRow.innerText(), /file saving is unavailable/);
@@ -712,7 +717,7 @@ try {
   await exportFrame.locator('[data-action="product-bom-file"]').setInputFiles('web/guides/reference/bom-integration/software-example.cdx.json');
   await exportFrame.waitForFunction(()=>!document.querySelector('[data-action="download-merged-bom"]').disabled);
   for(const kind of ['download-merged-bom','download-integration-zip']) {
-    await exportFrame.click('[data-action="'+kind+'"]');
+    await prepareExport(kind);
     const prepared=exportFrame.locator('.visual-downloads > div').last();
     await prepared.locator('[data-action="save-file-chatgpt"]').click();
     await exportFrame.waitForFunction(()=>document.querySelector('.visual-status')?.textContent.includes('ChatGPT file ready'));

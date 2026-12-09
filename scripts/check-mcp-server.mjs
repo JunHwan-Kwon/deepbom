@@ -291,7 +291,10 @@ async function checkRealServerContract() {
       name: "deepbom_audit",
       arguments: { path: onnxPath, section: "model_ir" },
     });
-    const modelIrSelection = (await session.response(28)).result.structuredContent;
+    const modelIrResponse = (await session.response(28)).result;
+    assert.equal(modelIrResponse.isError, undefined, JSON.stringify(modelIrResponse));
+    assert(modelIrResponse.structuredContent, JSON.stringify(modelIrResponse).slice(0, 1200));
+    const modelIrSelection = modelIrResponse.structuredContent;
     assert.equal(modelIrSelection.schema, "deepbom.analysis_selection.v1");
     assert.equal(modelIrSelection.sections.model_ir.schema, "deepbom.model_ir.v1");
     assert.match(modelIrSelection.sections.model_ir.model_ir_sha256, /^[a-f0-9]{64}$/);

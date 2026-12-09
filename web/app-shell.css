@@ -2259,3 +2259,9 @@ body.privacy-locked .layout {
 /* Summary/export controls belong to every Explorer view. */
 .graph-summary-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
 .graph-summary-actions #graphStats { flex-basis: 100%; overflow-wrap: anywhere; }
+
+/* File selection controls stay reachable on touch screens. */
+@media (max-width: 720px) {
+  .hf-model-input-row input,
+  .hf-model-input-row button { min-height: 44px; }
+}

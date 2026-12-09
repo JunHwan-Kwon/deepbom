@@ -50,3 +50,10 @@ const refGrammar={root:grammar(cdx),definitions:Object.fromEntries(Object.entrie
 const refCode=`// Generated reference grammar from the pinned CycloneDX 1.7 schema.\nexport const CDX_REFERENCE_GRAMMAR=${JSON.stringify(refGrammar)};\n`;
 const refTarget='web/lib/bom-validators/cdx-references.js';if(process.argv.includes('--check')){if(await readFile(refTarget,'utf8')!==refCode)throw Error('Stale reference grammar');}else await writeFile(refTarget,refCode);
 await writeBomDistributionNotices(distributionMetafiles,{check:process.argv.includes('--check')});
+
+// Rewrite RDF references only; never literal publisher text or evidence JSON.
+const context=JSON.parse(await readFile('reference/spdx/3.0.1/spdx-context.jsonld','utf8'))['@context'];
+const identityTerms=Object.entries(context).filter(([,v])=>v==='@id'||v&&typeof v==='object'&&['@id','@vocab'].includes(v['@type'])&&!v['@context']).map(([k])=>k);
+const identityCode=`// Generated from the pinned SPDX 3.0.1 JSON-LD context.\nexport const SPDX_IDENTITY_TERMS=${JSON.stringify(identityTerms)};\n`;
+const identityTarget='web/lib/bom-validators/spdx-identity-terms.js';
+if(process.argv.includes('--check')){if(await readFile(identityTarget,'utf8')!==identityCode)throw Error('Stale SPDX identity terms');}else await writeFile(identityTarget,identityCode);

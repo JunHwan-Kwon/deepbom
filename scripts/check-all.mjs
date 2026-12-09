@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { runNode } from "./run-utils.mjs";
 
 const CHECKS = [
@@ -71,6 +72,7 @@ const CHECKS = [
   "scripts/check-usage-metrics.mjs",
   "scripts/check-usage-dashboard.mjs",
   "scripts/check-web-usage.mjs",
+  "scripts/check-conversation-ux.mjs",
   "scripts/check-chatgpt-widget.mjs",
   "scripts/check-spdx-artifact-export.mjs",
   "scripts/check-external-review-regressions.mjs",
@@ -123,7 +125,17 @@ const CHECKS = [
   "scripts/check-onnx-invalid-cost-propagation.mjs",
   "scripts/check-onnx-contrib-cost.mjs",
   "scripts/check-bitsandbytes-quantization.mjs",
+  "scripts/generate-weight-analysis-schema.mjs --check",
   "scripts/check-weight-analysis.mjs",
+  "scripts/check-weight-lineage.mjs",
+  "scripts/check-weight-lineage-integration.mjs",
+  "scripts/check-weight-lineage-mcp.mjs",
+  "scripts/check-lineage-search-evidence.mjs",
+  "scripts/check-weight-lineage-browser.mjs",
+  "scripts/check-model-search.mjs",
+  "scripts/check-model-search-graph.mjs",
+  "scripts/build-model-search.mjs --check",
+  "scripts/check-model-search-browser.mjs",
   "scripts/check-operator-weight-evidence.mjs",
   "scripts/check-operator-weight-browser.mjs",
   "scripts/check-weight-pruning.mjs",
@@ -168,6 +180,9 @@ const CHECKS = [
   "scripts/check-artifact-metadata-preservation.mjs",
   "scripts/check-spdx-30-artifact-export.mjs",
   "scripts/check-standard-field-support.mjs",
+  "scripts/generate-bom-validators.mjs --check",
+  "scripts/check-bom-variants.mjs",
+  "scripts/check-bom-variants-browser.mjs",
   "scripts/check-bom-input.mjs",
   "scripts/check-bom-authoring-source.mjs",
   "scripts/check-bom-authoring-transport.mjs",
@@ -307,6 +322,15 @@ const CHECKS = [
   "scripts/check-git-privacy.mjs",
   "scripts/check-worker-config.mjs",
 ];
+
+// Full quality must include every production gate, or a documented stronger
+// equivalent. Adding a deploy check cannot silently bypass exhaustive CI.
+const fullScripts=new Set(CHECKS.map(check=>check.split(/\s+/)[0]));
+const stronger={"scripts/check-parser-robustness.mjs":"scripts/check-parser-robustness-isolated.mjs"};
+const deploySource=readFileSync(new URL("./check-deploy.mjs",import.meta.url),"utf8");
+for(const [,script]of deploySource.matchAll(/^\s+"(scripts\/[^" ]+)(?: [^"]*)?",?$/gm)){
+  if(!fullScripts.has(script)&&!fullScripts.has(stronger[script]))throw Error(`Full quality omits deployment check: ${script}`);
+}
 
 const fromValue = process.argv.find((value) => value.startsWith("--from="))?.slice(7)
   || (process.argv.includes("--from") ? process.argv[process.argv.indexOf("--from") + 1] : "");

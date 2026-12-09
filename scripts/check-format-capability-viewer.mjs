@@ -126,7 +126,7 @@ try {
         await page.evaluate(() => window.scrollTo(0, 0));
         await panel.locator("[data-scope-capability-table]").hover();
         await page.mouse.wheel(0, 420);
-        await page.waitForTimeout(30);
+        await page.waitForFunction(() => window.scrollY > 0, null, {timeout:1500}).catch(() => {});
         if (await page.evaluate(() => window.scrollY) <= 0) {
           throw new Error(`Vertical wheel was trapped by capability content for ${format}/${width}/${theme}.`);
         }

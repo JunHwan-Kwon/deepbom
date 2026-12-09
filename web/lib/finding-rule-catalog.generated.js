@@ -22,7 +22,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-CHN-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2617
+      "line": 2621
     },
     "evidence_class_basis": "ESTIMATED",
     "relevance": "runtime performance verification input"
@@ -48,7 +48,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-CML-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 307
+      "line": 308
     },
     "evidence_class_basis": "OBSERVED",
     "relevance": "serialized numerical integrity; release gating"
@@ -74,7 +74,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-CML-0002.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 322
+      "line": 323
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "weight payload integrity; exporter verification"
@@ -100,7 +100,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-CML-0003.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 335
+      "line": 336
     },
     "evidence_class_basis": "OBSERVED/NOT_ASSESSABLE",
     "relevance": "analysis coverage; evidence completeness"
@@ -127,7 +127,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-DEL-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2436
+      "line": 2440
     },
     "evidence_class_basis": "PREDICTED",
     "relevance": "runtime compatibility; performance verification input"
@@ -153,7 +153,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-DEL-0002.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2513
+      "line": 2517
     },
     "evidence_class_basis": "PREDICTED",
     "relevance": "runtime compatibility; software architecture characterization"
@@ -179,7 +179,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-DEL-0003.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2533
+      "line": 2537
     },
     "evidence_class_basis": "DERIVED_FROM_OBSERVED_RUNTIME",
     "relevance": "runtime compatibility; delegation-rule validation; performance reproducibility"
@@ -209,7 +209,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-DEL-0004.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2470
+      "line": 2474
     },
     "evidence_class_basis": "PREDICTED",
     "relevance": "runtime build reproducibility; conditional delegate coverage"
@@ -237,7 +237,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-DYN-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 470
+      "line": 471
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "capacity planning; dynamic input contract; runtime reproducibility"
@@ -263,7 +263,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-GGF-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 351
+      "line": 352
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "serialized storage integrity; release gating"
@@ -294,7 +294,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-GRF-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1808
+      "line": 1809
     },
     "evidence_class_basis": "OBSERVED/NOT_ASSESSABLE",
     "relevance": "analysis coverage; control-flow integrity; deployment verification"
@@ -324,7 +324,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-IOC-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 443
+      "line": 444
     },
     "evidence_class_basis": "OBSERVED",
     "relevance": "integration contract; deployment reproducibility"
@@ -350,7 +350,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-LIM-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2661
+      "line": 2665
     },
     "evidence_class_basis": "NOT_ASSESSABLE",
     "relevance": "technical documentation boundary; regulatory limitation statement"
@@ -377,8 +377,8 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "source_reference": {
       "path": "web/lib/report-findings.js",
       "lines": [
-        514,
-        526
+        515,
+        527
       ]
     },
     "evidence_class_basis": "DECLARED_UNVERIFIED OR NOT_ASSESSABLE",
@@ -417,7 +417,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-MEM-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2580
+      "line": 2584
     },
     "evidence_class_basis": "ESTIMATED",
     "relevance": "computational resource characterization"
@@ -446,7 +446,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-MEM-0002.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2558
+      "line": 2562
     },
     "evidence_class_basis": "DERIVED_FROM_OBSERVED_RUNTIME",
     "relevance": "runtime memory capacity; static-planner validation; deployment reproducibility"
@@ -472,7 +472,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1741
+      "line": 1742
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "runtime integration; custom operator provenance"
@@ -499,7 +499,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0002.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1755
+      "line": 1756
     },
     "evidence_class_basis": "OBSERVED",
     "relevance": "artifact integrity; deterministic runtime resolution"
@@ -525,7 +525,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0003.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1768
+      "line": 1769
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "execution-provider assignment; runtime reproducibility"
@@ -553,7 +553,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0004.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1727
+      "line": 1728
     },
     "evidence_class_basis": "OBSERVED/NOT_ASSESSABLE",
     "relevance": "artifact integrity; weight verification; reproducible packaging"
@@ -580,7 +580,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0005.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1792
+      "line": 1793
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "execution-provider compatibility; deployment planning; runtime verification"
@@ -607,7 +607,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0006.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1617
+      "line": 1618
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "artifact integrity; shape contract; downstream metric validity"
@@ -635,7 +635,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0007.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1673
+      "line": 1674
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "artifact integrity; opset legality; downstream metric validity"
@@ -664,7 +664,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0008.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1712
+      "line": 1713
     },
     "evidence_class_basis": "OBSERVED/NOT_ASSESSABLE",
     "relevance": "shape completeness; control flow; local functions; downstream metric validity"
@@ -691,7 +691,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0009.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1691
+      "line": 1692
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "artifact integrity; local functions; control flow; sequence mapping; downstream metric validity"
@@ -718,7 +718,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0010.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 718
+      "line": 719
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_OBSERVED",
     "relevance": "artifact integrity; value type system; downstream metric validity"
@@ -745,7 +745,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0011.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 733
+      "line": 734
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_OBSERVED",
     "relevance": "artifact integrity; sparse initializer storage; downstream metric validity"
@@ -772,7 +772,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0012.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 748
+      "line": 749
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "artifact integrity; ONNX value type system; runtime validity"
@@ -799,7 +799,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0013.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 763
+      "line": 764
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "artifact integrity; tensor/map value typing; classifier and feature-vector contracts; ONNX-ML runtime validity"
@@ -826,7 +826,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0014.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 778
+      "line": 779
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "classifier correctness; output information loss; application integration"
@@ -853,7 +853,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0015.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 793
+      "line": 794
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "feature-vector correctness; output column identity; application integration"
@@ -880,7 +880,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0016.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 808
+      "line": 809
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "categorical mapping correctness; label identity; application integration"
@@ -907,7 +907,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0017.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 823
+      "line": 824
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "feature-vector correctness; deterministic information loss; downstream input identity"
@@ -935,7 +935,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0018.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 838
+      "line": 839
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical integrity; deterministic output collapse; runtime compatibility"
@@ -962,7 +962,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0019.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 853
+      "line": 854
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "runtime compatibility; execution-provider assignment; deployment validity"
@@ -990,7 +990,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0020.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 868
+      "line": 869
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical integrity; undefined signed arithmetic; runtime validity"
@@ -1018,7 +1018,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0021.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 883
+      "line": 884
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "feature preprocessing semantics; sign behavior; application contract"
@@ -1046,7 +1046,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0022.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 898
+      "line": 899
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical precision; feature identity; reference-output verification"
@@ -1074,7 +1074,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0023.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 913
+      "line": 914
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical integrity; non-finite propagation; downstream runtime validity"
@@ -1103,7 +1103,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0024.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 928
+      "line": 929
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "runtime compatibility; attribute contract; deployment validity"
@@ -1131,7 +1131,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0025.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 943
+      "line": 944
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical precision; feature identity; reference-output verification"
@@ -1160,7 +1160,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0026.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 958
+      "line": 959
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical integrity; non-finite propagation; downstream runtime validity"
@@ -1189,7 +1189,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0027.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 973
+      "line": 974
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "runtime compatibility; missing-value contract; deployment validity"
@@ -1217,7 +1217,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0028.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 988
+      "line": 989
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "feature semantics; silent configuration loss; runtime portability"
@@ -1244,7 +1244,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0029.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1003
+      "line": 1004
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "schema/runtime gap; execution-provider compatibility; session initialization"
@@ -1273,7 +1273,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0030.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1018
+      "line": 1019
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical integrity; missing-value sanitization; downstream validity"
@@ -1302,7 +1302,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0031.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1033
+      "line": 1034
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "runtime compatibility; categorical feature contract; session initialization"
@@ -1330,7 +1330,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0032.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1048
+      "line": 1049
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "categorical feature identity; unreachable dimensions; downstream coefficient alignment"
@@ -1358,7 +1358,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0033.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1063
+      "line": 1064
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "preprocessing parity; unknown-category semantics; feature collision"
@@ -1386,7 +1386,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0034.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1078
+      "line": 1079
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "deterministic runtime failure; preprocessing contract; release blocking"
@@ -1413,7 +1413,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0035.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1093
+      "line": 1094
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "schema/runtime gap; execution-provider compatibility; session initialization"
@@ -1441,7 +1441,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0036.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1108
+      "line": 1109
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "attribute portability; boolean contract; runtime consistency"
@@ -1469,7 +1469,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0037.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1123
+      "line": 1124
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numeric conversion integrity; undefined cast avoidance; categorical identity"
@@ -1497,7 +1497,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0038.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1138
+      "line": 1139
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "deterministic runtime failure; ONNX/ORT contract gap; release blocking"
@@ -1525,7 +1525,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0039.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1153
+      "line": 1154
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "parameter conservation; exporter correctness; hidden dead state"
@@ -1552,7 +1552,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0040.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1168
+      "line": 1169
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "schema/runtime gap; execution-provider compatibility; deterministic CPU failure"
@@ -1580,7 +1580,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0042.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1183
+      "line": 1184
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "score semantics; probability contract; numerical safety"
@@ -1608,7 +1608,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0043.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1198
+      "line": 1199
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "ignored operator intent; multiclass semantics; runtime parity"
@@ -1636,7 +1636,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0044.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1213
+      "line": 1214
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "label identity; output decoding; class-map integrity"
@@ -1664,7 +1664,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0045.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1228
+      "line": 1229
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "numerical integrity; decision stability; microkernel accumulation sensitivity"
@@ -1691,7 +1691,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0046.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1243
+      "line": 1244
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "schema/runtime compatibility; execution-provider resolution; categorical preprocessing"
@@ -1720,7 +1720,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0047.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1258
+      "line": 1259
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "deterministic output divergence; label identity; exporter integrity"
@@ -1748,7 +1748,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0048.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1273
+      "line": 1274
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "NaN semantics; version migration; preprocessing parity"
@@ -1775,7 +1775,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0049.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1288
+      "line": 1289
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "unknown-category policy; preprocessing contract; downstream interpretation"
@@ -1803,7 +1803,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0050.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1303
+      "line": 1304
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "numerical integrity; category identity; downstream safety"
@@ -1831,7 +1831,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0051.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1318
+      "line": 1319
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "deterministic runtime failure; exporter integrity; categorical preprocessing"
@@ -1860,7 +1860,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0052.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1333
+      "line": 1334
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "deterministic runtime failure; ONNX/ORT contract gap; release blocking"
@@ -1888,7 +1888,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0053.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1348
+      "line": 1349
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "schema/runtime divergence; output ABI; deterministic shape conflict"
@@ -1915,7 +1915,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0054.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1363
+      "line": 1364
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "schema/runtime gap; execution-provider compatibility; deterministic CPU failure"
@@ -1943,7 +1943,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0055.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1378
+      "line": 1379
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "silent semantic divergence; output interpretation; runtime parity"
@@ -1971,7 +1971,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0056.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1393
+      "line": 1394
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "parameter conservation; exporter correctness; hidden dead state"
@@ -1999,7 +1999,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0057.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1408
+      "line": 1409
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "numerical integrity; decision stability; microkernel and libm sensitivity"
@@ -2027,7 +2027,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0058.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1423
+      "line": 1424
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "output ABI; classification semantics; deterministic runtime behavior"
@@ -2057,7 +2057,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0059.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1438
+      "line": 1439
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "deterministic runtime failure; tree topology integrity; release blocking"
@@ -2085,7 +2085,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0060.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1453
+      "line": 1454
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "schema/runtime gap; execution-provider compatibility; session initialization"
@@ -2112,7 +2112,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0061.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1468
+      "line": 1469
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "operator lifecycle; exporter portability; runtime maintenance"
@@ -2140,7 +2140,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0062.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1483
+      "line": 1484
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "parameter conservation; exporter integrity; hidden dead state"
@@ -2168,7 +2168,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0063.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1498
+      "line": 1499
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "branch semantics; reference/runtime parity; test portability"
@@ -2197,7 +2197,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0064.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1513
+      "line": 1514
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "output ABI; classification semantics; deterministic runtime behavior"
@@ -2225,7 +2225,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0065.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1528
+      "line": 1529
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "numerical integrity; decision stability; runtime reduction sensitivity"
@@ -2254,7 +2254,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0066.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1543
+      "line": 1544
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "deterministic runtime failure; text feature ABI; release blocking"
@@ -2282,7 +2282,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0067.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1558
+      "line": 1559
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "feature semantics; reference contract divergence; model portability"
@@ -2310,7 +2310,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0068.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1573
+      "line": 1574
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "numerical ABI; runtime/reference parity; downstream classifier inputs"
@@ -2337,7 +2337,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0069.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1588
+      "line": 1589
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "feature ownership; dead state; exporter reproducibility"
@@ -2364,7 +2364,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0070.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1602
+      "line": 1603
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "evidence completeness; bounded analysis; denial-of-service resistance"
@@ -2392,7 +2392,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0071.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1632
+      "line": 1633
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "artifact integrity; operator semantics; downstream metric validity"
@@ -2420,7 +2420,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-ONX-0072.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1656
+      "line": 1657
     },
     "evidence_class_basis": "SOURCE_PINNED_AND_DERIVED",
     "relevance": "artifact integrity; conditional control flow; downstream metric validity"
@@ -2450,7 +2450,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-OUT-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 500
+      "line": 501
     },
     "evidence_class_basis": "OBSERVED",
     "relevance": "integration contract; result interpretation"
@@ -2476,7 +2476,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-PKG-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2600
+      "line": 2604
     },
     "evidence_class_basis": "ESTIMATED",
     "relevance": "runtime performance characterization; benchmark protocol"
@@ -2507,7 +2507,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-PROV-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 551
+      "line": 552
     },
     "evidence_class_basis": "OBSERVED",
     "relevance": "evidence reproducibility; audit traceability"
@@ -2535,7 +2535,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2420
+      "line": 2424
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantization verification support; software technical characterization"
@@ -2563,7 +2563,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0002.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2453
+      "line": 2457
     },
     "evidence_class_basis": "ESTIMATED",
     "relevance": "quantization deployment architecture; runtime performance characterization"
@@ -2591,7 +2591,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0100.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1925
+      "line": 1926
     },
     "evidence_class_basis": "HEURISTIC",
     "relevance": "quantization calibration integrity"
@@ -2618,7 +2618,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0101.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1995
+      "line": 1996
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantization configuration; converter lineage"
@@ -2645,7 +2645,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0102.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2034
+      "line": 2038
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantization numerical contract"
@@ -2672,7 +2672,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0103.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2059
+      "line": 2063
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantized residual arithmetic"
@@ -2707,7 +2707,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0104.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2337
+      "line": 2341
     },
     "evidence_class_basis": "invalid ? \"OBSERVED\" : \"DERIVED\"",
     "relevance": "quantization metadata integrity; converter lineage"
@@ -2716,6 +2716,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "finding_id": "EA-QNT-0105",
     "title": "EA-QNT-0105 conditional evidence status",
     "title_variants": [
+      "ONNX singleton scale and zero-point shapes differ",
       "ONNX quantization parameter contract is invalid",
       "ONNX quantization parameters could not be fully assessed"
     ],
@@ -2733,7 +2734,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
       "artifact_defect",
       "caution"
     ],
-    "default_priority_basis": "failures.length ? \"High\" : \"Medium\"",
+    "default_priority_basis": "failures.length && !compatibilityOnly ? \"High\" : \"Medium\"",
     "evidence_requirements": [
       "/evidence/quantization/quantization_contract_checks/parameter_integrity"
     ],
@@ -2743,7 +2744,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0105.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2014
+      "line": 2016
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "ONNX quantization numerical contract"
@@ -2771,7 +2772,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0106.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2370
+      "line": 2374
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantized integer arithmetic integrity; runtime accumulator contract"
@@ -2803,7 +2804,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0107.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2396
+      "line": 2400
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantized requantization integrity; runtime build reproducibility"
@@ -2833,7 +2834,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0108.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2086
+      "line": 2090
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "residual output quantization contract design"
@@ -2861,7 +2862,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0109.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2107
+      "line": 2111
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "residual output-contract local code-step geometry"
@@ -2889,7 +2890,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0110.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2127
+      "line": 2131
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "residual output-contract counterfactual distortion geometry"
@@ -2917,7 +2918,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0111.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2150
+      "line": 2154
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantized kernel reproducibility and runtime-build provenance"
@@ -2945,7 +2946,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0112.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2189
+      "line": 2193
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantized channel vitality and fixed-point projection collapse"
@@ -2973,7 +2974,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0113.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2211
+      "line": 2215
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "quantized bit-exact reproducibility and runtime-build provenance"
@@ -3001,7 +3002,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0114.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2254
+      "line": 2258
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "numerical ABI compatibility, output reproducibility, and cross-build validation planning"
@@ -3029,7 +3030,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0115.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2233
+      "line": 2237
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "constructive quantized numerical ABI counterexamples and cross-build reproducibility"
@@ -3057,7 +3058,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0116.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2275
+      "line": 2279
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "constructive model-input numerical ABI compatibility and cross-build release validation"
@@ -3085,7 +3086,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0117.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2305
+      "line": 2309
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "source-data contract reproducibility, numerical ABI replay, and integration validation"
@@ -3112,7 +3113,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0118.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1955
+      "line": 1956
     },
     "evidence_class_basis": "HEURISTIC",
     "relevance": "per-axis quantization range integrity; QAT calibration review"
@@ -3140,7 +3141,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-QNT-0119.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1978
+      "line": 1979
     },
     "evidence_class_basis": "DERIVED_WITH_REFERENCE_HEURISTIC",
     "relevance": "input numerical contract; calibration lineage; deployment reproducibility"
@@ -3166,7 +3167,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-RUN-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1825
+      "line": 1826
     },
     "evidence_class_basis": "NOT_ASSESSABLE",
     "relevance": "integration verification; deployment reproducibility"
@@ -3192,7 +3193,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-RUN-0002.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2635
+      "line": 2639
     },
     "evidence_class_basis": "MEASURED_SYNTHETIC",
     "relevance": "execution integrity; runtime compatibility"
@@ -3218,7 +3219,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-RUN-0003.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 485
+      "line": 486
     },
     "evidence_class_basis": "MEASURED_SYNTHETIC",
     "relevance": "input integration verification; browser-local numerical replay"
@@ -3245,7 +3246,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-SER-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 375
+      "line": 376
     },
     "evidence_class_basis": "OBSERVED/DERIVED",
     "relevance": "serialized numerical integrity; release gating"
@@ -3272,7 +3273,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-SER-0002.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 394
+      "line": 395
     },
     "evidence_class_basis": "DERIVED",
     "relevance": "weight payload integrity; export verification"
@@ -3299,7 +3300,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-SER-0003.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 416
+      "line": 417
     },
     "evidence_class_basis": "OBSERVED/NOT_ASSESSABLE",
     "relevance": "analysis coverage; evidence completeness"
@@ -3325,7 +3326,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-SYN-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 2649
+      "line": 2653
     },
     "evidence_class_basis": "MEASURED_SYNTHETIC",
     "relevance": "numerical consistency; verification planning"
@@ -3356,7 +3357,7 @@ export const GENERATED_FINDING_RULES = Object.freeze({
     "method_reference": "deepbom.report_findings.EA-WGT-0001.v1",
     "source_reference": {
       "path": "web/lib/report-findings.js",
-      "line": 1897
+      "line": 1898
     },
     "evidence_class_basis": "exactConstantProofs.length ? \"DERIVED\" : \"OBSERVED\"",
     "relevance": "engineering evidence review"

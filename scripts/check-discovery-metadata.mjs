@@ -1,3 +1,4 @@
+import { DOCUMENTATION_PAGES } from "../web/guides/docs-catalog.js";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync("web/index.html", "utf8");
@@ -63,8 +64,8 @@ for (const [condition, message] of [
   [buildPages.includes('"Sitemap: https://deepbom.org/sitemap.xml"'), "generated robots file advertises the canonical sitemap"],
   [buildPages.includes('"    <loc>https://deepbom.org/</loc>"') && buildPages.includes('"    <loc>https://deepbom.org/verify</loc>"'), "generated sitemap lists the canonical app and report verifier"],
   [buildPages.includes('"    <loc>https://deepbom.org/for-agents/</loc>"'), "generated sitemap lists the local agent guide"],
-  [buildPages.includes("https://deepbom.org/guides/${guide}")
-    && ["inspect-onnx-quantization/", "inspect-gguf-tensor-encodings/", "compare-model-artifacts/", "jetson-orin-optimization/"].every((slug) => buildPages.includes(slug)),
+  [buildPages.includes("https://deepbom.org${guide.path}")
+    && guidePaths.every(file => DOCUMENTATION_PAGES.some(page => page.path === file.slice(3,-10))),
     "generated sitemap lists all problem-focused inspection guides"],
   [["regulatory", "quality", "engineering"].every((brief) => buildPages.includes(`"${brief}"`))
     && buildPages.includes("https://deepbom.org/evaluate/${brief}/"), "generated sitemap lists all evaluation briefs"],

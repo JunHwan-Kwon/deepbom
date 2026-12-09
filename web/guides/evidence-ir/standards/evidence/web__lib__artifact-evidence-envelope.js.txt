@@ -11,7 +11,7 @@ import { coverageComplete, deriveMacCoverage } from "./mac-coverage.js";
 import { EVIDENCE_CLASSES, normalizeEvidenceClass } from "./evidence-class.js";
 import { validateBoundConversionReceipt } from "./conversion-receipt.js";
 import { FINDING_KINDS } from "./finding-contract.js";
-import { deriveMacConfidence } from "./analysis-summary-contract.js";
+import { deriveMacConfidence, exactMacTotalDecimal } from "./analysis-summary-contract.js";
 
 export const ARTIFACT_EVIDENCE_SCHEMA = "deepbom.artifact_evidence_envelope.v1";
 export { EVIDENCE_CLASSES } from "./evidence-class.js";
@@ -198,7 +198,7 @@ function capabilityManifest(analysis, format) {
   // The presence of an assessment object does not establish a complete MAC total.
   // Reuse the same coverage rule as the graph summary, including dynamic shapes.
   check("static_cost", analysis?.mac_assessment || (format === "tflite" && finite(analysis?.total_macs) != null ? artifactIrOperators(analysis) : null),
-    coverageComplete(deriveMacCoverage(analysis)) && finite(analysis?.total_macs) != null);
+    coverageComplete(deriveMacCoverage(analysis)) && exactMacTotalDecimal(analysis) != null);
   checkStatus("tflite_arena", analysis?.tensor_arena_plan, analysis?.tensor_arena_plan?.status);
   checkStatus("xnnpack_contracts", analysis?.xnnpack_selector_assessment_status, analysis?.xnnpack_selector_assessment_status);
   checkStatus("quantization_proofs", analysis?.quant_research_coverage || analysis?.channel_vitality,
@@ -278,11 +278,6 @@ function findingRows(analysis, options) {
     ...(Number.isSafeInteger(finding.assessed_tensor_count) ? { assessed_tensor_count: finding.assessed_tensor_count } : {}),
     ...(Array.isArray(finding.affected_tensors)
       ? { affected_tensors: finding.affected_tensors.map(text).filter(Boolean) } : {}),
-    ...(Array.isArray(finding.affected_tensors)
-      ? { affected_tensors_truncated: finding.affected_tensors_truncated === true } : {}),
-    ...(Number.isSafeInteger(finding.affected_tensor_count) ? { affected_tensor_count: finding.affected_tensor_count } : {}),
-    ...(Number.isSafeInteger(finding.assessed_tensor_count) ? { assessed_tensor_count: finding.assessed_tensor_count } : {}),
-    ...(Array.isArray(finding.affected_tensors) ? { affected_tensors: finding.affected_tensors.map(text).filter(Boolean) } : {}),
     ...(Array.isArray(finding.affected_tensors)
       ? { affected_tensors_truncated: finding.affected_tensors_truncated === true } : {}),
     source_pointers: unique([
@@ -381,6 +376,7 @@ export function buildArtifactEvidenceEnvelope(analysis = {}, options = {}) {
       operator_count: ["gguf", "safetensors"].includes(format) ? null : finite(analysis.operator_count ?? artifactIrOperators(analysis)?.length),
       tensor_count: finite(analysis.tensor_count ?? artifactIrValues(analysis)?.length),
       total_macs: finite(analysis.total_macs),
+      ...(analysis.total_macs == null && coverageComplete(macCoverage) && exactMacTotalDecimal(analysis) != null ? {total_macs_decimal: exactMacTotalDecimal(analysis)} : {}),
       mac_confidence: deriveMacConfidence(analysis),
       mac_assessment_status: macCoverage.status,
       mac_coverage: macCoverage,

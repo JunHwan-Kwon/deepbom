@@ -106,3 +106,46 @@ assert.equal((await verify(mixedBase,mixedCandidate,{method:'nearest_even_fp32'}
 const mixed=await verify(mixedBase,mixedCandidate,{method:'nearest_even_fp32',biasMethod:'nearest_even'});assert.equal(mixed.status,'consistent');assert.equal(mixed.hypothesis.bias_method,'nearest_even');
 await assert.rejects(verify(mixedBase,mixedCandidate,{method:'qat',biasMethod:'nearest_even'}),/Bias arithmetic/);
 console.log('Explicit weight/bias arithmetic separation and QAT exclusion passed.');
+
+const {StreamingWeightSimilarity}=await import('../web/lib/weight-similarity.js');
+for(const [a,b,expected]of [
+ [[1e-308,1e-308,1e-308,1e-308],[2,0,0,0],1e308],
+ [[1e308,-1e308],[-1e308,1e308],2],
+ [[1e-300,-1e-300],[2e-300,-2e-300],1],
+]){
+ const stream=new StreamingWeightSimilarity();a.forEach((x,i)=>stream.add(x,b[i]));
+ for(const metrics of [weightSimilarity(a,b),stream.finish()]){
+  assert(metrics.relative_l2!==null);assert(Math.abs(metrics.relative_l2/expected-1)<1e-14);
+  assert.equal(metrics.relative_l2_unavailable_reason,null);
+ }
+}
+for(const [a,b]of [[[],[]],[[NaN],[NaN]]]){
+ const stream=new StreamingWeightSimilarity();a.forEach((x,i)=>stream.add(x,b[i]));
+ for(const metrics of [weightSimilarity(a,b),stream.finish()]){assert.equal(metrics.maximum_absolute_error,null);assert.equal(metrics.observed,'not_assessed');}
+}
+// Deterministic mixed scales and signs: streamed and two-pass metrics must agree.
+let seed=283;const next=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;};
+const va=Array.from({length:20000},()=>Math.sign(next()-.5)*2**Math.floor(next()*100-50));
+const vb=va.map(x=>x*(.5+next()));const stream=new StreamingWeightSimilarity();va.forEach((x,i)=>stream.add(x,vb[i]));
+const batch=weightSimilarity(va,vb),incremental=stream.finish();
+for(const metric of ['cosine','relative_l2','rmse','maximum_absolute_error'])assert(Math.abs(batch[metric]-incremental[metric])<=1e-12*Math.max(1,Math.abs(batch[metric])),metric);
+console.log('Finite extreme relative distances, unassessed empty/nonfinite metrics and streaming equivalence passed.');
+
+function doubleModel(value){const bytes=new Uint8Array(8);new DataView(bytes.buffer).setFloat64(0,value,true);return model([node('MatMul','m',['x','w'],['y'])],[tensor('w',11,[1,1],bytes)],[valueInfo('x',11,[1,1])],[valueInfo('y',11,[1,1])],13);}
+const extreme=await verify(doubleModel(1e308),doubleModel(-1e308));
+assert.equal(extreme.status,'mismatch');assert.equal(extreme.tensors[0].numerical_similarity.relative_l2,2);
+assert.equal(extreme.tensors[0].maximum_absolute_error,null);
+assert.equal(extreme.tensors[0].examples[0].absolute_error,null);
+assert.deepEqual(extreme.tensors[0].examples[0].outside_binary64_range,['absolute_error']);
+console.log('Finite FLOAT64 values with unrepresentable absolute difference retain a valid mismatch receipt.');
+
+// A tiny changed coordinate must not vanish when its square underflows after
+// normalization by an unrelated large coordinate. The distance still fits.
+for(const tiny of [1e-200,1e-300]){
+ const a=[1,0],b=[1,tiny],stream=new StreamingWeightSimilarity();a.forEach((x,i)=>stream.add(x,b[i]));
+ for(const metric of [weightSimilarity(a,b),stream.finish()]){
+  assert.equal(metric.observed,'changed_values');assert.equal(metric.relative_l2,tiny);
+  assert(Math.abs(metric.rmse/(tiny/Math.SQRT2)-1)<1e-14);
+ }
+}
+console.log('Representable tiny distances remain nonzero in batch and streamed metrics.');

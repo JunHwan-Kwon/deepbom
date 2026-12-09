@@ -29,8 +29,9 @@ function uniqueMap(rows, key) {
   return map;
 }
 function sources(bytes,analysis) {
+  const constants=new Map((analysis?.ops||[]).filter(op=>standard(op)&&op.name==='Constant'&&op.output_names?.length===1).map(op=>[`main_graph/node:${op.index}/attribute:value`,op]));
   const rows = onnxNumericTensorSources(bytes).map(row=>{
-    const op=(analysis?.ops||[]).find(op=>standard(op)&&op.name==='Constant'&&op.output_names?.length===1&&row.scope===`main_graph/node:${op.index}/attribute:value`);
+    const op=constants.get(row.scope);
     return op?{...row,name:op.output_names[0],scope:'main_graph',role:'graph_initializer',serialized_scope:row.scope,serialized_role:row.role}:row;
   });
   return { rows, main: uniqueMap(rows.filter(r => r.scope === 'main_graph' && r.role === 'graph_initializer'), r => r.name) };
@@ -206,7 +207,7 @@ export function fp16Risk(values) {
   }
   return result;
 }
-function compare(a,b,q,{method,folded=false,floatFormat=null}={}) {
+function compare(a,b,q,{method,folded=false,floatFormat=null,includeSimilarity=true}={}) {
   let exceeded=0, rounding=0, saturated=0, nonfinite=0, maxError=0, maxSteps=0;
   const examples=[];
   for(let i=0;i<a.length;i++){
@@ -234,7 +235,12 @@ function compare(a,b,q,{method,folded=false,floatFormat=null}={}) {
     }
     if(floatFormat)over=!Object.is(y,expected);
     if(over)exceeded++;
-    if((over||q&&y!==expected)&&examples.length<16)examples.push({index:i,baseline:x,candidate:y,reconstructed,scale,zero_point:zeroPoint,absolute_error:error,half_step:limit,expected_quantized:q?expected:null});
+    if((over||q&&y!==expected)&&examples.length<16){
+      const numeric={reconstructed,absolute_error:error,half_step:limit};
+      const outside=Object.keys(numeric).filter(key=>!Number.isFinite(numeric[key]));
+      examples.push({index:i,baseline:x,candidate:y,...Object.fromEntries(Object.entries(numeric).map(([key,value])=>[key,Number.isFinite(value)?value:null])),scale,zero_point:zeroPoint,expected_quantized:q?expected:null,
+        ...(outside.length?{outside_binary64_range:outside}:{})});
+    }
   }
   const observational=['fine_tune','distillation'].includes(method);
   const isConversion=['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(method);
@@ -244,7 +250,7 @@ function compare(a,b,q,{method,folded=false,floatFormat=null}={}) {
     different_value_count:q?null:String(exceeded),rounding_mismatch_count:q?String(rounding):null,
     saturated_reference_count:q?String(saturated):null,nonfinite_count:String(nonfinite),
     maximum_absolute_error:Number.isFinite(maxError)?maxError:null,maximum_error_steps:q&&Number.isFinite(maxSteps)?maxSteps:null,
-    numerical_similarity:weightSimilarity(a,b,{reconstruct:q?(v,i)=>(v-q.zero_points[q.index(i)])*q.scales[q.index(i)]:null}),
+    numerical_similarity:includeSimilarity?weightSimilarity(a,b,{reconstruct:q?(v,i)=>(v-q.zero_points[q.index(i)])*q.scales[q.index(i)]:null}):null,
     affine_arithmetic:q?{quotient:fp32Method(method)?'IEEE binary32 division, then nearest-even integer rounding':'exact binary-rational quotient',half_step:fp32Method(method)?'reported as an observation; code conformance determines this explicitly selected contract':'strict decision bound'}:null,
     floating_conversion:floatFormat?{destination:floatFormat,rounding:'nearest_even',subnormals:'preserved',signed_zero:'preserved'}:null,
     arithmetic:fp32Method(method)?'Explicit FP32 quotient and nearest-even code conformance; strict half-step residuals retained separately':folded?'FP32 rounded Conv-BatchNorm fold, then exact binary-rational half-step decision':'Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions',
@@ -282,7 +288,7 @@ async function compareWindows(base,source,{method,signal,onProgress}={}) {
     if(a.reason||b.reason)return {status:'not_assessed',reason:a.reason||b.reason,partial_numerical_similarity:metrics.finish()};
     for(let i=0;i<length;i++)metrics.add(a.values[i],b.values[i]);
     if(base.dtype==='FLOAT32'){const part=fp16Risk(a.values);if(!risk)risk={...part,examples:[],value_count:0,finite_count:0,nonfinite_count:0,exceeds_max_finite_count:0,overflow_to_infinity_count:0,underflow_to_zero_count:0,rounded_subnormal_count:0};for(const key of Object.keys(risk).filter(k=>k.endsWith('_count')))risk[key]+=part[key];for(const item of part.examples)if(risk.examples.length<16)risk.examples.push({...item,index:item.index+start});}
-    const chunk=compare(a.values,b.values,null,{method,floatFormat});
+    const chunk=compare(a.values,b.values,null,{method,floatFormat,includeSimilarity:false});
     if(!result)result={...chunk,examples:[],compared_value_count:'0',different_value_count:'0',nonfinite_count:'0',maximum_absolute_error:0};
     for(const key of ['compared_value_count','different_value_count','nonfinite_count'])result[key]=String(BigInt(result[key]||0)+BigInt(chunk[key]||0));
     result.maximum_absolute_error=Math.max(result.maximum_absolute_error||0,chunk.maximum_absolute_error||0);
@@ -438,7 +444,7 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     excluded_quantization_parameters:{baseline:[...auxLeft].sort(),candidate:[...auxRight].sort()},folded_baseline_parameters:[...foldConsumed].sort(),
     other_tensor_scopes:nested.map(r=>({scope:r.scope,role:r.role,name:r.name}))};
   const complete=BigInt(coverage.compared_values)>0n&&rows.length>0&&!coverage.unmatched&&!coverage.not_assessed&&!unmatchedBaseline.length&&!nested.length;
-  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.2.0',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
+  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.2.1',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
     hypothesis:{method,...(biasMethod?{bias_method:biasMethod}:{}),fold_batchnorm:foldBatchNorm,mapping},status:coverage.out_of_bound?'mismatch':complete?'consistent':'incomplete',
     coverage, parameter_coverage:Object.fromEntries(['weight','bias','other_initializer'].map(role=>{const selected=rows.filter(r=>r.parameter_role===role);return [role,{total:selected.length,matched:selected.filter(r=>r.status==='match').length,out_of_bound:selected.filter(r=>r.status==='out_of_bound').length,unmatched:selected.filter(r=>r.status==='unmatched').length,not_assessed:selected.filter(r=>r.status==='not_assessed').length}];})), tensors:rows, structural_comparison:structural, weight_regions:weightRegions(rows), historical_derivation:'not_established',model_execution:false,interpretation_boundary:BOUNDARY};
   if(controls)body.control_comparison=compareLineageControls(body,controls);
@@ -447,7 +453,7 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
   return {...body,receipt_sha256:sha256TextHex(canonicalJson(body))};
 }
 export function validateWeightLineage(receipt) {
-  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0','1.2.0'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
+  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0','1.2.0','1.2.1'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
   if(!METHODS.has(receipt.hypothesis?.method))throw Error('Unsupported lineage arithmetic hypothesis.');
   if(receipt.hypothesis.bias_method&&(!['nearest_even','nearest_even_fp32'].includes(receipt.hypothesis.bias_method)||!['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(receipt.hypothesis.method)))throw Error('Unsupported bias arithmetic hypothesis.');
   const {receipt_sha256,...body}=receipt;

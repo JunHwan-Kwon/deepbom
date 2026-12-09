@@ -1,7 +1,8 @@
-import { buildBitsandbytesContract } from "./bitsandbytes-quantization-contract.js";
+import { canonicalJson } from "./report-utils.js";
 import { HF_SAFETENSORS_ARCHITECTURE_SOURCE } from "./hf-safetensors-contract.js";
 import { isCanonicalGgufDecoderArchitecture } from "./metadata-model-adapters.js";
 import {
+  buildSafeTensorsQuantizationContract,
   SAFETENSORS_QUANTIZATION_AUXILIARY_SOURCES,
   SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA,
   SAFETENSORS_QUANTIZATION_SOURCES,
@@ -253,7 +254,7 @@ export function registerSafeTensorsSerializedConformance({ staticAnalysis, tenso
     && /^[0-9a-f]{64}$/i.test(String(source.tensor_rs_sha256 || ""))
     && reportText.includes(String(source.commit || "")),
   "SafeTensors dtype and range interpretation is not source-commit/content-digest bound.", ["/evidence/static_analysis/safetensors/reference_implementation", "/engineering_report.md"]);
-  check("CF-SAFETENSORS-QUANT-001", safeTensorsQuantizationContractValid(safe.quantization_contract, reportText, staticAnalysis.tensors),
+  check("CF-SAFETENSORS-QUANT-001", safeTensorsQuantizationContractValid(safe.quantization_contract, reportText, staticAnalysis.tensors, safe.hf_architecture_contract?.observed_structure?.configuration ?? null),
   "SafeTensors packed-weight declaration, module conservation, pinned source, or report projection is inconsistent.", ["/evidence/static_analysis/safetensors/quantization_contract", "/engineering_report.md"]);
   check("CF-SAFETENSORS-GRAPH-001", ops.length === 0 && staticAnalysis.total_macs == null
     && reportText.includes("does not serialize an execution-operator DAG"),
@@ -350,10 +351,17 @@ export function registerSafeTensorsSerializedConformance({ staticAnalysis, tenso
   "SafeTensors registered dense, sparse-MoE, or SSM tensor/state/compute projection does not independently reconstruct.", ["/evidence/static_analysis/safetensors/hf_architecture_contract", "/evidence/static_analysis/tensors", "/engineering_report.md"]);
 }
 
-function safeTensorsQuantizationContractValid(contract, reportText, tensors = []) {
+function safeTensorsQuantizationContractValid(contract, reportText, tensors = [], config = null) {
   if (contract?.method === "bitsandbytes") {
-    const expected = buildBitsandbytesContract(contract.declarations || [], tensors, SAFETENSORS_QUANTIZATION_CONTRACT_SCHEMA);
-    return JSON.stringify(contract) === JSON.stringify(expected)
+    // Sidecar contents remain supplied declarations. Reconstruct every tensor
+    // observation and semantic field through the same complete public contract,
+    // including the observation wrapper introduced after the NF4/FP4 adapter.
+    const sidecarDeclarations=(contract.declarations||[]).filter(row=>row.path!=="config.json#/quantization_config");
+    const keys=["quant_config","quantize_config","quantization_config"];
+    if(sidecarDeclarations.length>keys.length)return false;
+    const sidecars=Object.fromEntries(sidecarDeclarations.map((row,i)=>[keys[i],{path:row.path,document:row.value}]));
+    const expected = buildSafeTensorsQuantizationContract(config, tensors, {sidecars});
+    return canonicalJson(contract) === canonicalJson(expected)
       && reportText.includes("SafeTensors Packed-weight Quantization Contract")
       && (contract.status === "not_assessed" && !contract.module_count ? reportText.includes("NOT ASSESSED") : reportText.includes(expected.source.sha256));
   }

@@ -29,7 +29,7 @@ export function deriveMacConfidence(analysis = {}) {
   const status = String(coverage.status || "").toLowerCase();
   if (status.includes("not_applicable")) return "not_applicable";
   if (coverage.compute_ops === 0 && coverage.assessed_compute_ops === 0) return "not_applicable";
-  if (coverageComplete(coverage) && finite(analysis.total_macs) != null) return "exact";
+  if (coverageComplete(coverage) && exactMacTotalDecimal(analysis) != null) return "exact";
 
   const formulaStatus = String(
     analysis?.dynamic_shape_cost_contract?.total_macs_formula_status
@@ -43,8 +43,14 @@ export function deriveMacConfidence(analysis = {}) {
   return "partial";
 }
 
-function finite(value) {
-  if (value === null || value === undefined || value === "") return null;
-  const number = Number(value);
-  return Number.isFinite(number) ? number : null;
+// Keep exact integer costs outside JavaScript's safe-number range available.
+// Conflicting representations must never be repaired by guessing one of them.
+export function exactMacTotalDecimal(value={}) {
+  const decimal=value.total_macs_decimal,number=value.total_macs;
+  if(decimal!=null){
+    if(typeof decimal!=='string'||!/^(0|[1-9][0-9]*)$/.test(decimal))return null;
+    if(number!=null&&(!Number.isSafeInteger(number)||number<0||BigInt(number)!==BigInt(decimal)))return null;
+    return decimal;
+  }
+  return Number.isSafeInteger(number)&&number>=0?String(number):null;
 }

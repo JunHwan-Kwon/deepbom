@@ -14,10 +14,10 @@
     "web/lib/provenance/cyclonedx.js"
   ],
   "counts": {
-    "total": 356,
-    "stable": 111,
-    "experimental": 245,
-    "deprecated": 0
+    "total": 364,
+    "stable": 124,
+    "experimental": 232,
+    "deprecated": 8
   },
   "properties": [
     {
@@ -112,38 +112,43 @@
     },
     {
       "name": "deepbom:conformance:interpretationBoundary",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:conformance:legacyQu8Artifact",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:conformance:profile",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:conformance:profileScope",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:conformance:source",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:conformance:status",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
+    },
+    {
+      "name": "deepbom:conformance:violationCodes",
+      "status": "deprecated",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:conformance:violationCount",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:contract:schema",
@@ -187,33 +192,38 @@
     },
     {
       "name": "deepbom:finding:assessmentStatus",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:finding:buildModeDependentChannels",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:finding:constantOutputChannels",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:finding:exactZeroKernelSlices",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:finding:highSeverityCount",
-      "status": "experimental",
+      "status": "stable",
+      "reconciliation": "artifact_observation"
+    },
+    {
+      "name": "deepbom:finding:highSeverityFindings",
+      "status": "deprecated",
       "reconciliation": "context_or_publisher_declaration"
     },
     {
       "name": "deepbom:finding:maxInt32UtilizationRatio",
-      "status": "experimental",
-      "reconciliation": "context_or_publisher_declaration"
+      "status": "stable",
+      "reconciliation": "artifact_observation"
     },
     {
       "name": "deepbom:formulation:comparableFieldCount",
@@ -346,6 +356,11 @@
       "reconciliation": "context_or_publisher_declaration"
     },
     {
+      "name": "deepbom:model:activationPath",
+      "status": "deprecated",
+      "reconciliation": "unsupported_mapping"
+    },
+    {
       "name": "deepbom:model:activationQuantizationContractCount",
       "status": "experimental",
       "reconciliation": "context_or_publisher_declaration"
@@ -364,6 +379,11 @@
       "name": "deepbom:model:artifactByteIntegritySchema",
       "status": "stable",
       "reconciliation": "artifact_observation"
+    },
+    {
+      "name": "deepbom:model:artifactByteIntegritySummary",
+      "status": "deprecated",
+      "reconciliation": "unsupported_mapping"
     },
     {
       "name": "deepbom:model:artifactByteIntegritySummarySha256",
@@ -536,6 +556,11 @@
       "reconciliation": "artifact_observation"
     },
     {
+      "name": "deepbom:model:graphTotals",
+      "status": "deprecated",
+      "reconciliation": "unsupported_mapping"
+    },
+    {
       "name": "deepbom:model:hashBasis",
       "status": "stable",
       "reconciliation": "artifact_observation"
@@ -559,6 +584,11 @@
       "name": "deepbom:model:int8TensorCount",
       "status": "stable",
       "reconciliation": "artifact_observation"
+    },
+    {
+      "name": "deepbom:model:interfaceContractLedger",
+      "status": "deprecated",
+      "reconciliation": "unsupported_mapping"
     },
     {
       "name": "deepbom:model:interfaceContractLedgerSha256",
@@ -1116,6 +1146,11 @@
       "reconciliation": "artifact_observation"
     },
     {
+      "name": "deepbom:model:tensorDtypeInventory",
+      "status": "deprecated",
+      "reconciliation": "unsupported_mapping"
+    },
+    {
       "name": "deepbom:model:tensorDtypeInventorySha256",
       "status": "stable",
       "reconciliation": "artifact_observation"
@@ -1513,6 +1548,11 @@
     {
       "name": "deepbom:preprocessing:assessmentStatus",
       "status": "experimental",
+      "reconciliation": "context_or_publisher_declaration"
+    },
+    {
+      "name": "deepbom:preprocessing:exactContractIds",
+      "status": "deprecated",
       "reconciliation": "context_or_publisher_declaration"
     },
     {

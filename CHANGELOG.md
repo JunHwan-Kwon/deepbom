@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.3 — Numerical, standards and channel alignment
+
+- Preserve tiny full-value weight differences and finite extreme relative distances; emit bounded overflow observations instead of failing receipt serialization. Avoid repeated chunk statistics and per-value allocation in streaming comparisons. Lineage method 1.2.1 retains earlier receipt readers.
+- Retain exact decimal MAC totals beyond binary64 safe integers and use one CLI/browser summary formatter with explicit input-shape assumptions taking precedence over default batch-one projections.
+- Remap SPDX 3 document references when generating Standard/Extended variants or importing declarations, without changing literal evidence. Give CycloneDX variants distinct deterministic document serial numbers.
+- Reconstruct complete bitsandbytes contracts during report conformance, including observed declarations and semantic status; reject changed observations. Remove the retired structured violation-code field from the stable scalar taxonomy.
+- Restore mobile touch-target sizing, documentation metadata and asynchronous UI checks. Include lineage, Search and BOM-variant checks in the full quality gate and require every deployment check to be represented there.
+
 ## 2.8.2 — Quantizer arithmetic and verification corrections
 
 - Reconcile regenerated finding summaries, including `highSeverityCount`; retain comparison coverage and detect modified duplicate property occurrences.

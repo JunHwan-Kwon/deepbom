@@ -70,3 +70,24 @@ assert(buildArtifactEvidenceEnvelope(analysis, options).capabilities.partial.inc
 Object.defineProperty(analysis, "preprocessing_realizability", { get() { throw new Error("injected finding-construction failure"); } });
 assert.throws(() => buildArtifactEvidenceEnvelope(analysis, options), /injected finding-construction failure/,
   "an internal finding failure must not produce zero defects and a successful envelope");
+
+const {exactMacTotalDecimal}=await import('../web/lib/analysis-summary-contract.js');
+const {buildReviewSummary,formatMacEvidence}=await import('../web/lib/review-summary.js');
+const huge=analyzeOnnxModel(bytes,'mnist-8.onnx');huge.model_sha256=sha;
+huge.total_macs=null;huge.total_macs_decimal='9007199254740993';huge.mac_assessment={status:'assessed',compute_ops:3,assessed_compute_ops:3};
+delete huge.mac_confidence;
+assert.equal(deriveMacConfidence(huge),'exact');
+const hugeEnvelope=buildArtifactEvidenceEnvelope(huge,options);
+assert(hugeEnvelope.capabilities.assessed.includes('static_cost'));
+assert.equal(hugeEnvelope.graph.total_macs,null);
+assert.equal(hugeEnvelope.graph.total_macs_decimal,'9007199254740993');
+const {getArtifactIrContext}=await import("../web/lib/artifact-ir-context.js");
+const hugeSummary=buildReviewSummary({analysis:huge,envelope:hugeEnvelope,artifactIrContext:getArtifactIrContext(huge,options)});
+assert.equal(formatMacEvidence(hugeSummary.graph),'9,007,199,254,740,993 MACs');
+assert.equal(exactMacTotalDecimal({total_macs:3,total_macs_decimal:'4'}),null);
+assert.equal(exactMacTotalDecimal({total_macs:Number.MAX_SAFE_INTEGER+1}),null);
+const explicit={status:'assumption_bound_input_shapes',projected_total_macs_decimal:'777',input_shapes:[{name:'image',shape:[4,3,224,224]}]};
+const defaultBatch={status:'assumption_bound_batch_one',projected_total_macs_decimal:'123',input_shapes:[{name:'image',shape:[1,3,224,224]}]};
+const copy=formatMacEvidence({total_macs:null,input_shape_projection:explicit,batch_one_projection:defaultBatch});
+assert(copy.includes('777 MACs'));assert(copy.includes('[4,3,224,224]'));assert(copy.includes('ASSUMPTION_BOUND'));assert(!copy.includes('123 MACs'));
+console.log('Exact large MAC totals and shared explicit-shape summary precedence passed.');

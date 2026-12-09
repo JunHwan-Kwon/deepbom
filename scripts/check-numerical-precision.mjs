@@ -151,3 +151,36 @@ for(const shape of [[2,3,4],[4,2,3],[2,4,4]]) for(const order of ['first_axis_fa
   }
 }
 console.log(`Numerical precision: ${momentChecks} exact rational moment comparisons, 510 aggregate means, exact-cell preservation, dependent-column SVD rank, ${axisChecks} axis/affine/sparsity cases passed.`);
+
+// Independent full-value lineage distance oracle, including subnormal errors.
+const {weightSimilarity,StreamingWeightSimilarity}=await import('../web/lib/weight-similarity.js');
+const lineageOracle=spawnSync('python3',['-c',String.raw`
+import decimal,json,random,math
+decimal.getcontext().prec=750
+D=decimal.Decimal
+rng=random.Random(283);cases=[]
+for a,b in [([1,0],[1,1e-300]),([1e-308]*4,[2,0,0,0]),([1e308],[-1e308]),([0,0],[0,0]),([1e300,1e-300],[-1e300,1e-300])]:cases.append((a,b))
+for n in range(80):
+ a=[rng.uniform(-1,1)*10**rng.randint(-300,300) for _ in range(32)]
+ b=[x*(1+rng.uniform(-1e-5,1e-5)) if n%2 else rng.uniform(-1,1)*10**rng.randint(-300,300) for x in a]
+ cases.append((a,b))
+rows=[]
+def finite(x):
+ y=float(x) if x is not None else None
+ return y if y is None or math.isfinite(y) else None
+for a,b in cases:
+ x=list(map(D.from_float,a));y=list(map(D.from_float,b));aa=sum(v*v for v in x);bb=sum(v*v for v in y);dd=sum((u-v)**2 for u,v in zip(x,y));ab=sum(u*v for u,v in zip(x,y))
+ rows.append({'a':a,'b':b,'expected':{'cosine':finite(ab/aa.sqrt()/bb.sqrt() if aa and bb else None),'relative_l2':finite(dd.sqrt()/aa.sqrt() if aa else None),'rmse':finite((dd/D(len(a))).sqrt()),'maximum_absolute_error':finite(max(abs(u-v) for u,v in zip(x,y)))}})
+print(json.dumps(rows))
+`],{encoding:'utf8'});
+assert.equal(lineageOracle.status,0,lineageOracle.stderr);
+const lineageCases=JSON.parse(lineageOracle.stdout);
+for(const [i,row] of lineageCases.entries()){
+ const stream=new StreamingWeightSimilarity();row.a.forEach((x,j)=>stream.add(x,row.b[j]));
+ for(const [kind,actual]of [['batch',weightSimilarity(row.a,row.b)],['stream',stream.finish()]])for(const [key,expected]of Object.entries(row.expected)){
+  if(expected===null){assert.equal(actual[key],null,`${i}/${kind}/${key}`);continue;}
+  const tolerance=key==='cosine'?2e-14:Math.max(Number.MIN_VALUE,Math.abs(expected)*2e-13);
+  assert(Math.abs(actual[key]-expected)<=tolerance,`${i}/${kind}/${key}: ${actual[key]} != ${expected}`);
+ }
+}
+console.log('Lineage distances: 85 cases × 4 metrics × batch/stream matched the independent 750-digit oracle.');

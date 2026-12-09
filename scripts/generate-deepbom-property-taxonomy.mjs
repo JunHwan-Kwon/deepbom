@@ -17,6 +17,7 @@ for (const sourceFile of sourceFiles) {
 }
 const stable = new Set(DEEPBOM_RECONCILABLE_COMPONENT_PROPERTIES);
 const deprecated = new Set(DEEPBOM_STRUCTURED_EVIDENCE_PROPERTIES);
+for (const name of deprecated) { assert(!stable.has(name), `Property cannot be stable and retired: ${name}`); names.add(name); }
 const properties = [...names].sort().map((name) => ({
   name,
   status: stable.has(name) ? "stable" : deprecated.has(name) ? "deprecated" : "experimental",

@@ -131,7 +131,7 @@ assert.equal(dynamicComputeOp.macs, null);
 assert.equal(dynamicComputeOp.macs_status, "not_assessed");
 assert.match(dynamicComputeOp.macs_reason, /dynamic|unknown|positive dimensions/i);
 assert.equal(dynamic.ops.some((op) => Number.isFinite(op.macs) && op.macs < 0), false);
-assertSummary("dynamic-reshape.tflite", /MACs not assessable/);
+assertSummary("dynamic-reshape.tflite", /MACs require shape\/operation evidence \(symbolic\)/);
 assertEnvelope("dynamic-reshape.tflite", {
   total_macs: null,
   status: "not_assessed_numeric_symbolic_total_available",

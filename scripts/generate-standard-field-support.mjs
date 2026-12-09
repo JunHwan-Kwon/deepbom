@@ -14,7 +14,7 @@ const imported=runBomInputProbes();
 for(const {standard,input}of imported.inputs)emit(`examples/${standard}.input.json`,JSON.stringify(input,null,2)+'\n');
 outputs.set('examples/observable.onnx',readFileSync('scripts/fixtures/artifact-metadata/observable.onnx'));
 const sources={};
-for(const source of new Set([...Object.values(ownerFiles).flat(),...Object.values(testFiles).flat(),probeSource,'scripts/standard-field-inventory.mjs','scripts/generate-standard-field-support.mjs','config/standard-field-support.mjs','config/spdx-23-field-sections.mjs','web/lib/artifact-evidence-envelope.js','web/lib/artifact-source-info.js','web/lib/bom-input.js','web/lib/bom-input-semantics.js','scripts/check-bom-input.mjs','scripts/bom-input-probes.mjs'])) {
+for(const source of new Set([...Object.values(ownerFiles).flat(),...Object.values(testFiles).flat(),probeSource,'scripts/standard-field-inventory.mjs','scripts/generate-standard-field-support.mjs','config/standard-field-support.mjs','config/spdx-23-field-sections.mjs','web/lib/artifact-evidence-envelope.js','web/lib/artifact-source-info.js','web/lib/bom-input.js','web/lib/bom-input-semantics.js','web/lib/spdx-document-identity.js','web/lib/bom-validators/spdx-identity-terms.js','scripts/generate-bom-validators.mjs','scripts/check-bom-input.mjs','scripts/bom-input-probes.mjs'])) {
   const bytes=readFileSync(source),url=`evidence/${source.replaceAll('/','__')}.txt`;
   sources[source]={url,sha256:digest(bytes)};emit(url,bytes.toString());
 }

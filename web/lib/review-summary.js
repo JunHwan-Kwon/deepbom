@@ -1,5 +1,5 @@
 import { auditTabApplicability } from "./evidence-applicability.js";
-import { deriveMacConfidence } from "./analysis-summary-contract.js";
+import { deriveMacConfidence, exactMacTotalDecimal } from "./analysis-summary-contract.js";
 import { ANALYZER_SEMANTIC_VERSION } from "./app-config.js";
 
 export const REVIEW_SUMMARY_SCHEMA = "deepbom.review_summary.v1";
@@ -42,6 +42,7 @@ export function buildReviewSummary({ analysis = {}, envelope, artifactIrContext 
       operator_count: envelope.graph?.operator_count ?? null,
       tensor_count: envelope.graph?.tensor_count ?? null,
       total_macs: envelope.graph?.total_macs ?? null,
+      ...(envelope.graph?.total_macs_decimal != null ? {total_macs_decimal: envelope.graph.total_macs_decimal} : {}),
       mac_confidence: envelope.graph?.mac_confidence || deriveMacConfidence(analysis),
       mac_assessment_status: envelope.graph?.mac_assessment_status || null,
       ...(envelope.graph?.batch_one_projection ? { batch_one_projection: envelope.graph.batch_one_projection } : {}),
@@ -197,4 +198,16 @@ function nextActions(grouped) {
   if (grouped.evidence_gap.length) actions.push({ action: "supply_external_evidence", command_hint: "Use the relevant runtime, lineage, or build-evidence import option." });
   actions.push({ action: "open_complete_evidence", command_hint: "--output-format json" });
   return actions;
+}
+
+// CLI, browser and local MCP human summaries use one cost/assumption contract.
+export function formatMacEvidence(graph={}) {
+  const decimal=exactMacTotalDecimal(graph);
+  if(decimal!==null)return `${BigInt(decimal).toLocaleString("en-US")} MACs`;
+  const scenario=graph.input_shape_projection||graph.batch_one_projection;
+  if(["assumption_bound_batch_one","assumption_bound_input_shapes"].includes(scenario?.status)
+    && /^(0|[1-9][0-9]*)$/.test(scenario.projected_total_macs_decimal||"")) {
+    return `${BigInt(scenario.projected_total_macs_decimal).toLocaleString("en-US")} MACs under input-shape assumptions; inputs ${JSON.stringify(scenario.input_shapes)} (ASSUMPTION_BOUND)`;
+  }
+  return `MACs require shape/operation evidence${scenario?.reason?`: ${scenario.reason}`:""}`;
 }

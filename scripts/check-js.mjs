@@ -1,4 +1,5 @@
-import { spawnSync } from "node:child_process";
+import { availableParallelism } from "node:os";
+import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { collectFileSizes } from "./size-utils.mjs";
 
@@ -26,16 +27,26 @@ const files = (await Promise.all(roots.map((root) => collectFileSizes(root, {
   .map((file) => file.path)
   .sort();
 
-for (const file of files) {
-  const result = spawnSync(process.execPath, ["--check", file], {
-    encoding: "utf8",
-    stdio: "pipe",
-  });
-  if (result.status !== 0) {
-    process.stderr.write(result.stdout || "");
-    process.stderr.write(result.stderr || "");
-    throw new Error(`Syntax check failed: ${file}`);
+// Each syntax check has its own Node parser; bounded workers avoid serial
+// process-startup cost without executing source or sharing mutable state.
+let nextFile=0;
+const failures=[];
+await Promise.all(Array.from({length:Math.min(4,availableParallelism())},async()=>{
+  while(nextFile<files.length){
+    const file=files[nextFile++];
+    const result=await new Promise(resolve=>{
+      const child=spawn(process.execPath,["--check",file],{stdio:["ignore","pipe","pipe"]});
+      let output="";child.stdout.on("data",chunk=>output+=chunk);child.stderr.on("data",chunk=>output+=chunk);
+      child.on("error",error=>resolve({code:-1,output:String(error)}));
+      child.on("close",code=>resolve({code,output}));
+    });
+    if(result.code!==0)failures.push({file,...result});
   }
+}));
+if(failures.length){
+  failures.sort((a,b)=>a.file.localeCompare(b.file));
+  for(const failure of failures)process.stderr.write(`${failure.file}: ${failure.output}\n`);
+  throw new Error(`Syntax check failed for ${failures.length} file(s).`);
 }
 
 const deadFunctions = deadFunctionGuardFiles.flatMap((file) =>

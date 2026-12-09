@@ -49,7 +49,8 @@ try {
   await page.locator("#query").fill("SPDX-2.3");
   assert.equal(await page.locator(".mapping-row").count(), catalog.mappings.filter(row=>row.to==='output-spdx').length);
   await page.locator('[data-mapping="envelope-spdx"]').focus(); await page.keyboard.press("Enter");
-  assert.match(await page.locator("#mapping-detail").textContent(), /NOASSERTION/);
+  assert.match(await page.locator("#mapping-detail").textContent(), /licenseDeclared/);
+  assert.match(await page.locator("#mapping-detail").textContent(), /declared licenses are not legal conclusions/);
   await page.locator('[data-mapping="workflow-spdx-projection"]').click();
   assert.match(await page.locator("#mapping-detail").textContent(), /loss ledger|source JSON/);
   await page.locator("#query").fill("__absent__ <img src=x onerror=alert(1)>");

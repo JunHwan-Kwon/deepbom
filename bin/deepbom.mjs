@@ -44,7 +44,7 @@ import { buildPublicCycloneDx17ArtifactContract } from "../web/lib/public-cyclon
 import { reconcileCycloneDx17Artifact } from "../web/lib/bom-artifact-reconciliation.js";
 import { ANALYZER_METADATA } from "../web/lib/report-metadata.js";
 import { buildArtifactEvidenceEnvelope, validateArtifactEvidenceEnvelope } from "../web/lib/artifact-evidence-envelope.js";
-import { buildReviewSummary } from "../web/lib/review-summary.js";
+import { buildReviewSummary, formatMacEvidence } from "../web/lib/review-summary.js";
 import { explainRule, listRuleExplanations } from "../web/lib/rule-explanations.js";
 import { buildTensorRtStaticPreflight } from "../web/lib/tensorrt-static-preflight.js";
 import { buildOnDeviceLlmContract } from "../web/lib/on-device-llm-contract.js";
@@ -122,7 +122,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.8.2";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.8.3";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -1883,10 +1883,7 @@ function buildHumanSummary(summary) {
 function graphSummaryLine(graph = {}) {
   if (graph.operator_count == null && graph.mac_confidence === "not_applicable") return "Graph: executable graph not serialized by this artifact format";
   if (graph.operator_count == null && graph.tensor_count == null) return "Graph: not serialized by this artifact format";
-  const scenario = graph.input_shape_projection || graph.batch_one_projection;
-  const macs = graph.total_macs == null ? (["assumption_bound_batch_one","assumption_bound_input_shapes"].includes(scenario?.status)
-    ? `${BigInt(scenario.projected_total_macs_decimal).toLocaleString("en-US")} MACs under input-shape assumptions; inputs ${JSON.stringify(scenario.input_shapes)} (ASSUMPTION_BOUND)`
-    : `MACs require shape/operation evidence${scenario?.reason ? `: ${scenario.reason}` : ""}`) : `${Number(graph.total_macs).toLocaleString("en-US")} MACs`;
+  const macs = formatMacEvidence(graph);
   return `Graph: ${graph.operator_count ?? "unknown"} operators | ${graph.tensor_count ?? "unknown"} tensors | ${macs} (${graph.mac_confidence || "partial"})`;
 }
 

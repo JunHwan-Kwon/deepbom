@@ -19,3 +19,35 @@ for(const [format,standard]of [['cyclonedx','cyclonedx-1.7'],['spdx','spdx-2.3']
  await writeFile(`${dir}/${standard}.standard.json`,JSON.stringify(basic));await writeFile(`${dir}/${standard}.extended.json`,JSON.stringify(extended));
  console.log(`${standard}: native schema, semantic references, exact analysis round trip, future fields and tamper rejection passed`);
 }
+
+// Authoring receipts enumerate the document itself. Both variant projections
+// must remap this self reference and publisher references without editing text.
+const {runBomInputProbes}=await import('./bom-input-probes.mjs');
+const {applyBomInput}=await import('../web/lib/bom-input.js');
+const probes=runBomInputProbes(),declared=structuredClone(probes.documents[2].document);
+const doc=declared['@graph'].find(row=>row.type==='SpdxDocument'),old=doc.spdxId;
+declared['@graph'].push({type:'Annotation',spdxId:'https://example.invalid/document-note',creationInfo:doc.creationInfo,subject:old,annotationType:'other',statement:old});
+doc.element.push('https://example.invalid/document-note');validateStandardBom(declared,'spdx-3.0.1');
+for(const variant of ['standard','extended']){
+ const projected=await buildBomVariant(declared,{variant,analysis});validateStandardBom(projected,'spdx-3.0.1');
+ const id=projected['@graph'].find(row=>row.type==='SpdxDocument').spdxId;
+ const note=projected['@graph'].find(row=>row.spdxId==='https://example.invalid/document-note');
+ assert.equal(note.subject,id);assert.equal(note.statement,old,'publisher literal text is not a reference');
+ assert(projected['@graph'].find(row=>row.type==='SpdxDocument').element.includes(id));
+ if(variant==='extended')assert.deepEqual((await decodeEvidenceBlock(embeddedEvidence(projected).blocks[0])).source_bom,declared);
+}
+const extra={...probes.inputs[2].input,source:{name:'Additional note'},subject:{},document:{}};
+const again=applyBomInput(declared,extra,probes.envelope);validateStandardBom(again,'spdx-3.0.1');
+assert.equal(again['@graph'].find(row=>row.spdxId==='https://example.invalid/document-note').subject,again['@graph'].find(row=>row.type==='SpdxDocument').spdxId);
+console.log('SPDX authoring, standard/extended self references, annotation references and literal preservation passed.');
+
+const sourceCdx=probes.documents[0].document;
+const standardCdx=await buildBomVariant(sourceCdx,{variant:'standard'});
+const extendedCdx=await buildBomVariant(sourceCdx,{variant:'extended',analysis});
+for(const projected of [standardCdx,extendedCdx]){
+ validateStandardBom(projected,'cyclonedx-1.7');assert.match(projected.serialNumber,/^urn:uuid:/);
+ assert.notEqual(projected.serialNumber,sourceCdx.serialNumber);
+}
+assert.notEqual(standardCdx.serialNumber,extendedCdx.serialNumber);
+assert.equal((await buildBomVariant(sourceCdx,{variant:'extended',analysis})).serialNumber,extendedCdx.serialNumber);
+console.log('CycloneDX projections receive distinct deterministic document identities.');

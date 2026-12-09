@@ -18,7 +18,6 @@ export const DEEPBOM_RECONCILABLE_COMPONENT_PROPERTIES = Object.freeze([
   "deepbom:conformance:profileScope",
   "deepbom:conformance:status",
   "deepbom:conformance:violationCount",
-  "deepbom:conformance:violationCodes",
   "deepbom:conformance:legacyQu8Artifact",
   "deepbom:conformance:source",
   "deepbom:conformance:interpretationBoundary",
@@ -164,7 +163,8 @@ const DECLARATION_NAMES = new Set([
   "deepbom:model:artifactIrLocation", "deepbom:model:llmEvidencePointer",
   "deepbom:model:quantizationTensorCount", "deepbom:evidenceBoundary",
 ]);
-const RECONCILABLE = new Set(DEEPBOM_RECONCILABLE_COMPONENT_PROPERTIES);
+// Retired scalar claims remain observations for reconciliation/import rejection.
+const RECONCILABLE = new Set([...DEEPBOM_RECONCILABLE_COMPONENT_PROPERTIES, "deepbom:conformance:violationCodes"]);
 
 export function componentPropertyReconciliationKind(name) {
   if (RECONCILABLE.has(name)) return "artifact_observation";

@@ -133,8 +133,8 @@ try {
       overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
     };
   });
-  if (!firstVisit.intro.includes("Inspect the AI model artifact that will actually run")
-    || !firstVisit.intro.includes("which claims still need runtime or process evidence") || firstVisit.introTop >= 844
+  if (!firstVisit.intro.includes("Inspect a model. Export its evidence.")
+    || !firstVisit.intro.includes("Static analysis runs on this device.") || firstVisit.introTop >= 844
     || !firstVisit.glance.includes("65 ops / 173 tensors / 300,775,552 MACs")
     || !firstVisit.glance.includes("0 / 0") || !firstVisit.glance.includes("Predicted break ops1")
     || !firstVisit.context.includes("Why this matters for medical AI")
@@ -294,7 +294,7 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   const compactFindings = await page.evaluate(async () => {
-    const { renderFindings } = await import("./lib/findings-viewer.js");
+    const { renderFindings, findingsForReview } = await import("./lib/findings-viewer.js");
     const root = document.createElement("div");
     document.body.append(root);
     const findings = Array.from({ length: 3 }, (_, index) => ({
@@ -307,6 +307,7 @@ try {
       actions: [`Action ${index + 1}`],
       confidence: "static",
     }));
+    const expected = findingsForReview({ findings });
     renderFindings(root, { findings });
     const cards = [...root.querySelectorAll("details.finding-card")];
     const before = cards.filter((card) => card.open).length;
@@ -316,17 +317,18 @@ try {
     const collapsed = cards.filter((card) => card.open).length;
     const result = {
       cards: cards.length,
+      expectedCards: expected.length,
       before,
       expanded,
       collapsed,
-      evidencePreserved: root.textContent.includes("complete mobile evidence 3"),
+      evidencePreserved: expected.every(row => row.evidence.every(item => root.textContent.includes(item.text))),
       controlsVisible: getComputedStyle(root.querySelector(".findings-mobile-actions")).display !== "none",
       evidenceColumns: getComputedStyle(root.querySelector(".finding-evidence tr")).gridTemplateColumns.split(" ").length,
     };
     root.remove();
     return result;
   });
-  if (compactFindings.cards !== 3 || compactFindings.before !== 1 || compactFindings.expanded !== 3
+  if (compactFindings.cards < 3 || compactFindings.cards !== compactFindings.expectedCards || compactFindings.before !== 1 || compactFindings.expanded !== compactFindings.expectedCards
     || compactFindings.collapsed !== 0 || !compactFindings.evidencePreserved || !compactFindings.controlsVisible
     || compactFindings.evidenceColumns !== 1) {
     throw new Error(`Mobile findings disclosure contract failed: ${JSON.stringify(compactFindings)}`);

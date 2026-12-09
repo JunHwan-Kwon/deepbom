@@ -56,7 +56,9 @@ for (const args of [
   assert.match(conflict.stderr, /conflicts|require JSON analysis output/);
 }
 const incompleteMacSummary = run(["audit", "scripts/fixtures/onnx_dynamic_conv.onnx"]).stdout;
-assert.match(incompleteMacSummary, /Graph: 1 operators \| 3 tensors \| MACs not assessable/, "human summary preserves an incomplete ONNX MAC total as not assessable");
+assert.match(incompleteMacSummary, /Graph: 1 operators \| 3 tensors \| 388,800 MACs under input-shape assumptions/, "dynamic MACs retain their explicit shape assumption");
+assert(incompleteMacSummary.includes('inputs [{"name":"input","shape":[1,3,32,32]}] (ASSUMPTION_BOUND)'), "batch-one projection exposes the exact input binding");
+assert.doesNotMatch(incompleteMacSummary, /\(exact\)/, "assumed batch must not become an unconditional exact total");
 assert.doesNotMatch(incompleteMacSummary, /\| 0 MACs/, "human summary must not coerce an unassessed ONNX MAC total to zero");
 assert.equal(JSON.parse(run(["audit", cases[1][0], "--json"]).stdout).format, "onnx", "--json retains complete formatted machine output");
 assert.match(run(["--help"]).stdout, /--json\s+Compatibility alias for --output-format json/, "JSON mode is discoverable");

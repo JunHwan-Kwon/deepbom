@@ -1,3 +1,10 @@
+// Keep the normalized distance finite when scale/referenceScale overflows
+// before multiplication by the norm ratio (the final result may fit).
+function relativeDistance(dd,aa,scale,referenceScale) {
+  if(!referenceScale||!aa)return null;
+  const normRatio=Math.sqrt(dd)/Math.sqrt(aa),scaleRatio=scale/referenceScale;
+  return Number.isFinite(scaleRatio)&&scaleRatio!==0?normRatio*scaleRatio:(normRatio*scale)/referenceScale;
+}
 // Full-value, scale-stable metrics. No ancestry threshold is inferred.
 export function weightSimilarity(a,b,{reconstruct=null}={}) {
   if(a.length!==b.length)throw Error('Weight metrics require equal cardinality.');
@@ -11,21 +18,21 @@ export function weightSimilarity(a,b,{reconstruct=null}={}) {
   // Compensated accumulation after per-vector scaling avoids square overflow.
   const sums=Array.from({length:4},()=>({sum:0,correction:0}));
   const add=(j,value)=>{const s=sums[j],v=value-s.correction,t=s.sum+v;s.correction=(t-s.sum)-v;s.sum=t;};
-  const scale=Math.max(maxA,maxB);
+  const scale=Number.isFinite(maxError)?maxError:Math.max(maxA,maxB);
   for(let i=0;i<a.length;i++){
     const x=a[i],y=reconstruct?reconstruct(b[i],i):b[i];if(!Number.isFinite(x)||!Number.isFinite(y))continue;
-    const u=maxA?x/maxA:0,v=maxB?y/maxB:0,d=scale?x/scale-y/scale:0;
+    const u=maxA?x/maxA:0,v=maxB?y/maxB:0,d=scale?(Number.isFinite(x-y)?(x-y)/scale:x/scale-y/scale):0;
     add(0,u*u);add(1,v*v);add(2,u*v);add(3,d*d);
   }
   const [aa,bb,ab,dd]=sums.map(s=>s.sum),cosine=aa&&bb?Math.max(-1,Math.min(1,ab/Math.sqrt(aa)/Math.sqrt(bb))):null;
-  const relative=maxA&&aa?Math.sqrt(dd)/Math.sqrt(aa)*(scale/maxA):null;
+  const relative=relativeDistance(dd,aa,scale,maxA);
   const rmse=finite?scale*Math.sqrt(dd/finite):null;
   return {method:'deepbom.full_tensor_similarity.v1',scope:'all paired decoded values',value_count:String(a.length),finite_pair_count:String(finite),nonfinite_pair_count:String(nonfinite),
     equal_value_count:String(equal),signed_zero_difference_count:String(negativeZeroDifferences),
     observed:!finite?'not_assessed':nonfinite?'partially_assessed':equal===finite?'equal_values':'changed_values',
     cosine:nonfinite?null:cosine,cosine_unavailable_reason:nonfinite?'nonfinite_pairs':!aa||!bb?'zero_norm':null,
     relative_l2:nonfinite||!Number.isFinite(relative)?null:relative,relative_l2_unavailable_reason:nonfinite?'nonfinite_pairs':!maxA?'zero_reference_norm':!Number.isFinite(relative)?'outside_binary64_range':null,
-    rmse:Number.isFinite(rmse)?rmse:null,maximum_absolute_error:Number.isFinite(maxError)?maxError:null,
+    rmse:Number.isFinite(rmse)?rmse:null,maximum_absolute_error:finite&&Number.isFinite(maxError)?maxError:null,
     boundary:'Numerical distance is not a training-history decision. Low cosine does not disprove fine-tuning; permutations can change coordinate-wise distance. Zero buffers carry no cosine evidence.'};
 }
 
@@ -66,18 +73,24 @@ export class StreamingWeightSimilarity {
   add(x,y){
     this.n++;if(!Number.isFinite(x)||!Number.isFinite(y)){this.nonfinite++;return;}
     this.finite++;if(x===y)this.equal++;if(x===0&&y===0&&!Object.is(x,y))this.zeroSigns++;
-    const na=Math.max(this.a,Math.abs(x)),nb=Math.max(this.b,Math.abs(y)),ns=Math.max(na,nb),ra=na?this.a/na:1,rb=nb?this.b/nb:1,rs=ns?this.scale/ns:1;
-    const factors=[ra*ra,rb*rb,ra*rb,rs*rs];for(let i=0;i<4;i++){this.sums[i]*=factors[i];this.corrections[i]*=factors[i];}
+    const na=Math.max(this.a,Math.abs(x)),nb=Math.max(this.b,Math.abs(y)),error=Math.abs(x-y),ns=Math.max(this.scale,Number.isFinite(error)?error:Math.max(na,nb)),ra=na?this.a/na:1,rb=nb?this.b/nb:1,rs=ns?this.scale/ns:1;
+    // Maxima usually stabilize early. Avoid two temporary arrays and four
+    // redundant rescalings per value in full-file streaming comparisons.
+    if(na!==this.a){this.sums[0]=(this.sums[0]*ra)*ra;this.corrections[0]=(this.corrections[0]*ra)*ra;}
+    if(nb!==this.b){this.sums[1]=(this.sums[1]*rb)*rb;this.corrections[1]=(this.corrections[1]*rb)*rb;}
+    if(na!==this.a||nb!==this.b){this.sums[2]=(this.sums[2]*ra)*rb;this.corrections[2]=(this.corrections[2]*ra)*rb;}
+    if(ns!==this.scale){this.sums[3]=(this.sums[3]*rs)*rs;this.corrections[3]=(this.corrections[3]*rs)*rs;}
     this.a=na;this.b=nb;this.scale=ns;
-    const u=na?x/na:0,v=nb?y/nb:0,d=ns?x/ns-y/ns:0,values=[u*u,v*v,u*v,d*d];
-    for(let i=0;i<4;i++){const z=values[i]-this.corrections[i],t=this.sums[i]+z;this.corrections[i]=(t-this.sums[i])-z;this.sums[i]=t;}
+    const u=na?x/na:0,v=nb?y/nb:0,d=ns?(Number.isFinite(x-y)?(x-y)/ns:x/ns-y/ns):0;
+    this.accumulate(0,u*u);this.accumulate(1,v*v);this.accumulate(2,u*v);this.accumulate(3,d*d);
     this.maxError=Math.max(this.maxError,Math.abs(x-y));
   }
+  accumulate(i,value){const z=value-this.corrections[i],t=this.sums[i]+z;this.corrections[i]=(t-this.sums[i])-z;this.sums[i]=t;}
   finish(){
-    const [aa,bb,ab,dd]=this.sums,relative=this.a&&aa?Math.sqrt(dd)/Math.sqrt(aa)*(this.scale/this.a):null,rmse=this.finite?this.scale*Math.sqrt(dd/this.finite):null;
+    const [aa,bb,ab,dd]=this.sums,relative=relativeDistance(dd,aa,this.scale,this.a),rmse=this.finite?this.scale*Math.sqrt(dd/this.finite):null;
     return {method:'deepbom.full_tensor_similarity.v1',scope:'all paired decoded values; streamed',value_count:String(this.n),finite_pair_count:String(this.finite),nonfinite_pair_count:String(this.nonfinite),equal_value_count:String(this.equal),signed_zero_difference_count:String(this.zeroSigns),
       observed:!this.finite?'not_assessed':this.nonfinite?'partially_assessed':this.equal===this.finite?'equal_values':'changed_values',cosine:this.nonfinite||!aa||!bb?null:Math.max(-1,Math.min(1,ab/Math.sqrt(aa)/Math.sqrt(bb))),cosine_unavailable_reason:this.nonfinite?'nonfinite_pairs':!aa||!bb?'zero_norm':null,
       relative_l2:this.nonfinite||!Number.isFinite(relative)?null:relative,relative_l2_unavailable_reason:this.nonfinite?'nonfinite_pairs':!this.a?'zero_reference_norm':!Number.isFinite(relative)?'outside_binary64_range':null,
-      rmse:Number.isFinite(rmse)?rmse:null,maximum_absolute_error:Number.isFinite(this.maxError)?this.maxError:null,boundary:'Complete coordinate-wise numerical observations; no universal ancestry threshold. Permutations and additional training can reduce similarity.'};
+      rmse:Number.isFinite(rmse)?rmse:null,maximum_absolute_error:this.finite&&Number.isFinite(this.maxError)?this.maxError:null,boundary:'Complete coordinate-wise numerical observations; no universal ancestry threshold. Permutations and additional training can reduce similarity.'};
   }
 }

@@ -129,8 +129,9 @@ function dynamicConvAnalysis() {
 const analysis = dynamicConvAnalysis();
 const contract = analysis.dynamic_shape_cost_contract;
 const onnxGlance = buildModelAtGlance(analysis);
-expect(onnxGlance.artifact.totalMacs === null, "an incomplete ONNX MAC ledger must remain null in the model-at-a-glance projection");
-expect(onnxGlance.artifact.totalMacsEvidenceClass === "NOT_ASSESSED_INCOMPLETE_MAC_LEDGER", "an incomplete ONNX MAC ledger must carry an explicit evidence class");
+expect(analysis.total_macs === null, "the unconditional dynamic MAC total remains unavailable");
+expect(onnxGlance.artifact.totalMacs === 388800, "batch-one projection evaluates the independently known Conv polynomial at N=1");
+expect(onnxGlance.artifact.totalMacsEvidenceClass === "ASSUMPTION_BOUND_N_EQ_1", "the dashboard must label its batch assumption explicitly");
 const onnxMacDistribution = macDistributionData(analysis);
 expect(onnxMacDistribution.coverageComplete === false && onnxMacDistribution.totalMacs === 0, "an unassessed ONNX MAC distribution must expose zero assessed subtotal without claiming complete coverage");
 const tfliteMacDistribution = macDistributionData({

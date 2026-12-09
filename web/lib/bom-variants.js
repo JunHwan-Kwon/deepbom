@@ -1,3 +1,5 @@
+import {cycloneDxSerialNumber} from "./cyclonedx-identity.js";
+import {replaceSpdxDocumentIdentity} from './spdx-document-identity.js';
 import {sha256BytesHex,sha256TextHex} from './sha256-sync.js';
 
 export const EXTENDED_EVIDENCE_SCHEMA='deepbom.bom_extended_evidence.v1';
@@ -29,10 +31,10 @@ export function standardBom(document){
   const removed=new Set(out['@graph'].filter(n=>n.type==='Annotation'&&ownJson(n.statement)).map(n=>n.spdxId));
   out['@graph']=out['@graph'].filter(n=>!removed.has(n.spdxId));
   for(const n of out['@graph'])if(Array.isArray(n.element))n.element=n.element.filter(id=>!removed.has(id));
-  const doc=out['@graph'].find(n=>n.type==='SpdxDocument');if(doc)doc.spdxId=`https://deepbom.org/spdx/standard/${sha256TextHex(JSON.stringify(out))}`;
+  const doc=out['@graph'].find(n=>n.type==='SpdxDocument');if(doc)replaceSpdxDocumentIdentity(out,`https://deepbom.org/spdx/standard/${sha256TextHex(JSON.stringify(out))}`);
  }
  // A projection is a new document. Component and file identifiers remain stable.
- if(out.bomFormat==='CycloneDX')delete out.serialNumber;
+ if(out.bomFormat==='CycloneDX')renewCycloneDxIdentity(out,'standard');
  if(out.spdxVersion==='SPDX-2.3')out.documentNamespace=`https://deepbom.org/spdx/standard/${sha256TextHex(JSON.stringify(out))}`;
  return out;
 }
@@ -62,7 +64,7 @@ export function attachExtendedEvidence(document,payload){
  if(payload?.schema!==EXTENDED_EVIDENCE_SCHEMA||!Array.isArray(payload.blocks)||!payload.blocks.length)throw Error('Complete evidence blocks are required');
  const out=clone(document),text=JSON.stringify(payload);
  if(out.bomFormat==='CycloneDX'){
-  out.properties=[...(out.properties||[]).filter(p=>p.name!==PROPERTY),{name:PROPERTY,value:text}];delete out.serialNumber;
+  out.properties=[...(out.properties||[]).filter(p=>p.name!==PROPERTY),{name:PROPERTY,value:text}];renewCycloneDxIdentity(out,'extended');
  }else if(out.spdxVersion==='SPDX-2.3'){
   out.annotations=[...(out.annotations||[]),{annotationDate:out.creationInfo.created,annotationType:'OTHER',annotator:'Tool: DEEPBOM',comment:text}];
   out.documentNamespace=`https://deepbom.org/spdx/extended/${sha256TextHex(JSON.stringify(out))}`;
@@ -70,7 +72,7 @@ export function attachExtendedEvidence(document,payload){
   const graph=out['@graph'],doc=graph.find(n=>n.type==='SpdxDocument');if(!doc?.rootElement?.[0])throw Error('SPDX document root is required');
   const node={type:'Annotation',spdxId:`https://deepbom.org/evidence/extended/${sha256TextHex(text)}`,creationInfo:doc.creationInfo,subject:doc.rootElement[0],annotationType:'other',contentType:'application/json',statement:text};
   graph.push(node);doc.element=[...(doc.element||[]),node.spdxId];
-  doc.spdxId=`https://deepbom.org/spdx/extended/${sha256TextHex(JSON.stringify(out))}`;
+  replaceSpdxDocumentIdentity(out,`https://deepbom.org/spdx/extended/${sha256TextHex(JSON.stringify(out))}`);
  }else throw Error('Unsupported BOM format');
  return out;
 }
@@ -80,4 +82,9 @@ export async function buildBomVariant(document,{variant='standard',analysis,evid
  if(!analysis||typeof analysis!=='object')throw Error('Extended export requires the complete, unfiltered analysis JSON');
  const block=await encodeEvidenceBlock({analysis,evidence,source_bom:document});
  return attachExtendedEvidence(document,{schema:EXTENDED_EVIDENCE_SCHEMA,scope:'All JSON fields produced by this analysis run; unperformed checks remain unassessed. Original model weights are not embedded.',blocks:[block]});
+}
+
+function renewCycloneDxIdentity(document,variant){
+ delete document.serialNumber;
+ document.serialNumber=cycloneDxSerialNumber({artifactSha256:sha256TextHex(JSON.stringify(document)),profile:`deepbom.bom.${variant}.v1`});
 }

@@ -158,7 +158,7 @@ try {
   if (!cursorFinding.includes("finding ")) throw new Error(`Finding selection did not update the visible evidence cursor: ${cursorFinding}`);
   await page.locator(".finding-card").first().evaluate((card) => { card.open = true; });
   await page.locator(".finding-card").first().locator("button", { hasText: "Why?" }).click();
-  if (!await page.locator("#evidenceWhyDrawer").isVisible()) throw new Error("Evidence Why drawer is not reachable from a finding.");
+  await page.locator("#evidenceWhyDrawer").waitFor({ state: "visible", timeout: 5000 });
   await page.setViewportSize({ width: 390, height: 844 });
   const whyMobile = await page.locator("#evidenceWhyDrawer").evaluate((drawer) => {
     const rect = drawer.getBoundingClientRect();

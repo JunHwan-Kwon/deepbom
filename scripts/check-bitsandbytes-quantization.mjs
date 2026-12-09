@@ -57,3 +57,19 @@ for(const file of process.argv.slice(2)){
  const a=await analyze(await fs.readFile(file));assert.equal(a.safetensors.quantization_contract.status,'assessed',JSON.stringify(a.safetensors.quantization_contract));count++;
 }
 console.log(`bitsandbytes: ${count+4} real SafeTensors parses/scans plus config conflicts; NF4/FP4, nested storage, U8/F16/BF16/F32 packing, odd padding, invalid JSON/codebooks/scales and exports passed.`);
+
+for(const mutate of [
+ c=>c.semantic_status='fail',
+ c=>c.modules[0].logical_weight_element_count='999',
+ c=>c.observed_quantization.candidate_tensors[0].dtype='F64',
+ c=>c.observed_quantization.declaration_count=99,
+]){
+ const altered=structuredClone(odd);mutate(altered.safetensors.quantization_contract);
+ assert.throws(()=>buildEngineeringBundleArtifactFiles(altered,{reportContext:{identity:{filename:'fixture.safetensors',format:'safetensors'}},rawEvidenceContext:{identity:{filename:'fixture.safetensors',format:'safetensors'}},mlBomDocument:buildMlBomDocument(altered,{hash:''})}),/CF-SAFETENSORS-QUANT-001/);
+}
+const configured=structuredClone(odd),config={quantization_config:{quant_method:'bitsandbytes',load_in_4bit:true},text_config:{quantization_config:{declared_extra:'retained'}}};
+const {buildHfSafeTensorsContract}=await import("../web/lib/hf-safetensors-contract.js");
+configured.safetensors.hf_architecture_contract=buildHfSafeTensorsContract(config,configured.tensors);
+configured.safetensors.quantization_contract=buildSafeTensorsQuantizationContract(config,configured.tensors);
+assert(buildEngineeringBundleArtifactFiles(configured,{reportContext:{identity:{filename:'fixture.safetensors',format:'safetensors'}},rawEvidenceContext:{identity:{filename:'fixture.safetensors',format:'safetensors'}},mlBomDocument:buildMlBomDocument(configured,{hash:''})}).length);
+console.log('bitsandbytes report reconstruction includes semantic status, complete observations and nested declarations; four tampered contracts rejected.');
