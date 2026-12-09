@@ -86,6 +86,7 @@ function buildManifest(version) {
       { name: "deepbom_export_bom", description: "Export a validated native BOM resource with optional publisher declarations or product integration." },
       { name: "deepbom_capabilities", description: "Inspect supported formats, targets, outputs, and evidence boundaries." },
       { name: "deepbom_audit", description: "Statically audit one local deployed-model artifact." },
+      { name: "deepbom_lineage", description: "Compare paired local model weights and export a source-bound lineage receipt." },
       { name: "deepbom_diff", description: "Compare two artifacts of the same supported format." },
       { name: "deepbom_explain_rule", description: "Explain a finding or analysis rule without guessing its meaning." },
     ],

@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.8.1 — Search, complete-value lineage and reproducible evidence
+
+- Search 83 public artifact profiles, including 34 actual ONNX/TFLite graphs. Compare graph regions, directional containment, dimensions and raw versus conversion-normalized neighborhoods. Keep retrieval scores separate from exact correspondence and ancestry.
+- Compare supported paired values in ONNX, TFLite, SafeTensors and GGUF with streaming distances, explicit affine rounding contracts, FP16/BF16 conversion risks, graph-bound pairing, Conv–BatchNorm folding and bounded axis-permutation observations.
+- Bind publisher declarations, source revisions, file hashes and labelled control receipts. Report numerical consistency and incomplete coverage without inferring training history.
+- Export receipts and standards-valid Extended CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1 BOMs through the browser, CLI, SDK and local MCP. Preserve the Standard projection.
+- Publish immutable public conversion-pair receipts, a NumPy oracle and bounded weekly public-index collection. Keep declared, numerically consistent and structural reach separate.
+- The 2.8.0 installation release was stopped by an outdated official MCP Inspector tool list. Update that list, the Desktop manifest and the independent MCP server check; exercise the new tool through the official Inspector and allow the declared control-receipt option through MCP validation.
+
 ## 2.7.1 — Shared quantization parameter coverage
 
 - Compare an initializer when it serves as a quantization parameter and as a weight, bias or other ordinary input. Only exclusively auxiliary parameters are excluded; shared parameters and exposed outputs remain in the value comparison.

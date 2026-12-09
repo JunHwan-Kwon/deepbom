@@ -48,6 +48,7 @@ async function checkRealServerContract() {
       "deepbom_export_optimization_report",
       "deepbom_capabilities",
       "deepbom_audit",
+      "deepbom_lineage",
       "deepbom_diff",
       "deepbom_explain_rule",
     ]);

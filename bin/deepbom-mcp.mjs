@@ -496,8 +496,8 @@ function validateToolArguments(name, args) {
     deepbom_export_optimization_report: ["path","expected_sha256","format"],
     deepbom_capabilities: [],
     deepbom_audit: ["metadata", "evidence_files", "metadata_template", "weight_baseline", "weight_options", "weight_mapping", "weight_analysis", "activation_evidence", "activation_baseline", "path", "output_format", "scan", "section", "tensors", "tensor_offset", "tensor_limit", "list_sections", "pointer", "target", "tf_metagraph", "external_data_dir", "expected_sha256", "cache_dir", "offline", "max_download_gib", "gate", "policy"],
-    deepbom_lineage:["baseline","candidate","lineage_method","lineage_mapping","lineage_declaration","fold_batchnorm"],
-    deepbom_diff: ["lineage_declaration","lineage_method","fold_batchnorm","change_policy","baseline", "candidate", "target", "expected_sha256", "cache_dir", "offline", "max_download_gib", "tensors", "tensor_offset", "tensor_limit"],
+    deepbom_lineage:["lineage_controls","baseline","candidate","lineage_method","lineage_mapping","lineage_declaration","fold_batchnorm"],
+    deepbom_diff: ["lineage_controls","lineage_declaration","lineage_method","fold_batchnorm","change_policy","baseline", "candidate", "target", "expected_sha256", "cache_dir", "offline", "max_download_gib", "tensors", "tensor_offset", "tensor_limit"],
     deepbom_explain_rule: ["rule"],
   }[name];
   if (!allowed) throw rpcError(-32602, `Unknown tool: ${name}`);

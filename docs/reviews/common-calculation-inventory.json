@@ -65,7 +65,7 @@
     },
     {
       "file": "bin/deepbom-mcp.mjs",
-      "sha256": "c6a7c49e8e1f7220880d7e615da240d8fd523c0081ea10338d890245be9b944e",
+      "sha256": "66194a6bb519c06900699f235aaa74ec281a3fa1d84153eef59ee3fd5b22f6e6",
       "language": "mjs",
       "role": "runtime",
       "functions": 60,
@@ -97,7 +97,7 @@
     },
     {
       "file": "bin/deepbom.mjs",
-      "sha256": "c85dda677ac91b6ff1e5d8ac74ebb26d0db5d7e0277232f2f3d9f6438010a1cb",
+      "sha256": "26428ae99c56b8ee35f0e13eb008d059222c7d14e6066f8e744c5c81ab4c20df",
       "language": "mjs",
       "role": "runtime",
       "functions": 215,
@@ -185,7 +185,7 @@
     },
     {
       "file": "channels/python/src/deepbom/__init__.py",
-      "sha256": "a3950fecc904de39c7742e07b1c42631c460f63001811c43c092766bfc083c9d",
+      "sha256": "259f7893986dcfb22d9b7a73b46d2b8b6156cc01f1da317bd2080266f93e0bee",
       "language": "py",
       "role": "runtime",
       "functions": 1,
@@ -1601,7 +1601,7 @@
     },
     {
       "file": "web/lib/app-config.js",
-      "sha256": "549efdc705dc49abaf8da38f3d14ac9ff09ae000c3421dbe2a34b18781028b20",
+      "sha256": "d97dcee3fa913e4fbcc2e93f96c5297f2832bcb1fb1ca41189cb13a16930e3e3",
       "language": "js",
       "role": "runtime",
       "functions": 15,
@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "0194b282b251b551a02f4fa9f28a588ade839ac33cd74caaae334cf6a4bee6b6",
+      "sha256": "cd408a0f21ec0ef0d3dcd2cc12f384ed9e87adf408005c6d386e838e2eaf1b3c",
       "language": "js",
       "role": "runtime",
       "functions": 0,

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
 import {resolve} from 'node:path';
+import {writeFile} from 'node:fs/promises';
 import {embeddedEvidence,decodeEvidenceBlock} from '../web/lib/bom-variants.js';
 import {validateStandardBom} from '../web/lib/bom-input.js';
 const child=spawn(process.execPath,['bin/deepbom.mjs','mcp'],{env:{...process.env,DEEPBOM_MCP_ALLOWED_ROOTS:process.cwd()},stdio:['pipe','pipe','pipe']});
@@ -15,6 +16,17 @@ try{
  const baseline=resolve('.local-validation/weight-lineage/fp32.onnx'),candidate=resolve('.local-validation/weight-lineage/int8.onnx');
  const listed=await rpc('tools/list',{});assert(listed.tools.some(t=>t.name==='deepbom_lineage'));
  const direct=await rpc('tools/call',{name:'deepbom_lineage',arguments:{baseline,candidate}});assert(!direct.isError,JSON.stringify(direct));assert.equal(direct.structuredContent.coverage.matched,121);
+ const controls=resolve('.local-validation/weight-lineage/mcp-controls.json');
+ await writeFile(controls,JSON.stringify({schema:'deepbom.lineage_controls.v1',controls:[]}));
+ for(const name of ['deepbom_lineage','deepbom_diff']){
+   const controlled=await rpc('tools/call',{name,arguments:{baseline,candidate,lineage_controls:controls}});
+   assert(!controlled.isError,JSON.stringify(controlled));
+   const receipt=name==='deepbom_lineage'?controlled.structuredContent:controlled.structuredContent.weight_lineage;
+   assert.equal(receipt.control_comparison.schema,'deepbom.lineage_control_comparison.v1');
+   assert.deepEqual(receipt.control_comparison.controls,[]);
+   const blocked=await rpc('tools/call',{name,arguments:{baseline,candidate,lineage_controls:'/etc/passwd'}});
+   assert(blocked.isError,'control receipts must obey allowed roots');
+ }
  const diff=await rpc('tools/call',{name:'deepbom_diff',arguments:{baseline,candidate}});
  assert(!diff.isError,JSON.stringify(diff));assert.equal(diff.structuredContent.weight_lineage.coverage.matched,121);
  const qat=await rpc('tools/call',{name:'deepbom_diff',arguments:{baseline,candidate,lineage_method:'qat'}});

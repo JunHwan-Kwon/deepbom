@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.delivery_operations.v1",
-  "recorded_at": "2026-12-09T05:29:50.389896+00:00",
+  "recorded_at": "2026-12-09T07:41:11.224982+00:00",
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
@@ -3587,6 +3587,51 @@
       "conclusion": "success",
       "platform": "linux-x64",
       "qualification": "Shared observation of the full release-contract run, not an additional timing: that run includes all native standalone/Python platform-smoke checks plus npm/MCP/Cargo execution. Elapsed time is the complete 269.809-second run."
+    },
+    {
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "kind": "private_web_preflight_basis",
+      "source_commit": "64f93a8638c0c182eb34a13081869263b7f63e04",
+      "elapsed_seconds": 466.25,
+      "observed_at": "2026-12-09T07:40:26.681682+00:00",
+      "check_count": 107,
+      "qualification": "Clean 2.8.0 graph-v3 source and qualified WASM; 107 checks. Independent browser search and lineage flows and NumPy conversion-code oracles are additional checks. Registry and platform publication are tracked separately.",
+      "version": "2.8.0",
+      "conclusion": "success",
+      "platform": "linux-x64"
+    },
+    {
+      "command": "node scripts/build-channel-artifacts.mjs --with-dist",
+      "kind": "local_channel_build",
+      "source_commit": "9d280fcf7e28a97caf99bb4e05a60e4af79ab701",
+      "elapsed_seconds": 14.815,
+      "observed_at": "2026-12-09T07:15:14.052775+00:00",
+      "qualification": "2.8.0 Linux x64 channel build and installed execution with qualified engine. Later graph-v3 retrieval-only changes were tested separately on 64f93a8; six-target final source publication is verified by the tagged release workflow.",
+      "version": "2.8.0",
+      "conclusion": "success",
+      "platform": "linux-x64"
+    },
+    {
+      "command": "node scripts/check-channel-equivalence.mjs --release-contract --no-build",
+      "kind": "release_contract_channel_equivalence",
+      "source_commit": "9d280fcf7e28a97caf99bb4e05a60e4af79ab701",
+      "elapsed_seconds": 270.712,
+      "observed_at": "2026-12-09T07:19:44.764961+00:00",
+      "qualification": "2.8.0 Linux x64 channel build and installed execution with qualified engine. Later graph-v3 retrieval-only changes were tested separately on 64f93a8; six-target final source publication is verified by the tagged release workflow.",
+      "version": "2.8.0",
+      "conclusion": "success",
+      "platform": "linux-x64"
+    },
+    {
+      "command": "node scripts/check-channel-equivalence.mjs --release-contract --no-build",
+      "kind": "platform_channel_smoke",
+      "source_commit": "9d280fcf7e28a97caf99bb4e05a60e4af79ab701",
+      "elapsed_seconds": 270.712,
+      "observed_at": "2026-12-09T07:19:44.764961+00:00",
+      "qualification": "Shared observation of the full release-contract run, not an additional timing. Includes native/Python platform smoke and npm/MCP/Cargo execution; elapsed time is the complete run.",
+      "version": "2.8.0",
+      "conclusion": "success",
+      "platform": "linux-x64"
     }
   ],
   "budgets": {

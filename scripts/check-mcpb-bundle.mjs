@@ -34,6 +34,7 @@ assert.deepEqual(manifest.tools.map((tool) => tool.name), [
   "deepbom_export_bom",
   "deepbom_capabilities",
   "deepbom_audit",
+  "deepbom_lineage",
   "deepbom_diff",
   "deepbom_explain_rule",
 ]);

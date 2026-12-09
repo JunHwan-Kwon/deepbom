@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
+import {validateWeightLineage} from "../web/lib/weight-lineage.js";
 import {validateStandardBom} from "../web/lib/bom-input.js";
 import { spawnSync } from "node:child_process";
 import { dirname, isAbsolute, resolve } from "node:path";
@@ -24,6 +25,7 @@ assert.deepEqual(listed.tools?.map((tool) => tool.name), [
   "deepbom_export_optimization_report",
   "deepbom_capabilities",
   "deepbom_audit",
+  "deepbom_lineage",
   "deepbom_diff",
   "deepbom_explain_rule",
 ]);
@@ -46,6 +48,16 @@ const audit = unwrap(runInspector("tools/call", "deepbom_audit", {
 }));
 assert.notEqual(audit.isError, true, JSON.stringify(audit));
 assert.match(audit.content?.[0]?.text || "", /DEEPBOM|artifact|model/i);
+
+const lineage = unwrap(runInspector("tools/call", "deepbom_lineage", {
+  baseline: fixture,
+  candidate: fixture,
+}));
+assert.notEqual(lineage.isError, true, JSON.stringify(lineage));
+assert.equal(lineage.structuredContent?.schema, "deepbom.weight_lineage.v1");
+const lineageReceipt = validateWeightLineage(lineage.structuredContent);
+assert.equal(lineageReceipt.baseline.sha256, lineageReceipt.candidate.sha256);
+assert.ok(lineage.structuredContent?.receipt_sha256, "Lineage must return a bound receipt.");
 
 const diff = unwrap(runInspector("tools/call", "deepbom_diff", {
   baseline: fixture,
@@ -77,7 +89,7 @@ const outside = unwrap(runInspector("tools/call", "deepbom_audit", {
 assert.equal(outside.isError, true, `Outside-root path was not rejected: ${JSON.stringify(outside)}`);
 assert.match(outside.content?.[0]?.text || "", /outside DEEPBOM_MCP_ALLOWED_ROOTS/i);
 
-console.log(`Official MCP Inspector ${inspectorVersion} passed (six runtime tool calls including native BOM file verification, annotations, and outside-root rejection; entry ${entry}).`);
+console.log(`Official MCP Inspector ${inspectorVersion} passed (seven runtime tool calls including lineage and native BOM file verification, annotations, and outside-root rejection; entry ${entry}).`);
 
 function runInspector(method, toolName = null, toolArguments = null, { allowedStatuses = [0] } = {}) {
   const invocation = resolveNpmCommand([
