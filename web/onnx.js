@@ -1,3 +1,5 @@
+import { inspectOnnxQuantizationMerges } from './lib/onnx-quantization-merge.js';
+import { sha256BytesHex } from './lib/sha256-sync.js';
 import { assessMatMulQuantShape } from "./lib/onnx-matmul-quantization.js";
 import { deriveOnnxBatchOneProjection } from "./lib/onnx-mac-scenario.js";
 import { buildOnnxSerializedDeclarations } from "./lib/onnx-serialized-declarations.js";
@@ -448,6 +450,7 @@ export function analyzeOnnxModel(bytes, filename, targetProfile = null, options 
     per_channel_tensors: perChannelTensors,
     quantization_status: quantizationStatus,
     onnx_quantization_binding: onnxQuantizationBinding,
+    ...(inspectOnnxQuantizationMerges({ops,onnx_quantization_binding:onnxQuantizationBinding}).operators.length ? {onnx_quantization_merges:inspectOnnxQuantizationMerges({ops,onnx_quantization_binding:onnxQuantizationBinding})} : {}),
     total_macs: totalMacs,
     total_macs_decimal: completeMacTotals.total_macs_decimal,
     total_ops: totalOps,
@@ -4458,6 +4461,24 @@ export function onnxNumericTensorSources(bytes) {
     scope, role, name: tensor.name, dtype: tensor.dtype, shape: [...tensor.shape],
     visit(visitor) { return forEachOnnxInitializerValue(tensor, visitor); },
   }));
+}
+// Normalize protobuf fields while retaining unknown declarations. Only payload
+// fields of explicitly selected graph initializers are masked. Shape constants,
+// attributes, metadata, functions and nested graphs remain hash-bound.
+export function onnxNonWeightFields(bytes, weightNames = []) {
+  const selected = new Set(weightNames);
+  const encode = (data, scope) => readFields(data).map(field => {
+    if (scope === 'model' && field.no === 7 && field.wire === 2) return {field:7,wire:2,value:encode(field.bytes,'graph')};
+    if (scope === 'graph' && field.no === 5 && field.wire === 2) {
+      const fields=readFields(field.bytes),name=fields.find(f=>f.no===8&&f.wire===2);
+      const masked=name&&selected.has(decodeString(name.bytes));
+      return {field:5,wire:2,value:fields.map(f=>masked&&[4,5,7,9,10,11].includes(f.no)
+        ? {field:f.no,wire:f.wire,weight_payload:true}
+        : {field:f.no,wire:f.wire,value:f.wire===0?String(f.value):sha256BytesHex(f.bytes)})};
+    }
+    return {field:field.no,wire:field.wire,value:field.wire===0?String(field.value):sha256BytesHex(field.bytes)};
+  });
+  return encode(bytes,'model');
 }
 export function visitDeclaredNumericBytes(bytes, dtype, shape, visitor) {
   return forEachOnnxInitializerValue({ rawData: bytes, dtype, shape, typedValues: [] }, visitor);

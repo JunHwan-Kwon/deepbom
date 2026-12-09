@@ -43,7 +43,7 @@ const TOOLS = Object.freeze([
   {
     name: "deepbom_export_bom", title: "Export a model BOM or add the model to a product BOM",
     description: "Analyze one local model and return a downloadable native CycloneDX 1.7, SPDX 2.3 or SPDX 3.0.1 BOM as an embedded MCP resource. To add the model to an existing product inventory, set product_bom to a local CycloneDX 1.4–1.7 JSON path and use cyclonedx output. Preserves the complete source model BOM, remaps references and rejects duplicate model hashes. relationship=dependency explicitly declares a product dependency; inventory is the default. Use bom_input for completed SOURCES.md or native declaration JSON; source records remain DECLARED_UNVERIFIED. No model execution, uploads or user-file writes. The MCP host controls saving; large files can use CLI --merge-bom. Existing BOM declarations are not verified facts.",
-    inputSchema: {type:"object",properties:{path:{type:"string",description:"Local model or package under allowed roots."},bom_input:{type:"string",description:"Completed SOURCES.md or declaration JSON under allowed roots, up to 2 MiB. Native fields, artifact binding and claim-source coverage are validated."},bom_variant:{type:"string",enum:["standard","extended"],default:"extended",description:"Standard fields only, or standards-valid DEEPBOM extensions preserving the complete analysis."},product_bom:{type:"string",description:"Optional existing CycloneDX JSON path; maximum 8 MiB."},output_format:{type:"string",enum:["cyclonedx","spdx","spdx-3.0.1"],default:"cyclonedx"},relationship:{type:"string",enum:["inventory","dependency"],default:"inventory"},expected_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},expected_bom_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},external_data_dir:{type:"string"}},required:["path"],additionalProperties:false},
+    inputSchema: {type:"object",properties:{path:{type:"string",description:"Local model or package under allowed roots."},lineage_baseline:{type:"string",description:"Optional reference FP32 ONNX under allowed roots. Extended BOM preserves the exhaustive weight consistency receipt."},lineage_method:{type:"string",enum:["nearest_even","qat","adaround","unspecified"]},fold_batchnorm:{type:"boolean"},bom_input:{type:"string",description:"Completed SOURCES.md or declaration JSON under allowed roots, up to 2 MiB. Native fields, artifact binding and claim-source coverage are validated."},bom_variant:{type:"string",enum:["standard","extended"],default:"extended",description:"Standard fields only, or standards-valid DEEPBOM extensions preserving the complete analysis."},product_bom:{type:"string",description:"Optional existing CycloneDX JSON path; maximum 8 MiB."},output_format:{type:"string",enum:["cyclonedx","spdx","spdx-3.0.1"],default:"cyclonedx"},relationship:{type:"string",enum:["inventory","dependency"],default:"inventory"},expected_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},expected_bom_sha256:{type:"string",pattern:"^[a-fA-F0-9]{64}$"},external_data_dir:{type:"string"}},required:["path"],additionalProperties:false},
     outputSchema:{type:"object",properties:{schema:{const:"deepbom.bom_export.v1"}},required:["schema"],additionalProperties:true},
     annotations:READ_ONLY_ANNOTATIONS,
   },
@@ -131,12 +131,15 @@ const TOOLS = Object.freeze([
   {
     name: "deepbom_diff",
     title: "Compare two model artifacts",
-    description: "Compare two artifacts of the same supported format and return deepbom.semantic_artifact_diff.v1. TFLite results also retain the target-bound deployment delta. The comparison does not prove lineage, runtime behaviour, task quality, or regulatory significance.",
+    description: "Compare two artifacts of the same supported format and return deepbom.semantic_artifact_diff.v1. TFLite results also retain the target-bound deployment delta. ONNX diffs include exhaustive paired-weight conversion consistency, separate from historical derivation. Optional change policies report pass, block or pending. No runtime behaviour, task quality or regulatory significance is established.",
     inputSchema: {
       type: "object",
       properties: {
         baseline: { type: "string", description: "Local or immutable remote baseline artifact or package." },
         candidate: { type: "string", description: "Local or immutable remote candidate artifact or package of the same format." },
+        lineage_method: {type:"string",enum:["nearest_even","qat","adaround","unspecified"],description:"Explicit conversion hypothesis; QAT/AdaRound do not receive a half-step lineage verdict."},
+        fold_batchnorm: {type:"boolean",description:"Compare a serialized inference Conv+BatchNorm fold with its explicit FP32 rounding convention."},
+        change_policy: {type:"string",description:"Local deepbom.change_policy.v1 JSON under allowed roots."},
         target: { type: "string", description: "Optional TFLite target profile id for the embedded pinned cost model." },
         expected_sha256: { type: "string", pattern: "^[A-Fa-f0-9]{64}$", description: "Expected digest for the baseline source. Use independently pinned remote URLs for both artifacts when possible." },
         cache_dir: { type: "string", description: "Content-addressed cache directory under the allowed roots." },
@@ -321,8 +324,9 @@ async function callTool(params, state, signal) {
   if (run.timedOut) {
     return toolError(`DEEPBOM exceeded the ${TOOL_TIMEOUT_MS} ms MCP tool timeout. Retry with scan structure/integrity, narrow the result with section or pointer, or raise DEEPBOM_MCP_TOOL_TIMEOUT_MS deliberately.`);
   }
+  const pendingChangePolicy = run.code===3 && name==="deepbom_diff" && Boolean(args.change_policy);
   const incompleteMetadata = run.code === 3 && name === "deepbom_audit" && Boolean(args.metadata);
-  if (run.code !== 0 && run.code !== 2 && !incompleteMetadata) {
+  if (run.code !== 0 && run.code !== 2 && !incompleteMetadata && !pendingChangePolicy) {
     return toolError(run.stderr.trim() || run.stdout.trim() || `deepbom exited ${run.code}`);
   }
 
@@ -349,6 +353,7 @@ async function callTool(params, state, signal) {
     result.content.push({ type: "text", text: args.metadata ? "A metadata consistency check or requested gate blocked this run (exit 2). The first content block preserves the complete result; inspect metadata checks and policy findings separately." : "The requested gate policy blocked this run (exit 2). The first content block remains the complete, unmodified result; treat this as a policy outcome, not an analysis failure." });
     result._meta = { deepbom: { exit_code: 2, policy_status: args.metadata ? "blocked_or_metadata_contradiction" : "blocked", analysis_completed: true } };
   }
+  if(pendingChangePolicy){result.content.push({type:"text",text:"Allowed-change policy is pending because required evidence is unavailable (exit 3)."});result._meta={deepbom:{exit_code:3,policy_status:"pending",analysis_completed:true}};}
   if (incompleteMetadata) {
     result.content.push({ type: "text", text: "Metadata checks are incomplete (exit 3). The first content block preserves the result and its coverage; this is not a verified lineage claim." });
     result._meta = { deepbom: { exit_code: 3, metadata_status: "incomplete", analysis_completed: true } };
@@ -374,6 +379,9 @@ function commandArguments(name, args, roots) {
     if(args.expected_sha256)argv.push("--expected-sha256",args.expected_sha256);
     if(args.expected_bom_sha256)argv.push("--expected-bom-sha256",args.expected_bom_sha256);
     if(args.external_data_dir)argv.push("--external-data-dir",requiredLocalPath(args.external_data_dir,"external_data_dir",roots));
+    if(args.lineage_baseline)argv.push("--lineage-baseline",requiredLocalPath(args.lineage_baseline,"lineage_baseline",roots));
+    if(args.lineage_method)argv.push("--lineage-method",args.lineage_method);
+    if(args.fold_batchnorm)argv.push("--fold-batchnorm");
     return argv;
   }
   if (name === "deepbom_model_hierarchy") {
@@ -435,6 +443,9 @@ function commandArguments(name, args, roots) {
       requiredArtifactSource(args.candidate, "candidate", roots),
       "--json",
     ];
+    if(args.lineage_method)argv.push("--lineage-method",args.lineage_method);
+    if(args.fold_batchnorm)argv.push("--fold-batchnorm");
+    if(args.change_policy)argv.push("--change-policy",requiredLocalPath(args.change_policy,"change_policy",roots));
     if (args.tensors) argv.push("--tensors");
     if (Object.hasOwn(args, "tensor_offset")) argv.push("--tensor-offset", String(args.tensor_offset));
     if (Object.hasOwn(args, "tensor_limit")) argv.push("--tensor-limit", String(args.tensor_limit));
@@ -456,14 +467,14 @@ function validateToolArguments(name, args) {
   if (!args || typeof args !== "object" || Array.isArray(args)) throw new Error("Tool arguments must be a JSON object.");
   const allowed = {
     deepbom_bom_input_template:["path","output_format","expected_sha256","external_data_dir"],
-    deepbom_export_bom:["path","bom_input","bom_variant","product_bom","output_format","relationship","expected_sha256","expected_bom_sha256","external_data_dir"],
+    deepbom_export_bom:["lineage_baseline","lineage_method","fold_batchnorm","path","bom_input","bom_variant","product_bom","output_format","relationship","expected_sha256","expected_bom_sha256","external_data_dir"],
     deepbom_model_hierarchy: ["path", "expected_sha256", "parent_ref", "search", "offset", "limit"],
     deepbom_evidence_workflow:["path","files","expected_sha256","offset","limit"],
     deepbom_optimization_report: ["path","expected_sha256","section","subject","search","offset","limit","query_version","max_bytes","sort"],
     deepbom_export_optimization_report: ["path","expected_sha256","format"],
     deepbom_capabilities: [],
     deepbom_audit: ["metadata", "evidence_files", "metadata_template", "weight_baseline", "weight_options", "weight_mapping", "weight_analysis", "activation_evidence", "activation_baseline", "path", "output_format", "scan", "section", "tensors", "tensor_offset", "tensor_limit", "list_sections", "pointer", "target", "tf_metagraph", "external_data_dir", "expected_sha256", "cache_dir", "offline", "max_download_gib", "gate", "policy"],
-    deepbom_diff: ["baseline", "candidate", "target", "expected_sha256", "cache_dir", "offline", "max_download_gib", "tensors", "tensor_offset", "tensor_limit"],
+    deepbom_diff: ["lineage_method","fold_batchnorm","change_policy","baseline", "candidate", "target", "expected_sha256", "cache_dir", "offline", "max_download_gib", "tensors", "tensor_offset", "tensor_limit"],
     deepbom_explain_rule: ["rule"],
   }[name];
   if (!allowed) throw rpcError(-32602, `Unknown tool: ${name}`);
@@ -473,7 +484,7 @@ function validateToolArguments(name, args) {
   if(Object.hasOwn(args,"files")){
     if(!Array.isArray(args.files)||args.files.length>256||args.files.some(f=>!f||Object.keys(f).some(k=>!["sha256","path"].includes(k))||typeof f.sha256!=="string"||!/^[a-f0-9]{64}$/.test(f.sha256)||typeof f.path!=="string"))throw Error("files requires bounded SHA-256/local-path pairs");
   }
-  const booleanFields = ["weight_analysis", "tensors", "list_sections", "offline"];
+  const booleanFields = ["fold_batchnorm","weight_analysis", "tensors", "list_sections", "offline"];
   const integerFields = ["max_download_gib", "tensor_offset", "tensor_limit", "offset", "limit","query_version","max_bytes","tf_metagraph"];
   if(Object.hasOwn(args,"query_version")&&![1,2].includes(args.query_version))throw Error("query_version must be 1 or 2");
   if(Object.hasOwn(args,"max_bytes")&&(!Number.isSafeInteger(args.max_bytes)||args.max_bytes<2048||args.max_bytes>1048576))throw Error("max_bytes must be 2048–1048576");
@@ -520,6 +531,7 @@ function validateToolArguments(name, args) {
     requiredRuleId(args.rule);
     return;
   }
+  if(args.lineage_method&&!["nearest_even","qat","adaround","unspecified"].includes(args.lineage_method))throw Error("Invalid lineage_method");
   if (name === "deepbom_diff") return;
 
   const selectors = [

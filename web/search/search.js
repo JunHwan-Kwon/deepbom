@@ -46,6 +46,7 @@ async function chooseQuery(payload){
   $('queryPanel').hidden=false;$('comparisonPanel').hidden=true;$('selectedTitle').textContent=query.identity.label||query.identity.repository;
   $('queryFacts').textContent=`${fmt(query.summary.tensor_count)} named tensors · ${fmt(query.summary.elements)} serialized elements · ${fmt(query.summary.payload_hash_count)} supplied payload digests`;
   $('queryScope').textContent=`${query.scope.structure}. ${query.summary.excluded_tensor_count?`${fmt(query.summary.excluded_tensor_count)} tensors excluded for missing names or nonconcrete shapes. `:''}${query.identity.local?'Local input; no model bytes, names or search terms are sent to a server. Imported JSON assertions are not authenticated.':`Revision ${query.identity.revision}. Payload scan: ${query.scope.completed_payload_files}/${query.scope.planned_payload_files} selected files complete.`}`;
+  if(query.scope.weight_lineage)$('queryScope').textContent+=' Weight-lineage receipt '+query.scope.weight_lineage.receipt_sha256+': '+query.scope.weight_lineage.status+' against reference '+query.scope.weight_lineage.baseline_sha256+'. Historical derivation not established.';
   publicLinks($('queryLinks'),modelMap.get(queryId));$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
   history.replaceState(null,'',`${location.pathname}${queryId?`#model=${encodeURIComponent(queryId)}`:''}`);renderRelationships();status('Comparison ready. Choose a public model below to inspect matching blocks.');
  }catch(error){status(error.message,true);}finally{setBusy(false);renderCatalog();}
@@ -117,3 +118,5 @@ $('exportQuery').onclick=()=>download('query');$('exportComparison').onclick=()=
 $('clearQuery').onclick=async()=>{if(busy)return;await request('reset');query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='spread';$('sort').querySelector('[value=similarity]').disabled=true;history.replaceState(null,'',location.pathname);renderCatalog();for(const id of ['selectedTitle','queryFacts','queryScope','queryLinks','comparisonTitle','comparisonStats','comparisonScope','payloadSummary','candidateLinks','tensorRows','moduleRows','relationshipGraph','relationshipDetails'])$(id).replaceChildren();status('Query cleared. Select another model to compare.');};
 window.addEventListener('hashchange',()=>{if(!busy)applyHash().catch(error=>status(error.message,true));});
 init();
+
+window.addEventListener('deepbom-lineage-search',event=>{if(!busy&&catalog)chooseQuery({files:[event.detail.file],lineageReceipt:event.detail.receipt});});

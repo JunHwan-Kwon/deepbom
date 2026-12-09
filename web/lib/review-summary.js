@@ -45,6 +45,7 @@ export function buildReviewSummary({ analysis = {}, envelope, artifactIrContext 
       mac_confidence: envelope.graph?.mac_confidence || deriveMacConfidence(analysis),
       mac_assessment_status: envelope.graph?.mac_assessment_status || null,
       ...(envelope.graph?.batch_one_projection ? { batch_one_projection: envelope.graph.batch_one_projection } : {}),
+      ...(envelope.graph?.input_shape_projection ? { input_shape_projection: envelope.graph.input_shape_projection } : {}),
     },
     storage: buildStorageSummary(analysis, envelope.identity?.format),
     quantization: {

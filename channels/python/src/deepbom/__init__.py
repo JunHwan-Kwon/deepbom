@@ -1,6 +1,6 @@
 """Public Python SDK and launcher for the verified DEEPBOM engine."""
 
-__version__ = "2.6.9"
+__version__ = "2.7.0"
 
 from .inspection import inspect_native
 from .autolog import autolog
@@ -22,6 +22,7 @@ from .api import (  # noqa: E402
     capture_contract,
     capabilities,
     diff,
+    lineage,
     evidence_workflow,
     inspect,
     model_ir,
@@ -40,6 +41,7 @@ __all__ = [
     "capabilities",
     "capture_contract",
     "diff",
+    "lineage",
     "evidence_workflow",
     "inspect",
     "inspect_native",

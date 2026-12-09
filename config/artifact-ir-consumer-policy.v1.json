@@ -7,6 +7,7 @@
     "web/lib/analysis.js",
     "web/lib/artifact-bundle.js",
     "web/lib/backend-placement-projection.js",
+    "web/lib/change-policy.js",
     "web/lib/contract-migration.js",
     "web/lib/coreml-compute-plan.js",
     "web/lib/coreml-metadata-adapter.js",
@@ -34,6 +35,7 @@
     "web/lib/on-device-llm-contract.js",
     "web/lib/onnx-contract-conflict.js",
     "web/lib/onnx-input-domain.js",
+    "web/lib/onnx-quantization-merge.js",
     "web/lib/onnx-runtime-shape-binding.js",
     "web/lib/ort-compatibility-evidence.js",
     "web/lib/ort-reduced-operator-config.js",
@@ -59,6 +61,7 @@
     "web/lib/tflite-analysis-contract.js",
     "web/lib/tflite-delegate-compatibility.js",
     "web/lib/tflite-runtime-info-adapter.js",
+    "web/lib/weight-lineage.js",
     "web/lib/xnnpack-selector-evidence.js"
   ],
   "canonical_ir_modules": [

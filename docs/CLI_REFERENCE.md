@@ -22,6 +22,7 @@ asset verification, and equivalence checks are documented in
 
 | Command | Artifact inputs | Declared outputs |
 | --- | ---: | --- |
+| `lineage` | 2 | `deepbom.weight_lineage.v1`<br>`summary`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1` |
 | `evidence-workflow` | 1 | `deepbom.evidence_workflow_result.v1`<br>`deepbom.evidence_workflow_query.v1`<br>`html`<br>`pdf`<br>`deepbom.evidence_standard_projection.v1` |
 | `optimization-report` | 1 | `deepbom.optimization_report_query.v1`<br>`deepbom.optimization_report_query.v2`<br>`deepbom.optimization_report.v1`<br>`deepbom.optimization_diff.v1`<br>`html`<br>`pdf` |
 | `audit` | 1 | `summary`<br>`envelope`<br>`json`<br>`json-compact`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1`<br>`sarif` |
@@ -60,10 +61,10 @@ commit, a Google Cloud Storage object generation, or an HTTPS SHA-256.
 ## Executable help
 
 The following block is the normalized stdout of `deepbom --help` for version
-`2.6.9`:
+`2.7.0`:
 
 ```console
-DEEPBOM 2.6.9
+DEEPBOM 2.7.0
 
 Usage:
   deepbom audit <artifact-or-package> [options]
@@ -73,6 +74,7 @@ Usage:
   deepbom contract capture <artifact> [-o baseline.interface-contract.json]
   deepbom batch <manifest.json> --batch-output-dir <directory> [options]
   deepbom diff <baseline-artifact-or-package> <candidate-artifact-or-package> [options]
+  deepbom lineage <baseline.onnx> <candidate.onnx> [options]
   deepbom explore <artifact.tflite> [options]
   deepbom graph <artifact> [options]
   deepbom visualize <artifact> [options]
@@ -116,8 +118,15 @@ Options:
                           Evaluate serialized layer/state lower bounds against declared CPU and accelerator pools
   --output-format <kind> summary, json, json-compact, envelope, cyclonedx, spdx, spdx-3.0.1, or sarif
   --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output
+  --lineage-baseline <onnx> Add exhaustive conversion-consistency evidence to audit/BOM
+  --lineage-method <method> nearest_even (default), qat, adaround, unspecified
+  --lineage-mapping <json> Explicit [{baseline: name, candidate: name}] tensor pairs
+  --fold-batchnorm       Compare explicitly folded Conv-BatchNorm FP32 parameters
+  --change-policy <json> Enforce declared allowed changes with diff (0/pass, 2/block, 3/pending)
+  --input-shape <name=dims> Bind an ONNX input scenario, e.g. data=1,3,224,224; repeatable
+  --fp16-risk            Inspect every supported ONNX initializer for binary16 range loss
   --weight-baseline <artifact>
-                          Compare aligned weight values against this original artifact
+                          ONNX defaults to fast lineage; add --weight-analysis for advanced statistics
   --weight-options <json>
                           Explicit axes, tensor selection and bounded analysis budgets
   --weight-mapping <json>

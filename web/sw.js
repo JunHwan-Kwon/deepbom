@@ -1,6 +1,10 @@
 const CACHE_NAME = "tflite-wasm-static-audit-v621";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/weight-lineage.js",
+  "./lib/weight-lineage-bom.js",
+  "./lib/change-policy.js",
+  "./lib/onnx-quantization-merge.js",
   "./lib/artifact-source-info.js",
   "./lib/bom-authoring-source.js",
   "./lib/bom-input-semantics.js",

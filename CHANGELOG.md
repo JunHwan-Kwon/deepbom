@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.7.0 — Paired weight conversion evidence
+
+- Add exhaustive paired ONNX weight comparison to lineage, diff and the fast --weight-baseline path. Record per-tensor half-step and rounding checks, unmatched values, SHA-256 identities and explicit QAT/AdaRound exclusions. Optional Conv–BatchNorm folding includes generated zero-bias terms.
+- Add local Search verification, candidate structure search with a bound receipt, JSON downloads and CycloneDX 1.7 / SPDX 2.3 / SPDX 3.0.1 Extended BOMs. Numerical consistency does not prove historical derivation.
+- Add allowed-change policies, explicit named input-shape MAC scenarios, QDQ Add/Concat quantization-step observations and complete FP16 conversion range checks.
+- Preserve dynamic TFLite analysis when optional delegation counterfactuals need a numeric MAC ledger; report that projection as unassessed.
+- Expose the same paired comparison through Node, Python and local MCP. Preserve Standard versus Extended BOM boundaries.
+- Validate an independently generated ResNet50 derivative over 25,629,032 values and detect a single modified integer code; publish receipts and reproduction code without model weights.
+
+
 ## 2.6.9
 
 - Web follow-up: show the conditional MAC value and input shape in the first review summary as well as the detailed cards. This consumes the existing 2.6.9 engine result.

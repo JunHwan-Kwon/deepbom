@@ -58,3 +58,32 @@ export function deriveOnnxBatchOneProjection(analysis) {
     interpretation_boundary: 'Exact evaluation of the complete nominal tensor-contraction MAC formula under the stated input-shape assumption. Ops is 2*MACs and excludes non-contraction work. This is not an observed runtime shape, latency measurement, or unconditional artifact total.',
   };
 }
+
+export function deriveOnnxInputShapeProjection(analysis, requested) {
+  if(!requested || typeof requested!=='object' || Array.isArray(requested) || !Object.keys(requested).length)throw Error('At least one named input shape is required.');
+  const inputs=analysis.inputs||[],contract=analysis.dynamic_shape_cost_contract||{},assignments={},named={},bindings=[];
+  for(const [name,shape] of Object.entries(requested)){
+    const input=inputs.find(t=>t.name===name);
+    if(!input||!Array.isArray(shape)||shape.length!==input.shape.length||shape.some(d=>!Number.isSafeInteger(d)||d<1))throw Error('Invalid input shape: '+name);
+    for(let axis=0;axis<shape.length;axis++){
+      const declared=input.shape[axis],value=shape[axis];
+      if(Number.isSafeInteger(declared)&&declared>=0){if(declared!==value)throw Error('Input shape conflicts with serialized dimension: '+name+'['+axis+']');continue;}
+      const symbol=(contract.symbols||[]).find(s=>s.occurrences?.some(o=>o.tensor_index===input.index&&o.axis===axis));
+      if(!symbol||!['onnx_dim_param','onnx_anonymous_dimension'].includes(symbol.source))throw Error('Input dimension has no independent bindable symbol: '+name);
+      if(assignments[symbol.symbol_id]!=null&&assignments[symbol.symbol_id]!==value)throw Error('Conflicting repeated input symbol.');
+      assignments[symbol.symbol_id]=value;if(symbol.declared_name)named[symbol.declared_name]=value;
+      bindings.push({input_name:name,axis,symbol_id:symbol.symbol_id,value});
+    }
+  }
+  for(const symbol of contract.symbols||[]){
+    if(symbol.expression_ir){const value=evaluateOnnxDimensionExpression(symbol.expression_ir,named);if(value!=null)assignments[symbol.symbol_id]=String(value);}
+    const value=assignments[symbol.symbol_id];
+    if(value!=null&&(symbol.bounds_status==='artifact_contract_bounds_conflict'||symbol.lower_bound!=null&&BigInt(value)<BigInt(symbol.lower_bound)||symbol.upper_bound!=null&&BigInt(value)>BigInt(symbol.upper_bound)))throw Error('Input shape violates serialized bounds.');
+  }
+  const exactStatic=typeof analysis.total_macs_decimal==='string'&&/^(0|[1-9][0-9]*)$/.test(analysis.total_macs_decimal)?BigInt(analysis.total_macs_decimal):Number.isSafeInteger(analysis.total_macs)&&analysis.total_macs>=0?BigInt(analysis.total_macs):null;
+  const macs=exactStatic??(contract.total_macs_unresolved_op_count>0?null:contract.total_macs_formula?evaluateDynamicIntegerFormula(contract.total_macs_formula,assignments):null);
+  return {status:macs==null?'requires_additional_evidence':'assumption_bound_input_shapes',evidence_class:'ASSUMPTION_BOUND',input_shapes:inputs.map(t=>({name:t.name,shape:requested[t.name]||t.shape})),
+    bindings,symbol_assignments:assignments,projected_total_macs_decimal:macs==null?null:String(macs),projected_total_macs:macs!=null&&macs<=BigInt(Number.MAX_SAFE_INTEGER)?Number(macs):null,
+    macs_formula:contract.total_macs_formula||null,unresolved_op_count:contract.total_macs_unresolved_op_count||0,
+    interpretation_boundary:'User-declared input dimensions, not observed runtime shapes. Unknown internal operations and dimensions are not assigned invented values.'};
+}

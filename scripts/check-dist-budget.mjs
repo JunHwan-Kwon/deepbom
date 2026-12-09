@@ -1,3 +1,4 @@
+// 2.7.0 paired-weight UI, schema, guide and immutable catalog: measured 125.45 MiB; add 256 KiB while preserving every per-asset limit.
 // Four generated documentation pages, their navigation and search records add a bounded 128 KiB allowance.
 // Measured 105.70 MiB after full-payload indexes and immutable 0.58.15; add 256 KiB, keep per-file/startup limits.
 // Preserve compatibility 0.45.0 (~118 KiB) plus the expanded common WASM; total allowance +128 KiB.
@@ -81,7 +82,7 @@ const dist = path.resolve("dist");
 // Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
 // Search snapshot: 18.7 MB of lazy compressed profiles plus a 203 KB index; measured dist 124.91 MiB.
 // Keep the existing per-file and pre-interaction limits.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 125.4);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 125.65);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

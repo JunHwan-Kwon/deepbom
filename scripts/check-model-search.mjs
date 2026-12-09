@@ -8,6 +8,8 @@ const tensor=(name,shape=[2,3],dtype='F32',payload_sha256=null)=>({name,shape,dt
 const profile=tensors=>buildSearchProfile({tensors});
 const a=profile([tensor('model.layers.0.self_attn.q_proj.weight'),tensor('model.layers.1.self_attn.q_proj.weight')]);
 const b=profile([tensor('model.layers.0.self_attn.q_proj.weight')]);
+const claimed=structuredClone(a);claimed.scope.weight_lineage={status:'consistent',origin:'local_paired_verification',receipt_sha256:'a'.repeat(64)};
+const importedClaim=await profileFromSearchDocument(claimed);assert.equal(importedClaim.scope.weight_lineage,undefined);assert.equal(importedClaim.scope.supplied_weight_lineage_claim.status,'consistent');assert.equal(importedClaim.scope.source,'local_import_unverified');
 const c=compareSearchProfiles(a,b);
 assert.equal(c.structure.similarity,66.6666);assert.equal(c.structure.query_coverage,50);assert.equal(c.structure.candidate_coverage,100);assert.equal(c.structure.matched_elements,'6');assert.equal(c.structure.element_similarity,66.6666);assert.equal(c.rows.length,2);
 assert.equal(compareSearchProfiles(a,a).structure.similarity,100);assert.equal(compareSearchProfiles(b,a).structure.similarity,c.structure.similarity);

@@ -8,7 +8,11 @@ export interface InspectOptions extends Limits {
   gate?: "defects";
   policy?: "engineering" | "regulatory";
 }
-export interface AuditOptions extends InspectOptions {
+export interface LineageOptions extends Limits { lineageMethod?: "nearest_even" | "qat" | "adaround" | "unspecified"; lineageMapping?: string; foldBatchNorm?: boolean; }
+export interface AuditOptions extends InspectOptions, LineageOptions {
+  lineageBaseline?: string;
+  inputShapes?: Record<string, number[]>;
+  fp16Risk?: boolean;
   bomVariant?: 'standard' | 'extended';
   bomInput?: string;
   mergeBom?: string;
@@ -87,7 +91,7 @@ export function numericalEvidence(artifact: string, options: NumericalEvidenceOp
 export function inspect(artifact: string, options?: InspectOptions): Promise<ReviewSummary>;
 export function audit(artifact: string, options?: InspectOptions & { output?: "envelope"; sections?: never }): Promise<EvidenceEnvelope>;
 export function audit(artifact: string, options: AuditOptions): Promise<JsonDocument>;
-export function diff(baseline: string, candidate: string, options?: Limits & { tensorsOnly?: boolean }): Promise<JsonDocument>;
+export function diff(baseline: string, candidate: string, options?: LineageOptions & { tensorsOnly?: boolean; changePolicy?: string }): Promise<JsonDocument>;
 export function captureContract(artifact: string, options?: Limits): Promise<JsonDocument>;
 export function verifyContract(artifact: string, contract: string, options?: Limits): Promise<JsonDocument>;
 export function verifyBom(artifact: string, bom: string, options?: Limits & { componentRef?: string }): Promise<JsonDocument>;
@@ -106,3 +110,5 @@ export interface EvidenceWorkflowResult extends JsonDocument {
   execution_status: "completed";
 }
 export function evidenceWorkflow(request: EvidenceWorkflowRequest | EvidenceWorkflowResult, options?: Limits & {files?: {sha256:string;path:string}[]}): Promise<EvidenceWorkflowResult>;
+
+export function lineage(baseline: string, candidate: string, options?: LineageOptions & { output?: "json" | "cyclonedx" | "spdx" | "spdx-3.0.1"; bomVariant?: "standard" | "extended" }): Promise<JsonDocument>;

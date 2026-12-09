@@ -1,3 +1,5 @@
+// Paired-weight numerical, integration, MCP and browser regressions reserve 48 KiB of verification source.
+// 2.7.0 adds ~70 KiB for paired weights, policies, Search UI and SDKs; one immutable catalog and receipt schema add ~160 KiB. Per-file ceilings remain unchanged.
 // Full payload streaming, static checkpoint decoding and observed structure add ~90 KiB; retain per-file caps.
 // Official model evidence adds a 413 KiB pinned manifest, bounded inspection tools,
 // a small evaluation page and immutable 0.58.12 catalog. Per-file caps are unchanged.
@@ -29,7 +31,7 @@ import {
 // Four guide pages and the downloadable inspection catalog add about 50 KiB of web source.
 // Reserve 64 KiB for these documentation assets; keep every per-file ceiling unchanged.
 // Search adds a bounded worker, tensor comparison core, local import and a standalone page (~70 KiB).
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14480);
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14576);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -65,7 +67,7 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Standard/Extended docs and two retained compatibility snapshots add a bounded 192 KiB allowance.
 // Retain immutable compatibility 0.58.16 and its source-pinned index (+144 KiB).
 // 0.58.17 adds one immutable compatibility snapshot; runtime file caps stay unchanged.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 11796);
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 11988);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
@@ -77,7 +79,7 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 11796);
 // New lossless-export, browser-download and independent receipt checks add a bounded 32 KiB.
 // Browser usability regression and anonymous usage-storage checks add 16 KiB.
 // Includes executable expiry, conformance-tamper and input-domain regressions (~7 KiB).
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4676);
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4724);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.

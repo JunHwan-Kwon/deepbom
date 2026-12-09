@@ -162,7 +162,10 @@ corpus/external-review/fixtures/transpose-conv-same-cropped.tflite
 corpus/external-review/fixtures/transpose-conv-valid.tflite
 corpus/external-review/golden-boundary-manifest.v1.json
 corpus/external-review/measurement-oracles.v1.json
+corpus/external-review/resnet50-lineage-derived.v1.json.gz
+corpus/external-review/resnet50-lineage-mutated.v1.json.gz
 corpus/external-review/resnet50-mac-validation.v1.json
+corpus/external-review/weight-lineage-validation.v1.json
 corpus/gguf-architecture-encoding-corpus.v1.json
 corpus/google_legacy/README.md
 corpus/google_legacy/conversion/README.md
@@ -254,6 +257,7 @@ docs/SUPPORT_MATRIX.md
 docs/TERMINOLOGY_AND_NUMERIC_CONTRACT.md
 docs/WASM_EXECUTION_BOUNDARY.md
 docs/WASM_NUMERICAL_ABI.md
+docs/WEIGHT_LINEAGE.md
 docs/ZENODO_RELEASE.md
 docs/agent-evaluation/README.md
 docs/agent-evaluation/host-evaluation-cases.v1.json
@@ -375,6 +379,7 @@ docs/evidence-ir/compatibility/0.58.2.json
 docs/evidence-ir/compatibility/0.58.20.json
 docs/evidence-ir/compatibility/0.58.21.json
 docs/evidence-ir/compatibility/0.58.22.json
+docs/evidence-ir/compatibility/0.58.23.json
 docs/evidence-ir/compatibility/0.58.3.json
 docs/evidence-ir/compatibility/0.58.4.json
 docs/evidence-ir/compatibility/0.58.5.json
@@ -418,6 +423,7 @@ docs/schemas/deepbom-optimization-report-access-v1.schema.json
 docs/schemas/deepbom-optimization-report-v1.schema.json
 docs/schemas/deepbom-provenance-ir-v1.schema.json
 docs/schemas/deepbom-weight-analysis-v1.schema.json
+docs/schemas/deepbom-weight-lineage-v1.schema.json
 docs/zenodo-validation-metadata.json
 evidence/models/README.md
 evidence/models/boms/2026-12-08-approved-models/BAAI--bge-m3-d790e737/README.md
@@ -3749,6 +3755,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4ef3a84a59d27e704189ec6b1881
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4ef3a84a59d27e704189ec6b18818989ad71abbfff412e0f8120fbcbda340b4e/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4ef3a84a59d27e704189ec6b18818989ad71abbfff412e0f8120fbcbda340b4e/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4ef3a84a59d27e704189ec6b18818989ad71abbfff412e0f8120fbcbda340b4e/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-50621bfc1fbab233a272990d0f4a67721a113a562b6a8e9fa6333f7b9b050875/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-57a878421e0207cb4418625877b50685e6615fb8a6f0858cc4a8734dda9c6f75/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-57a878421e0207cb4418625877b50685e6615fb8a6f0858cc4a8734dda9c6f75/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-57a878421e0207cb4418625877b50685e6615fb8a6f0858cc4a8734dda9c6f75/deepbom_cyclonedx_evidence.cdx.json
@@ -4174,6 +4189,7 @@ scripts/build-pages.mjs
 scripts/build-payload-checkpoint-boms.mjs
 scripts/build-public-multiformat-corpus-manifest.mjs
 scripts/build-public-multiformat-residual-sweep.mjs
+scripts/build-public-weight-lineage-fixture.py
 scripts/build-release-supply-chain-evidence.mjs
 scripts/build-release.mjs
 scripts/build-residual-coverage-ledger.mjs
@@ -4559,6 +4575,10 @@ scripts/check-wasm-owner-migration.mjs
 scripts/check-web-imports.mjs
 scripts/check-web-usage.mjs
 scripts/check-weight-analysis.mjs
+scripts/check-weight-lineage-browser.mjs
+scripts/check-weight-lineage-integration.mjs
+scripts/check-weight-lineage-mcp.mjs
+scripts/check-weight-lineage.mjs
 scripts/check-weight-pruning.mjs
 scripts/check-worker-config.mjs
 scripts/check-workflow-contract.mjs
@@ -4993,6 +5013,7 @@ web/guides/reference/model-ir/index.html
 web/guides/reference/provenance/index.html
 web/guides/reference/sdk/index.html
 web/guides/reference/versions/index.html
+web/guides/weight-lineage/index.html
 web/index.html
 web/legal/privacy.html
 web/legal/support.html
@@ -5073,6 +5094,7 @@ web/lib/builtin-metrics.js
 web/lib/bundle.js
 web/lib/calibration-validation-ledger.js
 web/lib/calibration-validation-view.js
+web/lib/change-policy.js
 web/lib/change-review.js
 web/lib/channel-vitality-worker.js
 web/lib/channel-vitality.js
@@ -5294,6 +5316,7 @@ web/lib/onnx-ort-matmul-shape-inference.js
 web/lib/onnx-ort-recurrent-shape-inference.js
 web/lib/onnx-ort-transformer-shape-inference.js
 web/lib/onnx-portable.js
+web/lib/onnx-quantization-merge.js
 web/lib/onnx-runtime-shape-binding.js
 web/lib/onnx-schema-legality.js
 web/lib/onnx-serialized-declarations.js
@@ -5482,6 +5505,8 @@ web/lib/weight-analysis-view.js
 web/lib/weight-analysis.js
 web/lib/weight-hist.js
 web/lib/weight-ir.js
+web/lib/weight-lineage-bom.js
+web/lib/weight-lineage.js
 web/lib/weight-pruning-view.js
 web/lib/weight-pruning.js
 web/lib/weight-query-visual.js
@@ -5575,6 +5600,8 @@ web/search/data/profiles/timm--vit_small_patch14_dinov2.lvd142m-391d279c-4610ca1
 web/search/data/profiles/zai-org--GLM-5.3-Flash-bc20d934-46a050be-e0dab8655879825a.json.gz
 web/search/data/profiles/zai-org--GLM-OCR-34e52880-2e85a628-6b058fd3c048bec3.json.gz
 web/search/index.html
+web/search/lineage-worker.js
+web/search/lineage.js
 web/search/search-worker.js
 web/search/search.css
 web/search/search.js

@@ -3,7 +3,7 @@ import { EVIDENCE_IR_LAYERS, PROVENANCE_INPUT_SCHEMA } from "../web/lib/evidence
 import { PUBLIC_PRODUCT_CONTRACTS } from "../web/lib/public-product-contracts.js";
 import { AUDIT_OUTPUT_CONTRACTS } from "../web/lib/audit-output-contracts.js";
 
-export const CATALOG_VERSION = "0.58.22";
+export const CATALOG_VERSION = "0.58.23";
 const native = {
   tflite: ["TFLite", "Model / SubGraph / Tensor / Buffer", "src/lib.rs", "scripts/check-artifact-ir.mjs"],
   onnx: ["ONNX", "ModelProto.graph / NodeProto / ValueInfoProto / TensorProto", "web/onnx.js", "scripts/check-model-ir-source-contracts.mjs"],
@@ -65,6 +65,10 @@ map("files-provenance", "input-files", "provenance", "conditional", [field("prov
 map("model-provenance-binding", "model", "provenance", "implemented", [field("/artifact", "/source"), field("/model_ir_sha256", "/source")], ["web/lib/provenance-ir.js"], ["scripts/check-provenance.mjs"], "Primary model identity is fixed. Metadata cannot rewrite the artifact or Model IR digest.");
 map("runtime-artifact", "input-runtime", "artifact", "conditional", [field("identity-bound provider/device/operation rows", "/overlays")], ["web/lib/artifact-ir/internal/overlays.js"], ["scripts/check-artifact-ir.mjs"], "Coverage depends on the runtime importer and operation mapping. An anticipated compute plan is not observed execution; source eligibility is not actual placement.");
 map("conversion-artifact", "input-conversion", "artifact", "conditional", [field("source / target / process / file identity", "/lineage_evidence")], ["web/lib/conversion-receipt.js"], ["scripts/check-artifact-ir.mjs"], "A matching receipt binds a declaration; it does not authenticate the converter or establish numerical equivalence.");
+
+nodes.push(node("weight-lineage", "ir", "Paired ONNX weight conversion evidence", "deepbom.weight_lineage.v1", "Complete paired value comparison under an explicit conversion hypothesis; historical derivation is not established.", "https://deepbom.org/schemas/deepbom-weight-lineage-v1.schema.json"));
+map("onnx-weight-lineage", "input-onnx", "weight-lineage", "conditional", [field("paired FP32 / integer initializer values and affine parameters", "/tensors"), field("pairing, exclusions and complete value counts", "/coverage")], ["web/lib/weight-lineage.js", "web/onnx.js"], ["scripts/check-weight-lineage.mjs", "scripts/check-weight-lineage-integration.mjs"], "Embedded main-graph initializers, at most 100 million values per tensor. QAT, AdaRound, blocked quantization and external payloads do not receive a half-step pass verdict. Optional Conv-BatchNorm fold uses an explicit FP32 rounding convention.");
+map("weight-lineage-envelope", "weight-lineage", "output-envelope", "conditional", [field("(whole document)", "/format_extensions/onnx/weight_lineage")], ["web/lib/artifact-evidence-envelope.js", "web/lib/weight-lineage-bom.js"], ["scripts/check-weight-lineage-integration.mjs", "scripts/check-weight-lineage-browser.mjs"], "Extended CycloneDX/SPDX preserves the complete receipt and candidate analysis; Standard projection intentionally omits DEEPBOM extensions.");
 
 for (const layer of EVIDENCE_IR_LAYERS) {
   const id = `output-${layer.id}`;

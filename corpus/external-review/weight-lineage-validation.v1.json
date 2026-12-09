@@ -1,0 +1,645 @@
+{
+  "schema": "deepbom.weight_lineage_validation.v1",
+  "observed_at": "2026-12-09T04:19:51.727716+00:00",
+  "method_version": "1.0.0",
+  "engine_context": "Development implementation of the 2.7.0 lineage feature; performance is a single observation on this server, not a benchmark guarantee.",
+  "source": {
+    "repository": "https://github.com/onnx/models",
+    "artifact": "validated/vision/classification/resnet/model/resnet50-v1-12.onnx",
+    "sha256": "3f03fdef724b22947eed826f1eef1dc5c34151bb4c37d634f1db89dfa2dd1526"
+  },
+  "independent_conversion": {
+    "schema": "deepbom.lineage_independent_fixture.v1",
+    "source_sha256": "3f03fdef724b22947eed826f1eef1dc5c34151bb4c37d634f1db89dfa2dd1526",
+    "derived_sha256": "3ca9bad5a6b7a96e81b03af3253da72f7ab95d8cb390a2456b2e395e4732546f",
+    "conversion": "Per-output-channel INT8, nearest-even on binary64 ratios of original FP32 values and FP32 scales; no inference or calibration execution. Synthetic derived test artifact, not a publisher release.",
+    "quantized_tensors": 54,
+    "quantized_values": 25502912,
+    "operators": [
+      {
+        "name": "resnetv17_conv0_weight",
+        "values": 9408,
+        "maximum_error_steps": 0.49999067939952213
+      },
+      {
+        "name": "resnetv17_dense0_weight",
+        "values": 2048000,
+        "maximum_error_steps": 0.4999999088909496
+      },
+      {
+        "name": "resnetv17_stage1_conv0_weight",
+        "values": 4096,
+        "maximum_error_steps": 0.49999472756471913
+      },
+      {
+        "name": "resnetv17_stage1_conv1_weight",
+        "values": 36864,
+        "maximum_error_steps": 0.49999188989273996
+      },
+      {
+        "name": "resnetv17_stage1_conv2_weight",
+        "values": 16384,
+        "maximum_error_steps": 0.4999752027583059
+      },
+      {
+        "name": "resnetv17_stage1_conv3_weight",
+        "values": 16384,
+        "maximum_error_steps": 0.4999837884959667
+      },
+      {
+        "name": "resnetv17_stage1_conv4_weight",
+        "values": 16384,
+        "maximum_error_steps": 0.49995508386203596
+      },
+      {
+        "name": "resnetv17_stage1_conv5_weight",
+        "values": 36864,
+        "maximum_error_steps": 0.499987897257345
+      },
+      {
+        "name": "resnetv17_stage1_conv6_weight",
+        "values": 16384,
+        "maximum_error_steps": 0.4999813513570595
+      },
+      {
+        "name": "resnetv17_stage1_conv7_weight",
+        "values": 16384,
+        "maximum_error_steps": 0.4999890141792592
+      },
+      {
+        "name": "resnetv17_stage1_conv8_weight",
+        "values": 36864,
+        "maximum_error_steps": 0.4999853858458697
+      },
+      {
+        "name": "resnetv17_stage1_conv9_weight",
+        "values": 16384,
+        "maximum_error_steps": 0.4999766827400312
+      },
+      {
+        "name": "resnetv17_stage2_conv0_weight",
+        "values": 32768,
+        "maximum_error_steps": 0.49999990202197253
+      },
+      {
+        "name": "resnetv17_stage2_conv10_weight",
+        "values": 65536,
+        "maximum_error_steps": 0.4999999541196137
+      },
+      {
+        "name": "resnetv17_stage2_conv11_weight",
+        "values": 147456,
+        "maximum_error_steps": 0.4999996925291092
+      },
+      {
+        "name": "resnetv17_stage2_conv12_weight",
+        "values": 65536,
+        "maximum_error_steps": 0.49999975821960657
+      },
+      {
+        "name": "resnetv17_stage2_conv1_weight",
+        "values": 147456,
+        "maximum_error_steps": 0.4999929545558698
+      },
+      {
+        "name": "resnetv17_stage2_conv2_weight",
+        "values": 65536,
+        "maximum_error_steps": 0.4999893897145712
+      },
+      {
+        "name": "resnetv17_stage2_conv3_weight",
+        "values": 131072,
+        "maximum_error_steps": 0.4999996029839024
+      },
+      {
+        "name": "resnetv17_stage2_conv4_weight",
+        "values": 65536,
+        "maximum_error_steps": 0.4999977651198137
+      },
+      {
+        "name": "resnetv17_stage2_conv5_weight",
+        "values": 147456,
+        "maximum_error_steps": 0.49999851386201233
+      },
+      {
+        "name": "resnetv17_stage2_conv6_weight",
+        "values": 65536,
+        "maximum_error_steps": 0.49999810816095985
+      },
+      {
+        "name": "resnetv17_stage2_conv7_weight",
+        "values": 65536,
+        "maximum_error_steps": 0.4999971141252904
+      },
+      {
+        "name": "resnetv17_stage2_conv8_weight",
+        "values": 147456,
+        "maximum_error_steps": 0.49999430564792324
+      },
+      {
+        "name": "resnetv17_stage2_conv9_weight",
+        "values": 65536,
+        "maximum_error_steps": 0.49998790774069257
+      },
+      {
+        "name": "resnetv17_stage3_conv0_weight",
+        "values": 131072,
+        "maximum_error_steps": 0.4999961921897486
+      },
+      {
+        "name": "resnetv17_stage3_conv10_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.499999249890409
+      },
+      {
+        "name": "resnetv17_stage3_conv11_weight",
+        "values": 589824,
+        "maximum_error_steps": 0.4999997243443116
+      },
+      {
+        "name": "resnetv17_stage3_conv12_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.4999988684837264
+      },
+      {
+        "name": "resnetv17_stage3_conv13_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.4999985449181441
+      },
+      {
+        "name": "resnetv17_stage3_conv14_weight",
+        "values": 589824,
+        "maximum_error_steps": 0.49999971446829145
+      },
+      {
+        "name": "resnetv17_stage3_conv15_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.4999989910094457
+      },
+      {
+        "name": "resnetv17_stage3_conv16_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.49999873081554475
+      },
+      {
+        "name": "resnetv17_stage3_conv17_weight",
+        "values": 589824,
+        "maximum_error_steps": 0.4999995608512109
+      },
+      {
+        "name": "resnetv17_stage3_conv18_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.49999940863133746
+      },
+      {
+        "name": "resnetv17_stage3_conv1_weight",
+        "values": 589824,
+        "maximum_error_steps": 0.499998188005891
+      },
+      {
+        "name": "resnetv17_stage3_conv2_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.49999818666773876
+      },
+      {
+        "name": "resnetv17_stage3_conv3_weight",
+        "values": 524288,
+        "maximum_error_steps": 0.4999987396211301
+      },
+      {
+        "name": "resnetv17_stage3_conv4_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.4999976676326814
+      },
+      {
+        "name": "resnetv17_stage3_conv5_weight",
+        "values": 589824,
+        "maximum_error_steps": 0.49999981091606754
+      },
+      {
+        "name": "resnetv17_stage3_conv6_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.4999971025908887
+      },
+      {
+        "name": "resnetv17_stage3_conv7_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.4999992345614879
+      },
+      {
+        "name": "resnetv17_stage3_conv8_weight",
+        "values": 589824,
+        "maximum_error_steps": 0.4999977662751166
+      },
+      {
+        "name": "resnetv17_stage3_conv9_weight",
+        "values": 262144,
+        "maximum_error_steps": 0.49999658075381015
+      },
+      {
+        "name": "resnetv17_stage4_conv0_weight",
+        "values": 524288,
+        "maximum_error_steps": 0.4999980922090481
+      },
+      {
+        "name": "resnetv17_stage4_conv1_weight",
+        "values": 2359296,
+        "maximum_error_steps": 0.49999995744933984
+      },
+      {
+        "name": "resnetv17_stage4_conv2_weight",
+        "values": 1048576,
+        "maximum_error_steps": 0.49999814763061823
+      },
+      {
+        "name": "resnetv17_stage4_conv3_weight",
+        "values": 2097152,
+        "maximum_error_steps": 0.4999995743003413
+      },
+      {
+        "name": "resnetv17_stage4_conv4_weight",
+        "values": 1048576,
+        "maximum_error_steps": 0.4999997806433555
+      },
+      {
+        "name": "resnetv17_stage4_conv5_weight",
+        "values": 2359296,
+        "maximum_error_steps": 0.499999921356877
+      },
+      {
+        "name": "resnetv17_stage4_conv6_weight",
+        "values": 1048576,
+        "maximum_error_steps": 0.4999990869734855
+      },
+      {
+        "name": "resnetv17_stage4_conv7_weight",
+        "values": 1048576,
+        "maximum_error_steps": 0.4999995346434671
+      },
+      {
+        "name": "resnetv17_stage4_conv8_weight",
+        "values": 2359296,
+        "maximum_error_steps": 0.49999976892322384
+      },
+      {
+        "name": "resnetv17_stage4_conv9_weight",
+        "values": 1048576,
+        "maximum_error_steps": 0.4999993816327616
+      }
+    ],
+    "mutation": {
+      "tensor": "resnetv17_conv0_weight_quantized",
+      "index": 0
+    },
+    "onnx_version": "1.23.2"
+  },
+  "observations": [
+    {
+      "fixture": "derived",
+      "exit_code": 0,
+      "elapsed_seconds": 37.199,
+      "status": "consistent",
+      "coverage": {
+        "candidate_tensors": 299,
+        "matched": 299,
+        "out_of_bound": 0,
+        "unmatched": 0,
+        "not_assessed": 0,
+        "compared_values": "25629032"
+      },
+      "diagnostic": ""
+    },
+    {
+      "fixture": "mutated",
+      "exit_code": 2,
+      "elapsed_seconds": 42.728,
+      "status": "mismatch",
+      "coverage": {
+        "candidate_tensors": 299,
+        "matched": 298,
+        "out_of_bound": 1,
+        "unmatched": 0,
+        "not_assessed": 0,
+        "compared_values": "25629032"
+      },
+      "diagnostic": ""
+    }
+  ],
+  "receipts": [
+    {
+      "fixture": "derived",
+      "file": "resnet50-lineage-derived.v1.json.gz",
+      "sha256": "b86b3b299959e9697fc62e4179ed044e8b33c80801d30fb66890f46ee3e7c12d",
+      "uncompressed_sha256": "30ad374a0a67f3c18619fd8c551bf15748ba5f3dbabee39821212c4ce1871711",
+      "receipt_sha256": "b63da9974f052c4f6bad3998950d8f1a09853a09a2ff58cffc81dc95b4081291",
+      "baseline": {
+        "filename": "resnet50-v1-12.onnx",
+        "sha256": "3f03fdef724b22947eed826f1eef1dc5c34151bb4c37d634f1db89dfa2dd1526"
+      },
+      "candidate": {
+        "filename": "resnet50-derived-int8.onnx",
+        "sha256": "3ca9bad5a6b7a96e81b03af3253da72f7ab95d8cb390a2456b2e395e4732546f"
+      },
+      "status": "consistent",
+      "coverage": {
+        "candidate_tensors": 299,
+        "matched": 299,
+        "out_of_bound": 0,
+        "unmatched": 0,
+        "not_assessed": 0,
+        "compared_values": "25629032",
+        "unmatched_baseline": [],
+        "excluded_quantization_parameters": {
+          "baseline": [],
+          "candidate": [
+            "resnetv17_conv0_weight_lineage_scale",
+            "resnetv17_conv0_weight_lineage_zero",
+            "resnetv17_dense0_weight_lineage_scale",
+            "resnetv17_dense0_weight_lineage_zero",
+            "resnetv17_stage1_conv0_weight_lineage_scale",
+            "resnetv17_stage1_conv0_weight_lineage_zero",
+            "resnetv17_stage1_conv1_weight_lineage_scale",
+            "resnetv17_stage1_conv1_weight_lineage_zero",
+            "resnetv17_stage1_conv2_weight_lineage_scale",
+            "resnetv17_stage1_conv2_weight_lineage_zero",
+            "resnetv17_stage1_conv3_weight_lineage_scale",
+            "resnetv17_stage1_conv3_weight_lineage_zero",
+            "resnetv17_stage1_conv4_weight_lineage_scale",
+            "resnetv17_stage1_conv4_weight_lineage_zero",
+            "resnetv17_stage1_conv5_weight_lineage_scale",
+            "resnetv17_stage1_conv5_weight_lineage_zero",
+            "resnetv17_stage1_conv6_weight_lineage_scale",
+            "resnetv17_stage1_conv6_weight_lineage_zero",
+            "resnetv17_stage1_conv7_weight_lineage_scale",
+            "resnetv17_stage1_conv7_weight_lineage_zero",
+            "resnetv17_stage1_conv8_weight_lineage_scale",
+            "resnetv17_stage1_conv8_weight_lineage_zero",
+            "resnetv17_stage1_conv9_weight_lineage_scale",
+            "resnetv17_stage1_conv9_weight_lineage_zero",
+            "resnetv17_stage2_conv0_weight_lineage_scale",
+            "resnetv17_stage2_conv0_weight_lineage_zero",
+            "resnetv17_stage2_conv10_weight_lineage_scale",
+            "resnetv17_stage2_conv10_weight_lineage_zero",
+            "resnetv17_stage2_conv11_weight_lineage_scale",
+            "resnetv17_stage2_conv11_weight_lineage_zero",
+            "resnetv17_stage2_conv12_weight_lineage_scale",
+            "resnetv17_stage2_conv12_weight_lineage_zero",
+            "resnetv17_stage2_conv1_weight_lineage_scale",
+            "resnetv17_stage2_conv1_weight_lineage_zero",
+            "resnetv17_stage2_conv2_weight_lineage_scale",
+            "resnetv17_stage2_conv2_weight_lineage_zero",
+            "resnetv17_stage2_conv3_weight_lineage_scale",
+            "resnetv17_stage2_conv3_weight_lineage_zero",
+            "resnetv17_stage2_conv4_weight_lineage_scale",
+            "resnetv17_stage2_conv4_weight_lineage_zero",
+            "resnetv17_stage2_conv5_weight_lineage_scale",
+            "resnetv17_stage2_conv5_weight_lineage_zero",
+            "resnetv17_stage2_conv6_weight_lineage_scale",
+            "resnetv17_stage2_conv6_weight_lineage_zero",
+            "resnetv17_stage2_conv7_weight_lineage_scale",
+            "resnetv17_stage2_conv7_weight_lineage_zero",
+            "resnetv17_stage2_conv8_weight_lineage_scale",
+            "resnetv17_stage2_conv8_weight_lineage_zero",
+            "resnetv17_stage2_conv9_weight_lineage_scale",
+            "resnetv17_stage2_conv9_weight_lineage_zero",
+            "resnetv17_stage3_conv0_weight_lineage_scale",
+            "resnetv17_stage3_conv0_weight_lineage_zero",
+            "resnetv17_stage3_conv10_weight_lineage_scale",
+            "resnetv17_stage3_conv10_weight_lineage_zero",
+            "resnetv17_stage3_conv11_weight_lineage_scale",
+            "resnetv17_stage3_conv11_weight_lineage_zero",
+            "resnetv17_stage3_conv12_weight_lineage_scale",
+            "resnetv17_stage3_conv12_weight_lineage_zero",
+            "resnetv17_stage3_conv13_weight_lineage_scale",
+            "resnetv17_stage3_conv13_weight_lineage_zero",
+            "resnetv17_stage3_conv14_weight_lineage_scale",
+            "resnetv17_stage3_conv14_weight_lineage_zero",
+            "resnetv17_stage3_conv15_weight_lineage_scale",
+            "resnetv17_stage3_conv15_weight_lineage_zero",
+            "resnetv17_stage3_conv16_weight_lineage_scale",
+            "resnetv17_stage3_conv16_weight_lineage_zero",
+            "resnetv17_stage3_conv17_weight_lineage_scale",
+            "resnetv17_stage3_conv17_weight_lineage_zero",
+            "resnetv17_stage3_conv18_weight_lineage_scale",
+            "resnetv17_stage3_conv18_weight_lineage_zero",
+            "resnetv17_stage3_conv1_weight_lineage_scale",
+            "resnetv17_stage3_conv1_weight_lineage_zero",
+            "resnetv17_stage3_conv2_weight_lineage_scale",
+            "resnetv17_stage3_conv2_weight_lineage_zero",
+            "resnetv17_stage3_conv3_weight_lineage_scale",
+            "resnetv17_stage3_conv3_weight_lineage_zero",
+            "resnetv17_stage3_conv4_weight_lineage_scale",
+            "resnetv17_stage3_conv4_weight_lineage_zero",
+            "resnetv17_stage3_conv5_weight_lineage_scale",
+            "resnetv17_stage3_conv5_weight_lineage_zero",
+            "resnetv17_stage3_conv6_weight_lineage_scale",
+            "resnetv17_stage3_conv6_weight_lineage_zero",
+            "resnetv17_stage3_conv7_weight_lineage_scale",
+            "resnetv17_stage3_conv7_weight_lineage_zero",
+            "resnetv17_stage3_conv8_weight_lineage_scale",
+            "resnetv17_stage3_conv8_weight_lineage_zero",
+            "resnetv17_stage3_conv9_weight_lineage_scale",
+            "resnetv17_stage3_conv9_weight_lineage_zero",
+            "resnetv17_stage4_conv0_weight_lineage_scale",
+            "resnetv17_stage4_conv0_weight_lineage_zero",
+            "resnetv17_stage4_conv1_weight_lineage_scale",
+            "resnetv17_stage4_conv1_weight_lineage_zero",
+            "resnetv17_stage4_conv2_weight_lineage_scale",
+            "resnetv17_stage4_conv2_weight_lineage_zero",
+            "resnetv17_stage4_conv3_weight_lineage_scale",
+            "resnetv17_stage4_conv3_weight_lineage_zero",
+            "resnetv17_stage4_conv4_weight_lineage_scale",
+            "resnetv17_stage4_conv4_weight_lineage_zero",
+            "resnetv17_stage4_conv5_weight_lineage_scale",
+            "resnetv17_stage4_conv5_weight_lineage_zero",
+            "resnetv17_stage4_conv6_weight_lineage_scale",
+            "resnetv17_stage4_conv6_weight_lineage_zero",
+            "resnetv17_stage4_conv7_weight_lineage_scale",
+            "resnetv17_stage4_conv7_weight_lineage_zero",
+            "resnetv17_stage4_conv8_weight_lineage_scale",
+            "resnetv17_stage4_conv8_weight_lineage_zero",
+            "resnetv17_stage4_conv9_weight_lineage_scale",
+            "resnetv17_stage4_conv9_weight_lineage_zero"
+          ]
+        },
+        "folded_baseline_parameters": [],
+        "other_tensor_scopes": []
+      }
+    },
+    {
+      "fixture": "mutated",
+      "file": "resnet50-lineage-mutated.v1.json.gz",
+      "sha256": "a1a3a412bb57e7dc0577a8916b36ab5138e28dbb5d8f7fc97a1244431beef90c",
+      "uncompressed_sha256": "d38a8c370563fd3bca9beef13c30431c3ea82a1f90df32e738a3b6db9574daff",
+      "receipt_sha256": "05ab0e51409f66a46f0c32e37144a22b79c86d5169b8b706c3f23644ca98bced",
+      "baseline": {
+        "filename": "resnet50-v1-12.onnx",
+        "sha256": "3f03fdef724b22947eed826f1eef1dc5c34151bb4c37d634f1db89dfa2dd1526"
+      },
+      "candidate": {
+        "filename": "resnet50-mutated-int8.onnx",
+        "sha256": "51af463450b7bb5b9624d277c84c0ef6f2b8438b4b805961b0bf340e8b641a2e"
+      },
+      "status": "mismatch",
+      "coverage": {
+        "candidate_tensors": 299,
+        "matched": 298,
+        "out_of_bound": 1,
+        "unmatched": 0,
+        "not_assessed": 0,
+        "compared_values": "25629032",
+        "unmatched_baseline": [],
+        "excluded_quantization_parameters": {
+          "baseline": [],
+          "candidate": [
+            "resnetv17_conv0_weight_lineage_scale",
+            "resnetv17_conv0_weight_lineage_zero",
+            "resnetv17_dense0_weight_lineage_scale",
+            "resnetv17_dense0_weight_lineage_zero",
+            "resnetv17_stage1_conv0_weight_lineage_scale",
+            "resnetv17_stage1_conv0_weight_lineage_zero",
+            "resnetv17_stage1_conv1_weight_lineage_scale",
+            "resnetv17_stage1_conv1_weight_lineage_zero",
+            "resnetv17_stage1_conv2_weight_lineage_scale",
+            "resnetv17_stage1_conv2_weight_lineage_zero",
+            "resnetv17_stage1_conv3_weight_lineage_scale",
+            "resnetv17_stage1_conv3_weight_lineage_zero",
+            "resnetv17_stage1_conv4_weight_lineage_scale",
+            "resnetv17_stage1_conv4_weight_lineage_zero",
+            "resnetv17_stage1_conv5_weight_lineage_scale",
+            "resnetv17_stage1_conv5_weight_lineage_zero",
+            "resnetv17_stage1_conv6_weight_lineage_scale",
+            "resnetv17_stage1_conv6_weight_lineage_zero",
+            "resnetv17_stage1_conv7_weight_lineage_scale",
+            "resnetv17_stage1_conv7_weight_lineage_zero",
+            "resnetv17_stage1_conv8_weight_lineage_scale",
+            "resnetv17_stage1_conv8_weight_lineage_zero",
+            "resnetv17_stage1_conv9_weight_lineage_scale",
+            "resnetv17_stage1_conv9_weight_lineage_zero",
+            "resnetv17_stage2_conv0_weight_lineage_scale",
+            "resnetv17_stage2_conv0_weight_lineage_zero",
+            "resnetv17_stage2_conv10_weight_lineage_scale",
+            "resnetv17_stage2_conv10_weight_lineage_zero",
+            "resnetv17_stage2_conv11_weight_lineage_scale",
+            "resnetv17_stage2_conv11_weight_lineage_zero",
+            "resnetv17_stage2_conv12_weight_lineage_scale",
+            "resnetv17_stage2_conv12_weight_lineage_zero",
+            "resnetv17_stage2_conv1_weight_lineage_scale",
+            "resnetv17_stage2_conv1_weight_lineage_zero",
+            "resnetv17_stage2_conv2_weight_lineage_scale",
+            "resnetv17_stage2_conv2_weight_lineage_zero",
+            "resnetv17_stage2_conv3_weight_lineage_scale",
+            "resnetv17_stage2_conv3_weight_lineage_zero",
+            "resnetv17_stage2_conv4_weight_lineage_scale",
+            "resnetv17_stage2_conv4_weight_lineage_zero",
+            "resnetv17_stage2_conv5_weight_lineage_scale",
+            "resnetv17_stage2_conv5_weight_lineage_zero",
+            "resnetv17_stage2_conv6_weight_lineage_scale",
+            "resnetv17_stage2_conv6_weight_lineage_zero",
+            "resnetv17_stage2_conv7_weight_lineage_scale",
+            "resnetv17_stage2_conv7_weight_lineage_zero",
+            "resnetv17_stage2_conv8_weight_lineage_scale",
+            "resnetv17_stage2_conv8_weight_lineage_zero",
+            "resnetv17_stage2_conv9_weight_lineage_scale",
+            "resnetv17_stage2_conv9_weight_lineage_zero",
+            "resnetv17_stage3_conv0_weight_lineage_scale",
+            "resnetv17_stage3_conv0_weight_lineage_zero",
+            "resnetv17_stage3_conv10_weight_lineage_scale",
+            "resnetv17_stage3_conv10_weight_lineage_zero",
+            "resnetv17_stage3_conv11_weight_lineage_scale",
+            "resnetv17_stage3_conv11_weight_lineage_zero",
+            "resnetv17_stage3_conv12_weight_lineage_scale",
+            "resnetv17_stage3_conv12_weight_lineage_zero",
+            "resnetv17_stage3_conv13_weight_lineage_scale",
+            "resnetv17_stage3_conv13_weight_lineage_zero",
+            "resnetv17_stage3_conv14_weight_lineage_scale",
+            "resnetv17_stage3_conv14_weight_lineage_zero",
+            "resnetv17_stage3_conv15_weight_lineage_scale",
+            "resnetv17_stage3_conv15_weight_lineage_zero",
+            "resnetv17_stage3_conv16_weight_lineage_scale",
+            "resnetv17_stage3_conv16_weight_lineage_zero",
+            "resnetv17_stage3_conv17_weight_lineage_scale",
+            "resnetv17_stage3_conv17_weight_lineage_zero",
+            "resnetv17_stage3_conv18_weight_lineage_scale",
+            "resnetv17_stage3_conv18_weight_lineage_zero",
+            "resnetv17_stage3_conv1_weight_lineage_scale",
+            "resnetv17_stage3_conv1_weight_lineage_zero",
+            "resnetv17_stage3_conv2_weight_lineage_scale",
+            "resnetv17_stage3_conv2_weight_lineage_zero",
+            "resnetv17_stage3_conv3_weight_lineage_scale",
+            "resnetv17_stage3_conv3_weight_lineage_zero",
+            "resnetv17_stage3_conv4_weight_lineage_scale",
+            "resnetv17_stage3_conv4_weight_lineage_zero",
+            "resnetv17_stage3_conv5_weight_lineage_scale",
+            "resnetv17_stage3_conv5_weight_lineage_zero",
+            "resnetv17_stage3_conv6_weight_lineage_scale",
+            "resnetv17_stage3_conv6_weight_lineage_zero",
+            "resnetv17_stage3_conv7_weight_lineage_scale",
+            "resnetv17_stage3_conv7_weight_lineage_zero",
+            "resnetv17_stage3_conv8_weight_lineage_scale",
+            "resnetv17_stage3_conv8_weight_lineage_zero",
+            "resnetv17_stage3_conv9_weight_lineage_scale",
+            "resnetv17_stage3_conv9_weight_lineage_zero",
+            "resnetv17_stage4_conv0_weight_lineage_scale",
+            "resnetv17_stage4_conv0_weight_lineage_zero",
+            "resnetv17_stage4_conv1_weight_lineage_scale",
+            "resnetv17_stage4_conv1_weight_lineage_zero",
+            "resnetv17_stage4_conv2_weight_lineage_scale",
+            "resnetv17_stage4_conv2_weight_lineage_zero",
+            "resnetv17_stage4_conv3_weight_lineage_scale",
+            "resnetv17_stage4_conv3_weight_lineage_zero",
+            "resnetv17_stage4_conv4_weight_lineage_scale",
+            "resnetv17_stage4_conv4_weight_lineage_zero",
+            "resnetv17_stage4_conv5_weight_lineage_scale",
+            "resnetv17_stage4_conv5_weight_lineage_zero",
+            "resnetv17_stage4_conv6_weight_lineage_scale",
+            "resnetv17_stage4_conv6_weight_lineage_zero",
+            "resnetv17_stage4_conv7_weight_lineage_scale",
+            "resnetv17_stage4_conv7_weight_lineage_zero",
+            "resnetv17_stage4_conv8_weight_lineage_scale",
+            "resnetv17_stage4_conv8_weight_lineage_zero",
+            "resnetv17_stage4_conv9_weight_lineage_scale",
+            "resnetv17_stage4_conv9_weight_lineage_zero"
+          ]
+        },
+        "folded_baseline_parameters": [],
+        "other_tensor_scopes": []
+      }
+    }
+  ],
+  "reproduction": [
+    "scripts/build-public-weight-lineage-fixture.py",
+    "scripts/check-weight-lineage.mjs",
+    "scripts/check-weight-lineage-integration.mjs",
+    "scripts/check-weight-lineage-mcp.mjs",
+    "scripts/check-weight-lineage-browser.mjs"
+  ],
+  "boundary": "INT8 files are synthetic derivatives generated for this test, not publisher releases. No model inference, calibration data, clinical evaluation, or historical ancestry verification. The 121-layer test is synthetic, not the user X-ray model. Original and derived model weights are not redistributed here.",
+  "packaged_validation": {
+    "version": "2.7.0",
+    "observed_at": "2026-12-09T04:54:38.836682+00:00",
+    "results": [
+      {
+        "fixture": "derived",
+        "status": "consistent",
+        "compared_values": "25629032",
+        "matched": 299,
+        "out_of_bound": 0,
+        "elapsed_seconds": 42.669,
+        "receipt_sha256": "b63da9974f052c4f6bad3998950d8f1a09853a09a2ff58cffc81dc95b4081291",
+        "identical_to_independent_fixture_receipt": true
+      },
+      {
+        "fixture": "mutated",
+        "status": "mismatch",
+        "compared_values": "25629032",
+        "matched": 298,
+        "out_of_bound": 1,
+        "elapsed_seconds": 41.976,
+        "receipt_sha256": "05ab0e51409f66a46f0c32e37144a22b79c86d5169b8b706c3f23644ca98bced",
+        "identical_to_independent_fixture_receipt": true
+      }
+    ],
+    "source_commit": "f077f6c256f8aa962f6d73b72b759e1b03818bd4"
+  }
+}

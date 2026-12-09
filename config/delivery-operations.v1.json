@@ -3497,12 +3497,57 @@
       "platform": "linux-x64",
       "check_count": 104,
       "qualification": "Measured locally on the clean 2.6.9 ONNX input-domain and conditional MAC release candidate. Includes QDQ pass/block regression, unchanged golden evidence, and independent nominal MAC checks. Installed channel checks cover Linux x86-64; GitHub platform publication and subsequent web-only summary rendering are validated separately."
+    },
+    {
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 449.205,
+      "observed_at": "2026-12-09T04:55:06.005596+00:00",
+      "source_commit": "f077f6c256f8aa962f6d73b72b759e1b03818bd4",
+      "kind": "private_web_preflight_basis",
+      "version": "2.7.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 107,
+      "qualification": "Measured on clean 2.7.0 source. Paired ONNX weights, policies, three BOM schemas and Node/MCP integration are included. Later Search-only import-trust and CSS refinements pass focused source/browser checks; cross-platform publication is verified separately."
+    },
+    {
+      "command": "node scripts/build-channel-artifacts.mjs",
+      "elapsed_seconds": 14.51,
+      "observed_at": "2026-12-09T04:49:17.791706+00:00",
+      "source_commit": "f077f6c256f8aa962f6d73b72b759e1b03818bd4",
+      "kind": "local_channel_build",
+      "version": "2.7.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured on clean 2.7.0 source. Paired ONNX weights, policies, three BOM schemas and Node/MCP integration are included. Later Search-only import-trust and CSS refinements pass focused source/browser checks; cross-platform publication is verified separately."
+    },
+    {
+      "command": "node scripts/check-channel-equivalence.mjs --release-contract --no-build",
+      "elapsed_seconds": 267.939,
+      "observed_at": "2026-12-09T04:53:45.731128+00:00",
+      "source_commit": "f077f6c256f8aa962f6d73b72b759e1b03818bd4",
+      "kind": "release_contract_channel_equivalence",
+      "version": "2.7.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured on clean 2.7.0 source. Paired ONNX weights, policies, three BOM schemas and Node/MCP integration are included. Later Search-only import-trust and CSS refinements pass focused source/browser checks; cross-platform publication is verified separately."
+    },
+    {
+      "command": "node scripts/check-channel-equivalence.mjs --platform-smoke --no-build",
+      "elapsed_seconds": 70.584,
+      "observed_at": "2026-12-09T04:56:56.464990+00:00",
+      "source_commit": "f077f6c256f8aa962f6d73b72b759e1b03818bd4",
+      "kind": "platform_channel_smoke",
+      "version": "2.7.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Executed native standalone and installed Python wheel: TFLite/WASM and ONNX parity, verified SDK behavior and paths containing spaces. Other target platforms are covered by the publication matrix."
     }
   ],
   "budgets": {
     "installation_release_critical_path_seconds": 720,
     "failed_registry_job_retry_seconds": 120,
-    "private_web_preflight_seconds": 420,
+    "private_web_preflight_seconds": 480,
     "local_channel_build_seconds": 300,
     "platform_channel_smoke_seconds": 300,
     "public_pr_channel_equivalence_seconds": 90,

@@ -31,7 +31,7 @@ function tensorSource(document){
 export async function profileFromSearchDocument(document,{filename='Local evidence',sha256=null}={}){
   if(!document||typeof document!=='object')throw Error('A DEEPBOM analysis, Artifact IR, Extended BOM or Search profile is required.');
   const identity={label:filename,input_sha256:sha256,local:true};
-  if(document.schema===SEARCH_PROFILE){const profile=validateSearchProfile(document);profile.identity=identity;profile.scope={...profile.scope,source:'local_import_unverified',local:true};profile.provenance=[];return profile;}
+  if(document.schema===SEARCH_PROFILE){const profile=validateSearchProfile(document);profile.identity=identity;profile.scope={...profile.scope,source:'local_import_unverified',local:true};if(profile.scope.weight_lineage){profile.scope.supplied_weight_lineage_claim=profile.scope.weight_lineage;delete profile.scope.weight_lineage;}profile.provenance=[];return profile;}
   let tensors=tensorSource(document),configuration=document.configuration||document.analysis?.configuration||{};
   if(!tensors&&(document.bomFormat||document.spdxVersion||document['@graph'])){
     const evidence=embeddedEvidence(document);if(!Array.isArray(evidence.blocks)||evidence.blocks.length>4096)throw Error('Extended evidence block limit exceeded.');
@@ -62,7 +62,13 @@ export async function profileFromSearchFiles(files,onStatus=()=>{}){
     return profileFromSearchDocument(parseStrictJson(new TextDecoder('utf-8',{fatal:true}).decode(raw),file.name),{filename:file.name,sha256:await searchDigest(bytes)});
   }
   onStatus('Reading local tensor headers. Model weights stay on this device.');
-  let analysis;
+  let analysis,artifactHash=null;
+  if(files.length===1&&/\.onnx$/i.test(files[0].name)){
+    if(files[0].size>512*1024*1024)throw Error("ONNX Search input exceeds 512 MiB; export Artifact IR with the CLI.");
+    onStatus("Reading the ONNX structure locally and hashing the complete file…");
+    const bytes=new Uint8Array(await files[0].arrayBuffer()),{analyzeOnnxModel}=await import("../onnx.js");
+    analysis=analyzeOnnxModel(bytes,files[0].name);artifactHash=await searchDigest(bytes);
+  }else
   if(files.length===1&&/\.(?:safetensors|gguf)$/i.test(files[0].name)){
     const {readMetadataModelFile}=await import('./metadata-model-adapters.js');
     const format=files[0].name.toLowerCase().endsWith('.gguf')?'gguf':'safetensors';
@@ -86,9 +92,9 @@ export async function profileFromSearchFiles(files,onStatus=()=>{}){
     if(plan.tensorNames?.some(name=>!seen.has(name)))throw Error('The selected shards omit tensors declared by the index.');
     analysis={tensors,configuration:plan.config||{}};
   }else{
-    throw Error('Choose SafeTensors, GGUF, a SafeTensors package with its index, or DEEPBOM JSON. For ONNX, TFLite and other formats, export Artifact IR from the workspace first.');
+    throw Error('Choose ONNX, SafeTensors, GGUF, a SafeTensors package with its index, or DEEPBOM JSON. For TFLite and other formats, export Artifact IR from the workspace first.');
   }
-  const profile=buildSearchProfile({identity:{label:files.length===1?files[0].name:`Local package (${files.length} files)`,local:true},tensors:analysis.tensors,
-    configuration:analysis.configuration||{},scope:{local:true,source:'local_header_inspection',selected_files:files.map(f=>({name:f.name,bytes:f.size})),structure:'selected file headers only; include every shard and its index for a package',payload_status:'not_scanned',model_execution:false}});
+  const profile=buildSearchProfile({identity:{label:files.length===1?files[0].name:`Local package (${files.length} files)`,local:true,...(artifactHash?{artifact_sha256:artifactHash}:{})},tensors:analysis.tensors,
+    configuration:analysis.configuration||{},scope:{local:true,source:artifactHash?'local_onnx_structure_and_file_hash':'local_header_inspection',selected_files:files.map(f=>({name:f.name,bytes:f.size})),structure:artifactHash?'complete ONNX file parsed; tensor values are compared only by the separate weight-lineage verifier':'selected file headers only; include every shard and its index for a package',payload_status:'not_scanned',model_execution:false}});
   return profile;
 }

@@ -1,0 +1,333 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://deepbom.org/schemas/deepbom-weight-lineage-v1.schema.json",
+  "title": "DEEPBOM paired ONNX weight conversion evidence",
+  "description": "Schema validation checks shape. validateWeightLineage also checks digest, count conservation and conclusion bounds. A self digest does not authenticate an external producer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "method_version",
+    "baseline",
+    "candidate",
+    "hypothesis",
+    "status",
+    "coverage",
+    "tensors",
+    "historical_derivation",
+    "model_execution",
+    "interpretation_boundary",
+    "receipt_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "deepbom.weight_lineage.v1"
+    },
+    "method_version": {
+      "const": "1.0.0"
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "sha256"
+      ],
+      "properties": {
+        "filename": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "filename",
+        "sha256"
+      ],
+      "properties": {
+        "filename": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "fold_batchnorm",
+        "mapping"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "nearest_even",
+            "qat",
+            "adaround",
+            "unspecified"
+          ]
+        },
+        "fold_batchnorm": {
+          "type": "boolean"
+        },
+        "mapping": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "baseline",
+              "candidate"
+            ],
+            "properties": {
+              "baseline": {
+                "type": "string"
+              },
+              "candidate": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "consistent",
+        "mismatch",
+        "incomplete"
+      ]
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_tensors",
+        "matched",
+        "out_of_bound",
+        "unmatched",
+        "not_assessed",
+        "compared_values",
+        "unmatched_baseline",
+        "excluded_quantization_parameters",
+        "folded_baseline_parameters",
+        "other_tensor_scopes"
+      ],
+      "properties": {
+        "candidate_tensors": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "out_of_bound": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unmatched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "not_assessed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "compared_values": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$"
+        },
+        "unmatched_baseline": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "folded_baseline_parameters": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excluded_quantization_parameters": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "baseline",
+            "candidate"
+          ],
+          "properties": {
+            "baseline": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "candidate": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "other_tensor_scopes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "scope",
+              "role",
+              "name"
+            ],
+            "properties": {
+              "scope": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "tensors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "candidate",
+          "baseline",
+          "shape",
+          "baseline_dtype",
+          "candidate_dtype",
+          "matching_basis",
+          "transformation",
+          "status"
+        ],
+        "properties": {
+          "candidate": {
+            "type": "string"
+          },
+          "baseline": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shape": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "status": {
+            "enum": [
+              "match",
+              "out_of_bound",
+              "unmatched",
+              "not_assessed"
+            ]
+          },
+          "compared_value_count": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]*)$"
+          },
+          "half_step_exceeded_count": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "different_value_count": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rounding_mismatch_count": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "saturated_reference_count": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nonfinite_count": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^(0|[1-9][0-9]*)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "historical_derivation": {
+      "const": "not_established"
+    },
+    "model_execution": {
+      "const": false
+    },
+    "interpretation_boundary": {
+      "type": "string"
+    },
+    "receipt_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  }
+}

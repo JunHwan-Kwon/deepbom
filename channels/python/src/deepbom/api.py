@@ -346,14 +346,49 @@ def capture_contract(path: os.PathLike[str] | str, *,
 
 def diff(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
          tensors_only: bool = False,
+         lineage_method: str = "nearest_even", fold_batchnorm: bool = False,
+         lineage_mapping: Optional[os.PathLike[str] | str] = None,
+         change_policy: Optional[os.PathLike[str] | str] = None,
          timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
          max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES) -> dict[str, Any]:
     """Compare two same-format artifacts, optionally returning the tensor-encoding projection."""
     if not isinstance(tensors_only, bool):
         raise ValueError("tensors_only must be boolean")
     argv = ["diff", _path_text(baseline), _path_text(candidate), "--compact"]
+    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping))
+    if change_policy is not None:
+        argv.extend(["--change-policy", _path_text(change_policy)])
     if tensors_only:
         argv.append("--tensors")
+    return _invoke_json(argv, timeout_seconds, max_output_bytes)
+
+
+def _lineage_args(method, fold, mapping):
+    method = _choice(method, 'lineage_method', {'nearest_even', 'qat', 'adaround', 'unspecified'})
+    if not isinstance(fold, bool):
+        raise ValueError('fold_batchnorm must be boolean')
+    args = ['--lineage-method', method]
+    if fold:
+        args.append('--fold-batchnorm')
+    if mapping is not None:
+        args.extend(['--lineage-mapping', _path_text(mapping)])
+    return args
+
+
+def lineage(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
+            lineage_method: str = 'nearest_even', fold_batchnorm: bool = False,
+            lineage_mapping: Optional[os.PathLike[str] | str] = None,
+            output: str = 'json', bom_variant: Optional[str] = None,
+            timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
+            max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES) -> dict[str, Any]:
+    """Compare complete paired ONNX values; mismatch/incomplete errors retain the receipt."""
+    output = _choice(output, 'output', {'json', 'cyclonedx', 'spdx', 'spdx-3.0.1'})
+    argv = ['lineage', _path_text(baseline), _path_text(candidate), '--compact', '--output-format', output]
+    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping))
+    if bom_variant is not None:
+        if output == 'json':
+            raise ValueError('bom_variant requires a BOM output')
+        argv.extend(['--bom-variant', _choice(bom_variant, 'bom_variant', {'standard', 'extended'})])
     return _invoke_json(argv, timeout_seconds, max_output_bytes)
 
 

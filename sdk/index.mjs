@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(new URL("../bin/deepbom.mjs", import.meta.url));
 const defaults = { timeoutMs: 300_000, maxOutputBytes: 64 * 1024 * 1024 };
 const limitKeys = Object.keys(defaults);
-const auditKeys = [...limitKeys, "scan", "output", "sections", "gate", "policy", "expectedSha256", "tfMetagraph", "bomInput", "mergeBom", "bomRelationship", "expectedBomSha256"];
+const auditKeys = [...limitKeys, "scan", "output", "sections", "gate", "policy", "expectedSha256", "tfMetagraph", "bomInput", "mergeBom", "bomRelationship", "expectedBomSha256", "bomVariant", "lineageBaseline", "lineageMethod", "lineageMapping", "foldBatchNorm", "inputShapes", "fp16Risk"];
 
 export class DeepBomError extends Error {
   constructor(message, { exitCode = null, document = null, cause } = {}) {
@@ -54,6 +54,13 @@ export async function audit(artifact, options = {}) {
     if (typeof options.expectedSha256 !== "string" || !/^[0-9a-f]{64}$/i.test(options.expectedSha256)) throw new TypeError("expectedSha256 must contain 64 hexadecimal characters");
     argv.push("--expected-sha256", options.expectedSha256.toLowerCase());
   }
+  if(options.lineageBaseline!=null)argv.push('--lineage-baseline',localPath(options.lineageBaseline));
+  argv.push(...lineageArgs(options));
+  if(options.fp16Risk!=null){if(typeof options.fp16Risk!=='boolean')throw new TypeError('fp16Risk must be boolean');if(options.fp16Risk)argv.push('--fp16-risk');}
+  if(options.inputShapes!=null){
+    if(!options.inputShapes||typeof options.inputShapes!=='object'||Array.isArray(options.inputShapes))throw new TypeError('inputShapes must map names to shapes');
+    for(const [name,shape] of Object.entries(options.inputShapes)){if(!name||name.includes('=')||!Array.isArray(shape)||!shape.length||shape.some(d=>!Number.isSafeInteger(d)||d<1))throw new TypeError('Invalid named input shape');argv.push('--input-shape',name+'='+shape.join(','));}
+  }
   return invoke(argv, options);
 }
 
@@ -68,10 +75,28 @@ export async function inspect(artifact, options = {}) {
   }
 }
 
+const lineageKeys=['lineageMethod','lineageMapping','foldBatchNorm'];
+function lineageArgs(options){
+  const args=[];
+  if(options.lineageMethod!=null)args.push('--lineage-method',choice(options.lineageMethod,'lineageMethod',['nearest_even','qat','adaround','unspecified']));
+  if(options.lineageMapping!=null)args.push('--lineage-mapping',localPath(options.lineageMapping));
+  if(options.foldBatchNorm!=null){if(typeof options.foldBatchNorm!=='boolean')throw new TypeError('foldBatchNorm must be boolean');if(options.foldBatchNorm)args.push('--fold-batchnorm');}
+  return args;
+}
+/** Complete paired ONNX values; mismatch/incomplete errors retain the receipt in error.document. */
+export async function lineage(baseline,candidate,options={}){
+  checkOptions(options,[...limitKeys,...lineageKeys,'output','bomVariant']);
+  const args=['lineage',localPath(baseline),localPath(candidate),'--compact',...lineageArgs(options)];
+  if(options.output!=null)args.push('--output-format',choice(options.output,'output',['json','cyclonedx','spdx','spdx-3.0.1']));
+  if(options.bomVariant!=null)args.push('--bom-variant',choice(options.bomVariant,'bomVariant',['standard','extended']));
+  return invoke(args,options);
+}
 export async function diff(baseline, candidate, options = {}) {
-  checkOptions(options, [...limitKeys, "tensorsOnly"]);
-  if (options.tensorsOnly != null && typeof options.tensorsOnly !== "boolean") throw new TypeError("tensorsOnly must be boolean");
-  return invoke(["diff", localPath(baseline), localPath(candidate), "--compact", ...(options.tensorsOnly ? ["--tensors"] : [])], options);
+  checkOptions(options, [...limitKeys, ...lineageKeys, 'changePolicy', 'tensorsOnly']);
+  if (options.tensorsOnly != null && typeof options.tensorsOnly !== 'boolean') throw new TypeError('tensorsOnly must be boolean');
+  const args=['diff',localPath(baseline),localPath(candidate),'--compact',...lineageArgs(options),...(options.tensorsOnly?['--tensors']:[])];
+  if(options.changePolicy!=null)args.push('--change-policy',localPath(options.changePolicy));
+  return invoke(args,options);
 }
 
 /** Read-only saved optimization evidence; version 2 adds bounded facts and validation. */
