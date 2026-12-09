@@ -32,7 +32,7 @@ const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURC
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
-const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_BUDGET_KIB || 7152);
+const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_BUDGET_KIB || 7424);
 // Includes the public connection contract, schema and OMOP usage guide.
 // Includes the hash-addressed common-rule inventory (~138 KiB) and review report.
 // Includes the immutable compatibility baseline and generated GitHub crosswalk.

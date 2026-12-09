@@ -1,0 +1,850 @@
+{
+  "schema": "deepbom.full_payload_bom_consumer_validation.v1",
+  "tool": "spdx-tools",
+  "version": "0.8.5",
+  "checkpoint": "2026-12-09-progress-02",
+  "observed_at": "2026-12-09T01:22:11.049332+00:00",
+  "documents": 140,
+  "rows": [
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen4-35B-A3B-93d5c888/spdx-2.3.standard.json",
+      "sha256": "1696c3f743fdbc26837c286e48db2363768ad72263dd4f5533fe0406a2b06316",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen4-35B-A3B-93d5c888/spdx-2.3.extended.json",
+      "sha256": "6f064a9ba7cbe476ae495c1c457d3349c1965e9a3e9e7ed7f3fdf330d85a5070",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen4-35B-A3B-FP8-eca2cc33/spdx-2.3.standard.json",
+      "sha256": "11236c9bc346790097bf4054bc5f613643ae48225f771ef1efb768e59ba0ce45",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen4-35B-A3B-FP8-eca2cc33/spdx-2.3.extended.json",
+      "sha256": "a33697d8941d689cbb579b4ef296bb9899e9166944fc2a50cba2a7bc024a539e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.8-27B-cd680c8d/spdx-2.3.standard.json",
+      "sha256": "9c61880185de422c0e9274e9a19ebdf1f196108dbce779cb8901d7a6ff61bb97",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.8-27B-cd680c8d/spdx-2.3.extended.json",
+      "sha256": "1434505a63b486dc25a4ecc7a018bc19c9b3b238fbe7b033e9c5ea67828adb41",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.8-27B-FP8-466b8aae/spdx-2.3.standard.json",
+      "sha256": "176e16fd5149157797b7726dfde8fecdb1396e2f30bf4ab22ecd58e045e6e862",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.8-27B-FP8-466b8aae/spdx-2.3.extended.json",
+      "sha256": "8c3783155cd688461d2a9316f57e1b7cdf1d1ad67a1ce1e3d3c2720e4caea79d",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.5-0.8B-a95e2ec5/spdx-2.3.standard.json",
+      "sha256": "30e6316d9974650d56e28786479d1d7324cd0c252161015da48bd4f1b9e84c99",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.5-0.8B-a95e2ec5/spdx-2.3.extended.json",
+      "sha256": "1d293301a2020c54e6b51c9530459b8ce24adaeb6a3500824616d7402327005e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.5-2B-9aae7579/spdx-2.3.standard.json",
+      "sha256": "e20f7db61386f823825ca10c7adac431448c64a3f1565a535494a25c63ebb85d",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3.5-2B-9aae7579/spdx-2.3.extended.json",
+      "sha256": "9c6ae9316cbe99b70dd090b2478c959dde7013c1d5fa02c092c598e10aa8ca72",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3-Embedding-0.6B-caa978c0/spdx-2.3.standard.json",
+      "sha256": "c007724bbbf2f2f4ee3e943ddd713ea187663aa0d043e1f6f9551da8371e9f28",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3-Embedding-0.6B-caa978c0/spdx-2.3.extended.json",
+      "sha256": "06a89ea4f18ba44cf48bfb4525d10af7b7fcf2f16d5b10795b9c593c4f18a8ae",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen-Image-2.1-Turbo-e1ff7c75/spdx-2.3.standard.json",
+      "sha256": "97dbfe3e23273e8d04dd20b032225c508a46bdeaa20c5f479dff68956bf8962e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen-Image-2.1-Turbo-e1ff7c75/spdx-2.3.extended.json",
+      "sha256": "c15dba051c558b1451a8a35170163983b38b2496ec600888cf7e201af6e2c45e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3-ASR-0.6B-hf-28d0a950/spdx-2.3.standard.json",
+      "sha256": "8a9004f28a5c77ffdd181b2b0daaf094a84c2469eaaaaa7239bedfcd42b0c3be",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen3-ASR-0.6B-hf-28d0a950/spdx-2.3.extended.json",
+      "sha256": "581e8e3dd67c9602ad65b504db34494102a7285924adae37fbc354a0ea2bfa63",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen2.5-0.5B-Instruct-GGUF-ffc02315/spdx-2.3.standard.json",
+      "sha256": "6bda6a9b14a9fafc8d0076051891c2ef7cdbd7e9357f8de49e32e0bcdc106051",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/Qwen--Qwen2.5-0.5B-Instruct-GGUF-ffc02315/spdx-2.3.extended.json",
+      "sha256": "05b8e17af4851142358efc91c7c63fb6e7fef23578561b9369a10f5514c60916",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-E2B-it-1a008db1/spdx-2.3.standard.json",
+      "sha256": "d2218039c91669b021ebb1105d61692d66e5a05d4d3ad5f77d4d449f3592990a",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-E2B-it-1a008db1/spdx-2.3.extended.json",
+      "sha256": "f72b6c0d57532d09c594e62205f0de64fb14ab34fcb0d0ae277844d9fd3bfd21",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-E4B-it-9db0bae8/spdx-2.3.standard.json",
+      "sha256": "1249b169056d450a47b0888fd5ada685f743cee0aabc77c57cd8eae21f6fcb43",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-E4B-it-9db0bae8/spdx-2.3.extended.json",
+      "sha256": "f5f1d426fb6ccf02984beb65cbd570c96ab81aec272c49a022db17244cb0154a",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-12B-it-dfcb945c/spdx-2.3.standard.json",
+      "sha256": "a3bc2904ae4f750a1c212e1ef52de8e308117b2963e4dc30e5fc955ca6cb8cdf",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-12B-it-dfcb945c/spdx-2.3.extended.json",
+      "sha256": "eb56449521e9b7ac430dc9454b109553909023906fc41f31a9d59b3dfc874f55",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-26B-A4B-it-f5169509/spdx-2.3.standard.json",
+      "sha256": "2a6d9f7bef8baba557fc845d491db41b343bc8a75845f23897c165f3148e0fae",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-26B-A4B-it-f5169509/spdx-2.3.extended.json",
+      "sha256": "6ca610c5bf2478b06514b414113ade220f5baf21ad37785383b2dedda0f870a9",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-31B-it-9c37d712/spdx-2.3.standard.json",
+      "sha256": "da4e015f78611628a7dbef41a2ec88e9b2deae3be60983f40e005c7cec942e00",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-31B-it-9c37d712/spdx-2.3.extended.json",
+      "sha256": "19bade9c913b123a135b2d7653b50865c87d63912f000512803b2409164bf837",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--medgemma-2-E4B-it-5cc85758/spdx-2.3.standard.json",
+      "sha256": "22fe60843da69023245bc506bf6051b0abefa16d554d1aced6e7c0a8d04aff5b",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--medgemma-2-E4B-it-5cc85758/spdx-2.3.extended.json",
+      "sha256": "05d8c2367725b8c001546e9208abea995893b14cbcc517c732c6bf6d6c751c98",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--medgemma-2-26B-A4B-it-b8012acd/spdx-2.3.standard.json",
+      "sha256": "e062c0d831c525ec111b8eb2e5f8ed6620c0c6d66623d572163451cde151ee11",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--medgemma-2-26B-A4B-it-b8012acd/spdx-2.3.extended.json",
+      "sha256": "2cca836a7eb317f9d15b5467956d727f5ae18cbd7a547985d81530006b356dbd",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--embeddinggemma-2-39b44716/spdx-2.3.standard.json",
+      "sha256": "d9d6d54eabc20593a708e318851c507a92edb384e074ebbd6be3764cec2a201b",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--embeddinggemma-2-39b44716/spdx-2.3.extended.json",
+      "sha256": "ae77427c48c761eb993a897643892d46156fff997494ce6b2025ffc1af0c1d7a",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--timesfm-3.0-pytorch-9c2fa20c/spdx-2.3.standard.json",
+      "sha256": "c2bda0c218c0326201efb72aa8d261dd5d740cfd8e0ca50dc9761917081dcdd2",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--timesfm-3.0-pytorch-9c2fa20c/spdx-2.3.extended.json",
+      "sha256": "37a0d22c9c27b8f9947765d5cfe2d937423ce5b6c37648563c7aec919596698a",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-E4B-it-qat-q4_0-gguf-c6afff57/spdx-2.3.standard.json",
+      "sha256": "170fb5e62a9c103c4f1a408c1478f5a0be357135a6189dab01e8f57e101c7698",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/google--gemma-4-E4B-it-qat-q4_0-gguf-c6afff57/spdx-2.3.extended.json",
+      "sha256": "5e6b1fe56fea7bc2514c8887cc02f6c36626208efcd152e6d803ac2e28215127",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/meta-llama--Llama-4-Scout-17B-16E-Instruct-0c3b11af/spdx-2.3.standard.json",
+      "sha256": "82dbe1b3293bd57da954048dfaae73ff2df0f3a7beab765b231d627f0f3714b3",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/meta-llama--Llama-4-Scout-17B-16E-Instruct-0c3b11af/spdx-2.3.extended.json",
+      "sha256": "7d38312f6ccbb29e74274e84c1bd150ffac178e9cd09e37396c8ddc7c325c3dd",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/meta-llama--Llama-Prompt-Guard-2-22M-7fda0d90/spdx-2.3.standard.json",
+      "sha256": "72e5b7a0f86e68b4fb2b7e99644b006dc487d36a8f932aa082dbb97e82a086ff",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/meta-llama--Llama-Prompt-Guard-2-22M-7fda0d90/spdx-2.3.extended.json",
+      "sha256": "80057a3609299f36f9922d3c49029ec62556870b328297984cdcf0749fb69305",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Phi-4-mini-instruct-9806f0c8/spdx-2.3.standard.json",
+      "sha256": "ed18711020188ff9274f8e3018e68fa03d007cdbbf191899ece1c24d67d44edd",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Phi-4-mini-instruct-9806f0c8/spdx-2.3.extended.json",
+      "sha256": "8978aaf47374ee1ee02b3d4f1894e6249dcd8855b2615096e6dc5125134fda8e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Phi-4-reasoning-vision-15B-d30d4244/spdx-2.3.standard.json",
+      "sha256": "1cbea75fc8d1955c86dab58dd0b02cfeaa094ca5353b49ae834a41ca20761db2",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Phi-4-reasoning-vision-15B-d30d4244/spdx-2.3.extended.json",
+      "sha256": "ddc1782111530f41c2cbfea1ccee1f4ac512509560b5a762bab2dd8ae103f9f9",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Sico-GUI-0.8B-6b830fc3/spdx-2.3.standard.json",
+      "sha256": "ce6225058f61cf17992d258a4a8ea5adbccbd84df92641726de57a8287981f4f",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Sico-GUI-0.8B-6b830fc3/spdx-2.3.extended.json",
+      "sha256": "eb1ddb26d8a9942af4a0b427f87f406a0120cb95cdbdb678e410c5225752fe0a",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Sico-GUI-2B-eecc4c17/spdx-2.3.standard.json",
+      "sha256": "eff2bcee049fff2276a88a6dd832a91b28a46ec3f876e81dde6ed2d2d07408ba",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/microsoft--Sico-GUI-2B-eecc4c17/spdx-2.3.extended.json",
+      "sha256": "5ba71d115dba84e7c5ba064a45bcfad4c7d86ba1ce2a81716364e5d5ba246f28",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/deepseek-ai--DeepSeek-V4.1-Flash-1017-15efb2ab/spdx-2.3.standard.json",
+      "sha256": "7116dc1248e28af7c3c65ec344128c6b77e9f4231cccabfbf1fdcc6f23692ce4",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/deepseek-ai--DeepSeek-V4.1-Flash-1017-15efb2ab/spdx-2.3.extended.json",
+      "sha256": "1c9c972cdb2db8605772b76bca3207971128ec7d39ef7c4f31fc2c0dfed0cfaf",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/deepseek-ai--DeepSeek-OCR-3910bc16/spdx-2.3.standard.json",
+      "sha256": "5efc85cef30d80007fb58dd35c5da3136bd269427feffc741f547057f8e2f570",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/deepseek-ai--DeepSeek-OCR-3910bc16/spdx-2.3.extended.json",
+      "sha256": "41504260520d1166d5874f5069a1b82930a7c50d62db8ec93b1c8e5ace31ac31",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Mistral-Large-4-1T-A52B-NVFP4-83d004c1/spdx-2.3.standard.json",
+      "sha256": "8e95c7dd5098df5ad424f11e28b6f384650227762f1aacf67a284f057e5f3234",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Mistral-Large-4-1T-A52B-NVFP4-83d004c1/spdx-2.3.extended.json",
+      "sha256": "ee60362f865340d5bc0f8408c33ac61635a3e00dd5fcce0040f51506aa49d5dd",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Mistral-Multimodal-Embed-1B-bf55a37c/spdx-2.3.standard.json",
+      "sha256": "c7925ad4d20b3e784f85cc132523bd0f517002e3137b20250d1f40e586b3bc1c",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Mistral-Multimodal-Embed-1B-bf55a37c/spdx-2.3.extended.json",
+      "sha256": "bd6491c23bb5c336514f2ca7135e62c183572d1cfac9e53928479e82f8bf7cb4",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Timestral-5M-b877d686/spdx-2.3.standard.json",
+      "sha256": "40ec73aee19ced561dd3a212a1b73b3940753074b3ee266dd7006244a81160a1",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Timestral-5M-b877d686/spdx-2.3.extended.json",
+      "sha256": "a5c6925db28f673a0538f32845d4675613c563c001fef6a0eee2e5541a2fe3f1",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Timestral-123M-054cf7d0/spdx-2.3.standard.json",
+      "sha256": "97657730e4431628fa7367808805a3e0e4066e7b72b2e37646f68b813351d952",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Timestral-123M-054cf7d0/spdx-2.3.extended.json",
+      "sha256": "0ab887f8862331a480cde8a0dd7300a37ee69f115cfb0d0763ede2e2681e2489",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Voxtral-Mini-4B-Realtime-2602-4161ddfc/spdx-2.3.standard.json",
+      "sha256": "e4a8f6104379aa99597917ebc747c5d15e8e8e3825dd53f3fc2e33b6b788df43",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/mistralai--Voxtral-Mini-4B-Realtime-2602-4161ddfc/spdx-2.3.extended.json",
+      "sha256": "021632fac7d4f41a819729b3d7b790486d8a73cebfe1e7b60c26462bc0abb6da",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--gpt-oss-20b-a741d960/spdx-2.3.standard.json",
+      "sha256": "3287ec2c455d0e5d2ecc34d504d3a56b1d10221ddb587bd78b24028c7e31f92f",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--gpt-oss-20b-a741d960/spdx-2.3.extended.json",
+      "sha256": "b8a05b741d1db59fa5120b8d52c52b154d8b17f895d5f304e2a91f2c3e1a6711",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--gpt-oss-120b-298e8d39/spdx-2.3.standard.json",
+      "sha256": "e7636ea992cacd14feac34670fa070829cd34c143772419aaab2e1e9665393e5",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--gpt-oss-120b-298e8d39/spdx-2.3.extended.json",
+      "sha256": "229c881f16a29fde7456f259150783d92ed885e943bb7db47ebb8c75bcc4a7b0",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--privacy-filter-592e91e4/spdx-2.3.standard.json",
+      "sha256": "b956e0c3bdf9808c80a1e923d7795c25ced0f8c9a44a56a3573ca6ae5cc77b7f",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--privacy-filter-592e91e4/spdx-2.3.extended.json",
+      "sha256": "ef826c9977ca2b725c2acf26275e6a7f102417517ebdfe85ee60b45622ac53b2",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--whisper-large-v3-turbo-db16fd52/spdx-2.3.standard.json",
+      "sha256": "9bc1ff7b198848fa2f2990075bbf1caf8f60d1d6660f1109482ae85acf6ce5fe",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--whisper-large-v3-turbo-db16fd52/spdx-2.3.extended.json",
+      "sha256": "53592a6b0a54c8596c685f36d3e534faa5adf2134e65ba5c42be09cb0f4a1f20",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--whisper-base-6a4aa629/spdx-2.3.standard.json",
+      "sha256": "92f415a35f1d6df1661bbd4dc746000d39ddb729833378f73fbc095dd856000a",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/openai--whisper-base-6a4aa629/spdx-2.3.extended.json",
+      "sha256": "db8c6e8b18a6f921fe030dd02de14dc1142b3ec5afffc4035aea79b021179834",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--NVIDIA-Nemotron-3.5-Bolt-E2B-BF16-30c2c0a4/spdx-2.3.standard.json",
+      "sha256": "ca06e045d255689f21f78f4300dd7b69446b7ff65fd44e87d53ad99fa6f45d65",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--NVIDIA-Nemotron-3.5-Bolt-E2B-BF16-30c2c0a4/spdx-2.3.extended.json",
+      "sha256": "ce96bdee4fe619dba83026641d3da2e98333bfaccb32e0e5473fb76dfa8b9a98",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--NVIDIA-Nemotron-3.5-Bolt-E2B-2GB-4f77ca68/spdx-2.3.standard.json",
+      "sha256": "500ba76103600639c38b8062f9f9acea2f11dafa6008eee0225315a03d8c5a29",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--NVIDIA-Nemotron-3.5-Bolt-E2B-2GB-4f77ca68/spdx-2.3.extended.json",
+      "sha256": "b3878eaa66e81efc463508713a0ebccb1f15e5dc5b02652a85732ca5fca8504f",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--NVIDIA-Nemotron-Parse-2.0-4d3e0c7c/spdx-2.3.standard.json",
+      "sha256": "0c537d5830f8a5c03ff6703df96cf893783424e7c5ddc325d42321db1d7f7349",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--NVIDIA-Nemotron-Parse-2.0-4d3e0c7c/spdx-2.3.extended.json",
+      "sha256": "092827811991873d76b5cc3dfdcd2bb35ac033c4815a95893fbbd6ed1d1d34c2",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--Qwen3.6-35B-A3B-NVFP4-dfbaedd2/spdx-2.3.standard.json",
+      "sha256": "c03f80dda0f656a9f6f593fcfe8154170c5bb730fb30b4fcd50254219d4ce860",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/nvidia--Qwen3.6-35B-A3B-NVFP4-dfbaedd2/spdx-2.3.extended.json",
+      "sha256": "b6015fd4ae7b13b0c083132c4147baa6b2c78cbfc8f4a14b8a2215190b8cbbc0",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--SmolLM3-3B-488d58da/spdx-2.3.standard.json",
+      "sha256": "0ec46f0cf8822d427825eebb423983b9fbb677541c530a32a4e73bf8387bf195",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--SmolLM3-3B-488d58da/spdx-2.3.extended.json",
+      "sha256": "2e6c3b2c0960992c3cd4826d9941bb81da75085f4b0d768dd5a06050139fc0d9",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--SmolVLM2-500M-Video-Instruct-1782cd5d/spdx-2.3.standard.json",
+      "sha256": "a550adf45472d63ea5e450938027b853b619241a67798c63bd31bdee78970006",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--SmolVLM2-500M-Video-Instruct-1782cd5d/spdx-2.3.extended.json",
+      "sha256": "843430039bffd1c57aa24df3471c4bf37d3d6434bfa56fd1bdc843f8d3e05e31",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--SmolLM2-135M-Instruct-b68b303b/spdx-2.3.standard.json",
+      "sha256": "d730a8708b7651acec13eaa1a62701a6c24c2c987dd9c31beafb01330c8be3a6",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--SmolLM2-135M-Instruct-b68b303b/spdx-2.3.extended.json",
+      "sha256": "c81987d8b54c6441966da7ad904ac724549a840abf11b9361dd37821437b88c5",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--nanowhale-100m-base-341b3c01/spdx-2.3.standard.json",
+      "sha256": "f1621980960abc319140bc03874c8a8e4a880aec6c85d19c709e386a41a4b15b",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/HuggingFaceTB--nanowhale-100m-base-341b3c01/spdx-2.3.extended.json",
+      "sha256": "a5ba7c7ddf8d47009fe4aaa30d5239058b8a052a87ef4891a6ea307752b94a2d",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/allenai--Molmo3-8B-04d6f0a5/spdx-2.3.standard.json",
+      "sha256": "b5be4fe48b2dd5de20877b9797985da609babb98e85174cb2feedd98c40d7e3e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/allenai--Molmo3-8B-04d6f0a5/spdx-2.3.extended.json",
+      "sha256": "5fffb99bd9b079440c40dc8e931a81a365371a6fc57e39b96bfaf30bd3bc1789",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/allenai--DR-Tulu2-4B-e2e90a42/spdx-2.3.standard.json",
+      "sha256": "7cb4aec931644d3bb36ad69aeb4bf2074a46d13d2b30d9ca6beb6809e676cbbd",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/allenai--DR-Tulu2-4B-e2e90a42/spdx-2.3.extended.json",
+      "sha256": "9cdd26a5e00fe410cd1295b68fbd9847c74400e048f0a6ded386d0e4e63d2b12",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/allenai--OLMo-2-0425-1B-0d45f779/spdx-2.3.standard.json",
+      "sha256": "bfea7337efeb917bd7862f8f9c731dbdc8a9dde5568e9cc784504acf55aa04da",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/allenai--OLMo-2-0425-1B-0d45f779/spdx-2.3.extended.json",
+      "sha256": "4f353b9899f2e74dbeaf6387649c58a1c23d1e722bcfd22f28fdbbfb22e8d629",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/BAAI--bge-small-en-v1.5-fd820408/spdx-2.3.standard.json",
+      "sha256": "b50db1d968586206a7be8b69a4aff2fc6c5d6feeabce1985afd6671109e6b636",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/BAAI--bge-small-en-v1.5-fd820408/spdx-2.3.extended.json",
+      "sha256": "63c80ae91844637156fa4121cfd645153950afe69a18757581a9a71fb2962c44",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/BAAI--bge-reranker-v2-m3-9282fcd7/spdx-2.3.standard.json",
+      "sha256": "dadce36200ace99a2735296e629cf01197137d850238812dda04a984afe8272d",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/BAAI--bge-reranker-v2-m3-9282fcd7/spdx-2.3.extended.json",
+      "sha256": "cd5972fbb4c6ff03a82efc1f8fb114ca419600d663850f9c7bcae7d119bf913b",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/sentence-transformers--all-MiniLM-L6-v2-e9e2c881/spdx-2.3.standard.json",
+      "sha256": "7bd70f5261593e362943bd6d7e4ba68894c75804680015855f6db55f100d441f",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/sentence-transformers--all-MiniLM-L6-v2-e9e2c881/spdx-2.3.extended.json",
+      "sha256": "074215e9bb1f9c07996abaa3102ae4842d5059ef7932fe472c7009978b517c95",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/sentence-transformers--paraphrase-multilingual-MiniLM-L12-v2-39897b1e/spdx-2.3.standard.json",
+      "sha256": "d71596d1bd6e34d01d32043217a24850d5876a933ee6a6e7c053ed99b6652cd0",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/sentence-transformers--paraphrase-multilingual-MiniLM-L12-v2-39897b1e/spdx-2.3.extended.json",
+      "sha256": "adffd708e0b37efd9ab65802e264ee97b1910e1583a027f5c97fd98df49e513b",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/sentence-transformers--merged-mpnet-base-564f57d7/spdx-2.3.standard.json",
+      "sha256": "446ef2ee639beb98cfcbf38c4cf373a8b0ea0cf07cf4ca9f9cbac1bea8156a0e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/sentence-transformers--merged-mpnet-base-564f57d7/spdx-2.3.extended.json",
+      "sha256": "dad3fbb4d71aab4bd19f00a27911ac4e17e529ba78f5f3a344f8ae48e8a2e076",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--emo_1m.in1k-d4ad1748/spdx-2.3.standard.json",
+      "sha256": "a511101ce7429608b20cff9facfa112b1a4957c0e317730803a7bd793ea23c44",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--emo_1m.in1k-d4ad1748/spdx-2.3.extended.json",
+      "sha256": "64623214b77f4eac1481d0f0a231c2b71dc0100b53dfe62763f437355ddab204",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--emo_6m.in1k-d1810418/spdx-2.3.standard.json",
+      "sha256": "39e37667780649cc582c5517b880e36cb034e909f47f682525b9d3394c1fea49",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--emo_6m.in1k-d1810418/spdx-2.3.extended.json",
+      "sha256": "a48356536a162a194db3b9dd4acd716336b4e931876e977dc9485cdfe6873e04",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--vit_small_patch14_dinov2.lvd142m-391d279c/spdx-2.3.standard.json",
+      "sha256": "ecc8dae32a69364a05cb2f1fe2f402e623818a23581c96bc24a60d91bbdb5731",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--vit_small_patch14_dinov2.lvd142m-391d279c/spdx-2.3.extended.json",
+      "sha256": "39b424212e11a63d399cabb3b149421390fa76a6f5e87785b7592e1a0f2bd8da",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--resnet18.a1_in1k-00a6f754/spdx-2.3.standard.json",
+      "sha256": "16fd6c2e82496f7cd68d7aa3633f9833f0e034249c4e79a67f52136d6413a2ab",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/timm--resnet18.a1_in1k-00a6f754/spdx-2.3.extended.json",
+      "sha256": "cff57b36435ed62560ab3822ebe900cc8a58a9ba3b54a647161c0e0def035f19",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/black-forest-labs--flux-3-image-klein-b0261656/spdx-2.3.standard.json",
+      "sha256": "3f362f7a8dbd093aba6abdebe0539506021c2302ab6e580b38d6f7740f15e65f",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/black-forest-labs--flux-3-image-klein-b0261656/spdx-2.3.extended.json",
+      "sha256": "b6374cf41ae3d0976cb313d25029faf3ba48a0b63101885e7785f898bc0b7b21",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/black-forest-labs--FLUX.2-klein-4b-fp8-b12fb2e6/spdx-2.3.standard.json",
+      "sha256": "21d9c07cefed822b7fcaaeff58e7289e8e5ebae7164902e5d8aaa3bb6934a33c",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/black-forest-labs--FLUX.2-klein-4b-fp8-b12fb2e6/spdx-2.3.extended.json",
+      "sha256": "50fe05b99e2e4812795dd6e9fd0c7ce13988566eba1ec922cb9681c4b94861da",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/stabilityai--stable-diffusion-3.5-medium-f3cb873f/spdx-2.3.standard.json",
+      "sha256": "1d6bb627f711bfdf22a29f37da056ce0a5c0b78a64fd385a8684ea9717cf0312",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/stabilityai--stable-diffusion-3.5-medium-f3cb873f/spdx-2.3.extended.json",
+      "sha256": "15d66acc398d921b0213b8cb02888ddde8f6d315f3e1cbc31baa9305265cc0a4",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/CohereLabs--cohere-transcribe-2.0-nano-851de255/spdx-2.3.standard.json",
+      "sha256": "0b6e74964a89970adb008a08b43aaf694898eea7da9db14eacd798d7e1863a4b",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/CohereLabs--cohere-transcribe-2.0-nano-851de255/spdx-2.3.extended.json",
+      "sha256": "2368a30cebf77229f6812f1551d835e505a4d725dbefa4be2d2c0f8405897845",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/CohereLabs--cohere-transcribe-2.0-c22abcbd/spdx-2.3.standard.json",
+      "sha256": "c9f6254d58fdbdfb24ca584f713abc178ad7880cc6c6e91fe79e5fabc0c3c9e9",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/CohereLabs--cohere-transcribe-2.0-c22abcbd/spdx-2.3.extended.json",
+      "sha256": "d1fb8c43c330c3e079abb025c0a55a7e731dda4e82fbb0bc1c3f1d4324429c2a",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/CohereLabs--tiny-aya-global-1a0a557b/spdx-2.3.standard.json",
+      "sha256": "6a9930037c810f18620cd49b187c3370b5a32c94e644ef521ea46178ed130f8e",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/CohereLabs--tiny-aya-global-1a0a557b/spdx-2.3.extended.json",
+      "sha256": "57d301ff59439beada1d84b03fa9d52604b83bb8789beba119fe6272cacabf1d",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/zai-org--GLM-5.3-ab35037a/spdx-2.3.standard.json",
+      "sha256": "a097eee01180d7160acb2f888c48668dfc379098acf432d215a9e35a1bc7b5e6",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/zai-org--GLM-5.3-ab35037a/spdx-2.3.extended.json",
+      "sha256": "be26a865650abca4855ff9a7ad95b703c5bfea7a3a5905cd5463281e11b755cc",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/zai-org--GLM-5.3-Flash-bc20d934/spdx-2.3.standard.json",
+      "sha256": "b4e1f6dd91a5e016a6c9afda3925aaa8d7dd2469079cbe415b6be9c423bfeb10",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/zai-org--GLM-5.3-Flash-bc20d934/spdx-2.3.extended.json",
+      "sha256": "e64725f02879053793d7dddb153984dd3e25b6a05def233def351dc3a6bd48f3",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/zai-org--GLM-OCR-34e52880/spdx-2.3.standard.json",
+      "sha256": "676cec713265b3b4e45c9803131a493992fe0caa305b692575fce0618e5c69fd",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/zai-org--GLM-OCR-34e52880/spdx-2.3.extended.json",
+      "sha256": "cc2f23ef3f8e589c25960d43eed1b43d1d04483068d1f09839ee48a13fc51749",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/MiniMaxAI--MiniMax-H3-cd6293c0/spdx-2.3.standard.json",
+      "sha256": "372f0e437c8d3a1c5153010c4a09092ba2a3b7d3034ef96bf4af22147bea1fef",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/MiniMaxAI--MiniMax-H3-cd6293c0/spdx-2.3.extended.json",
+      "sha256": "f835b78063b844e9260983c34aab041b2df039259ce9f053e407e56469d6f156",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/MiniMaxAI--MiniMax-H3-Image-a4adc693/spdx-2.3.standard.json",
+      "sha256": "4874a078ad5b663abc44a202890b51b308567d0f4385153be8ee4e699d0ab90f",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/MiniMaxAI--MiniMax-H3-Image-a4adc693/spdx-2.3.extended.json",
+      "sha256": "277d561dab0c9b3d5697685edde101c71964c2c3e68436a4d7d384ebe33d83e3",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/MiniMaxAI--MiniMax-M3.1-Flash-886f182a/spdx-2.3.standard.json",
+      "sha256": "821964c4754452d1e9c7dbd5749f84c4aa58eeb8f740977b84b3f7c9a1544959",
+      "status": "passed",
+      "validator_exit_code": 0
+    },
+    {
+      "path": "evidence/models/payload-checks/2026-12-09-progress-02/boms/MiniMaxAI--MiniMax-M3.1-Flash-886f182a/spdx-2.3.extended.json",
+      "sha256": "4a646b4f3ac2e36447b7f98c19853e8ee9d505d876dc3b818c58b56606aca458",
+      "status": "passed",
+      "validator_exit_code": 0
+    }
+  ]
+}

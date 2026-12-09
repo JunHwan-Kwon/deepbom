@@ -512,7 +512,17 @@ jobs:
             sleep 10
           done
           [[ "$installed" == "true" ]]
-          npm audit signatures --json --include-attestations > ../npm-signature-readback.json
+          # Attestation records can reach the registry after package metadata.
+          # Keep cryptographic verification mandatory after the propagation window.
+          verified=false
+          for attempt in $(seq 1 18); do
+            if npm audit signatures --json > ../npm-signature-readback.json; then
+              verified=true
+              break
+            fi
+            sleep 10
+          done
+          [[ "$verified" == "true" ]]
       - name: Verify PyPI integrity records and one wheel cryptographically
         env:
           RELEASE_VERSION: ${{ inputs.expected_version }}

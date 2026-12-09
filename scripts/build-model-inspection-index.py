@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build a small website index; detailed evidence remains in the public repository."""
 import argparse,json,pathlib
-p=argparse.ArgumentParser();p.add_argument('--checkpoint',default='2026-12-08-progress-01');p.add_argument('--check',action='store_true');a=p.parse_args()
+p=argparse.ArgumentParser();p.add_argument('--checkpoint',default='2026-12-09-progress-02');p.add_argument('--check',action='store_true');a=p.parse_args()
 base=pathlib.Path('evidence/models/payload-checks')/a.checkpoint;c=json.loads((base/'catalog.json').read_text());obs_base=pathlib.Path('evidence/models/observations/2026-12-08-expanded');o=json.loads((obs_base/'catalog.json').read_text());raw='https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/'
 bom_path=base/'boms/catalog.json';boms=json.loads(bom_path.read_text()) if bom_path.exists() else {'models':[]}
 summary=json.loads(pathlib.Path('corpus/major-model-evidence-2026-12-08/summary.json').read_text());originals={(m['repository'],m['revision']):m for m in summary['models']}
