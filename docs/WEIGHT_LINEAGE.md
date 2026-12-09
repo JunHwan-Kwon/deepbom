@@ -1,15 +1,15 @@
 # Weight lineage consistency
 
-Available from DEEPBOM 2.7.1. Read the [guide](https://deepbom.org/guides/weight-lineage/) or open [Search](https://deepbom.org/search/#lineage).
+Paired ONNX conversion shipped in 2.7.1; the graph, multi-format and declaration extensions below are available in 2.8.0. Read the [guide](https://deepbom.org/guides/weight-lineage/) or open [Search](https://deepbom.org/search/#lineage).
 
 The receipt checks complete paired numeric values under a conversion hypothesis. It does not prove historical derivation, authenticate a publisher, establish executable graph equivalence or measure accuracy. Receipt hashes are integrity metadata, not signatures.
 
-- Inputs: two ONNX files, embedded dense numeric graph initializers.
+- Inputs: ONNX embedded dense initializers, TFLite constant buffers, SafeTensors and supported GGUF values.
 - Alignment: unique exact names, explicit quantized naming convention, unique operator-name/parameter-port pairs, or explicit one-to-one mappings. No shape-only pairing.
 - Affine comparison: floating reference to INT8/UINT8/INT16/UINT16/INT32, per-tensor or per-axis. Exact binary-rational half-step and ties-to-even boundary decisions.
 - Same dtype: exact decoded value equality. Changed quantized-baseline contracts remain unassessed.
 - Optional fold: unambiguous inference Conv→BatchNormalization with recorded FP32 arithmetic and contributing parameters.
-- Coverage: every candidate initializer, unmatched references, excluded affine parameters and other tensor scopes. No sampling. 100 million values per tensor.
+- Coverage: every candidate initializer, unmatched references, excluded affine parameters and other tensor scopes. No sampling. ONNX/folding uses a 100-million-value per-tensor decode limit; large SafeTensors/GGUF tensors use bounded windows.
 - Limits: QAT/AdaRound/unspecified methods retain differences without a half-step verdict. Other conversions, nested scopes, missing external data and ambiguous alignment remain explicit.
 - Standard BOM projections omit custom receipt data. Extended CycloneDX 1.7/SPDX 2.3/SPDX 3.0.1 preserve it using standards-valid mechanisms.
 
@@ -23,7 +23,7 @@ The receipt checks complete paired numeric values under a conversion hypothesis.
 
 Lineage returns 0/consistent, 2/mismatch or 3/incomplete. Ordinary diff remains descriptive; an explicit enforced change policy returns 2/block or 3/pending. Audit does not create an implicit release gate.
 
-Local MCP deepbom_diff and deepbom_export_bom use the same core. The BOM tool accepts lineage_baseline, lineage_method and fold_batchnorm and returns a downloadable resource. Allowed-root checks still apply.
+Local MCP deepbom_lineage, ONNX deepbom_diff and deepbom_export_bom use the same core. The BOM tool accepts lineage_baseline, lineage_method and fold_batchnorm and returns a downloadable resource. Allowed-root checks still apply.
 
 ## Validation
 
@@ -42,3 +42,64 @@ Official definitions: [QuantizeLinear](https://onnx.ai/onnx/operators/onnx__Quan
 Node: import lineage from the deepbom package and call lineage(referencePath, candidatePath). Optional lineageMethod, foldBatchNorm and lineageMapping mirror the CLI. Python: deepbom.lineage(reference_path, candidate_path), with lineage_method, fold_batchnorm and lineage_mapping. A mismatch raises DeepBomPolicyBlocked; incomplete coverage raises DeepBomIncompleteBinding. Both retain the full receipt in the exception's document field. Normal diff remains descriptive unless an explicit change policy is supplied.
 
 The public receipt schema is https://deepbom.org/schemas/deepbom-weight-lineage-v1.schema.json. Schema validation does not authenticate the producer; recompute from the two artifacts for independent numerical verification.
+
+## Version 2.8.0: graph, full-value similarity and pinned declarations
+
+Method `1.1.0` retains all earlier fields and adds `structural_comparison`, `weight_regions`, optional `declaration`, and per-tensor `numerical_similarity`, `decoding`, `floating_conversion`, `streaming` and `permutation_observations` where applicable. Earlier method receipts remain readable and immutable.
+
+The public `lineage` command now accepts ONNX, TFLite, SafeTensors and GGUF. Exact names, explicit mappings or unique operator/port neighborhoods can align supported parameters; shape/layout changes are not guessed. SafeTensors/GGUF tensors larger than one decoding window are compared in bounded windows, including the final values. A single browser file is limited to 512 MiB. ONNX dense initializer decoding and explicit Conv-BN folds retain their per-tensor limits; unavailable external data and nested scopes remain outside the conclusion.
+
+`nearest_even` supports FP32/FP64 to IEEE binary16 and bfloat16 with subnormals and signed zero preserved. It rounds the exact binary64 value directly, avoiding an intermediate FP32 double rounding. Nonfinite operands are counted and not promoted to finite-weight consistency. Existing FP16 range-risk reports remain separate from task accuracy.
+
+`fine_tune` and `distillation` are observational hypotheses. They retain complete paired distances without treating changed values as false ancestry. Same-dtype exact-value comparisons and affine quantization remain separate numerical contracts. For GGUF, full supported block decoding produces distances; an unsupported conversion bound has an explicit reason and does not pass merely because the files share shapes.
+
+Cosine is null for zero-norm vectors or nonfinite pairs. Relative L2 is null when the reference norm is zero. Large and small magnitudes are scaled before accumulation. Per-region labels are equal values, changed values, partial assessment and not assessed, never inferred frozen/retrained layers. Exact bounded axis-permutation observations do not prove that all graph consumers were correspondingly permuted.
+
+### Declaration input
+
+Create `declaration.json` with this contract. Replace example identities and calculate SHA-256 from the exact source text and artifact bytes. `raw_text` must be the retained JSON response or statement, not a paraphrase.
+
+```json
+{
+  "schema": "deepbom.lineage_declaration.v1",
+  "relation": "quantized",
+  "parent": {"repository": "publisher/base", "revision": "<exact commit>", "path": "model.onnx", "artifact_sha256": "<64 hex>"},
+  "child": {"repository": "publisher/quantized", "revision": "<exact commit>", "path": "model.int8.onnx", "artifact_sha256": "<64 hex>"},
+  "source": {"url": "https://huggingface.co/api/models/publisher/quantized", "sha256": "<source-text SHA-256>", "raw_text": "<retained JSON containing base_model>"}
+}
+```
+
+The retained `base_model` must name the parent. If the source includes a relation or child revision/repository, those must agree too. Both compared artifact hashes must match the declaration. A repository-level parent declaration does not itself identify a parent revision: the receipt labels a caller-selected exact revision explicitly. Source hashes establish integrity, not authorship.
+
+```sh
+deepbom lineage reference.onnx candidate.onnx --lineage-declaration declaration.json --json -o receipt.json
+```
+
+Optional tensor mapping remains an array of unique `{ "baseline": "name", "candidate": "name" }` pairs. It supplies correspondence, not an assertion that the values match.
+
+Local MCP `deepbom_lineage` accepts `baseline`, `candidate`, `lineage_method`, `lineage_mapping`, `lineage_declaration` and `fold_batchnorm`. Every path is restricted to configured allowed roots. Exit 3 retains incomplete/observational evidence; exit 2 retains a numerical mismatch receipt. Node `lineageDeclaration` and Python `lineage_declaration` accept the same local sidecar path.
+
+## Arithmetic contracts and public comparisons
+
+The default `nearest_even` requires both the exact binary-rational half-step bound and nearest-even code conformance. `nearest_even_fp32` is an explicitly different contract: round the quotient to binary32, then round to the nearest even integer code and apply the stated clipping range. Exact half-step exceedances are still reported, but do not determine that second contract. No tolerance is fitted to the candidate. A match under one contract can fail the other; converter-internal precision is not necessarily preserved in the final artifact.
+
+QLinearConv INT32 bias uses the input-scale × weight-scale contract. Its derivation is retained. Unique Gemm `transB=1`, `alpha=1` parameters can be transposed for MatMul comparison, and Constant tensor attributes can be compared with materialized initializers. The receipt distinguishes kernel weights, bias and other initializers. Unmatched graph constants remain visible.
+
+Public ONNX Model Zoo ResNet50 and MobileNetV2 pairs have separate strict and FP32 receipts linked from Search. All 107 kernel tensors are paired, with every value inspected; some exact arithmetic contracts have residual code differences. These are observations about a stated converter hypothesis, not accusations of an incorrect model or false publisher declaration. Replay the pinned files with:
+
+```sh
+node scripts/verify-public-conversion-pairs.mjs --cache-dir /path/to/pinned-files --output-dir /path/to/new-receipts
+python scripts/check-public-lineage-numpy.py --cache-dir /path/to/pinned-files --index /path/to/new-receipts/index.json
+```
+
+The independent checker requires NumPy and ONNX; it parses files without running the models. Input locations and hashes are in `config/model-search-pairs.v1.json`.
+
+## Labelled control receipts
+
+`--lineage-controls controls.json` (SDK `lineageControls`, Python/MCP `lineage_controls`) accepts up to 16 controls. Each receipt must bind the same reference artifact and arithmetic hypothesis. Per-tensor ranks require identical shapes, dtypes, transformation and numeric contracts. Duplicated artifacts and the query candidate itself are rejected.
+
+```json
+{"schema":"deepbom.lineage_controls.v1","controls":[{"known_unrelated":true,"label_source":"Describe the independent reference label here","receipt":{"schema":"deepbom.weight_lineage.v1","...":"complete receipt from the control comparison"}}]}
+```
+
+Replace the schematic receipt with a complete validated receipt. Control receipts and labels are imported assertions; they are not re-executed or authenticated. The output is a descriptive empirical rank, never an ancestry probability or p-value. The browser exposes the same optional input alongside declaration and tensor mapping files.

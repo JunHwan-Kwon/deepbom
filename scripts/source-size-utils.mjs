@@ -235,7 +235,7 @@ export function isDocsSourcePath(relativePath) {
 
 export function isCorpusEvidenceSourcePath(relativePath) {
   const normalized = normalizePath(relativePath.trim());
-  return normalized.startsWith("corpus/") && CORPUS_EVIDENCE_SOURCE_EXTENSIONS.has(path.extname(normalized).toLowerCase());
+  return (normalized.startsWith("corpus/") || normalized.startsWith("evidence/search/")) && CORPUS_EVIDENCE_SOURCE_EXTENSIONS.has(path.extname(normalized).toLowerCase());
 }
 
 export function isGeneratedRuntimeDataPath(relativePath) {

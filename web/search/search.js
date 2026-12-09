@@ -14,14 +14,17 @@ function request(operation,payload={}){return new Promise((resolve,reject)=>{con
 function setBusy(value){busy=value;for(const id of ['localFiles','clearQuery','exportQuery','exportComparison'])$(id).disabled=value;document.querySelectorAll('[data-model-action]').forEach(button=>button.disabled=value);$('queryPanel').setAttribute('aria-busy',String(value));}
 function metrics(target,values){target.replaceChildren(...values.map(([value,label])=>{const node=text('div',null,'stat');node.append(text('strong',value),text('span',label));return node;}));}
 function rankFor(model){const score=model.impact.score;return score==null?null:1+models.filter(m=>m.impact.score!=null&&m.impact.score>score+1e-10).length;}
+const similarityOf=r=>r?.graph_similarity?.operator_family_graph?.rarity_weighted_similarity??r?.graph_similarity?.similarity??r?.structure?.similarity??-1;
 function publicLinks(target,model){target.replaceChildren();if(!model)return;
  const root=`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${model.evidence.bom_directory}`;
- target.append(link('Pinned publisher source ↗',model.source_url),link(`License declaration: ${model.license} ↗`,model.license_url),link('CycloneDX 1.7 BOM ↗',`${root}/cyclonedx-1.7.extended.json`),link('SPDX 3.0.1 BOM ↗',`${root}/spdx-3.0.1.extended.json`),link('Search profile ↓',new URL(`data/${model.profile.file}`,location.href).href));
+ target.append(link('Pinned publisher source ↗',model.source_url),link(`License declaration: ${model.license} ↗`,model.license_url),link('Search evidence profile ↓',new URL(`data/${model.profile.file}`,location.href).href));
+ for(const pair of model.pair_evidence||[])target.append(link(`Paired-weight receipt: ${pair.method} · ${pair.status} ↗`,`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${pair.path}`));
+ if(model.evidence.bom_directory)target.append(link('CycloneDX 1.7 BOM ↗',`${root}/cyclonedx-1.7.extended.json`),link('SPDX 3.0.1 BOM ↗',`${root}/spdx-3.0.1.extended.json`));
 }
 function renderCatalog(){
  const term=$('filter').value.trim().toLowerCase(),publisher=$('publisher').value,order=$('sort').value;
  let rows=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)&&`${m.repository} ${m.task||''} ${m.summary.declared_architecture.join(' ')}`.toLowerCase().includes(term));
- rows.sort((a,b)=>order==='similarity'?(ranked.get(b.id)?.structure.similarity??-1)-(ranked.get(a.id)?.structure.similarity??-1)||a.repository.localeCompare(b.repository):order==='downloads'?(b.hub.downloads??-1)-(a.hub.downloads??-1)||a.repository.localeCompare(b.repository):order==='name'?a.repository.localeCompare(b.repository):(b.impact.score??-1)-(a.impact.score??-1)||a.repository.localeCompare(b.repository));
+ rows.sort((a,b)=>order==='similarity'?Number(!!ranked.get(b.id)?.graph_similarity)-Number(!!ranked.get(a.id)?.graph_similarity)||similarityOf(ranked.get(b.id))-similarityOf(ranked.get(a.id))||a.repository.localeCompare(b.repository):order==='downloads'?(b.hub.downloads??-1)-(a.hub.downloads??-1)||a.repository.localeCompare(b.repository):order==='name'?a.repository.localeCompare(b.repository):(b.impact.score??-1)-(a.impact.score??-1)||a.repository.localeCompare(b.repository));
  if(modelOffset>=rows.length)modelOffset=0;$('resultCount').textContent=`${fmt(rows.length)} matching public models${queryId?' · query model omitted':''} · ${catalog.snapshot}`;
  $('scoreHeading').textContent=order==='similarity'?'Structure similarity':order==='downloads'?'Hub downloads':'Structure spread';
  $('modelRows').replaceChildren(...rows.slice(modelOffset,modelOffset+12).map(model=>{
@@ -29,7 +32,7 @@ function renderCatalog(){
   const button=text('button',model.repository,'model-name');button.type='button';button.dataset.modelAction='query';button.disabled=busy;button.onclick=()=>chooseQuery({id:model.id});
   name.append(button,text('small',`${model.revision.slice(0,12)} · ${model.license}`),text('small',model.summary.declared_architecture.join(' / ')||'Architecture name not declared'));
   if(order==='similarity'){
-   const match=ranked.get(model.id)?.structure;score.append(text('span',pct(match?.similarity??null),'score'),text('small',`Query ${pct(match?.query_coverage??null)} · candidate ${pct(match?.candidate_coverage??null)}`));
+   const scored=ranked.get(model.id),match=scored?.graph_similarity?.operator_family_graph||scored?.graph_similarity||scored?.structure;score.append(text('span',pct(scored?.graph_similarity?match?.rarity_weighted_similarity??match?.similarity:match?.similarity??null),'score'),text('small',`${scored?.graph_similarity?'Rarity-weighted family graph':'Tensor templates'} · query ${pct(match?.query_coverage??null)} · candidate ${pct(match?.candidate_coverage??null)}`));
    if(match?.similarity!=null){const bar=text('div',null,'score-meter'),fill=text('span');fill.style.width=`${match.similarity}%`;bar.append(fill);score.append(bar);}
   }else if(order==='downloads')score.append(text('span',model.hub.downloads==null?'Unknown':fmt(model.hub.downloads),'score'),text('small',`Observed ${model.hub.observed_at.slice(0,10)} · not unique users`));
   else score.append(text('span',model.impact.score==null?'Unranked':model.impact.score.toFixed(2),'score'),text('small',`Rank ${rankFor(model)??'—'} · ${model.impact.structurally_related_publishers}/${model.impact.compared_publishers} other publishers`));
@@ -45,7 +48,7 @@ async function chooseQuery(payload){
   const result=await request('query',payload);query=result.query;queryId=result.queryId;ranked=new Map(result.ranked.map(r=>[r.id,r.comparison]));comparison=null;candidateId=null;
   $('queryPanel').hidden=false;$('comparisonPanel').hidden=true;$('selectedTitle').textContent=query.identity.label||query.identity.repository;
   $('queryFacts').textContent=`${fmt(query.summary.tensor_count)} named tensors · ${fmt(query.summary.elements)} serialized elements · ${fmt(query.summary.payload_hash_count)} supplied payload digests`;
-  $('queryScope').textContent=`${query.scope.structure}. ${query.summary.excluded_tensor_count?`${fmt(query.summary.excluded_tensor_count)} tensors excluded for missing names or nonconcrete shapes. `:''}${query.identity.local?'Local input; no model bytes, names or search terms are sent to a server. Imported JSON assertions are not authenticated.':`Revision ${query.identity.revision}. Payload scan: ${query.scope.completed_payload_files}/${query.scope.planned_payload_files} selected files complete.`}`;
+  $('queryScope').textContent=`${query.scope.structure}. ${query.summary.excluded_tensor_count?`${fmt(query.summary.excluded_tensor_count)} tensors excluded for missing names or nonconcrete shapes. `:''}${query.identity.local?'Local input; no model bytes, names or search terms are sent to a server. Imported JSON assertions are not authenticated.':`Revision ${query.identity.revision}. Payload scan: ${query.scope.completed_payload_files??0}/${query.scope.planned_payload_files??0} selected files complete.`}`;
   if(query.scope.weight_lineage)$('queryScope').textContent+=' Weight-lineage receipt '+query.scope.weight_lineage.receipt_sha256+': '+query.scope.weight_lineage.status+' against reference '+query.scope.weight_lineage.baseline_sha256+'. Historical derivation not established.';
   publicLinks($('queryLinks'),modelMap.get(queryId));$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
   history.replaceState(null,'',`${location.pathname}${queryId?`#model=${encodeURIComponent(queryId)}`:''}`);renderRelationships();status('Comparison ready. Choose a public model below to inspect matching blocks.');
@@ -57,7 +60,8 @@ async function chooseCandidate(id){
   comparison=await request('compare',{id});candidateId=id;$('comparisonPanel').hidden=false;
   $('comparisonTitle').textContent=`Compared with ${modelMap.get(id).repository}`;
   metrics($('comparisonStats'),[[pct(comparison.structure.similarity),'Template + shape similarity'],[pct(comparison.structure.query_coverage),'Query tensor coverage'],[pct(comparison.positions.similarity),'Same-position similarity'],[pct(comparison.storage.similarity),'Template + shape + dtype']]);
-  $('comparisonScope').textContent=`${fmt(comparison.structure.matched_tensors)} template matches among ${fmt(comparison.structure.query_tensors)} query and ${fmt(comparison.structure.candidate_tensors)} candidate tensors. Candidate coverage ${pct(comparison.structure.candidate_coverage)}. Shape-only similarity ${pct(comparison.shapes.similarity)}. ${comparison.scope.query_excluded+comparison.scope.candidate_excluded} excluded tensors. Graph equivalence and numerical weight similarity are not assessed.`;
+  $('comparisonScope').textContent=`${fmt(comparison.structure.matched_tensors)} template matches among ${fmt(comparison.structure.query_tensors)} query and ${fmt(comparison.structure.candidate_tensors)} candidate tensors. Candidate coverage ${pct(comparison.structure.candidate_coverage)}. Shape-only similarity ${pct(comparison.shapes.similarity)}. ${comparison.scope.query_excluded+comparison.scope.candidate_excluded} excluded tensors. Numerical weight distances require the separate paired-file comparison below.`;
+  renderGraphComparison();
   const p=comparison.payload;$('payloadSummary').textContent=p.compared_tensors?`Payload evidence: ${fmt(p.equal_tensors)} equal / ${fmt(p.compared_tensors)} compared typed tensor digests (${pct(p.equality_percent)}). Coverage: ${pct(p.query_hash_coverage)} of query tensors, ${pct(p.candidate_hash_coverage)} of candidate tensors. After excluding tensors recorded as constant: ${fmt(p.not_known_constant_equal)} equal / ${fmt(p.not_known_constant_compared)} compared. Different hashes provide no numerical distance.`:'Payload evidence: not compared. Both aligned tensors need the same dtype and a recorded payload digest. A header-only input cannot establish weight equality.';
   publicLinks($('candidateLinks'),modelMap.get(id));
   $('moduleFilter').replaceChildren(new Option('All modules',''),...comparison.modules.map(m=>new Option(`${m.name} · ${pct(m.similarity)} · ${m.matched_tensors} matches`,m.name)));
@@ -67,6 +71,15 @@ async function chooseCandidate(id){
   status('All recorded tensors were compared. The table shows 100 rows per page; the download contains every row.');$('comparisonTitle').focus({preventScroll:true});$('comparisonPanel').scrollIntoView({behavior:'smooth',block:'start'});
  }catch(error){status(error.message,true);}finally{setBusy(false);}
 }
+function renderGraphComparison(){
+ const graph=comparison?.graph?.[$('graphView').value];$('graphComparison').hidden=!graph;
+ if(!graph)return;
+ const c=graph.correspondence,g=graph.similarity;
+ $('graphCoverage').textContent=`Graph neighborhood similarity ${pct(g.similarity)} · width-independent ${pct(g.width_independent.similarity)} · operator-family graph ${pct(g.operator_family_graph?.similarity)} (ignores attributes and dimensions). Unique node correspondence ${c.paired_nodes}: query ${pct(c.query_coverage)}, candidate ${pct(c.candidate_coverage)}. Matching edges ${c.matched_edges} / ${c.query_edges} query / ${c.candidate_edges} candidate. Rarity-weighted raw overlap ${pct(g.rarity_weighted_similarity)} in ${g.corpus?.snapshot||'this pair only'}. Exact serialized main graph: ${c.exact_serialized_main_graph?'yes':'not established'}.`;
+ $('graphBoundary').textContent=graph.boundary;
+ $('graphRegions').replaceChildren(...graph.regions.map(r=>{const tr=text('tr');tr.append(text('td',`${r.query_start+1}–${r.query_end+1}`),text('td',`${r.candidate_start+1}–${r.candidate_end+1}`),text('td',r.relation.replaceAll('_',' ')));return tr;}));
+}
+$('graphView').onchange=renderGraphComparison;
 let tensorRequest=0;
 async function renderTensorRows(){
  if(!comparison)return;const generation=++tensorRequest,module=$('moduleFilter').value;
@@ -79,7 +92,7 @@ async function renderTensorRows(){
 }
 function renderRelationships(){
  $('relationshipPanel').hidden=!query;if(!query)return;const model=modelMap.get(queryId),parents=model?.hub.base_models||[],children=model?models.filter(m=>m.hub.base_models.includes(model.repository)):[];
- const neighbors=[...ranked].filter(([,r])=>r.structure.similarity>0).slice(0,5),ns='http://www.w3.org/2000/svg';
+ const neighbors=[...ranked].filter(([,r])=>similarityOf(r)>0).slice(0,5),ns='http://www.w3.org/2000/svg';
  const svg=document.createElementNS(ns,'svg'),height=Math.max(260,neighbors.length*78+35,parents.length*78+35);svg.setAttribute('viewBox',`0 0 940 ${height}`);svg.setAttribute('role','img');
  const node=(tag,attrs={},value=null)=>{const n=document.createElementNS(ns,tag);for(const[k,v]of Object.entries(attrs))n.setAttribute(k,v);if(value!=null)n.textContent=value;return n;};
  svg.append(node('title',{},'Declared base models and the five closest structural neighbors'),node('desc',{},'Solid arrows indicate publisher declarations, dashed lines indicate structural similarity without a direction of inheritance.'));
@@ -87,14 +100,15 @@ function renderRelationships(){
  const centerY=height/2-29;
  function box(x,y,label,kind=''){const group=node('g');group.append(node('rect',{x,y,width:250,height:56,rx:7,class:`relation-node ${kind}`}));const slash=label.indexOf('/'),owner=slash>=0?label.slice(0,slash):'',name=slash>=0?label.slice(slash+1):label;group.append(node('text',{x:x+12,y:y+20,class:'relation-label'},owner||'Local query'),node('text',{x:x+12,y:y+40,class:'relation-text'},name.length>32?name.slice(0,30)+'…':name));group.append(node('title',{},label));svg.append(group);}
  parents.forEach((parent,i)=>{const y=30+i*78;svg.append(node('path',{d:`M250,${y+28} C300,${y+28} 320,${centerY+28} 345,${centerY+28}`,class:'relation-edge','marker-end':'url(#declared-arrow)'}));box(0,y,parent);});
- neighbors.forEach(([id,r],i)=>{const y=30+i*78;svg.append(node('path',{d:`M595,${centerY+28} C630,${centerY+28} 655,${y+28} 690,${y+28}`,class:'relation-edge similar'}));box(690,y,modelMap.get(id).repository);svg.append(node('text',{x:635,y:y+20,class:'relation-label'},pct(r.structure.similarity)));});
+ neighbors.forEach(([id,r],i)=>{const y=30+i*78;svg.append(node('path',{d:`M595,${centerY+28} C630,${centerY+28} 655,${y+28} 690,${y+28}`,class:'relation-edge similar'}));box(690,y,modelMap.get(id).repository);svg.append(node('text',{x:635,y:y+20,class:'relation-label'},pct(similarityOf(r))));});
  box(345,centerY,model?.repository||query.identity.label,'center');svg.append(node('text',{x:12,y:15,class:'relation-label'},'DECLARED PARENTS →'),node('text',{x:700,y:15,class:'relation-label'},'STRUCTURAL NEIGHBORS · NO ANCESTRY CLAIM'));
  $('relationshipGraph').replaceChildren(svg);const detail=$('relationshipDetails');detail.replaceChildren();
  detail.append(text('p',model?`Structure spread ${model.impact.score?.toFixed(2)??'unranked'} / 100 · ${model.impact.structurally_related_publishers} of ${model.impact.compared_publishers} other publishers at ≥80% · ${model.impact.related.length} structurally related models in this catalog. ${model.hub.downloads==null?'Unknown':fmt(model.hub.downloads)} observed Hub downloads; ${model.hub.likes==null?'unknown':fmt(model.hub.likes)} likes.`:'Local input has no authenticated model-card lineage. The displayed neighbors describe structural similarity only.','note'));
  const list=text('ul',null,'relationship-list');
  if(parents.length)for(const parent of parents){const li=text('li');li.append(link(parent,`https://huggingface.co/${parent}`),document.createTextNode(` → ${model.repository} · declared ${model.hub.base_model_relation} · observed ${model.hub.observed_at.slice(0,10)}`));list.append(li);}else list.append(text('li','No base-model declaration recorded for this query. Absence of a declaration does not establish an original model.'));
  for(const child of children){const li=text('li');li.append(document.createTextNode(`${model.repository} → `),link(child.repository,`#model=${encodeURIComponent(child.id)}`),document.createTextNode(` · publisher-declared ${child.hub.base_model_relation}`));list.append(li);}
- for(const[id,r]of neighbors){const li=text('li'),button=text('button',`Compare ${modelMap.get(id).repository}`);button.type='button';button.dataset.modelAction='compare';button.disabled=busy;button.onclick=()=>chooseCandidate(id);li.append(button,document.createTextNode(` · ${pct(r.structure.similarity)} template similarity`));list.append(li);}
+ for(const[id,r]of neighbors){const li=text('li'),button=text('button',`Compare ${modelMap.get(id).repository}`);button.type='button';button.dataset.modelAction='compare';button.disabled=busy;button.onclick=()=>chooseCandidate(id);li.append(button,document.createTextNode(` · ${pct(similarityOf(r))} ${r.graph_similarity?'operator-family graph similarity':'template similarity'}`));list.append(li);}
+ if(model?.reach)detail.append(text('p',`Declared child repositories: ${model.reach.declared_child_repositories}. Recorded numerically consistent artifacts: ${model.reach.numerically_consistent_artifacts}. Observed deployment formats: ${model.reach.observed_deployment_formats.join(', ')||'not recorded'}. These are separate catalog observations; no inferred transitive ancestry.`,'note'));
  detail.append(list);if(model)detail.append(link('Read the pinned declaration source ↗',model.license_url));
 }
 async function download(kind){if(busy)return;setBusy(true);try{const blob=await request('export',{kind}),url=URL.createObjectURL(blob),anchor=link('Download',url);anchor.download=kind==='query'?'deepbom-search-profile.json':'deepbom-search-comparison.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(error){status(error.message,true);}finally{setBusy(false);}}

@@ -1,67 +1,93 @@
-# DEEPBOM Model Search
+# Model Search
 
-[Search](https://deepbom.org/search/) compares a private local tensor inventory or a public model against a pinned catalog. [Usage and method](https://deepbom.org/guides/model-search/).
+DEEPBOM 2.8.0 connects three separate observations: serialized graph similarity, full-value weight comparison, and an explicitly pinned publisher declaration. [Open Search](https://deepbom.org/search/). Model files selected in the browser stay local.
 
-The first catalog, `2026-12-09-v1`, includes 49 models from 15 established publisher namespaces: 547,395 named tensors and 397,613 payload digests. This is a finite curated sample, not a global model census. The web feature has its own versioned method and snapshot; the inspection engine remains 2.6.8.
+## What is compared
 
-## Evidence and scores
+| Evidence | Measurement | Boundary |
+| --- | --- | --- |
+| Raw graph | Two-hop operator neighborhoods, input/output ports, attributes, dimensions and dtype | Neighborhood overlap is not graph isomorphism. Nested graphs and local function bodies are not expanded. |
+| Width-independent graph | Same neighborhood calculation with tensor ranks instead of dimensions | Does not claim a common training history or equal computation. |
+| Operator-family graph | Explicit ONNX/TFLite operator aliases and port-labelled neighborhoods; dimensions, dtype and attributes omitted | Coarse candidate retrieval, labelled separately from exact descriptors. |
+| Tensor inventory | Name-template and exact-shape multiset Dice; directional coverage | Available for SafeTensors and GGUF files without an executable graph. |
+| Weight values | Every supported paired value; cosine, relative L2, RMSE, maximum error and equality counts | Zero norms and nonfinite values have explicit unavailable/partial status. No ancestry threshold. |
+| Conversion | Exact affine nearest-even/half-step checks, FP16/BF16 rounding and optional ONNX Conv-BN folding | Converter hypothesis and coverage are part of the receipt. QAT, AdaRound, fine-tuning and distillation are not tested as ordinary affine derivation. |
+| Declaration | Retained source bytes/hash, relation, exact parent/child revisions, paths and artifact SHA-256 | A self digest does not authenticate a publisher. Numerical agreement does not uniquely establish the historical parent. |
 
-- **Template structure:** multiset Dice similarity of normalized name templates and exact shapes. Block indices become `#`; explicit aliases live in `tensorCoordinate` in `web/lib/model-search.js`.
-- **Position structure:** the same calculation with block indices retained.
-- **Shape-only:** omits names; weaker evidence of similarity.
-- **Storage:** additionally requires the same dtype. Unknown dtype cannot establish a match.
-- **Payload:** one-to-one aligned tensors with the same dtype and shape can compare supplied SHA-256 digests. Equality means identical serialized bytes under the supplied evidence. It does not authenticate imported JSON, establish ancestry or measure numerical proximity. Known constant tensors are excluded in separate counts.
-- **Declared lineage:** a publisher's `base_model`/`base_model_relation` from a pinned Hub observation. It is displayed separately from undirected similarity and is not independently verified training provenance.
+Graph correspondence starts from unique neighborhoods and extends through matching ports. It never pairs zero-valued weights by nearest value. Repeated unresolved branches remain unpaired. Regions identify serialized operator positions; the UI does not invent backbone/head names or say that equal weights were frozen during training.
 
-For N and M tensors with K multiset matches, similarity = `100 * 2K / (N + M)`. Coverage is separately `100 * K/N` and `100 * K/M`. Element-weighted values use BigInt shape cardinalities, including scales and buffers. Percentages are truncated to four decimal places in the JSON and rounded for the display. Unknown shapes or missing names are excluded and counted; no first-N sampling occurs.
+The compute-skeleton view retains a transformation ledger. It removes Q/DQ/Identity adapters and collapses eligible inference Conv-BN patterns for retrieval. Actual Conv-BN parameter folding is checked by the separate numerical verifier. Reshape and Transpose remain visible. Raw observations are downloadable. TFLite option coverage is partial, so it cannot receive an exact serialized-main-graph claim.
 
-**Structure spread** is the user's requested model-impact measure, scoped to the catalog. For each other publisher namespace, take the maximum template similarity; similarities below 80% contribute zero. Average across all other publisher namespaces, including those contributing zero. Values range from 0 to 100. A single-publisher catalog is unranked. Models within the same publisher cannot inflate its score. Equal scores share a rank. Publisher namespaces are not independently verified organizations. This describes recurrence, not originality, scientific influence or adoption. Downloads, likes and declared descendants do not contribute.
+## Ranking and coverage
 
-Matching architecture names are publisher declarations and do not affect scores. Tensor names do not supply executable graph edges. Renaming, fused tensors, different layouts, packing and incomplete shard selections can understate related structure. Fine-tunes can have the same shape inventory but entirely different weights.
+For N query features, M candidate features and K shared multiset occurrences, raw similarity is `100 * 2K / (N + M)`. Directional coverage is `100 * K/N` and `100 * K/M`. These distinguish partial inclusion from symmetric similarity.
 
-## Private inputs
+Graph search additionally weights each neighborhood by `1 + log((D + 1)/(df + 1))`, where D is the number of indexed graphs and df is the number containing that neighborhood. Weighted shared occurrence mass uses the same Dice formula. The snapshot and denominator are retained. Graph candidates are ranked before tensor-only candidates, and their score labels identify the different methods. Tensor names and model-card architecture labels do not substitute for graph edges.
 
-The Search worker reads SafeTensors/GGUF headers locally. Multi-shard SafeTensors requires the index and all selected shards; it uses the existing package-closure validator. No model bytes, names, tensor records or search terms are uploaded. Network requests retrieve fixed public assets. Downloads are browser-created blobs; clearing the query releases its worker reference.
+Structure spread remains the separately labelled finite-catalog publisher-balanced tensor recurrence measure. Publisher namespaces are not verified independent organizations. The following are reported separately, without an arbitrary combined impact factor:
 
-Other inputs: DEEPBOM analysis JSON, Artifact IR storage inventory, Search profile JSON/JSON.gz, and DEEPBOM Extended CycloneDX 1.7 / SPDX 2.3 / SPDX 3.0.1 BOMs. For ONNX/TFLite/other formats, use Workspace then export Artifact IR. Standard BOMs lack the required tensor inventory. Imported summaries are recomputed from rows; imported assertions and digests remain unverified by Search. Inputs are bounded to 128 MiB decoded JSON, 1,000,000 tensor records and 64 shape dimensions. The direct file route reads headers only and does not compute payload or whole-file digests.
+- Publisher-declared child repositories.
+- Individually retained numerically consistent artifact pairs; identical child bytes count once.
+- Structural recurrence with its catalog denominator.
+- Observed deployment formats at the same repository revision.
 
-## Files and programmatic use
+No transitive ancestry edges are invented. Download counters are observations, not unique users or scientific impact.
 
-- `/search/data/catalog.json`: method, snapshot, compressed/decoded index SHA-256 and sizes, counts, producer and source hashes.
-- `/search/data/index-<snapshot>.json.gz`: model signatures, ranking, policy, source links and profile records.
-- `/search/data/profiles/<model-id>-<content-digest-prefix>.json.gz`: every indexed tensor's original name, normalized coordinate, shape, dtype, exact element count and available payload digest, plus source receipt bindings.
-- Browser download `deepbom-search-profile.json`: the selected query inventory.
-- Browser download `deepbom-search-comparison.json`: all comparison rows, module scores, coverage, payload evidence and identities; method and public catalog snapshot included.
+## Local files and receipts
 
-Gzip files carry independent compressed and decoded hashes. Validate both. Public tensors join payload receipts by revision, artifact path, header digest, tensor name, dtype and shape; upstream-declared file hashes are not substituted for measured tensor digests. Profiles contain no raw weights. Model payload scans can be incomplete; scope records completed/planned files and missing hashes remain unavailable.
+Search accepts ONNX and TFLite (complete file parsing, at most 512 MiB per browser input), SafeTensors/GGUF headers, a complete indexed SafeTensors shard selection, analysis JSON, Artifact IR and Extended BOM. Standard-only BOMs omit the detailed inventory. Local JSON is an unverified assertion; supplied scores are recomputed and imported lineage claims are not promoted to local verification.
 
-```js
-import {validateSearchProfile, compareSearchProfiles} from './web/lib/model-search.js';
-const query = validateSearchProfile(queryDocument);
-const candidate = validateSearchProfile(candidateDocument);
-const comparison = compareSearchProfiles(query, candidate);
-// comparison.structure: symmetric Dice and two directional coverages
-// comparison.positions: index-preserving alignment
-// comparison.modules / comparison.rows: complete correspondence
-// comparison.payload: digest agreement and its measurement coverage
+The paired-file tool reads actual values from ONNX, TFLite, SafeTensors and GGUF. Large SafeTensors/GGUF tensors use bounded decoding windows instead of loading complete Float64 arrays. Supported GGUF blocks are decoded using the existing pinned decoder. A distance between reconstructed values is available even when a block-specific conversion bound is unavailable. No universal INT8 half-step rule is applied to GGUF.
+
+Exact row/column permutations are reported for bounded tensors with unique channel values. Duplicate channels remain ambiguous. This is a tensor observation; consistent permutation of consumers, normalization, residual branches and outputs is not established. It is not an adversarially robust provenance detector.
+
+```sh
+deepbom lineage reference.onnx candidate.onnx --json -o receipt.json
+deepbom lineage before.safetensors after.safetensors --lineage-method fine_tune --json -o observations.json
+deepbom lineage reference.onnx candidate.int8.onnx --fold-batchnorm --lineage-declaration declaration.json --output-format cyclonedx --bom-variant extended -o model.cdx.json
 ```
 
-Reproduction from the repository:
+Use local MCP `deepbom_lineage` for paired-file observations. `deepbom_export_bom` can attach the same evidence. See [weight-lineage input contracts](WEIGHT_LINEAGE.md).
+
+## Reproduce and accumulate
 
 ```sh
 node scripts/check-model-search.mjs
+node scripts/check-model-search-graph.mjs
+node scripts/check-lineage-search-evidence.mjs
 node scripts/build-model-search.mjs --check
-```
-
-Refreshing the source observation is an explicit operation, not a live browser fetch:
-
-```sh
-python scripts/refresh-model-search-metadata.py --output evidence/search/hub-NEW-SNAPSHOT.json.gz
-# Review selection and pinned source changes in config/model-search.v1.json.
-# Use a new snapshot ID, then build and review the generated catalog.
+python scripts/refresh-search-index.py --process
+node scripts/finalize-search-snapshot.mjs YYYY-MM-DD-unique-id
 node scripts/build-model-search.mjs
 ```
 
-The collector uses anonymous requests, never a cached HF token. Source response bytes, observation time and SHA-256 are retained. Index selection requires `private=false`, `gated=false`, an exact revision and an allowed publisher-declared license. Initial license declarations are limited to Apache-2.0/MIT. This is conservative catalog selection, not an assertion of legal clearance. Underlying model use remains subject to its publisher's terms. No weights, executable source or model-card prose is distributed in the Search profiles.
+The refresh policy fixes allowed repositories, public license declarations, formats, per-file bytes, total run bytes, jobs and retry attempts. Hub requests are anonymous and never read cached credentials. New exact revisions are queued; completed revisions at the same assessment version are skipped. Metadata bytes, hashes, events and derived profiles are immutable. Failures remain in the queue with retry/review status. Raw downloaded weights are temporary and removed after processing. Failed or inaccessible entries do not become public Search rows.
 
-Profile filenames include their content digest. The builder rejects modifications to tracked snapshot indexes or profiles; choose a new snapshot and retain earlier evidence. CI rebuilds from the frozen receipts and verifies byte equality. Browser checks exercise public queries, local input privacy, comparison, downloads, mobile layout and failure recovery. Metadata counters are observations only; see the [Hub download definition](https://huggingface.co/docs/hub/models-download-stats) and [base-model declaration definition](https://huggingface.co/docs/hub/model-cards#specifying-a-base-model).
+Source aliases are grouped by identical artifact SHA-256. Profiles retain their source URLs, exact revisions, license declarations and scope. Model files and model-card prose are not redistributed in the Search index. Original model terms still apply to underlying model use. Public graph files with external weights are explicitly structure-only observations.
+
+Scheduled refresh runs collect evidence into a separate cumulative branch. Publishing a new website snapshot remains a checked release step. Method changes require a new assessment revision and snapshot, not overwriting old records. Memory, file-size and static-asset budgets are explicit; exhausting one leaves reviewable incomplete work rather than inventing evidence.
+
+## Arithmetic contracts and public comparisons
+
+The default `nearest_even` requires both the exact binary-rational half-step bound and nearest-even code conformance. `nearest_even_fp32` is an explicitly different contract: round the quotient to binary32, then round to the nearest even integer code and apply the stated clipping range. Exact half-step exceedances are still reported, but do not determine that second contract. No tolerance is fitted to the candidate. A match under one contract can fail the other; converter-internal precision is not necessarily preserved in the final artifact.
+
+QLinearConv INT32 bias uses the input-scale × weight-scale contract. Its derivation is retained. Unique Gemm `transB=1`, `alpha=1` parameters can be transposed for MatMul comparison, and Constant tensor attributes can be compared with materialized initializers. The receipt distinguishes kernel weights, bias and other initializers. Unmatched graph constants remain visible.
+
+Public ONNX Model Zoo ResNet50 and MobileNetV2 pairs have separate strict and FP32 receipts linked from Search. All 107 kernel tensors are paired, with every value inspected; some exact arithmetic contracts have residual code differences. These are observations about a stated converter hypothesis, not accusations of an incorrect model or false publisher declaration. Replay the pinned files with:
+
+```sh
+node scripts/verify-public-conversion-pairs.mjs --cache-dir /path/to/pinned-files --output-dir /path/to/new-receipts
+python scripts/check-public-lineage-numpy.py --cache-dir /path/to/pinned-files --index /path/to/new-receipts/index.json
+```
+
+The independent checker requires NumPy and ONNX; it parses files without running the models. Input locations and hashes are in `config/model-search-pairs.v1.json`.
+
+## Labelled control receipts
+
+`--lineage-controls controls.json` (SDK `lineageControls`, Python/MCP `lineage_controls`) accepts up to 16 controls. Each receipt must bind the same reference artifact and arithmetic hypothesis. Per-tensor ranks require identical shapes, dtypes, transformation and numeric contracts. Duplicated artifacts and the query candidate itself are rejected.
+
+```json
+{"schema":"deepbom.lineage_controls.v1","controls":[{"known_unrelated":true,"label_source":"Describe the independent reference label here","receipt":{"schema":"deepbom.weight_lineage.v1","...":"complete receipt from the control comparison"}}]}
+```
+
+Replace the schematic receipt with a complete validated receipt. Control receipts and labels are imported assertions; they are not re-executed or authenticated. The output is a descriptive empirical rank, never an ancestry probability or p-value. The browser exposes the same optional input alongside declaration and tensor mapping files.

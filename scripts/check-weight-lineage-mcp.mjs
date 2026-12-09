@@ -13,6 +13,8 @@ try{
  await rpc('initialize',{protocolVersion:'2025-11-25',capabilities:{},clientInfo:{name:'weight-lineage-test',version:'1'}});
  child.stdin.write(JSON.stringify({jsonrpc:'2.0',method:'notifications/initialized'})+'\n');
  const baseline=resolve('.local-validation/weight-lineage/fp32.onnx'),candidate=resolve('.local-validation/weight-lineage/int8.onnx');
+ const listed=await rpc('tools/list',{});assert(listed.tools.some(t=>t.name==='deepbom_lineage'));
+ const direct=await rpc('tools/call',{name:'deepbom_lineage',arguments:{baseline,candidate}});assert(!direct.isError,JSON.stringify(direct));assert.equal(direct.structuredContent.coverage.matched,121);
  const diff=await rpc('tools/call',{name:'deepbom_diff',arguments:{baseline,candidate}});
  assert(!diff.isError,JSON.stringify(diff));assert.equal(diff.structuredContent.weight_lineage.coverage.matched,121);
  const qat=await rpc('tools/call',{name:'deepbom_diff',arguments:{baseline,candidate,lineage_method:'qat'}});

@@ -13,14 +13,23 @@ self.onmessage=async({data})=>{
       self.postMessage({id:data.id,result:new Blob([JSON.stringify(result,null,2)],{type:'application/json'})});return;
     }
     current=null;
-    const {baseline,candidate,method,foldBatchNorm}=data;
-    for(const file of [baseline,candidate])if(!file||!file.name.toLowerCase().endsWith('.onnx')||file.size>512*1024*1024)throw Error('Choose two ONNX files, each at most 512 MiB. For larger packages use the CLI.');
+    const {baseline,candidate,method,foldBatchNorm,declarationFile,mappingFile,controlsFile}=data;
+    for(const file of [baseline,candidate])if(!file||!/\.(onnx|tflite|safetensors|gguf)$/i.test(file.name)||file.size>512*1024*1024)throw Error('Choose ONNX, TFLite, SafeTensors or GGUF files, each at most 512 MiB. For larger packages use the CLI.');
     self.postMessage({id:data.id,progress:'Reading both model files locally. No files are uploaded.'});
     await initializeNumericalWasm();
     const [a,b]=await Promise.all([baseline.arrayBuffer(),candidate.arrayBuffer()]);
-    const ba=analyzeOnnxModel(new Uint8Array(a),baseline.name),ca=analyzeOnnxModel(new Uint8Array(b),candidate.name);
+    const parse=async(file,bytes)=>{
+      const format=file.name.split('.').at(-1).toLowerCase();
+      if(format==='onnx')return analyzeOnnxModel(new Uint8Array(bytes),file.name);
+      if(format==='tflite')return (await initializeNumericalWasm()).analyze_tflite_for_target(new Uint8Array(bytes),file.name,'android_mid_a55');
+      const {readMetadataModelFile}=await import('/web/lib/metadata-model-adapters.js');
+      return (await readMetadataModelFile(file,format,{scanMode:'structure'})).analysis;
+    };
+    const [ba,ca]=await Promise.all([parse(baseline,a),parse(candidate,b)]);
+    const json=async file=>{if(!file)return null;if(file.size>2*1024*1024)throw Error('Sidecar exceeds 2 MiB.');const {parseStrictJson}=await import('/web/lib/metadata-model-adapters.js');return parseStrictJson(await file.text(),file.name);};
+    const controls=await json(controlsFile),declaration=await json(declarationFile),mapping=await json(mappingFile)||[];
     let last=0;
-    const receipt=await verifyWeightLineage({baselineSource:new Uint8Array(a),candidateSource:new Uint8Array(b),baselineAnalysis:ba,candidateAnalysis:ca,method,foldBatchNorm,
+    const receipt=await verifyWeightLineage({baselineSource:new Uint8Array(a),candidateSource:new Uint8Array(b),baselineAnalysis:ba,candidateAnalysis:ca,method,foldBatchNorm,declaration,mapping,controls,
       onProgress:({completed,total})=>{if(performance.now()-last>250){last=performance.now();self.postMessage({id:data.id,progress:'Compared '+completed+' of '+total+' candidate initializer records…'});}}});
     ca.model_sha256=receipt.candidate.sha256;current={receipt,analysis:ca,bytes:candidate.size};
     self.postMessage({id:data.id,result:receipt});

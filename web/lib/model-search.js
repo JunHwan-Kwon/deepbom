@@ -1,3 +1,4 @@
+import {graphSummary,compareGraphSummaries,compareGraphs,validateGraph} from './model-search-graph.js';
 // Search method v1: tensor namespace/shape evidence, never inferred training ancestry.
 export const SEARCH_METHOD = 'deepbom.model_search_method.v1';
 export const SEARCH_PROFILE = 'deepbom.model_search_profile.v1';
@@ -43,7 +44,7 @@ function declaredArchitecture(config) {
   return [...values].sort(compareText);
 }
 
-export function buildSearchProfile({identity = {}, tensors, configuration = {}, scope = {}, provenance = []}) {
+export function buildSearchProfile({identity = {}, tensors, configuration = {}, scope = {}, provenance = [], graph = null}) {
   if (!Array.isArray(tensors) || tensors.length > 1000000) throw Error('A bounded tensor inventory is required (maximum 1,000,000 records).');
   const shapes = new Map(), templates = new Map(), storage = new Map(), layout = new Map(), modules = new Map();
   let total = 0n, hashCount = 0, excluded = 0;
@@ -72,14 +73,15 @@ export function buildSearchProfile({identity = {}, tensors, configuration = {}, 
     if (!modules.has(coordinate.module)) modules.set(coordinate.module,{name:coordinate.module, tensor_count:0, elements:0n});
     const group = modules.get(coordinate.module); group.tensor_count++; group.elements += elements;
   }
-  if (!records.length) throw Error('No tensors with concrete, nonnegative integer shapes were found. Export a tensor inventory from the workspace.');
+  if (!records.length && !graph) throw Error('No tensors with concrete, nonnegative integer shapes were found. Export a tensor inventory from the workspace.');
   const summary = {tensor_count:records.length, excluded_tensor_count:excluded, elements:String(total), payload_hash_count:hashCount,
     shape_features:finish(shapes), template_features:finish(templates), storage_features:finish(storage), layout_features:finish(layout),
     modules:[...modules.values()].map(row=>({...row,elements:String(row.elements)})), declared_architecture:declaredArchitecture(configuration),
     dtypes:[...new Set(records.map(r=>r.dtype))].sort(compareText)};
-  return {schema:SEARCH_PROFILE, method:SEARCH_METHOD, identity:{...identity}, scope:{...scope}, provenance,
+  if(graph)summary.graph=graphSummary(validateGraph(graph));
+  return {...(graph?{graph}:{}),schema:SEARCH_PROFILE, method:SEARCH_METHOD, identity:{...identity}, scope:{...scope}, provenance,
     configuration, summary, tensors:records, excluded_tensors:excludedTensors,
-    boundary:'Name-derived tensor structure is not an executable graph or proof of ancestry. Digest equality means identical typed serialized tensor bytes; differing hashes provide no numerical distance. Local inputs remain local.'};
+    boundary:graph?'Serialized graph and tensor observations, with explicit normalization and unmatched coverage. No inference of training history.':'Name-derived tensor structure is not an executable graph or proof of ancestry. Digest equality means identical typed serialized tensor bytes; differing hashes provide no numerical distance. Local inputs remain local.'};
 }
 
 function intersection(left, right, allowMatch = () => true) {
@@ -101,18 +103,18 @@ function intersection(left, right, allowMatch = () => true) {
     query_element_coverage:percent(sharedElements,leftElements),candidate_element_coverage:percent(sharedElements,rightElements)};
 }
 
-export function compareSearchSummaries(query,candidate) {
+export function compareSearchSummaries(query,candidate,corpus=null) {
   return {method:SEARCH_METHOD,
     structure:intersection(query.template_features,candidate.template_features),
     positions:query.layout_features && candidate.layout_features ? intersection(query.layout_features,candidate.layout_features) : null,
     shapes:intersection(query.shape_features,candidate.shape_features),
     storage:intersection(query.storage_features,candidate.storage_features,key=>JSON.parse(key)[2]!=='UNKNOWN'),
-    graph_similarity:null, ancestry:'not_inferred',
+    graph_similarity:query.graph&&candidate.graph?compareGraphSummaries(query.graph,candidate.graph,corpus):null, ancestry:'not_inferred',
     scope:{query_excluded:query.excluded_tensor_count,candidate_excluded:candidate.excluded_tensor_count}};
 }
 
 // One-to-one alignment: consume each candidate at most once, including duplicate names.
-export function compareSearchProfiles(query,candidate) {
+export function compareSearchProfiles(query,candidate,{corpus=null}={}) {
   const buckets = new Map(), used = new Set(), rows = [], modules = new Map();
   candidate.tensors.forEach((t,i)=>{const key=encoded([t.path,t.shape]);if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(i);});
   let comparable=0,equal=0,nonconstantComparable=0,nonconstantEqual=0;
@@ -138,7 +140,8 @@ export function compareSearchProfiles(query,candidate) {
     if(index===undefined)account(left,null,'query_only');else{used.add(index);account(left,candidate.tensors[index],'name_and_shape');}
   }
   candidate.tensors.forEach((right,i)=>{if(!used.has(i))account(null,right,'candidate_only');});
-  return {...compareSearchSummaries(query.summary,candidate.summary),
+  return {...compareSearchSummaries(query.summary,candidate.summary,corpus),
+    graph:query.graph&&candidate.graph?{raw:compareGraphs(query.graph,candidate.graph,{corpus}),compute_skeleton:compareGraphs(query.graph,candidate.graph,{view:'compute_skeleton',corpus})}:null,
     modules:[...modules.values()].map(row=>({...row,similarity:percent(2n*BigInt(row.matched_tensors),BigInt(row.query_tensors+row.candidate_tensors))})),
     payload:{compared_tensors:comparable,equal_tensors:equal,different_tensors:comparable-equal,
       not_known_constant_compared:nonconstantComparable,not_known_constant_equal:nonconstantEqual,
@@ -150,9 +153,9 @@ export function compareSearchProfiles(query,candidate) {
     evidence:{query:{scope:query.scope,provenance:query.provenance},candidate:{scope:candidate.scope,provenance:candidate.provenance}}};
 }
 
-export function rankSearch(query,models) {
-  return models.map(model=>({id:model.id,comparison:compareSearchSummaries(query,model.summary)}))
-    .sort((a,b)=>(b.comparison.structure.similarity??-1)-(a.comparison.structure.similarity??-1)
+export function rankSearch(query,models,corpus=null) {
+  return models.map(model=>({id:model.id,comparison:compareSearchSummaries(query,model.summary,corpus)}))
+    .sort((a,b)=>(b.comparison.graph_similarity?.operator_family_graph?.rarity_weighted_similarity??b.comparison.graph_similarity?.similarity??-1)-(a.comparison.graph_similarity?.operator_family_graph?.rarity_weighted_similarity??a.comparison.graph_similarity?.similarity??-1) || (b.comparison.structure.similarity??-1)-(a.comparison.structure.similarity??-1)
       ||(b.comparison.shapes.similarity??-1)-(a.comparison.shapes.similarity??-1)||compareText(a.id,b.id));
 }
 
@@ -178,7 +181,7 @@ export function scoreImpact(models,{threshold=SPREAD_THRESHOLD}={}) {
 export function validateSearchProfile(document) {
   if(document?.schema!==SEARCH_PROFILE||document.method!==SEARCH_METHOD)throw Error('Unsupported search profile or method.');
   if(!Array.isArray(document.tensors)||document.excluded_tensors!=null&&!Array.isArray(document.excluded_tensors))throw Error('Invalid profile tensor inventory.');
-  const rebuilt=buildSearchProfile({identity:document.identity,tensors:[...document.tensors,...(document.excluded_tensors||[])],configuration:document.configuration,scope:document.scope,provenance:document.provenance});
+  const rebuilt=buildSearchProfile({identity:document.identity,tensors:[...document.tensors,...(document.excluded_tensors||[])],configuration:document.configuration,scope:document.scope,provenance:document.provenance,graph:document.graph||null});
   // Imported summaries and scores are never trusted; derive them from the supplied tensor rows.
   return rebuilt;
 }

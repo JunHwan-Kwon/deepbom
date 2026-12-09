@@ -1,3 +1,5 @@
+// 34 compact graph records, queue state and public pair receipts add bounded corpus evidence; model bytes are excluded.
+// 2.8.0 adds graph search, full-value streaming metrics, declarations, bounded index collectors and regressions. Reserve 96 KiB runtime / 32 KiB tooling / 32 KiB checks; per-file caps unchanged.
 // Retain the published 0.58.23 catalog and append the shared-parameter coverage correction as 0.58.24 (+160 KiB docs only).
 // Paired-weight numerical, integration, MCP and browser regressions reserve 48 KiB of verification source.
 // 2.7.0 adds ~70 KiB for paired weights, policies, Search UI and SDKs; one immutable catalog and receipt schema add ~160 KiB. Per-file ceilings remain unchanged.
@@ -32,7 +34,7 @@ import {
 // Four guide pages and the downloadable inspection catalog add about 50 KiB of web source.
 // Reserve 64 KiB for these documentation assets; keep every per-file ceiling unchanged.
 // Search adds a bounded worker, tensor comparison core, local import and a standalone page (~70 KiB).
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14576);
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14672);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -68,7 +70,7 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Standard/Extended docs and two retained compatibility snapshots add a bounded 192 KiB allowance.
 // Retain immutable compatibility 0.58.16 and its source-pinned index (+144 KiB).
 // 0.58.17 adds one immutable compatibility snapshot; runtime file caps stay unchanged.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 12148);
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 12340);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
@@ -80,7 +82,7 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 12148);
 // New lossless-export, browser-download and independent receipt checks add a bounded 32 KiB.
 // Browser usability regression and anonymous usage-storage checks add 16 KiB.
 // Includes executable expiry, conformance-tamper and input-domain regressions (~7 KiB).
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4724);
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4756);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.
@@ -96,10 +98,10 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Model history and per-model BOM tooling: measured 2,542,509 bytes.
 // Reserve 32 KiB for development tools; runtime and distribution caps are unchanged.
 // Cache replay, variant generation and the standalone extractor add a bounded 32 KiB.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2652);
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2684);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
-const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1216);
+const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1504);
 const runtimeFileBudgetKiB = Number(process.env.RUNTIME_SOURCE_FILE_BUDGET_KIB || 512);
 // Common hierarchy summary/export wiring raises the shell from <310 to 310.1 KiB.
 const appJsBudgetKiB = Number(process.env.APP_JS_BUDGET_KIB || 312);

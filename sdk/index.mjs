@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 const cli = fileURLToPath(new URL("../bin/deepbom.mjs", import.meta.url));
 const defaults = { timeoutMs: 300_000, maxOutputBytes: 64 * 1024 * 1024 };
 const limitKeys = Object.keys(defaults);
-const auditKeys = [...limitKeys, "scan", "output", "sections", "gate", "policy", "expectedSha256", "tfMetagraph", "bomInput", "mergeBom", "bomRelationship", "expectedBomSha256", "bomVariant", "lineageBaseline", "lineageMethod", "lineageMapping", "foldBatchNorm", "inputShapes", "fp16Risk"];
+const auditKeys = [...limitKeys, "scan", "output", "sections", "gate", "policy", "expectedSha256", "tfMetagraph", "bomInput", "mergeBom", "bomRelationship", "expectedBomSha256", "bomVariant", "lineageBaseline", "lineageMethod", "lineageMapping", "lineageDeclaration", "lineageControls", "foldBatchNorm", "inputShapes", "fp16Risk"];
 
 export class DeepBomError extends Error {
   constructor(message, { exitCode = null, document = null, cause } = {}) {
@@ -75,10 +75,12 @@ export async function inspect(artifact, options = {}) {
   }
 }
 
-const lineageKeys=['lineageMethod','lineageMapping','foldBatchNorm'];
+const lineageKeys=['lineageMethod','lineageMapping','lineageDeclaration','lineageControls','foldBatchNorm'];
 function lineageArgs(options){
   const args=[];
-  if(options.lineageMethod!=null)args.push('--lineage-method',choice(options.lineageMethod,'lineageMethod',['nearest_even','qat','adaround','unspecified']));
+  if(options.lineageMethod!=null)args.push('--lineage-method',choice(options.lineageMethod,'lineageMethod',['nearest_even','nearest_even_fp32','qat','adaround','unspecified','fine_tune','distillation']));
+  if(options.lineageControls!=null)args.push('--lineage-controls',localPath(options.lineageControls));
+  if(options.lineageDeclaration!=null)args.push('--lineage-declaration',localPath(options.lineageDeclaration));
   if(options.lineageMapping!=null)args.push('--lineage-mapping',localPath(options.lineageMapping));
   if(options.foldBatchNorm!=null){if(typeof options.foldBatchNorm!=='boolean')throw new TypeError('foldBatchNorm must be boolean');if(options.foldBatchNorm)args.push('--fold-batchnorm');}
   return args;

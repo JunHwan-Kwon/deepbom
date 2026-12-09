@@ -1,3 +1,4 @@
+import {graphFromAnalysis} from './model-search-graph.js';
 import {buildSearchProfile,validateSearchProfile,SEARCH_PROFILE} from './model-search.js';
 import {embeddedEvidence,decodeEvidenceBlock} from './bom-variants.js';
 const MAX_DECODED=128*1024*1024,MAX_COMPRESSED=24*1024*1024;
@@ -43,7 +44,7 @@ export async function profileFromSearchDocument(document,{filename='Local eviden
     }
   }
   if(!tensors)throw Error('No tensor inventory found. Standard BOMs do not contain the analysis; use Extended or export Artifact IR from the workspace.');
-  return buildSearchProfile({identity,tensors,configuration,scope:{local:true,source:'local_import_unverified',structure:'supplied named tensor inventory; file completeness is not established by this import',model_execution:false},provenance:sha256?[{input_sha256:sha256}]:[]});
+  return buildSearchProfile({identity,tensors,configuration,graph:document.graph||graphFromAnalysis(document.analysis||document.structure_analysis||document),scope:{local:true,source:'local_import_unverified',structure:'supplied named tensor inventory; file completeness is not established by this import',model_execution:false},provenance:sha256?[{input_sha256:sha256}]:[]});
 }
 export async function profileFromSearchFiles(files,onStatus=()=>{}){
   if(!Array.isArray(files)||!files.length||files.length>20000)throw Error('Select a model file or a bounded shard package.');
@@ -68,6 +69,12 @@ export async function profileFromSearchFiles(files,onStatus=()=>{}){
     onStatus("Reading the ONNX structure locally and hashing the complete file…");
     const bytes=new Uint8Array(await files[0].arrayBuffer()),{analyzeOnnxModel}=await import("../onnx.js");
     analysis=analyzeOnnxModel(bytes,files[0].name);artifactHash=await searchDigest(bytes);
+  }else if(files.length===1&&/\.tflite$/i.test(files[0].name)){
+    if(files[0].size>512*1024*1024)throw Error('TFLite Search input exceeds 512 MiB; use the CLI.');
+    onStatus('Reading the TFLite graph locally and hashing the complete file…');
+    const bytes=new Uint8Array(await files[0].arrayBuffer()),wasm=await initializeNumericalWasm();
+    analysis=wasm.analyze_tflite_for_target(bytes,files[0].name,'android_mid_a55');
+    artifactHash=await searchDigest(bytes);
   }else
   if(files.length===1&&/\.(?:safetensors|gguf)$/i.test(files[0].name)){
     const {readMetadataModelFile}=await import('./metadata-model-adapters.js');
@@ -92,9 +99,9 @@ export async function profileFromSearchFiles(files,onStatus=()=>{}){
     if(plan.tensorNames?.some(name=>!seen.has(name)))throw Error('The selected shards omit tensors declared by the index.');
     analysis={tensors,configuration:plan.config||{}};
   }else{
-    throw Error('Choose ONNX, SafeTensors, GGUF, a SafeTensors package with its index, or DEEPBOM JSON. For TFLite and other formats, export Artifact IR from the workspace first.');
+    throw Error('Choose ONNX, TFLite, SafeTensors, GGUF, a SafeTensors package with its index, or DEEPBOM JSON. For other formats, export Artifact IR from the workspace first.');
   }
   const profile=buildSearchProfile({identity:{label:files.length===1?files[0].name:`Local package (${files.length} files)`,local:true,...(artifactHash?{artifact_sha256:artifactHash}:{})},tensors:analysis.tensors,
-    configuration:analysis.configuration||{},scope:{local:true,source:artifactHash?'local_onnx_structure_and_file_hash':'local_header_inspection',selected_files:files.map(f=>({name:f.name,bytes:f.size})),structure:artifactHash?'complete ONNX file parsed; tensor values are compared only by the separate weight-lineage verifier':'selected file headers only; include every shard and its index for a package',payload_status:'not_scanned',model_execution:false}});
+    graph:graphFromAnalysis(analysis),configuration:analysis.configuration||{},scope:{local:true,source:artifactHash?'local_graph_structure_and_file_hash':'local_header_inspection',selected_files:files.map(f=>({name:f.name,bytes:f.size})),structure:artifactHash?'complete serialized graph file parsed; tensor values are compared only by the separate weight-lineage verifier':'selected file headers only; include every shard and its index for a package',payload_status:'not_scanned',model_execution:false}});
   return profile;
 }

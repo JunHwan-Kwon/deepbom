@@ -1,0 +1,47 @@
+{
+  "schema": "deepbom.public_conversion_pair_manifest.v1",
+  "methods": [
+    "nearest_even",
+    "nearest_even_fp32"
+  ],
+  "pairs": [
+    {
+      "id": "resnet50-v1-12",
+      "parent": {
+        "repository": "onnxmodelzoo/resnet50-v1-12",
+        "revision": "1f95315d8bd3b3ca2ceabe54d274e0cdf5a83bbe",
+        "path": "resnet50-v1-12.onnx",
+        "artifact_sha256": "3f03fdef724b22947eed826f1eef1dc5c34151bb4c37d634f1db89dfa2dd1526",
+        "local_name": "resnet50-v1-12.onnx"
+      },
+      "child": {
+        "repository": "onnxmodelzoo/resnet50-v1-12-int8",
+        "revision": "d843735a7f2c4a254931a633f6dc5758d52f06ee",
+        "path": "resnet50-v1-12-int8.onnx",
+        "artifact_sha256": "c234f30975989788b4405f25253275aae247ab6dbdd34aaa69ab0a59ff76f6d0",
+        "local_name": "resnet50-v1-12-int8.onnx"
+      },
+      "fold_batchnorm": true,
+      "relation_basis": "explicit reference comparison; not an authenticated publisher base_model declaration"
+    },
+    {
+      "id": "mobilenetv2-12",
+      "parent": {
+        "repository": "onnxmodelzoo/mobilenetv2-12",
+        "revision": "23a2a25eaaa6fcd61865414c8a1acf13dda66b7a",
+        "path": "mobilenetv2-12.onnx",
+        "artifact_sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5",
+        "local_name": "mobilenetv2-12.onnx"
+      },
+      "child": {
+        "repository": "onnxmodelzoo/mobilenetv2-12-int8",
+        "revision": "b5c248f66acc836ca8893c58229b00d2520c388b",
+        "path": "mobilenetv2-12-int8.onnx",
+        "artifact_sha256": "cc028fe6cae7bc11a4ff53cfc9b79c920e8be65ce33a904ec3e2a8f66d77f95f",
+        "local_name": "mobilenetv2-12-int8.onnx"
+      },
+      "fold_batchnorm": true,
+      "relation_basis": "explicit reference comparison; not an authenticated publisher base_model declaration"
+    }
+  ]
+}

@@ -1,3 +1,6 @@
+import {graphCorpusStatistics} from '../web/lib/model-search-graph.js';
+import {validateWeightLineage} from '../web/lib/weight-lineage.js';
+import {modelReach} from '../web/lib/lineage-declaration.js';
 // Deterministic derived search index. Never downloads or redistributes weights.
 import {readFile,writeFile,mkdir,readdir} from 'node:fs/promises';
 import {dirname} from 'node:path';
@@ -5,7 +8,7 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {embeddedEvidence} from '../web/lib/bom-variants.js';
-import {buildSearchProfile,scoreImpact,SEARCH_METHOD} from '../web/lib/model-search.js';
+import {validateSearchProfile,buildSearchProfile,scoreImpact,SEARCH_METHOD} from '../web/lib/model-search.js';
 const check=process.argv.includes('--check'),sha=b=>createHash('sha256').update(b).digest('hex');
 const policyPath='config/model-search.v1.json',policy=JSON.parse(await readFile(policyPath));
 const published=new Set(execFileSync('git',['ls-files','-z','web/search/data'],{encoding:'utf8'}).split('\0').filter(Boolean));
@@ -13,7 +16,7 @@ const output='web/search/data',observations=JSON.parse(await readFile(policy.obs
 const manifest=JSON.parse(await readFile(policy.manifest)),hub=JSON.parse(gunzipSync(await readFile(policy.hub_observations)));
 const observed=new Map(observations.models.map(r=>[r.repository,r])),payloadMap=new Map(payloads.models.map(r=>[r.repository,r]));
 const hubMap=new Map(hub.models.map(r=>[r.repository,r])),models=[],excluded={},expected=new Set(['catalog.json']);
-const producer=await Promise.all([policyPath,'scripts/build-model-search.mjs','web/lib/model-search.js'].map(async path=>({path,sha256:sha(await readFile(path))})));
+const producer=await Promise.all([policyPath,'scripts/build-model-search.mjs','web/lib/model-search.js','web/lib/model-search-graph.js','web/lib/lineage-declaration.js'].map(async path=>({path,sha256:sha(await readFile(path))})));
 const sources=await Promise.all([policy.manifest,policy.observations,policy.payloads,policy.hub_observations].map(async path=>({path,sha256:sha(await readFile(path))})));
 async function emit(file,bytes){expected.add(file);if(check){if(!Buffer.from(await readFile(`${output}/${file}`)).equals(bytes))throw Error(`Stale search artifact: ${file}`);}else{if(file!=='catalog.json'&&published.has(`${output}/${file}`)&&!Buffer.from(await readFile(`${output}/${file}`)).equals(bytes))throw Error(`Published search artifact is immutable: ${file}. Choose a new snapshot/method or content-addressed profile.`);await mkdir(dirname(`${output}/${file}`),{recursive:true});await writeFile(`${output}/${file}`,bytes);}}
 async function checked(path,record){const bytes=await readFile(path);if(sha(bytes)!==record.sha256)throw Error(`Receipt digest mismatch: ${path}`);const raw=gunzipSync(bytes,{maxOutputLength:512*1024*1024});if(sha(raw)!==record.decoded_sha256)throw Error(`Decoded receipt digest mismatch: ${path}`);return JSON.parse(raw);}
@@ -82,10 +85,39 @@ for(const input of manifest.models){
   evidence:{bom_directory:`${policy.variants}/${slug}`,observation_path:observedPath,payload_status:payload.status,completed_payload_files:payload.completed_files,planned_payload_files:payload.planned_files},
   source_url:`https://huggingface.co/${input.repository}/tree/${input.revision}`,license_url:`https://huggingface.co/${input.repository}/blob/${input.revision}/README.md`});
 }
+if(policy.graph_records){
+ const records=JSON.parse(await readFile(policy.graph_records));
+ sources.push({path:policy.graph_records,sha256:sha(await readFile(policy.graph_records))});
+ const artifacts=new Map();
+ for(const entry of records.models){
+  const bytes=await readFile(`${records.root}/${entry.profile.file}`);
+  if(bytes.length!==entry.profile.bytes||sha(bytes)!==entry.profile.sha256)throw Error('Graph profile compressed identity mismatch.');
+  const raw=gunzipSync(bytes,{maxOutputLength:128*1024*1024});
+  if(raw.length!==entry.profile.decoded_bytes||sha(raw)!==entry.profile.decoded_sha256)throw Error('Graph profile decoded identity mismatch.');
+  const profile=validateSearchProfile(JSON.parse(raw));
+  if(profile.identity.artifact_sha256!==entry.artifact_sha256||profile.identity.repository!==entry.repository||profile.identity.revision!==entry.revision)throw Error('Graph artifact identity mismatch.');
+  if(artifacts.has(entry.artifact_sha256)){artifacts.get(entry.artifact_sha256).aliases.push({repository:entry.repository,revision:entry.revision,source_url:entry.source_url});continue;}
+  await emit(entry.profile.file,bytes);
+  const {layout_features,modules,...summary}=profile.summary;
+  const row={...entry,summary,aliases:[]};artifacts.set(entry.artifact_sha256,row);models.push(row);
+ }
+}
+if(policy.conversion_pairs){
+ const raw=await readFile(policy.conversion_pairs),pairs=JSON.parse(raw);sources.push({path:policy.conversion_pairs,sha256:sha(raw)});
+ for(const pair of pairs.pairs){
+  const path=`${dirname(policy.conversion_pairs)}/${pair.file}`,receipt=validateWeightLineage(await checked(path,pair));
+  if(receipt.receipt_sha256!==pair.receipt_sha256||receipt.baseline.sha256!==pair.parent.artifact_sha256||receipt.candidate.sha256!==pair.child.artifact_sha256||receipt.status!==pair.status)throw Error('Public pair identity mismatch.');
+  for(const model of models)if([pair.parent,pair.child].some(e=>e.repository===model.repository&&e.revision===model.revision&&e.artifact_sha256===model.artifact_sha256)){
+   (model.pair_evidence ||= []).push({path,sha256:pair.sha256,decoded_sha256:pair.decoded_sha256,receipt_sha256:pair.receipt_sha256,method:pair.method,status:pair.status,parameter_coverage:pair.parameter_coverage,compared_values:pair.coverage.compared_values,relation_basis:pair.relation_basis,parent:pair.parent,child:pair.child});
+  }
+ }
+}
 models.sort((a,b)=>a.repository.localeCompare(b.repository,'en'));
+const reach=modelReach(models,[],policy.snapshot);for(const model of models)model.reach=reach.find(r=>r.id===model.id);
+const graph_corpus=graphCorpusStatistics(models,policy.snapshot);
 const impact=scoreImpact(models,{threshold:policy.spread_threshold});
-const data={schema:'deepbom.model_search_index.v1',method:SEARCH_METHOD,snapshot:policy.snapshot,models,impact,
- policy,producer,sources,scope:{selected_models:manifest.models.length,indexed_models:models.length,indexed_publishers:new Set(models.map(m=>m.repository.split('/')[0])).size,excluded_counts:excluded},
+const data={schema:'deepbom.model_search_index.v1',method:SEARCH_METHOD,snapshot:policy.snapshot,models,impact,graph_corpus,
+ policy,producer,sources,scope:{selected_models:manifest.models.length,indexed_graph_artifacts:graph_corpus.documents,indexed_models:models.length,indexed_publishers:new Set(models.map(m=>m.repository.split('/')[0])).size,excluded_counts:excluded},
  boundary:'Structure spread within this named catalog is not training ancestry, popularity, scientific influence or quality. Public profiles contain derived observations and hashes, never model weights.'};
 const raw=Buffer.from(JSON.stringify(data)),compressed=gzipSync(raw,{level:9}),file=`index-${policy.snapshot}.json.gz`;
 await emit(file,compressed);

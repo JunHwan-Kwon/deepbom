@@ -11,7 +11,7 @@ const context=await browser.newContext({viewport:{width:1440,height:1000},extraH
 const errors=[],requests=[];page.on('pageerror',error=>errors.push(error.message));context.on('request',request=>requests.push({method:request.method(),url:request.url(),body:request.postData()}));
 try{
  assert.equal((await page.goto(base+'/search/')).status(),200);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),{timeout:90000});
- assert((await page.locator('#catalogStats').textContent()).includes('49'));assert.equal(await page.locator('#modelRows tr').count(),12);
+ const expectedCatalog=JSON.parse(await readFile('web/search/data/catalog.json'));assert((await page.locator('#catalogStats').textContent()).includes(String(expectedCatalog.scope.indexed_models)));assert.equal(await page.locator('#modelRows tr').count(),12);
  await page.locator('#filter').fill('zz-no-such-model');assert((await page.locator('#modelRows').textContent()).includes('No models match'));
  await page.locator('#filter').fill('');await page.locator('#publisher').selectOption('BAAI');assert.equal(await page.locator('#modelRows tr').count(),2);
  await page.locator('#publisher').selectOption('');await page.locator('#sort').selectOption('downloads');assert.equal(await page.locator('#scoreHeading').textContent(),'Hub downloads');
@@ -26,6 +26,15 @@ try{
  await page.locator('#tensorFilter').fill('');await page.locator('#moduleFilter').selectOption('');await page.waitForFunction(()=>document.getElementById('tensorRows').textContent.includes('Query:'));
  const downloadPromise=page.waitForEvent('download');await page.locator('#exportComparison').click();const download=await downloadPromise;const comparison=JSON.parse(await readFile(await download.path()));
  assert.equal(comparison.schema,'deepbom.model_search_comparison.v1');assert(comparison.rows.length>100);assert(comparison.evidence.query.provenance.length>0);assert.equal(comparison.graph_similarity,null);
+ // Graph profiles are independently downloadable and have graph correspondence.
+ const tensorSharedURL=page.url();
+ await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);
+ await page.locator('#filter').fill('onnxmodelzoo/mobilenetv2-12');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden,{timeout:90000});
+ assert((await page.locator('#queryLinks').textContent()).includes('Paired-weight receipt'));
+ await page.locator('#filter').fill('onnxmodelzoo/resnet50-v1-12');await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
+ assert(await page.locator('#graphComparison').isVisible());await page.locator('#graphView').selectOption('compute_skeleton');assert((await page.locator('#graphCoverage').textContent()).includes('Matching edges'));
+ const graphDownload=page.waitForEvent('download');await page.locator('#exportComparison').click();const graphReport=JSON.parse(await readFile(await(await graphDownload).path()));assert(graphReport.graph.raw);assert(graphReport.graph.compute_skeleton);assert(graphReport.graph_similarity.corpus.documents>=30);
+ await page.goto(tensorSharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  const sharedURL=page.url();assert(sharedURL.includes('&compare='));await page.goto(sharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  if(out)await page.screenshot({path:out+'/search-comparison.png',fullPage:true});
  await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);

@@ -61,10 +61,10 @@ commit, a Google Cloud Storage object generation, or an HTTPS SHA-256.
 ## Executable help
 
 The following block is the normalized stdout of `deepbom --help` for version
-`2.7.1`:
+`2.8.0`:
 
 ```console
-DEEPBOM 2.7.1
+DEEPBOM 2.8.0
 
 Usage:
   deepbom audit <artifact-or-package> [options]
@@ -119,7 +119,9 @@ Options:
   --output-format <kind> summary, json, json-compact, envelope, cyclonedx, spdx, spdx-3.0.1, or sarif
   --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output
   --lineage-baseline <onnx> Add exhaustive conversion-consistency evidence to audit/BOM
-  --lineage-method <method> nearest_even (default), qat, adaround, unspecified
+  --lineage-method <method> nearest_even (default), nearest_even_fp32, qat, adaround, unspecified, fine_tune, distillation
+  --lineage-controls <json> Compare per-tensor cosine with labelled control receipts
+  --lineage-declaration <json> Bind a retained parent declaration to both pinned files
   --lineage-mapping <json> Explicit [{baseline: name, candidate: name}] tensor pairs
   --fold-batchnorm       Compare explicitly folded Conv-BatchNorm FP32 parameters
   --change-policy <json> Enforce declared allowed changes with diff (0/pass, 2/block, 3/pending)

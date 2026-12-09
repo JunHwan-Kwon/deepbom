@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "$id": "https://deepbom.org/schemas/deepbom-weight-lineage-v1.schema.json",
-  "title": "DEEPBOM paired ONNX weight conversion evidence",
+  "title": "DEEPBOM paired artifact weight conversion and similarity evidence",
   "description": "Schema validation checks shape. validateWeightLineage also checks digest, count conservation and conclusion bounds. A self digest does not authenticate an external producer.",
   "type": "object",
   "additionalProperties": false,
@@ -26,7 +26,8 @@
     "method_version": {
       "enum": [
         "1.0.0",
-        "1.0.1"
+        "1.0.1",
+        "1.1.0"
       ]
     },
     "baseline": {
@@ -83,7 +84,10 @@
             "nearest_even",
             "qat",
             "adaround",
-            "unspecified"
+            "unspecified",
+            "fine_tune",
+            "distillation",
+            "nearest_even_fp32"
           ]
         },
         "fold_batchnorm": {
@@ -331,6 +335,21 @@
     "receipt_sha256": {
       "type": "string",
       "pattern": "^[a-f0-9]{64}$"
+    },
+    "structural_comparison": {
+      "type": "object"
+    },
+    "weight_regions": {
+      "type": "object"
+    },
+    "declaration": {
+      "type": "object"
+    },
+    "parameter_coverage": {
+      "type": "object"
+    },
+    "control_comparison": {
+      "type": "object"
     }
   }
 }

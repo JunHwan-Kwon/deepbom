@@ -348,6 +348,8 @@ def diff(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
          tensors_only: bool = False,
          lineage_method: str = "nearest_even", fold_batchnorm: bool = False,
          lineage_mapping: Optional[os.PathLike[str] | str] = None,
+         lineage_declaration: Optional[os.PathLike[str] | str] = None,
+         lineage_controls: Optional[os.PathLike[str] | str] = None,
          change_policy: Optional[os.PathLike[str] | str] = None,
          timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
          max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES) -> dict[str, Any]:
@@ -355,7 +357,9 @@ def diff(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
     if not isinstance(tensors_only, bool):
         raise ValueError("tensors_only must be boolean")
     argv = ["diff", _path_text(baseline), _path_text(candidate), "--compact"]
-    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping))
+    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping, lineage_declaration))
+    if lineage_controls is not None:
+        argv.extend(["--lineage-controls", _path_text(lineage_controls)])
     if change_policy is not None:
         argv.extend(["--change-policy", _path_text(change_policy)])
     if tensors_only:
@@ -363,13 +367,15 @@ def diff(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
     return _invoke_json(argv, timeout_seconds, max_output_bytes)
 
 
-def _lineage_args(method, fold, mapping):
-    method = _choice(method, 'lineage_method', {'nearest_even', 'qat', 'adaround', 'unspecified'})
+def _lineage_args(method, fold, mapping, declaration=None):
+    method = _choice(method, 'lineage_method', {'nearest_even', 'nearest_even_fp32', 'qat', 'adaround', 'unspecified', 'fine_tune', 'distillation'})
     if not isinstance(fold, bool):
         raise ValueError('fold_batchnorm must be boolean')
     args = ['--lineage-method', method]
     if fold:
         args.append('--fold-batchnorm')
+    if declaration is not None:
+        args.extend(['--lineage-declaration', _path_text(declaration)])
     if mapping is not None:
         args.extend(['--lineage-mapping', _path_text(mapping)])
     return args
@@ -378,13 +384,17 @@ def _lineage_args(method, fold, mapping):
 def lineage(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
             lineage_method: str = 'nearest_even', fold_batchnorm: bool = False,
             lineage_mapping: Optional[os.PathLike[str] | str] = None,
+         lineage_declaration: Optional[os.PathLike[str] | str] = None,
+         lineage_controls: Optional[os.PathLike[str] | str] = None,
             output: str = 'json', bom_variant: Optional[str] = None,
             timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
             max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES) -> dict[str, Any]:
     """Compare complete paired ONNX values; mismatch/incomplete errors retain the receipt."""
     output = _choice(output, 'output', {'json', 'cyclonedx', 'spdx', 'spdx-3.0.1'})
     argv = ['lineage', _path_text(baseline), _path_text(candidate), '--compact', '--output-format', output]
-    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping))
+    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping, lineage_declaration))
+    if lineage_controls is not None:
+        argv.extend(["--lineage-controls", _path_text(lineage_controls)])
     if bom_variant is not None:
         if output == 'json':
             raise ValueError('bom_variant requires a BOM output')

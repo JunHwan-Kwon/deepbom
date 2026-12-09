@@ -2,7 +2,7 @@ import {rankSearch,compareSearchProfiles,validateSearchProfile,SEARCH_METHOD} fr
 import {fetchSearchAsset,profileFromSearchFiles} from '/web/lib/model-search-io.js';
 let index=null,query=null,comparison=null,queryId=null;
 const cache=new Map(),base=new URL('./data/',import.meta.url);
-const present=profile=>({identity:profile.identity,summary:{tensor_count:profile.summary.tensor_count,elements:profile.summary.elements,payload_hash_count:profile.summary.payload_hash_count,excluded_tensor_count:profile.summary.excluded_tensor_count,declared_architecture:profile.summary.declared_architecture,dtypes:profile.summary.dtypes},scope:profile.scope});
+const present=profile=>({identity:profile.identity,summary:{tensor_count:profile.summary.tensor_count,elements:profile.summary.elements,payload_hash_count:profile.summary.payload_hash_count,excluded_tensor_count:profile.summary.excluded_tensor_count,declared_architecture:profile.summary.declared_architecture,dtypes:profile.summary.dtypes,graph:profile.summary.graph?{node_count:profile.summary.graph.node_count,edge_count:profile.summary.graph.edge_count}:null},scope:profile.scope});
 async function profile(id){
  if(cache.has(id)){const value=cache.get(id);cache.delete(id);cache.set(id,value);return value;}
  const model=index.models.find(m=>m.id===id);if(!model)throw Error('Model is not in this public snapshot.');
@@ -29,10 +29,10 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
    if(operation==='query'){
     query=payload.files?await profileFromSearchFiles(payload.files,status):await profile(payload.id);queryId=payload.files?null:payload.id;comparison=null;
     if(payload.lineageReceipt){const {validateWeightLineage}=await import('/web/lib/weight-lineage.js');const receipt=validateWeightLineage(payload.lineageReceipt);if(query.identity.artifact_sha256!==receipt.candidate.sha256)throw Error('Lineage receipt does not bind this candidate file.');query.scope.weight_lineage={status:receipt.status,receipt_sha256:receipt.receipt_sha256,baseline_sha256:receipt.baseline.sha256,origin:'local_paired_verification'};query.provenance.push({weight_lineage:receipt});}
-    const ranked=rankSearch(query.summary,index.models).filter(row=>row.id!==queryId).map(row=>({id:row.id,comparison:row.comparison}));
+    const ranked=rankSearch(query.summary,index.models,index.graph_corpus).filter(row=>row.id!==queryId).map(row=>({id:row.id,comparison:row.comparison}));
     result={query:present(query),queryId,ranked};
    }else if(operation==='compare'){
-    if(!query)throw Error('Choose a query model first.');const candidate=await profile(payload.id);comparison=compareSearchProfiles(query,candidate);
+    if(!query)throw Error('Choose a query model first.');const candidate=await profile(payload.id);comparison=compareSearchProfiles(query,candidate,{corpus:index.graph_corpus});
     result={...comparison,rows:undefined,candidate:present(candidate),row_count:comparison.rows.length};
    }else if(operation==='rows'){
     if(!comparison)throw Error('Choose a comparison first.');const offset=Number.isSafeInteger(payload.offset)&&payload.offset>=0?payload.offset:0;

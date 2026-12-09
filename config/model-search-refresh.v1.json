@@ -1,0 +1,32 @@
+{
+  "schema": "deepbom.search_refresh_policy.v1",
+  "repositories": [
+    "onnxmodelzoo/resnet50-v1-12",
+    "onnxmodelzoo/resnet50-v1-12-int8",
+    "onnxmodelzoo/mobilenetv2-12",
+    "onnxmodelzoo/mobilenetv2-12-int8",
+    "onnxmodelzoo/densenet-12",
+    "onnxmodelzoo/efficientnet-lite4-11",
+    "onnxmodelzoo/squeezenet1.1-7",
+    "onnxmodelzoo/resnet18-v1-7"
+  ],
+  "licenses": [
+    "apache-2.0",
+    "mit",
+    "bsd-2-clause",
+    "bsd-3-clause"
+  ],
+  "formats": [
+    "onnx",
+    "tflite",
+    "safetensors",
+    "gguf"
+  ],
+  "max_artifact_bytes": 536870912,
+  "max_run_bytes": 2147483648,
+  "max_jobs": 16,
+  "max_attempts": 3,
+  "artifact_timeout_seconds": 300,
+  "retention": "Immutable metadata snapshots and derived profiles; temporary downloaded model bytes deleted after inspection. No tokens, remote code or model inference.",
+  "assessment_revision": "graph-search-v1-weight-lineage-1.1.0"
+}
