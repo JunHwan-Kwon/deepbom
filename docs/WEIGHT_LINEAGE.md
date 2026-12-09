@@ -1,6 +1,6 @@
 # Weight lineage consistency
 
-Available from DEEPBOM 2.7.0. Read the [guide](https://deepbom.org/guides/weight-lineage/) or open [Search](https://deepbom.org/search/#lineage).
+Available from DEEPBOM 2.7.1. Read the [guide](https://deepbom.org/guides/weight-lineage/) or open [Search](https://deepbom.org/search/#lineage).
 
 The receipt checks complete paired numeric values under a conversion hypothesis. It does not prove historical derivation, authenticate a publisher, establish executable graph equivalence or measure accuracy. Receipt hashes are integrity metadata, not signatures.
 

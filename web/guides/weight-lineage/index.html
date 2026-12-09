@@ -10,7 +10,7 @@
 <pre><code>deepbom lineage reference.fp32.onnx candidate.int8.onnx --json -o lineage.json
 deepbom lineage reference.fp32.onnx candidate.int8.onnx --output-format cyclonedx -o model.extended.cdx.json
 deepbom lineage reference.fp32.onnx candidate.int8.onnx --output-format spdx-3.0.1 -o model.extended.spdx.json</code></pre>
-<p>Available from 2.7.0. Exit 0 means complete consistency under the recorded hypothesis; 2 means mismatch; 3 means incomplete coverage. None proves who created a candidate or which file was historically used.</p>
+<p>Available from 2.7.1. Exit 0 means complete consistency under the recorded hypothesis; 2 means mismatch; 3 means incomplete coverage. None proves who created a candidate or which file was historically used.</p>
 <p>ONNX <code>diff</code> includes the same receipt. <code>audit --weight-baseline reference.onnx</code> uses the linear comparison by default for ONNX. Add <code>--weight-analysis</code> explicitly for the separate advanced statistics and SVD workflow.</p></section>
 <section class="brief-section"><h2>Read the result</h2><table class="fact-table"><thead><tr><th>Result</th><th>Meaning</th></tr></thead><tbody>
 <tr><td>Match</td><td>Every paired value satisfies the selected contract.</td></tr>
