@@ -641,5 +641,45 @@
       }
     ],
     "source_commit": "f077f6c256f8aa962f6d73b72b759e1b03818bd4"
+  },
+  "method_1_0_1_revalidation": {
+    "version": "2.7.1",
+    "observed_at": "2026-12-09T05:18:32.594304+00:00",
+    "implementation_sha256": "76aebe0aef06e1ebec9725046f547f9ed0a0cb834ae04f21775f02b2817b6eef",
+    "results": [
+      {
+        "fixture": "derived",
+        "status": "consistent",
+        "compared_values": "25629032",
+        "matched": 299,
+        "out_of_bound": 0,
+        "elapsed_seconds": 47.884,
+        "receipt_sha256": "2be337b3450a003c669f78375178c5dc567718a1673e1b2cc8b6f2259df4b141",
+        "numerical_results_unchanged": true
+      },
+      {
+        "fixture": "mutated",
+        "status": "mismatch",
+        "compared_values": "25629032",
+        "matched": 298,
+        "out_of_bound": 1,
+        "elapsed_seconds": 41.45,
+        "receipt_sha256": "0abcda0412a7e9b8e1fb02aed04cd3d9c5e18d8df5d2e2ff75a3283368105be3",
+        "numerical_results_unchanged": true
+      }
+    ],
+    "receipts": [
+      {
+        "file": "resnet50-lineage-derived.method-1.0.1.json.gz",
+        "sha256": "d06ff05bb05f69ca9265993ef653457fb94a660fc8a1620588bef5a44349f19a",
+        "receipt_sha256": "2be337b3450a003c669f78375178c5dc567718a1673e1b2cc8b6f2259df4b141"
+      },
+      {
+        "file": "resnet50-lineage-mutated.method-1.0.1.json.gz",
+        "sha256": "26b71907a441cefecc40e8614dacf7dc638c732bc0fb261f540dac8f9252bece",
+        "receipt_sha256": "0abcda0412a7e9b8e1fb02aed04cd3d9c5e18d8df5d2e2ff75a3283368105be3"
+      }
+    ],
+    "correction": "Shared quantization parameters used as ordinary weights/biases or exposed outputs are compared. The separate shared-scale/Conv-bias regression changes from an incorrect consistent result to mismatch. These ResNet50 receipts have unchanged coverage and numeric results."
   }
 }

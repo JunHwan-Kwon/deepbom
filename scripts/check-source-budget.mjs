@@ -1,3 +1,4 @@
+// Retain the published 0.58.23 catalog and append the shared-parameter coverage correction as 0.58.24 (+160 KiB docs only).
 // Paired-weight numerical, integration, MCP and browser regressions reserve 48 KiB of verification source.
 // 2.7.0 adds ~70 KiB for paired weights, policies, Search UI and SDKs; one immutable catalog and receipt schema add ~160 KiB. Per-file ceilings remain unchanged.
 // Full payload streaming, static checkpoint decoding and observed structure add ~90 KiB; retain per-file caps.
@@ -67,7 +68,7 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Standard/Extended docs and two retained compatibility snapshots add a bounded 192 KiB allowance.
 // Retain immutable compatibility 0.58.16 and its source-pinned index (+144 KiB).
 // 0.58.17 adds one immutable compatibility snapshot; runtime file caps stay unchanged.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 11988);
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 12148);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.

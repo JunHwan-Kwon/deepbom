@@ -97,7 +97,7 @@
     },
     {
       "file": "bin/deepbom.mjs",
-      "sha256": "78c23692e7982feda1e2cdf3ba7466be6a5ad34139ab9cabcec21c5993c561cc",
+      "sha256": "f0f2065d80d963a9fb894a2d077fb5107eb73e9c9ff3ba902e2b046c857e37c2",
       "language": "mjs",
       "role": "runtime",
       "functions": 214,
@@ -185,7 +185,7 @@
     },
     {
       "file": "channels/python/src/deepbom/__init__.py",
-      "sha256": "b83c2b8e31fcae18811adf98d7684f0477dbc4b4905f22b887bb9e883a53d482",
+      "sha256": "e43403989494b2e250882f8e26690269a4781286d026bdb2342304305bc192e0",
       "language": "py",
       "role": "runtime",
       "functions": 1,
@@ -1601,7 +1601,7 @@
     },
     {
       "file": "web/lib/app-config.js",
-      "sha256": "be1f971fbbcb0ef75dde627157d695715f4f716d3aed66de50163be1eeef9cb3",
+      "sha256": "79514a26fe3a26f805aa695fc345e8d7157d9aa9d4fddef38b7fda14f002a174",
       "language": "js",
       "role": "runtime",
       "functions": 15,
@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "7dbfee45ee298caaf2b6258dfb6289db632431d5a90354466b010019c8e79d1d",
+      "sha256": "d4c94908fdc63d5f8d0298c9449182d78f0fd14605b1f8ce76b81d552c61f316",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -5385,7 +5385,7 @@
     },
     {
       "file": "web/lib/weight-lineage.js",
-      "sha256": "073f3551d6d2ae173b93484bde39fb55ed028c2d8f9dda66b10caff78d51659c",
+      "sha256": "76aebe0aef06e1ebec9725046f547f9ed0a0cb834ae04f21775f02b2817b6eef",
       "language": "js",
       "role": "runtime",
       "functions": 64,

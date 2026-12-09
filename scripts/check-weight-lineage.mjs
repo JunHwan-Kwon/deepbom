@@ -28,6 +28,15 @@ async function verify(pair,options={}){
  const [a,b]=pair;return validateWeightLineage(await verifyWeightLineage({baselineSource:a,candidateSource:b,
   baselineAnalysis:analyzeOnnxModel(a,'fp32.onnx'),candidateAnalysis:analyzeOnnxModel(b,'int8.onnx'),...options}));
 }
+// A quantization parameter may also be a real model parameter: never hide
+// its numeric changes by classifying the initializer as auxiliary.
+const sharedParameter=b=>model([nodeWithIntegerAttributes('QuantizeLinear','quant',['x','shared','zp'],['q'],{axis:1}),node('Conv','conv',['x','w','shared'],['y'])],
+ [tensor('w',1,[1,1,1,1],float32([1])),tensor('shared',1,[1],float32([b])),tensor('zp',3,[1],new Uint8Array([0]))],
+ [valueInfo('x',1,[1,1,2,2])],[valueInfo('y',1,[1,1,2,2]),valueInfo('q',3,[1,1,2,2])],13);
+const shared=await verify([sharedParameter(1),sharedParameter(2)]);
+assert.equal(shared.status,'mismatch');assert.equal(shared.coverage.out_of_bound,1);
+assert.equal(shared.tensors.find(t=>t.candidate==='shared').different_value_count,'1');
+assert(!shared.coverage.excluded_quantization_parameters.candidate.includes('shared'));
 const pair=fixture(),started=performance.now(),good=await verify(pair);
 const schemaCheck=new Ajv({strict:false}).compile(JSON.parse(readFileSync('docs/schemas/deepbom-weight-lineage-v1.schema.json')));assert(schemaCheck(good),JSON.stringify(schemaCheck.errors));
 assert.equal(good.status,'consistent');assert.equal(good.coverage.matched,121);assert.equal(good.coverage.compared_values,'1936');

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.7.1 — Shared quantization parameter coverage
+
+- Compare an initializer when it serves as a quantization parameter and as a weight, bias or other ordinary input. Only exclusively auxiliary parameters are excluded; shared parameters and exposed outputs remain in the value comparison.
+- Regression: changing a scale shared with Conv bias must produce one out-of-bound tensor, rather than an incorrectly consistent receipt.
+- The 2.7.0 publication run was stopped after this edge case was reproduced; 2.7.1 carries the complete paired-weight feature release.
+
+
 ## 2.7.0 — Paired weight conversion evidence
 
 - Add exhaustive paired ONNX weight comparison to lineage, diff and the fast --weight-baseline path. Record per-tensor half-step and rounding checks, unmatched values, SHA-256 identities and explicit QAT/AdaRound exclusions. Optional Conv–BatchNorm folding includes generated zero-bias terms.

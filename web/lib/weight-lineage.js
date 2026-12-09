@@ -50,6 +50,13 @@ function auxiliary(analysis) {
     if (['QuantizeLinear','DequantizeLinear'].includes(op.name)) op.input_names.slice(1,3).forEach(n => n && names.add(n));
     if (['QLinearConv','QLinearMatMul'].includes(op.name)) [1,2,4,5,6,7].forEach(i => op.input_names[i] && names.add(op.input_names[i]));
   }
+  // An initializer is auxiliary only when every use is a quantization
+  // parameter. Shared bias/weight/activation uses must be compared normally.
+  for (const op of analysis.ops || []) for (const [index,name] of (op.input_names || []).entries()) {
+    const parameterSlots=standard(op)?({QuantizeLinear:[1,2],DequantizeLinear:[1,2],QLinearConv:[1,2,4,5,6,7],QLinearMatMul:[1,2,4,5,6,7]}[op.name] || []):[];
+    if(!parameterSlots.includes(index))names.delete(name);
+  }
+  for(const output of analysis.outputs || [])names.delete(output.name);
   return names;
 }
 function weightUses(analysis) {
@@ -262,14 +269,14 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     excluded_quantization_parameters:{baseline:[...auxLeft].sort(),candidate:[...auxRight].sort()},folded_baseline_parameters:[...foldConsumed].sort(),
     other_tensor_scopes:nested.map(r=>({scope:r.scope,role:r.role,name:r.name}))};
   const complete=BigInt(coverage.compared_values)>0n&&rows.length>0&&!coverage.unmatched&&!coverage.not_assessed&&!unmatchedBaseline.length&&!nested.length;
-  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.0.0',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
+  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.0.1',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
     hypothesis:{method,fold_batchnorm:foldBatchNorm,mapping},status:coverage.out_of_bound?'mismatch':complete?'consistent':'incomplete',
     coverage, tensors:rows, historical_derivation:'not_established',model_execution:false,interpretation_boundary:BOUNDARY};
   await verifySourceAfterRead(baselineSource,baselineHash,{signal});await verifySourceAfterRead(candidateSource,candidateHash,{signal});
   return {...body,receipt_sha256:sha256TextHex(canonicalJson(body))};
 }
 export function validateWeightLineage(receipt) {
-  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||receipt.method_version!=='1.0.0'||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
+  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
   const {receipt_sha256,...body}=receipt;
   if(!/^[a-f0-9]{64}$/.test(receipt.baseline?.sha256)||!/^[a-f0-9]{64}$/.test(receipt.candidate?.sha256)||sha256TextHex(canonicalJson(body))!==receipt_sha256)throw Error('Lineage receipt digest mismatch.');
   if(!Array.isArray(receipt.tensors)||receipt.coverage?.candidate_tensors!==receipt.tensors.length)throw Error('Lineage receipt coverage mismatch.');

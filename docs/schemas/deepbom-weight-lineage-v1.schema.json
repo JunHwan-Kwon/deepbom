@@ -24,7 +24,10 @@
       "const": "deepbom.weight_lineage.v1"
     },
     "method_version": {
-      "const": "1.0.0"
+      "enum": [
+        "1.0.0",
+        "1.0.1"
+      ]
     },
     "baseline": {
       "type": "object",
