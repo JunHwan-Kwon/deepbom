@@ -148,8 +148,8 @@ export function stagedModelCopy(file, inspection, targetLabel) {
       ? `Based on ${inspection.timingSampleCount} recent full audit${inspection.timingSampleCount === 1 ? "" : "s"} in this browser for a similar ${inspection.format} size and target count.`
       : inspection.format === "TFLite"
       ? `Cold-run range includes selected-target analysis, ${inspection.comparisonTargetCount}-target frontier work, repair analysis, and rendering; CPU and browser speed vary.`
-      : targetBound
-        ? "Cold-run range includes full model analysis and rendering; CPU and browser speed vary."
+      : inspection.format === "ONNX"
+        ? "Cold-run estimate includes ONNX graph and initializer parsing, hashing, static analysis, and rendering; CPU and browser speed vary. It is not a deadline."
       : inspection.format === "ExecuTorch"
         ? "Cold-run range includes bounded ET12/FT01 parsing, segment conservation, execution-plan projection, and rendering; backend blobs are not executed."
         : "Cold-run range includes bounded metadata parsing, streaming hashing, evidence projection, and rendering; tensor payload values are not loaded.",

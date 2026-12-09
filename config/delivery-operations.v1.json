@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.delivery_operations.v1",
-  "recorded_at": "2026-12-09T08:08:08.155183+00:00",
+  "recorded_at": "2026-12-09T09:29:04.699049+00:00",
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
@@ -3677,6 +3677,51 @@
       "version": "2.8.1",
       "conclusion": "success",
       "platform": "linux-x64"
+    },
+    {
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 461.742,
+      "observed_at": "2026-12-09T09:28:29.580364+00:00",
+      "source_commit": "7d13869723e2ace83112cb8d4d233d57194b4732",
+      "version": "2.8.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured on clean 2.8.2 source and qualified WASM. Official-model and independently recreated X-ray numerical oracles, packaged X-ray values and mutation/domain gates were additionally checked. Six-platform publication is verified by the tagged release workflow.",
+      "check_count": 107
+    },
+    {
+      "kind": "local_channel_build",
+      "command": "node scripts/build-channel-artifacts.mjs",
+      "elapsed_seconds": 14.0,
+      "observed_at": "2026-12-09T09:19:41.641603+00:00",
+      "source_commit": "9b217cd813a073d5da9c8ed1b8341c2190baff7f",
+      "version": "2.8.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured on clean 2.8.2 source and qualified WASM. Official-model and independently recreated X-ray numerical oracles, packaged X-ray values and mutation/domain gates were additionally checked. Six-platform publication is verified by the tagged release workflow."
+    },
+    {
+      "kind": "release_contract_channel_equivalence",
+      "command": "node scripts/check-channel-equivalence.mjs --release-contract --no-build",
+      "elapsed_seconds": 273.027,
+      "observed_at": "2026-12-09T09:24:41.806952+00:00",
+      "source_commit": "9b217cd813a073d5da9c8ed1b8341c2190baff7f",
+      "version": "2.8.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Measured on clean 2.8.2 source and qualified WASM. Official-model and independently recreated X-ray numerical oracles, packaged X-ray values and mutation/domain gates were additionally checked. Six-platform publication is verified by the tagged release workflow."
+    },
+    {
+      "kind": "platform_channel_smoke",
+      "command": "node scripts/check-channel-equivalence.mjs --release-contract --no-build",
+      "elapsed_seconds": 273.027,
+      "observed_at": "2026-12-09T09:24:41.806952+00:00",
+      "source_commit": "9b217cd813a073d5da9c8ed1b8341c2190baff7f",
+      "version": "2.8.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "Shared observation of the full release-contract run, not an additional timing. Includes native/Python platform smoke and npm/MCP/Cargo execution; elapsed time is the complete 273.027-second run."
     }
   ],
   "budgets": {

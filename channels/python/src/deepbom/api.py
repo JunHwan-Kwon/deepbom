@@ -347,6 +347,7 @@ def capture_contract(path: os.PathLike[str] | str, *,
 def diff(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
          tensors_only: bool = False,
          lineage_method: str = "nearest_even", fold_batchnorm: bool = False,
+         lineage_bias_method: Optional[str] = None,
          lineage_mapping: Optional[os.PathLike[str] | str] = None,
          lineage_declaration: Optional[os.PathLike[str] | str] = None,
          lineage_controls: Optional[os.PathLike[str] | str] = None,
@@ -357,7 +358,7 @@ def diff(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
     if not isinstance(tensors_only, bool):
         raise ValueError("tensors_only must be boolean")
     argv = ["diff", _path_text(baseline), _path_text(candidate), "--compact"]
-    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping, lineage_declaration))
+    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping, lineage_declaration, lineage_bias_method))
     if lineage_controls is not None:
         argv.extend(["--lineage-controls", _path_text(lineage_controls)])
     if change_policy is not None:
@@ -367,11 +368,13 @@ def diff(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
     return _invoke_json(argv, timeout_seconds, max_output_bytes)
 
 
-def _lineage_args(method, fold, mapping, declaration=None):
-    method = _choice(method, 'lineage_method', {'nearest_even', 'nearest_even_fp32', 'qat', 'adaround', 'unspecified', 'fine_tune', 'distillation'})
+def _lineage_args(method, fold, mapping, declaration=None, bias_method=None):
+    method = _choice(method, 'lineage_method', {'nearest_even', 'nearest_even_fp32', 'symmetric_int8_range', 'qat', 'adaround', 'unspecified', 'fine_tune', 'distillation'})
     if not isinstance(fold, bool):
         raise ValueError('fold_batchnorm must be boolean')
     args = ['--lineage-method', method]
+    if bias_method is not None:
+        args.extend(['--lineage-bias-method', _choice(bias_method, 'lineage_bias_method', {'nearest_even', 'nearest_even_fp32'})])
     if fold:
         args.append('--fold-batchnorm')
     if declaration is not None:
@@ -383,16 +386,17 @@ def _lineage_args(method, fold, mapping, declaration=None):
 
 def lineage(baseline: os.PathLike[str] | str, candidate: os.PathLike[str] | str, *,
             lineage_method: str = 'nearest_even', fold_batchnorm: bool = False,
+            lineage_bias_method: Optional[str] = None,
             lineage_mapping: Optional[os.PathLike[str] | str] = None,
-         lineage_declaration: Optional[os.PathLike[str] | str] = None,
-         lineage_controls: Optional[os.PathLike[str] | str] = None,
+            lineage_declaration: Optional[os.PathLike[str] | str] = None,
+            lineage_controls: Optional[os.PathLike[str] | str] = None,
             output: str = 'json', bom_variant: Optional[str] = None,
             timeout_seconds: float = DEFAULT_TIMEOUT_SECONDS,
             max_output_bytes: int = DEFAULT_MAX_OUTPUT_BYTES) -> dict[str, Any]:
     """Compare complete paired ONNX values; mismatch/incomplete errors retain the receipt."""
     output = _choice(output, 'output', {'json', 'cyclonedx', 'spdx', 'spdx-3.0.1'})
     argv = ['lineage', _path_text(baseline), _path_text(candidate), '--compact', '--output-format', output]
-    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping, lineage_declaration))
+    argv.extend(_lineage_args(lineage_method, fold_batchnorm, lineage_mapping, lineage_declaration, lineage_bias_method))
     if lineage_controls is not None:
         argv.extend(["--lineage-controls", _path_text(lineage_controls)])
     if bom_variant is not None:

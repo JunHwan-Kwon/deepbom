@@ -122,7 +122,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.8.1";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.8.2";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -163,8 +163,8 @@ async function main(argv) {
   if(parsed.lineageBaseline && !["audit"].includes(parsed.command))throw Error("--lineage-baseline applies only to audit.");
   if(parsed.changePolicy && parsed.command!=="diff")throw Error("--change-policy applies only to diff.");
   if((Object.keys(parsed.inputShapes).length||parsed.fp16Risk) && parsed.command!=="audit")throw Error("--input-shape and --fp16-risk apply only to audit.");
-  if((parsed.lineageMethodExplicit||parsed.lineageMapping||parsed.lineageDeclaration||parsed.lineageControls||parsed.foldBatchNorm)&&!(parsed.command==="lineage"||parsed.command==="diff"||parsed.command==="audit"&&parsed.lineageBaseline))throw Error("Lineage options require lineage, diff, or audit --lineage-baseline.");
-  if(!["nearest_even","nearest_even_fp32","qat","adaround","unspecified","fine_tune","distillation"].includes(parsed.lineageMethod))throw Error("Unknown lineage method.");
+  if((parsed.lineageMethodExplicit||parsed.lineageBiasMethod||parsed.lineageMapping||parsed.lineageDeclaration||parsed.lineageControls||parsed.foldBatchNorm)&&!(parsed.command==="lineage"||parsed.command==="diff"||parsed.command==="audit"&&parsed.lineageBaseline))throw Error("Lineage options require lineage, diff, or audit --lineage-baseline.");
+  if(!["nearest_even","nearest_even_fp32","symmetric_int8_range","qat","adaround","unspecified","fine_tune","distillation"].includes(parsed.lineageMethod))throw Error("Unknown lineage method.");
   if (parsed.weightMapping && !parsed.weightBaseline) throw new Error("--weight-mapping requires --weight-baseline.");
   if (parsed.activationBaseline && !parsed.activationEvidence) throw new Error("--activation-baseline requires --activation-evidence.");
   if ((parsed.weightAnalysis || parsed.activationEvidence) && !["audit", "gguf"].includes(parsed.command)) throw new Error("Numerical IR options apply only to audit or gguf.");
@@ -1022,7 +1022,7 @@ async function resolveSelfTestProbePath() {
 
 
 async function lineageOptions(parsed) {
-  return {method:parsed.lineageMethod,foldBatchNorm:parsed.foldBatchNorm,
+  return {method:parsed.lineageMethod,biasMethod:parsed.lineageBiasMethod||null,foldBatchNorm:parsed.foldBatchNorm,
     controls:parsed.lineageControls?(await readJsonSidecar(parsed.lineageControls,"lineage controls")).document:null,
     declaration:parsed.lineageDeclaration?(await readJsonSidecar(parsed.lineageDeclaration,"lineage declaration")).document:null,
     mapping:parsed.lineageMapping?(await readJsonSidecar(parsed.lineageMapping,"lineage tensor mapping")).document:[]};
@@ -2026,13 +2026,15 @@ function buildVerifySummary(document) {
     `Result: ${comparison.gate_result.toUpperCase()} | ${comparison.status}`,
     `Parameters: ${comparison.declared_parameter_count}/${comparison.expected_parameter_count} declared/expected`,
     `Mismatches: ${comparison.mismatch_count}`,
+    `Input-range resolution warnings: ${comparison.input_domain_warning_count || 0}`,
   ];
   for (const mismatch of comparison.mismatches.slice(0, 8)) {
     lines.push(`  - ${mismatch.parameter_id || "document"}: ${mismatch.field} expected=${displayValue(mismatch.expected)} declared=${displayValue(mismatch.declared)}`);
   }
   if (comparison.mismatches.length > 8) lines.push(`  - ${comparison.mismatches.length - 8} more; use --json for the complete ledger`);
   lines.push(`Evidence boundary: ${document.interpretation_boundary}`);
-  lines.push("Exit codes: 0 exact pass, 2 contradiction/invalid declaration, 3 incomplete release binding.");
+  for(const row of comparison.input_domain_checks || []) lines.push(`  Input range ${row.parameter_id}: ${row.status}; maximum distance beyond reconstruction centers ${row.maximum_clipping ?? 'not assessed'}`);
+  lines.push("Exit codes: 0 pass (inspect retained resolution warnings), 2 contradiction/invalid declaration, 3 incomplete release binding.");
   return `${lines.join("\n")}\n`;
 }
 
@@ -2187,6 +2189,7 @@ function buildVerifyMarkdown(document) {
     `- Result: **${document.comparison.gate_result.toUpperCase()}** (${markdownEscape(document.comparison.status)})`,
     "",
     markdownTable(["Parameter", "Field", "Artifact", "Declaration"], rows),
+    markdownTable(["Input range", "Status", "Maximum endpoint distance"], (document.comparison.input_domain_checks || []).map(row=>[row.parameter_id,row.status,row.maximum_clipping])),
     "",
     `> ${document.interpretation_boundary}`,
     "",
@@ -2773,7 +2776,7 @@ function parseArguments(argv) {
     cacheDir: "",
     expectedSha256: "",
     weightAnalysis: false,
-    lineageBaseline: "", lineageMethod: "nearest_even", lineageMapping: "", lineageDeclaration: "", lineageControls: "", foldBatchNorm: false, changePolicy: "", inputShapes: {}, fp16Risk: false,
+    lineageBaseline: "", lineageMethod: "nearest_even", lineageBiasMethod: "", lineageMapping: "", lineageDeclaration: "", lineageControls: "", foldBatchNorm: false, changePolicy: "", inputShapes: {}, fp16Risk: false,
     weightBaseline: "",
     weightOptions: "",
     weightMapping: "",
@@ -2805,6 +2808,7 @@ function parseArguments(argv) {
     else if (token === "--contract") parsed.contract = requiredValue(values, token);
     else if (token === "--weight-analysis") parsed.weightAnalysis = true;
     else if (token === "--lineage-baseline") parsed.lineageBaseline = requiredValue(values, token);
+    else if (token === "--lineage-bias-method") parsed.lineageBiasMethod = requiredValue(values, token);
     else if (token === "--lineage-method") { parsed.lineageMethod = requiredValue(values, token); parsed.lineageMethodExplicit = true; }
     else if (token === "--lineage-controls") parsed.lineageControls = requiredValue(values, token);
     else if (token === "--lineage-declaration") parsed.lineageDeclaration = requiredValue(values, token);
@@ -3108,7 +3112,8 @@ async function readJsonSidecar(filePath, role, maximumBytes = MAX_JSON_SIDECAR_B
 function printHelp(command) {
   if (command === "gguf") { printGgufHelp(); printMetadataHelp(); return; }
   process.stdout.write(`DEEPBOM ${VERSION}\n\nUsage:\n  deepbom audit <artifact-or-package> [options]\n  deepbom gguf <artifact.gguf> [options]\n  deepbom verify <artifact> --contract <json> [options]\n  deepbom verify <artifact> --bom <cyclonedx-1.7.json> [--component-ref <bom-ref>]\n  deepbom contract capture <artifact> [-o baseline.interface-contract.json]\n  deepbom batch <manifest.json> --batch-output-dir <directory> [options]\n  deepbom diff <baseline-artifact-or-package> <candidate-artifact-or-package> [options]\n  deepbom lineage <baseline.onnx> <candidate.onnx> [options]\n  deepbom explore <artifact.tflite> [options]\n  deepbom graph <artifact> [options]\n  deepbom visualize <artifact> [options]\n  deepbom accelerator collect nvidia [options]\n  deepbom capabilities [--json|--compact]\n\nSupported inputs:\n  Stable or existing: .tflite, .onnx, .gguf, .safetensors, .mlmodel, .pte, .ptd\n  Preview static graph: GraphDef or saved_model.pb\n  Preview safe envelope: .h5, .hdf5, .keras, .pt2, .pt, .pth, .ckpt\n  Packages: .mlpackage directories and sharded SafeTensors repository directories\n\nOptions:\n  --target <id>          TFLite target profile (default: ${DEFAULT_TARGET})\n  --target-profile <json>\n                          Bind a strict custom TFLite target profile (mutually exclusive with --target)\n  --contract <json>      Production external-interface contract for verify\n  --bom <json>           Reconcile CycloneDX 1.7 claims with the selected artifact\n  --component-ref <ref>  Explicitly select a BOM component; hash disagreements still block\n  --expected-sha256 <hex> Require the exact artifact digest before analysis\n  --summary             Compatibility alias for --output-format summary\n  --request <json>       Bound redesign request for explore\n  --external-data-dir <directory>\n                          Resolve ONNX external_data or ExecuTorch PTD sidecars from this directory\n  --context <tokens>     Declared text-token scenario for a statically derived LLM KV contract\n  --images <count>       Declared image count; requires --tokens-per-image\n  --tokens-per-image <count>\n                          Declared projector output tokens per image; never inferred\n  --batch <count>        LLM scenario batch size (default: 1)\n  --state-bits <bits>    LLM state width: 8, 16, or 32 (default: 16)\n  --memory-mib <MiB>     Compare the conditional lower bound with a declared capacity\n  --tensorrt-profile <json>\n                          Bind an ONNX TensorRT native/ORT EP build profile\n  --tensorrt-parser-evidence <json>\n                          Import identity-bound TensorRT parser/build evidence\n  --tensorrt-llm-config <json>\n                          Assess a TensorRT-LLM engine config with SafeTensors\n  --tensorrt-llm-binding <json>\n                          Bind that config to model-source/component digests\n  --llm-memory-profile <json>\n                          Evaluate serialized layer/state lower bounds against declared CPU and accelerator pools\n  --output-format <kind> summary, json, json-compact, envelope, cyclonedx, spdx, spdx-3.0.1, or sarif\n  --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output\n  --lineage-baseline <onnx> Add exhaustive conversion-consistency evidence to audit/BOM
-  --lineage-method <method> nearest_even (default), nearest_even_fp32, qat, adaround, unspecified, fine_tune, distillation
+  --lineage-bias-method <method> Override bias quotient: nearest_even or nearest_even_fp32
+  --lineage-method <method> nearest_even (default), nearest_even_fp32, symmetric_int8_range, qat, adaround, unspecified, fine_tune, distillation
   --lineage-controls <json> Compare per-tensor cosine with labelled control receipts
   --lineage-declaration <json> Bind a retained parent declaration to both pinned files
   --lineage-mapping <json> Explicit [{baseline: name, candidate: name}] tensor pairs

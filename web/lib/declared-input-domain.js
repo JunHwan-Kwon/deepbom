@@ -11,7 +11,7 @@ export function normalizeInputDomain(value, direction, errors) {
     return null;
   }
   return { stage: value.stage, unit: value.unit.trim(), minimum: value.minimum,
-    maximum: value.maximum, allowed_clipping: value.allowed_clipping ?? 0 };
+    maximum: value.maximum, ...(value.allowed_clipping !== undefined ? {allowed_clipping: value.allowed_clipping} : {}) };
 }
 
 export function compareInputDomain(parameter, declaration) {
@@ -27,10 +27,11 @@ export function compareInputDomain(parameter, declaration) {
       parameter_id: parameter.parameter_id, declaration,
       evidence_class: 'DERIVED_FROM_ARTIFACT_AND_DECLARATION',
       status: checks.some(row => row.status === 'mismatch') ? 'mismatch'
-        : checks.some(row => row.status !== 'match') ? 'not_assessable' : 'match',
+        : checks.some(row => row.status === 'not_assessable') ? 'not_assessable'
+          : checks.some(row => row.status === 'resolution_warning') ? 'resolution_warning' : 'match',
       quantizer_checks: checks,
       maximum_clipping: checks.every(row => row.maximum_clipping != null)
-        ? Math.max(...checks.map(row => row.maximum_clipping)) : null,
+        ? checks.reduce((m,row)=>Math.max(m,row.maximum_clipping),0) : null,
       boundary: 'Checks each first QuantizeLinear reachable through value-preserving input operations. Value-changing preprocessing and later activation ranges require separate declarations; task accuracy and runtime execution are not assessed.',
     };
   }
@@ -58,8 +59,24 @@ export function compareInputDomain(parameter, declaration) {
     minimum=Math.max(minimum,lo); maximum=Math.min(maximum,hi);
   }
   const representable={minimum,maximum,channel_count:scales.length};
-  const tolerance=declaration.allowed_clipping ?? 0;
-  const mismatch=declaration.minimum < minimum-tolerance || declaration.maximum > maximum+tolerance;
-  return { ...base, status: mismatch ? 'mismatch' : 'match', representable,
-    maximum_clipping: Math.max(0,minimum-declaration.minimum,declaration.maximum-maximum) };
+  const explicitTolerance=declaration.allowed_clipping !== undefined;
+  const channels=scales.map((scale,i)=>{
+    const low=scale*(minimumCode-zeroPoints[i]),high=scale*(maximumCode-zeroPoints[i]);
+    const clipping=Math.max(0,low-declaration.minimum,declaration.maximum-high);
+    // Without an explicit caller limit, a loss no larger than one output
+    // quantum is a resolution warning. Calibration extrema need not coincide
+    // with declared endpoints, so this is not an exact rounding-cell claim.
+    const tolerance=explicitTolerance?declaration.allowed_clipping:scale;
+    const exceeds=clipping>tolerance;
+    return {channel:i,scale,maximum_clipping:clipping,clipping_steps:clipping/scale,
+      allowed_clipping:tolerance,status:exceeds?'mismatch':clipping>0&&!explicitTolerance?'resolution_warning':'match'};
+  });
+  const maximumClipping=channels.reduce((m,c)=>Math.max(m,c.maximum_clipping),0);
+  return { ...base, status:channels.some(c=>c.status==='mismatch')?'mismatch'
+      :channels.some(c=>c.status==='resolution_warning')?'resolution_warning':'match', representable,
+    maximum_clipping:maximumClipping, maximum_clipping_steps:channels.reduce((m,c)=>Math.max(m,c.clipping_steps),0),
+    clipping_policy:explicitTolerance?'caller_declared_absolute_tolerance':'one_step_resolution_warning',
+    severity:channels.some(c=>c.status==='mismatch')?'error':maximumClipping>0?'warning':'none',
+    channel_checks:channels,
+    interpretation_boundary:'Clipping is distance beyond reconstruction centers, not measured frequency or accuracy loss. Endpoint losses no larger than one quantization step are resolution warnings unless an explicit caller limit is exceeded. This severity policy does not establish calibration correctness or exact rounding-cell coverage.' };
 }

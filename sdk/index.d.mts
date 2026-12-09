@@ -8,7 +8,7 @@ export interface InspectOptions extends Limits {
   gate?: "defects";
   policy?: "engineering" | "regulatory";
 }
-export interface LineageOptions extends Limits { lineageMethod?: "nearest_even" | "qat" | "adaround" | "unspecified"; lineageMapping?: string; foldBatchNorm?: boolean; }
+export interface LineageOptions extends Limits { lineageMethod?: "nearest_even" | "nearest_even_fp32" | "symmetric_int8_range" | "qat" | "adaround" | "unspecified" | "fine_tune" | "distillation"; lineageBiasMethod?: "nearest_even" | "nearest_even_fp32"; lineageMapping?: string; lineageDeclaration?: string; lineageControls?: string; foldBatchNorm?: boolean; }
 export interface AuditOptions extends InspectOptions, LineageOptions {
   lineageBaseline?: string;
   inputShapes?: Record<string, number[]>;

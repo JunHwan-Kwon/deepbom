@@ -14,7 +14,7 @@ await mkdir(out,{recursive:true});
 for(const pair of manifest.pairs){
  const read=async endpoint=>{const bytes=await readFile(resolve(cache,endpoint.local_name));if(sha(bytes)!==endpoint.artifact_sha256)throw Error('Pinned input digest mismatch: '+endpoint.local_name);return bytes;};
  const [a,b]=await Promise.all([read(pair.parent),read(pair.child)]),aa=analyzeOnnxModel(a,pair.parent.local_name),bb=analyzeOnnxModel(b,pair.child.local_name);
- for(const method of manifest.methods){
+ for(const method of pair.methods||manifest.methods){
   const receipt=validateWeightLineage(await verifyWeightLineage({baselineSource:a,candidateSource:b,baselineAnalysis:aa,candidateAnalysis:bb,foldBatchNorm:pair.fold_batchnorm,method}));
   const raw=Buffer.from(JSON.stringify(receipt)+'\n'),bytes=gzipSync(raw,{level:9}),file=`${pair.id}-${method}-${receipt.receipt_sha256}.json.gz`;
   await writeFile(resolve(out,file),bytes,{flag:'wx'});

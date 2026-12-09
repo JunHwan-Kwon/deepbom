@@ -1,0 +1,159 @@
+{
+  "schema": "deepbom.external_review_evidence.v1",
+  "version": "2.8.2",
+  "model_weights_redistributed": false,
+  "original_review_artifacts_available": false,
+  "independent_reproduction": true,
+  "records": [
+    {
+      "file": "xray-qdq-qualified-a85637d090acc37a.json.gz",
+      "sha256": "3c3add35d89719045a2238cbbc504ce64b156ff45295e63940c214ac541960f3",
+      "decoded_sha256": "a85637d090acc37a03b4ccb860e32e4bcb161d1a91a1a99bdabf881231f187a7",
+      "status": "consistent",
+      "parameter_coverage": {
+        "weight": {
+          "total": 121,
+          "matched": 121,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "bias": {
+          "total": 122,
+          "matched": 122,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "other_initializer": {
+          "total": 186,
+          "matched": 186,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        }
+      },
+      "gate_result": null,
+      "hypothesis": {
+        "method": "nearest_even_fp32",
+        "bias_method": "nearest_even",
+        "fold_batchnorm": false,
+        "mapping": []
+      }
+    },
+    {
+      "file": "xray-qlinear-qualified-6590a911ed0c49c4.json.gz",
+      "sha256": "629885126d4a3f83a37f1e03b0bbbcb800ea3a665ac922b39993bd10276679e4",
+      "decoded_sha256": "6590a911ed0c49c424f6cbb504334fb8add56976440f4607afe566bce009a80a",
+      "status": "consistent",
+      "parameter_coverage": {
+        "weight": {
+          "total": 121,
+          "matched": 121,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "bias": {
+          "total": 122,
+          "matched": 122,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "other_initializer": {
+          "total": 186,
+          "matched": 186,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        }
+      },
+      "gate_result": null,
+      "hypothesis": {
+        "method": "nearest_even_fp32",
+        "bias_method": "nearest_even",
+        "fold_batchnorm": false,
+        "mapping": []
+      }
+    },
+    {
+      "file": "xray-tampered-receipt-daf586bf66a491ae.json.gz",
+      "sha256": "9c7c1e89262b90774d6916763bb1f8e770f6fc097adb4e0eead0f092162489dd",
+      "decoded_sha256": "daf586bf66a491aed05f17e5a0b67836d811c414ea17cc30b228e2448ec4b5ee",
+      "status": "mismatch",
+      "parameter_coverage": {
+        "weight": {
+          "total": 121,
+          "matched": 120,
+          "out_of_bound": 1,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "bias": {
+          "total": 122,
+          "matched": 122,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "other_initializer": {
+          "total": 186,
+          "matched": 186,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        }
+      },
+      "gate_result": null,
+      "hypothesis": {
+        "method": "nearest_even_fp32",
+        "bias_method": "nearest_even",
+        "fold_batchnorm": false,
+        "mapping": []
+      }
+    },
+    {
+      "file": "xray-qdq-domain-result-e0b5986a7d4bf535.json.gz",
+      "sha256": "7b8592113d5fd288f6556908c696b26b1b65b5addf8a54e354351314b6df0703",
+      "decoded_sha256": "e0b5986a7d4bf535614c710664f560871541f6bb70a78627d681c2ad4ca37a24",
+      "status": "bound_exact_contract",
+      "parameter_coverage": null,
+      "gate_result": "pass",
+      "hypothesis": null
+    },
+    {
+      "file": "xray-bad-domain-domain-result-25e238169be2df86.json.gz",
+      "sha256": "0bb0a359d721f0a46ba5f3b7eff9a5d238c0887e7356bb0aac6a1e649bb54408",
+      "decoded_sha256": "25e238169be2df86308bf4f4a64b5b184d60e7071a6edb6130cb6b1ff52cfa2e",
+      "status": "contradiction_interface_contract_mismatch",
+      "parameter_coverage": null,
+      "gate_result": "block",
+      "hypothesis": null
+    }
+  ],
+  "reproduction": "reproduction.json",
+  "sources": [
+    {
+      "path": "web/lib/weight-lineage.js",
+      "sha256": "c979992cf8b196b1c5db7fc769022e6e74b46cd11a7f6ab64bf7dd72b28ca6ae"
+    },
+    {
+      "path": "web/onnx.js",
+      "sha256": "a631f1b1a88799fd172d4795ad41115520733714207f88ba1da2fc7cdf02a086"
+    },
+    {
+      "path": "web/lib/declared-input-domain.js",
+      "sha256": "208773400fc073255e4839d4f788b16c08c37def6d0192d3dfef58f9cf39fd73"
+    },
+    {
+      "path": "scripts/reproduce-xray-lineage.py",
+      "sha256": "d32b2563291891cc7abe3b9d0cb36d1df1eeb2feafed35aa15cc18536b758925"
+    }
+  ],
+  "boundaries": [
+    "Static comparisons only; fixture export/calibration executes the model.",
+    "Synthetic calibration is not task or clinical evidence.",
+    "No arithmetic rule is selected per value to fit candidate weights."
+  ]
+}

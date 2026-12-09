@@ -27,7 +27,8 @@
       "enum": [
         "1.0.0",
         "1.0.1",
-        "1.1.0"
+        "1.1.0",
+        "1.2.0"
       ]
     },
     "baseline": {
@@ -87,7 +88,8 @@
             "unspecified",
             "fine_tune",
             "distillation",
-            "nearest_even_fp32"
+            "nearest_even_fp32",
+            "symmetric_int8_range"
           ]
         },
         "fold_batchnorm": {
@@ -111,6 +113,12 @@
               }
             }
           }
+        },
+        "bias_method": {
+          "enum": [
+            "nearest_even",
+            "nearest_even_fp32"
+          ]
         }
       }
     },

@@ -64,3 +64,45 @@ const controlled=await verify(a,changed,{method:'fine_tune',controls:{schema:'de
 assert.equal(controlled.control_comparison.tensors[0].control_count,1);assert.equal(controlled.control_comparison.tensors[0].empirical_rank,1);
 await assert.rejects(verify(a,changed,{method:'fine_tune',controls:{schema:'deepbom.lineage_controls.v1',controls:[{known_unrelated:true,label_source:'fixture',receipt:ft}]}}),/identity/);
 console.log('Labelled controls: common reference binding and candidate substitution checks passed.');
+
+// INT32 bias: schema-default zero is per scale, and singleton shape cautions
+// must not discard an otherwise unambiguous decoded affine mapping.
+const biasBase=model([node('Conv','c',['x','w','b'],['y'])],[tensor('w',1,[2,1,1,1],float32([1,2])),tensor('b',1,[2],float32([.125,.5]))],[valueInfo('x',1,[1,1,2,2])],[valueInfo('y',1,[1,2,2,2])],13);
+function biasDq({omit=false,singleton=false,badZero=false}={}) {
+ const scale=singleton?[.125]:[.125,.25];
+ return model([nodeWithIntegerAttributes('DequantizeLinear','bias_dq',['b_quantized','bs',...(omit?[]:['bz'])],['b'],{axis:0}),node('Conv','c',['x','w','b'],['y'])],[tensor('w',1,[2,1,1,1],float32([1,2])),tensor('b_quantized',6,[2],int32(singleton?[1,4]:[1,2])),tensor('bs',1,[scale.length],float32(scale)),...(omit?[]:[tensor('bz',6,singleton?[]:[2],int32(singleton?[badZero?1:0]:[0,0]))])],[valueInfo('x',1,[1,1,2,2])],[valueInfo('y',1,[1,2,2,2])],13);
+}
+for(const options of [{omit:true},{singleton:true}]){
+ const receipt=await verify(biasBase,biasDq(options));assert.equal(receipt.status,'consistent');assert.equal(receipt.parameter_coverage.bias.matched,1);
+ if(options.singleton)assert.equal(receipt.tensors.find(t=>t.parameter_role==='bias').quantization.contract_cautions[0].schema_status,'fail');
+}
+assert.equal((await verify(biasBase,biasDq({singleton:true,badZero:true}))).parameter_coverage.bias.not_assessed,1);
+console.log('INT32 DQ bias: omitted per-axis zero, singleton schema caution, and invalid nonzero rejection passed.');
+
+// Actual MobileNet boundary values: FP32 scale serialization changes the
+// intermediate quotient, but a fixed reference-range recipe predicts codes.
+const rangeMax=.04469623044133186,rangeValue=-.02727525867521763,rangeScale=Math.fround(rangeMax/127);
+const rangeBase=model([node('MatMul','m',['x','w'],['y'])],[tensor('w',1,[2,1],float32([rangeMax,rangeValue]))],[valueInfo('x',1,[1,2])],[valueInfo('y',1,[1,1])],13);
+function rangeCandidate(last=-77,scale=rangeScale){return model([node('DequantizeLinear','dq',['w_quantized','s','z'],['wd']),node('MatMul','m',['x','wd'],['y'])],[tensor('w_quantized',3,[2,1],Uint8Array.from([127,last])),tensor('s',1,[],float32([scale])),tensor('z',3,[],Uint8Array.of(0))],[valueInfo('x',1,[1,2])],[valueInfo('y',1,[1,1])],13);}
+const fixedRange=await verify(rangeBase,rangeCandidate(),{method:'symmetric_int8_range'});assert.equal(fixedRange.status,'consistent');assert.equal(fixedRange.tensors[0].range_scale_contract.serialized_scale_check,'all reconstructed scales round exactly to the serialized binary32 values');
+const fp32Range=await verify(rangeBase,rangeCandidate(),{method:'nearest_even_fp32'});assert.equal(fp32Range.status,'mismatch');assert.equal(fp32Range.tensors[0].arithmetic_diagnostics.find(d=>d.method==='symmetric_int8_range').status,'match');
+assert.equal((await verify(rangeBase,rangeCandidate(-75),{method:'symmetric_int8_range'})).status,'mismatch','Two-code mutation remains detected.');
+assert.equal((await verify(rangeBase,rangeCandidate(-77,rangeScale*1.001),{method:'symmetric_int8_range'})).tensors[0].reason,'reference_range_scale_does_not_round_to_serialized_scale');
+console.log('Reference-derived pre-serialization scale, whole-tensor arithmetic diagnostics, scale tamper and two-code mutation checks passed.');
+
+const qgBase=model([nodeWithIntegerAttributes('Gemm','dense',['x','w','b'],['y'],{transB:1})],[tensor('w',1,[2,2],float32([.5,1,1.5,2])),tensor('b',1,[2],float32([.125,.25]))],[valueInfo('x',1,[1,2])],[valueInfo('y',1,[1,2])],13);
+function qgCandidate({mutate=false,opset=1}={}){
+ const bytes=model([nodeWithIntegerAttributes('QGemm','dense_quant',['x','as','az','w_quantized','ws','wz','b_quantized','ys','yz'],['y'],{transB:1},'com.microsoft')],[tensor('w_quantized',3,[2,2],Uint8Array.from([1,2,3,4])),tensor('b_quantized',6,[2],int32([mutate?3:1,2])),tensor('as',1,[],float32([.25])),tensor('ws',1,[2],float32([.5,.5])),tensor('az',3,[],Uint8Array.of(0)),tensor('wz',3,[2],Uint8Array.of(0,0)),tensor('ys',1,[],float32([.5])),tensor('yz',3,[],Uint8Array.of(0))],[valueInfo('x',3,[1,2])],[valueInfo('y',3,[1,2])],13);
+ return message([bytes,bytesField(8,message([stringField(1,'com.microsoft'),varintField(2,opset)]))]);
+}
+const qgr=await verify(qgBase,qgCandidate(),{method:'nearest_even_fp32'});assert.equal(qgr.status,'consistent');assert.equal(qgr.parameter_coverage.weight.matched,1);assert.equal(qgr.parameter_coverage.bias.matched,1);
+assert.equal((await verify(qgBase,qgCandidate({mutate:true}))).parameter_coverage.bias.out_of_bound,1);
+assert.notEqual((await verify(qgBase,qgCandidate({opset:2}))).status,'consistent');
+console.log('QGemm opset-1 per-column weights and INT32 bias; mutation and unsupported-opset exclusions passed.');
+
+const mixedBase=model([node('Conv','c',['x','w','b'],['y'])],[tensor('w',1,[1,1,1,1],float32([1])),tensor('b',1,[1],float32([-.13102759420871735]))],[valueInfo('x',1,[1,1,2,2])],[valueInfo('y',1,[1,1,2,2])],13);
+const mixedCandidate=model([node('DequantizeLinear','dq',['b_quantized','bs','bz'],['b']),node('Conv','c',['x','w','b'],['y'])],[tensor('w',1,[1,1,1,1],float32([1])),tensor('b_quantized',6,[1],int32([-13837])),tensor('bs',1,[],float32([9.469022188568488e-6])),tensor('bz',6,[],int32([0]))],[valueInfo('x',1,[1,1,2,2])],[valueInfo('y',1,[1,1,2,2])],13);
+assert.equal((await verify(mixedBase,mixedCandidate,{method:'nearest_even_fp32'})).status,'mismatch');
+const mixed=await verify(mixedBase,mixedCandidate,{method:'nearest_even_fp32',biasMethod:'nearest_even'});assert.equal(mixed.status,'consistent');assert.equal(mixed.hypothesis.bias_method,'nearest_even');
+await assert.rejects(verify(mixedBase,mixedCandidate,{method:'qat',biasMethod:'nearest_even'}),/Bias arithmetic/);
+console.log('Explicit weight/bias arithmetic separation and QAT exclusion passed.');

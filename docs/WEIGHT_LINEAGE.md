@@ -103,3 +103,24 @@ The independent checker requires NumPy and ONNX; it parses files without running
 ```
 
 Replace the schematic receipt with a complete validated receipt. Control receipts and labels are imported assertions; they are not re-executed or authenticated. The output is a descriptive empirical rank, never an ancestry probability or p-value. The browser exposes the same optional input alongside declaration and tensor mapping files.
+
+
+### Range scale before serialization
+
+`--lineage-method symmetric_int8_range` tests a separate, explicit recipe for ONNX weight parameters: symmetric INT8, zero point 0, each reference channel's maximum absolute value divided by 127 in binary64 (all-zero channels use 1), followed by nearest-even integer rounding. Every reconstructed scale must round **exactly** to the serialized FP32 scale. It never fits a scale to the candidate codes. Non-weight affine parameters use the explicit FP32 quotient contract; QLinearConv INT32 bias uses the FP32 product of the serialized input and weight scales. BatchNorm intermediates use the same FP32 fold as `nearest_even_fp32`.
+
+This hypothesis is motivated by [Intel Neural Compressor's range computation](https://github.com/intel/neural-compressor/blob/v1.14.2/neural_compressor/adaptor/ox_utils/util.py); matching it does not identify the converter or its version. It is not applicable to asymmetric or reduced-range weights. The original strict and FP32 quotient contracts remain available. When a selected contract fails, receipts retain full-tensor evaluations of the alternative recipes. They do not choose different arithmetic for individual values or widen the half-step threshold.
+
+A numerically unambiguous scalar/one-element scale and zero-point shape discrepancy can be compared, with a retained schema failure caution. Invalid scales, nonzero INT32 DequantizeLinear zero points, conflicting consumers and incomplete values remain unassessed. The optional DequantizeLinear zero point defaults to zero for every scale channel.
+
+Input-domain comparisons use the caller's explicit `allowed_clipping` when present, including a strict zero limit. If omitted, endpoint differences no larger than one quantization step are `resolution_warning` warnings; larger losses block. Reported clipping is distance beyond reconstruction centers, not measured clipping frequency or task accuracy. The declared range must describe values after preprocessing.
+
+
+### Different weight and bias arithmetic
+
+`--lineage-method nearest_even_fp32 --lineage-bias-method nearest_even` declares FP32 weight quotients and exact bias quotients. This covers the independently reproduced ONNX Runtime X-ray conversion, which uses FP32 weight division but different bias division. The bias override changes quotient rounding only; the main method still fixes derived scale multiplication and BatchNorm folding. All bias tensors follow the same declared rule. It is rejected for QAT, AdaRound and other non-conversion hypotheses. The selection is retained as `hypothesis.bias_method` in the receipt and is available in Search, local MCP and Python as `lineage_bias_method`, and Node as `lineageBiasMethod`. The range-scale method is selected with `lineage_method="symmetric_int8_range"` in Python or `lineageMethod: "symmetric_int8_range"` in Node.
+
+BN bias parameters are counted as bias, separately from normalization scale and running statistics. ONNX Runtime `com.microsoft.QGemm` opset 1 supports rank-two per-column weight bindings and INT32 bias when `alpha=1`; unsupported opsets or multipliers remain unassessed.
+
+
+To recreate the independent public X-ray fixture, install the versions recorded in its reproduction receipt, then run `python scripts/reproduce-xray-lineage.py --work-dir NEW_DIRECTORY`. It verifies the original public weight digest before loading a restricted list of known architecture classes. Export and synthetic calibration execute the model; they are fixture preparation, not an accuracy or clinical evaluation. The generated files are not claimed to be identical to a separately supplied external review artifact.

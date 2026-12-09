@@ -110,3 +110,22 @@ for (const [label, scale, exitCode] of [['calibrated', 1/128, 0], ['clipped', 1/
   assert.equal(result.comparison.input_domain_checks[0].status, exitCode === 0 ? 'match' : 'mismatch');
 }
 console.log('ONNX input-domain and MAC regressions passed: QDQ, default zero point, per-axis, branches, value-preserving paths, invalid/incomplete evidence; exact conditional Conv/MatMul counts and unknown-dimension exclusions.');
+
+// The fixture helper has an explicit default; remove it to exercise an absent policy.
+const endpointAnalysis=qdq(2048/255), endpointLedger=buildInterfaceQuantizationContractLedger(endpointAnalysis);
+const endpointDeclaration={artifact_sha256:'a'.repeat(64),implementation_sha256:'b'.repeat(64),parameters:endpointLedger.parameters.map(p=>({direction:p.direction,ordinal:p.ordinal,interface_contract_sha256:p.interface_contract_sha256,...(p.direction==='input'?{input_domain:{stage:'post_preprocessing',unit:'intensity',minimum:-1024,maximum:1024}}:{})}))};
+let endpointResult=compareInterfaceContracts(endpointLedger,endpointDeclaration,'a'.repeat(64));
+assert.equal(endpointResult.gate_result,'pass');assert.equal(endpointResult.input_domain_checks[0].status,'resolution_warning');
+assert(endpointResult.input_domain_checks[0].maximum_clipping<5);
+endpointDeclaration.parameters[0].input_domain.allowed_clipping=0;
+assert.equal(compareInterfaceContracts(endpointLedger,endpointDeclaration,'a'.repeat(64)).gate_result,'block','Explicit zero tolerance is strict.');
+delete endpointDeclaration.parameters[0].input_domain.allowed_clipping;
+const brokenLedger=buildInterfaceQuantizationContractLedger(qdq(2/255));
+endpointDeclaration.parameters=endpointDeclaration.parameters.map((p,i)=>({...p,interface_contract_sha256:brokenLedger.parameters[i].interface_contract_sha256}));
+const broken=compareInterfaceContracts(brokenLedger,endpointDeclaration,'a'.repeat(64));assert.equal(broken.gate_result,'block');assert(broken.input_domain_checks[0].maximum_clipping>1022);
+console.log('Input range losses up to one quantization step warn; 1024x range loss blocks; explicit clipping policy remains strict.');
+
+const resolution=checkDomain(qdq(8.031168),-1024,1024,0);
+assert.equal(resolution.result.gate_result,'block','Caller zero tolerance is never silently relaxed.');
+const explicitBeyond=checkDomain(qdq(2048/255),-1037,1024,0);
+assert.equal(explicitBeyond.result.gate_result,'block');

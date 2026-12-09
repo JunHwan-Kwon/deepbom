@@ -6,6 +6,13 @@ export const DEEPBOM_PROPERTY_TAXONOMY_SCHEMA = "deepbom.property_taxonomy.v1";
 
 export const DEEPBOM_RECONCILABLE_COMPONENT_PROPERTIES = Object.freeze([
   "deepbom:contract:schema",
+  // Recomputed finding summaries under the verifier's analysis/rule context.
+  "deepbom:finding:assessmentStatus",
+  "deepbom:finding:constantOutputChannels",
+  "deepbom:finding:exactZeroKernelSlices",
+  "deepbom:finding:buildModeDependentChannels",
+  "deepbom:finding:maxInt32UtilizationRatio",
+  "deepbom:finding:highSeverityCount",
   // Recomputed from serialized operators/tensors, never publisher assertions.
   "deepbom:conformance:profile",
   "deepbom:conformance:profileScope",

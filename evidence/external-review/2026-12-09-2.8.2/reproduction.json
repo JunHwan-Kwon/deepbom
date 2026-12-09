@@ -1,0 +1,40 @@
+{
+  "schema": "deepbom.external_review_reproduction.v1",
+  "source_url": "https://github.com/mlmed/torchxrayvision/releases/download/v1/nih-pc-chex-mimic_ch-google-openi-kaggle-densenet121-d121-tw-lr001-rot45-tr15-sc15-seed0-best.pt",
+  "not_same_as_user_artifact": true,
+  "purpose": "Independent public-weight conversion reproduction; deterministic synthetic calibration, no task accuracy claim",
+  "conversion_executes_model": true,
+  "calibration": {
+    "seed": 282,
+    "samples": 2,
+    "post_preprocessing_range": [
+      -1024,
+      1024
+    ]
+  },
+  "versions": {
+    "torch": "2.15.0+cpu",
+    "torchxrayvision": "1.5.7",
+    "onnx": "1.23.2",
+    "onnxruntime": "1.32.0",
+    "numpy": "2.5.4"
+  },
+  "artifacts": {
+    "xray-weights.pt": {
+      "bytes": 28382008,
+      "sha256": "56524913dd16a906422e8d8b66a7a5c46be1d82eb7ac012d8103776f1aa68899"
+    },
+    "xray-fp32.onnx": {
+      "bytes": 28229484,
+      "sha256": "c2a21780bea7eec7ad61ee232f170d797730529af5990f583a2b6b5a2c2ee267"
+    },
+    "xray-qdq.onnx": {
+      "bytes": 7941131,
+      "sha256": "00439ff8d96bba3296ae6981a11dc12a726e46cc0e1ebf80f16a88dd3af16b12"
+    },
+    "xray-qlinear.onnx": {
+      "bytes": 7816586,
+      "sha256": "0d67e8dd4659bd3fd394c153e0af0698b697d92badee19adab049c875cdd06b2"
+    }
+  }
+}

@@ -9,7 +9,7 @@
     },
     {
       "path": "web/lib/model-file.js",
-      "sha256": "ee50c91b18eb736e86d7f2eb76fa7c75009a168d58389d4d7a4dd21f00460520",
+      "sha256": "aab484619aa6ce4757e62f547176f0ac6062c6860dbae459f08ada6bf4bb1bfb",
       "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/lib/model-file.js"
     },
     {
@@ -76,7 +76,7 @@
       "sources": [
         {
           "path": "web/onnx.js",
-          "sha256": "a62822307c2aefea00bbb100124d8313c9f9b19359d237aff88b89645f260d55",
+          "sha256": "a631f1b1a88799fd172d4795ad41115520733714207f88ba1da2fc7cdf02a086",
           "url": "https://github.com/JunHwan-Kwon/deepbom/blob/main/web/onnx.js"
         },
         {

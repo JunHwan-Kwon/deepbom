@@ -31,6 +31,12 @@ try {
   assert.equal(summary.reproduction.expected_sha256, sha256);
   assert.deepEqual(await sdk.capabilities(), canonical(["capabilities"]));
   assert.deepEqual(await sdk.diff(artifact, artifact), canonical(["diff", artifact, artifact]));
+  for (const lineageMethod of ['nearest_even_fp32', 'symmetric_int8_range']) {
+    const receipt = await sdk.lineage(artifact, artifact, {lineageMethod, lineageBiasMethod:'nearest_even'});
+    assert.equal(receipt.hypothesis.method, lineageMethod);
+    assert.equal(receipt.hypothesis.bias_method, 'nearest_even');
+  }
+  await assert.rejects(sdk.lineage(artifact, artifact, {lineageBiasMethod:'automatic'}), TypeError);
   const contract = path.join(temp, "interface.json");
   await writeFile(contract, JSON.stringify(await sdk.captureContract(artifact)));
   await sdk.verifyContract(artifact, contract);
@@ -99,7 +105,7 @@ const summary: ReviewSummary = await inspect('model.onnx', { expectedSha256: 'a'
 const count: number = summary.verdict.artifact_defect_count;
 const cost: number | null = summary.graph.total_macs;
 const digest: string = envelope.identity.sha256;
-await diff('a.onnx', 'b.onnx', { tensorsOnly: true });
+await diff('a.onnx', 'b.onnx', { tensorsOnly: true, lineageMethod: 'symmetric_int8_range', lineageBiasMethod: 'nearest_even', lineageControls: 'controls.json' });
 const numerical = await numericalEvidence('model.onnx', { weights: true, activationCapture: 'run.json', activationBaseline: 'prior.json' });
 const numericalDigest: string = numerical.sections.numerical_details.numerical_details_sha256;
 // @ts-expect-error Numeric evidence never accepts model execution options.

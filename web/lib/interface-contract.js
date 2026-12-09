@@ -213,6 +213,7 @@ function comparisonResult(status, expected, parsed, diffs, expectedArtifactSha25
     mismatch_count: diffs.length,
     mismatches: diffs,
     input_domain_checks: inputDomainChecks,
+    input_domain_warning_count: inputDomainChecks.filter(row => row.status === 'resolution_warning').length,
     declaration_validation: {
       source_kind: parsed.source_kind,
       valid: parsed.valid,

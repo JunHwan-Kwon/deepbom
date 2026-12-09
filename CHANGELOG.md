@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.8.2 — Quantizer arithmetic and verification corrections
+
+- Reconcile regenerated finding summaries, including `highSeverityCount`; retain comparison coverage and detect modified duplicate property occurrences.
+- Add an explicit symmetric INT8 reference-range scale recipe before FP32 serialization, full-tensor alternative arithmetic diagnostics, and separate bias quotient selection in CLI, Search and local MCP. Preserve strict residuals and all original hypotheses.
+- Assess INT32 DequantizeLinear bias with omitted zeros or numerically unambiguous singleton shape discrepancies; preserve schema cautions. Count BN bias explicitly and bind ONNX Runtime QGemm opset-1 weights/bias under supported attributes.
+- Distinguish input endpoint losses within one quantization step (resolution warning) from large range loss. Honor explicit caller clipping limits, including zero. Show range warnings in human-readable verification output.
+- Independently reproduce public X-ray DenseNet conversions, preserve official MobileNet/ResNet receipts, and test weight mutations, scale changes, BOM tampering, browser timing and all three Extended BOM formats.
+
 ## 2.8.1 — Search, complete-value lineage and reproducible evidence
 
 - Search 83 public artifact profiles, including 34 actual ONNX/TFLite graphs. Compare graph regions, directional containment, dimensions and raw versus conversion-normalized neighborhoods. Keep retrieval scores separate from exact correspondence and ancestry.

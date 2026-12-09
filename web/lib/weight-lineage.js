@@ -9,7 +9,8 @@ import { sha256TextHex } from './sha256-sync.js';
 import { hashSource, readBytes, verifySourceAfterRead } from './numerical-ir/weight-sources.js';
 
 export const WEIGHT_LINEAGE_SCHEMA = 'deepbom.weight_lineage.v1';
-const METHODS = new Set(['nearest_even', 'nearest_even_fp32', 'qat', 'adaround', 'unspecified', 'fine_tune', 'distillation']);
+const METHODS = new Set(['nearest_even', 'nearest_even_fp32', 'symmetric_int8_range', 'qat', 'adaround', 'unspecified', 'fine_tune', 'distillation']);
+const fp32Method=method=>['nearest_even_fp32','symmetric_int8_range'].includes(method);
 const BOUNDARY = 'Exhaustive comparison of the reported paired tensor values under an explicit conversion hypothesis. Numerical consistency does not authenticate publisher identity, prove historical derivation, or establish graph equivalence, accuracy, calibration quality or regulatory approval. Unpaired and unassessed tensors remain outside the conclusion.';
 const shapeEqual = (a,b) => canonicalJson(a) === canonicalJson(b);
 const standard = op => op.standard_domain === true || ['', 'ai.onnx'].includes(op.domain);
@@ -52,12 +53,14 @@ async function decode(source) {
 function quantizationPorts(op){
   if(standard(op))return ({QuantizeLinear:[1,2],DequantizeLinear:[1,2],QLinearConv:[1,2,4,5,6,7],QLinearMatMul:[1,2,4,5,6,7]}[op.name]||[]);
   if(op.domain!=='com.microsoft'||op.onnx_imported_opset!==1)return [];
+  if(op.name==='QGemm')return [1,2,4,5,7,8];
   if(['QLinearAdd','QLinearMul'].includes(op.name))return [1,2,4,5,6,7];
   if(['QLinearAveragePool','QLinearGlobalAveragePool'].includes(op.name))return [1,2,3,4];
   if(op.name==='QLinearConcat')return op.input_names.map((_,i)=>i).filter(i=>i<2||(i-2)%3!==0);
   return [];
 }
-const normalizedOperatorName=op=>standard(op)&&['QLinearConv','QLinearMatMul'].includes(op.name)?op.graph_node_name.replace(/^fused /,'').replace(/_quant$/,''):op.graph_node_name;
+const qgemm=op=>op.domain==='com.microsoft'&&op.onnx_imported_opset===1&&op.name==='QGemm';
+const normalizedOperatorName=op=>(standard(op)&&['QLinearConv','QLinearMatMul'].includes(op.name)||qgemm(op))?op.graph_node_name.replace(/^fused /,'').replace(/_quant$/,''):op.graph_node_name;
 function auxiliary(analysis) {
   const names = new Set();
   for (const b of analysis.onnx_quantization_binding?.bindings || []) {
@@ -83,13 +86,13 @@ function weightUses(analysis) {
   const producers = uniqueMap(analysis.ops || [], op => op.output_names?.length === 1 ? op.output_names[0] : '\0' + op.index);
   const result = new Map();
   for (const op of analysis.ops || []) {
-    if (!standard(op)) continue;
-    const slots = {Conv:[1,2], ConvTranspose:[1,2], Gemm:[1,2], MatMul:[1], QLinearConv:[3,8], QLinearMatMul:[3], MatMulInteger:[1]}[op.name] || [];
+    if (!standard(op)&&!qgemm(op)) continue;
+    const slots = {BatchNormalization:[1,2], QGemm:[3,6], Conv:[1,2], ConvTranspose:[1,2], Gemm:[1,2], MatMul:[1], QLinearConv:[3,8], QLinearMatMul:[3], MatMulInteger:[1]}[op.name] || [];
     for (const [position,slot] of slots.entries()) {
       let name = op.input_names[slot]; if (!name) continue;
       const dq = producers.get(name);
       if (dq?.name === 'DequantizeLinear' && standard(dq)) name = dq.input_names[0];
-      const use = {op, role:position === 0 ? 'weight' : 'bias'};
+      const use = {op, role:position === 0 ? op.name==='BatchNormalization'?'other_initializer':'weight' : 'bias'};
       if (!result.has(name)) result.set(name, []);
       result.get(name).push(use);
     }
@@ -106,11 +109,29 @@ function contracts(analysis) {
 async function augmentOnnxContracts(analysis,map,sources,{method}={}) {
   for(const op of analysis.ops||[]){
     if(standard(op)&&op.name==='QLinearConv'&&op.input_names[8]&&sources.get(op.input_names[8])?.dtype==='INT32'){
+      if(sources.get(op.input_names[1])?.dtype!=='FLOAT32'||sources.get(op.input_names[4])?.dtype!=='FLOAT32')continue;
       const a=await decode(sources.get(op.input_names[1])),w=await decode(sources.get(op.input_names[4]));
       if(a.reason||w.reason||a.values.length!==1||!w.values.length)continue;
-      const scales=Array.from(w.values,v=>method==='nearest_even_fp32'?Math.fround(a.values[0]*v):a.values[0]*v),name=op.input_names[8];
-      const row={status:'pass',scale_values:scales,zero_point_values:scales.map(()=>0),axis:scales.length===1?null:0,parameterization:scales.length===1?'per_tensor':'per_axis',block_size:null,scale_tensor_shape:scales.length===1?[]:[scales.length],derivation:{operator:'QLinearConv',scale_inputs:[op.input_names[1],op.input_names[4]],formula:'input_scale * weight_scale',rounding:method==='nearest_even_fp32'?'binary32':'binary64'}};
+      const scales=Array.from(w.values,v=>fp32Method(method)?Math.fround(a.values[0]*v):a.values[0]*v),name=op.input_names[8];
+      const row={status:'pass',scale_values:scales,zero_point_values:scales.map(()=>0),axis:scales.length===1?null:0,parameterization:scales.length===1?'per_tensor':'per_axis',block_size:null,scale_tensor_shape:scales.length===1?[]:[scales.length],derivation:{operator:'QLinearConv',scale_inputs:[op.input_names[1],op.input_names[4]],formula:'input_scale * weight_scale',rounding:fp32Method(method)?'binary32':'binary64'}};
       const rows=map.get(name)||[];rows.push(row);map.set(name,rows);
+    }
+    if(qgemm(op)&&attr(op,'alpha',1)===1){
+      const weight=sources.get(op.input_names[3]),ws=sources.get(op.input_names[4]),wz=sources.get(op.input_names[5]);
+      if(!weight||weight.shape.length!==2||!['INT8','UINT8'].includes(weight.dtype)||ws?.dtype!=='FLOAT32'||ws.shape.length>1||wz&&(wz.dtype!==weight.dtype||wz.shape.length>1))continue;
+      const w=await decode(ws),z=wz?await decode(wz):{values:[0]};
+      if(w.reason||z.reason||!w.values.length||![1,w.values.length].includes(z.values.length))continue;
+      const scales=Array.from(w.values),zeros=scales.map((_,i)=>z.values[z.values.length===1?0:i]),axis=attr(op,'transB',0)?0:1;
+      if(scales.length!==1&&scales.length!==weight.shape[axis])continue;
+      const source='https://github.com/microsoft/onnxruntime/blob/v1.23.2/docs/ContribOperators.md#com.microsoft.QGemm';
+      const row={status:'pass',scale_values:scales,zero_point_values:zeros,axis:scales.length===1?null:axis,parameterization:scales.length===1?'per_tensor':'per_axis',block_size:null,scale_tensor_shape:ws.shape,derivation:{operator:'QGemm',domain:'com.microsoft',opset:1,alpha:1,transB:attr(op,'transB',0),source}};
+      const name=op.input_names[3];map.set(name,[...(map.get(name)||[]),row]);
+      const bias=sources.get(op.input_names[6]),as=sources.get(op.input_names[1]);
+      if(bias?.dtype!=='INT32'||as?.dtype!=='FLOAT32'||as.shape.length>1)continue;
+      const a=await decode(as);if(a.reason||a.values.length!==1)continue;
+      const biasScales=scales.map(v=>fp32Method(method)?Math.fround(a.values[0]*v):a.values[0]*v);
+      const biasRow={...row,scale_values:biasScales,zero_point_values:biasScales.map(()=>0),axis:scales.length===1?null:bias.shape.length-1,derivation:{...row.derivation,formula:'input_scale * weight_scale (alpha=1)',rounding:fp32Method(method)?'binary32':'binary64'}};
+      map.set(bias.name,[...(map.get(bias.name)||[]),biasRow]);
     }
     if(op.domain==='com.microsoft'&&op.onnx_imported_opset===1&&['QLinearAdd','QLinearMul'].includes(op.name))for(const port of [0,3]){
       const name=op.input_names[port];if(!sources.has(name))continue;
@@ -122,7 +143,14 @@ async function augmentOnnxContracts(analysis,map,sources,{method}={}) {
   }
 }
 function affine(rows, source) {
-  if (!rows?.length || rows.some(r => r.status !== 'pass')) return {reason:'missing_or_invalid_affine_contract'};
+  // A singleton []/[1] discrepancy is retained as a schema caution. It
+  // does not make the one decoded scale/zero pair numerically ambiguous.
+  const singletonEquivalent=r=>r.status==='fail'&&r.reasons?.length===1
+    &&r.reasons[0]==='scale_zero_point_shape_mismatch'
+    &&r.scale_values?.length===1&&r.zero_point_values?.length===1
+    &&[[],[1]].some(shape=>shapeEqual(r.scale_tensor_shape,shape))
+    &&[[],[1]].some(shape=>shapeEqual(r.zero_point_tensor_shape,shape));
+  if (!rows?.length || rows.some(r => r.status !== 'pass'&&!singletonEquivalent(r))) return {reason:'missing_or_invalid_affine_contract'};
   const normalized = rows.map(r => ({scales:r.scale_values,zero_points:r.zero_point_values,axis:r.axis,parameterization:r.parameterization,block_size:r.block_size,scale_shape:r.scale_tensor_shape}));
   if (normalized.some(r => !shapeEqual(r, normalized[0]))) return {reason:'conflicting_affine_consumers'};
   const c = normalized[0], range = {INT8:[-128,127],UINT8:[0,255],INT16:[-32768,32767],UINT16:[0,65535],INT32:[-2147483648,2147483647]}[source.dtype];
@@ -133,7 +161,7 @@ function affine(rows, source) {
     if (!Number.isSafeInteger(c.axis) || c.axis < 0 || c.axis >= source.shape.length || c.scales.length !== source.shape[c.axis]) return {reason:'invalid_affine_axis'};
     stride = source.shape.slice(c.axis+1).reduce((a,d)=>a*d,1);
   } else if (c.parameterization !== 'per_tensor' || c.scales.length !== 1) return {reason:'blocked_affine_requires_separate_alignment'};
-  return {...c,derivation:rows.map(r=>r.derivation).filter(Boolean),range,index:i => c.scales.length === 1 ? 0 : Math.floor(i/stride) % c.scales.length};
+  return {...c,contract_cautions:rows.filter(singletonEquivalent).map(r=>({op_index:r.op_index,reason:'singleton_scale_zero_point_shape_mismatch',schema_status:'fail',numeric_interpretation:'one_decoded_affine_pair'})),derivation:rows.map(r=>r.derivation).filter(Boolean),range,index:i => c.scales.length === 1 ? 0 : Math.floor(i/stride) % c.scales.length};
 }
 function nearestEven(x) { if(!Number.isFinite(x))return x; const f = Math.floor(x), d = x-f; return d < .5 ? f : d > .5 ? f+1 : f%2 === 0 ? f : f+1; }
 // The FP32/FP64 inputs are exact binary rationals. Resolve threshold/tie cases
@@ -187,9 +215,9 @@ function compare(a,b,q,{method,folded=false,floatFormat=null}={}) {
     if(q){
       const j=q.index(i);scale=q.scales[j];zeroPoint=q.zero_points[j];
       reconstructed=(y-zeroPoint)*scale;limit=scale/2;
-      const quotient=method==='nearest_even_fp32'?fp32Quotient(x,scale):x/scale, tentative=nearestEven(quotient);
+      const quotient=fp32Method(method)?fp32Quotient(x,scale):x/scale, tentative=nearestEven(quotient);
       const nearTie=Math.abs(Math.abs(quotient-Math.trunc(quotient))-.5)<=8*Number.EPSILON*Math.max(1,Math.abs(quotient));
-      expected=(nearTie&&method!=='nearest_even_fp32'?exactNearest(x,scale,zeroPoint):tentative+zeroPoint);
+      expected=(nearTie&&!fp32Method(method)?exactNearest(x,scale,zeroPoint):tentative+zeroPoint);
       if(expected<q.range[0]||expected>q.range[1])saturated++;
       expected=Math.max(q.range[0],Math.min(q.range[1],expected));
       if(y!==expected)rounding++;
@@ -209,18 +237,40 @@ function compare(a,b,q,{method,folded=false,floatFormat=null}={}) {
     if((over||q&&y!==expected)&&examples.length<16)examples.push({index:i,baseline:x,candidate:y,reconstructed,scale,zero_point:zeroPoint,absolute_error:error,half_step:limit,expected_quantized:q?expected:null});
   }
   const observational=['fine_tune','distillation'].includes(method);
-  const isConversion=['nearest_even','nearest_even_fp32'].includes(method);
-  const hypothesis=(q||floatFormat||observational) && !isConversion?'not_assessed':nonfinite?'not_assessed':(q&&method==='nearest_even_fp32'?rounding:exceeded||rounding)?'out_of_bound':'match';
+  const isConversion=['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(method);
+  const hypothesis=(q||floatFormat||observational) && !isConversion?'not_assessed':nonfinite?'not_assessed':(q&&fp32Method(method)?rounding:exceeded||rounding)?'out_of_bound':'match';
   return {status:hypothesis,reason:(q||floatFormat||observational)&&!isConversion?'half_step_not_a_valid_derivation_test_for_'+method:nonfinite?'nonfinite_values':null,
     compared_value_count:String(a.length),half_step_exceeded_count:q?String(exceeded):null,
     different_value_count:q?null:String(exceeded),rounding_mismatch_count:q?String(rounding):null,
     saturated_reference_count:q?String(saturated):null,nonfinite_count:String(nonfinite),
     maximum_absolute_error:Number.isFinite(maxError)?maxError:null,maximum_error_steps:q&&Number.isFinite(maxSteps)?maxSteps:null,
     numerical_similarity:weightSimilarity(a,b,{reconstruct:q?(v,i)=>(v-q.zero_points[q.index(i)])*q.scales[q.index(i)]:null}),
-    affine_arithmetic:q?{quotient:method==='nearest_even_fp32'?'IEEE binary32 division, then nearest-even integer rounding':'exact binary-rational quotient',half_step:method==='nearest_even_fp32'?'reported as an observation; code conformance determines this explicitly selected contract':'strict decision bound'}:null,
+    affine_arithmetic:q?{quotient:fp32Method(method)?'IEEE binary32 division, then nearest-even integer rounding':'exact binary-rational quotient',half_step:fp32Method(method)?'reported as an observation; code conformance determines this explicitly selected contract':'strict decision bound'}:null,
     floating_conversion:floatFormat?{destination:floatFormat,rounding:'nearest_even',subnormals:'preserved',signed_zero:'preserved'}:null,
-    arithmetic:method==='nearest_even_fp32'?'Explicit FP32 quotient and nearest-even code conformance; strict half-step residuals retained separately':folded?'FP32 rounded Conv-BatchNorm fold, then exact binary-rational half-step decision':'Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions',
+    arithmetic:fp32Method(method)?'Explicit FP32 quotient and nearest-even code conformance; strict half-step residuals retained separately':folded?'FP32 rounded Conv-BatchNorm fold, then exact binary-rational half-step decision':'Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions',
     examples};
+}
+function symmetricRangeContract(values,q) {
+  if(q.range[0]!==-128||q.range[1]!==127||q.zero_points.some(z=>z!==0))return {reason:'requires_symmetric_int8_zero_point_zero'};
+  const maxima=q.scales.map(()=>0);
+  for(let i=0;i<values.length;i++){
+    if(!Number.isFinite(values[i]))return {reason:'nonfinite_reference_values'};
+    const j=q.index(i);maxima[j]=Math.max(maxima[j],Math.abs(values[i]));
+  }
+  const scales=maxima.map(v=>v===0?1:v/127);
+  if(scales.some((v,i)=>!Number.isFinite(v)||v<=0||Math.fround(v)!==q.scales[i]))return {reason:'reference_range_scale_does_not_round_to_serialized_scale'};
+  return {...q,scales,range:[-127,127],formula:'binary64 max(abs(reference[channel])) / 127; zero range uses 1',serialized_scales:q.scales};
+}
+function compareRange(values,codes,q) {
+  const range=symmetricRangeContract(values,q);
+  if(range.reason)return {status:'not_assessed',reason:range.reason};
+  const result=compare(values,codes,range,{method:'nearest_even'});
+  return {...result,range_scale_contract:{formula:range.formula,arithmetic:'binary64 scale followed by exact nearest-even quotient decision',scales:range.scales,serialized_scales:q.scales,serialized_scale_check:'all reconstructed scales round exactly to the serialized binary32 values',parameterization:q.parameterization,axis:q.axis},
+    arithmetic:'Reference-derived symmetric INT8 range scale before binary32 serialization; no candidate-dependent fitting'};
+}
+function arithmeticDiagnostic(result,method){
+  return {method,status:result.status,reason:result.reason||null,compared_value_count:result.compared_value_count||'0',rounding_mismatch_count:result.rounding_mismatch_count??null,half_step_exceeded_count:result.half_step_exceeded_count??null,
+    ...(result.range_scale_contract?{range_scale_contract:result.range_scale_contract}:{})};
 }
 async function compareWindows(base,source,{method,signal,onProgress}={}) {
   const n=count(base.shape),metrics=new StreamingWeightSimilarity(),size=1_048_576;
@@ -245,7 +295,7 @@ async function compareWindows(base,source,{method,signal,onProgress}={}) {
   result.numerical_similarity=metrics.finish();
   if(!supported){result.status='not_assessed';result.reason='conversion_requires_a_separate_numeric_contract';}
   else if(BigInt(result.nonfinite_count)>0n){result.status='not_assessed';result.reason='nonfinite_values';}
-  else if(!['fine_tune','distillation'].includes(method)&&!(floatFormat&&!['nearest_even','nearest_even_fp32'].includes(method)))result.status=BigInt(result.different_value_count)>0n?'out_of_bound':'match';
+  else if(!['fine_tune','distillation'].includes(method)&&!(floatFormat&&!['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(method)))result.status=BigInt(result.different_value_count)>0n?'out_of_bound':'match';
   result.streaming={window_values:size,full_value_count:String(n)};result.fp16_risk=risk;
   return result;
 }
@@ -275,18 +325,19 @@ async function foldedValues(plan, source, sourceMap, method) {
     if(variance+plan.epsilon<=0)return {reason:'invalid_batchnorm_variance'};
     // This is a stated, reproducible folding convention; another tool's
     // intermediate rounding is not silently accepted as the same convention.
-    const factor=Math.fround(gamma/(method==='nearest_even_fp32'?Math.fround(Math.sqrt(Math.fround(variance+Math.fround(plan.epsilon)))):Math.sqrt(variance+plan.epsilon)));
+    const factor=Math.fround(gamma/(fp32Method(method)?Math.fround(Math.sqrt(Math.fround(variance+Math.fround(plan.epsilon)))):Math.sqrt(variance+plan.epsilon)));
     for(let j=0;j<perChannel;j++)output[c*perChannel+j]=Math.fround(w.values[c*perChannel+j]*factor);
     const shifted=Math.fround((bias?bias.values[c]:0)-mean),product=shifted*factor;
-    outBias[c]=Math.fround((method==='nearest_even_fp32'?Math.fround(product):product)+beta);
+    outBias[c]=Math.fround((fp32Method(method)?Math.fround(product):product)+beta);
   }
-  return {values:output,bias:outBias,transformation:{kind:'conv_batchnorm_fold',conv:plan.conv.graph_node_name||plan.conv.index,batchnorm:plan.bn.graph_node_name||plan.bn.index,epsilon:plan.epsilon,parameters:plan.parameters.map(p=>p.name),rounding:method==='nearest_even_fp32'?'variance-plus-epsilon, sqrt, factor, multiply and bias intermediates rounded to FP32':'factor and final weights/bias rounded to FP32'}};
+  return {values:output,bias:outBias,transformation:{kind:'conv_batchnorm_fold',conv:plan.conv.graph_node_name||plan.conv.index,batchnorm:plan.bn.graph_node_name||plan.bn.index,epsilon:plan.epsilon,parameters:plan.parameters.map(p=>p.name),rounding:fp32Method(method)?'variance-plus-epsilon, sqrt, factor, multiply and bias intermediates rounded to FP32':'factor and final weights/bias rounded to FP32'}};
 }
 export async function verifyWeightLineage({baselineSource,candidateSource,baselineAnalysis,candidateAnalysis,
-  method='nearest_even',mapping=[],foldBatchNorm=false,declaration=null,controls=null,signal,onProgress}={}) {
+  method='nearest_even',biasMethod=null,mapping=[],foldBatchNorm=false,declaration=null,controls=null,signal,onProgress}={}) {
   if(!METHODS.has(method))throw Error('Unknown lineage quantization method.');
   if(![baselineAnalysis?.format,candidateAnalysis?.format].every(f=>['onnx','tflite','safetensors','gguf'].includes(f)))throw Error('Weight lineage supports ONNX, TFLite, SafeTensors and GGUF artifacts.');
   if(foldBatchNorm&&baselineAnalysis.format!=='onnx')throw Error('The explicit Conv-BatchNorm folding contract requires ONNX.');
+  if(biasMethod!==null&&(!['nearest_even','nearest_even_fp32'].includes(biasMethod)||!['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(method)))throw Error('Bias arithmetic override requires a nearest-even conversion hypothesis.');
   if(!Array.isArray(mapping))throw Error('Lineage mapping must be an array.');
   const [baselineHash,candidateHash]=await Promise.all([hashSource(baselineSource,{signal}),hashSource(candidateSource,{signal})]);
   for(const [analysis,hash] of [[baselineAnalysis,baselineHash],[candidateAnalysis,candidateHash]])if(analysis.model_sha256&&analysis.model_sha256!==hash)throw Error('Lineage artifact identity mismatch.');
@@ -335,7 +386,7 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     if(!source||!base||used.has(baseName)){rows.push({...row,status:'unmatched',reason:'no_unambiguous_one_to_one_pair'});continue;}
     used.add(baseName);
     const bu=usesLeft.get(baseName),cu=usesRight.get(name);
-    const transpose=base.shape.length===2&&/^FLOAT/.test(base.dtype)&&bu?.length===1&&cu?.length===1&&bu[0].role==='weight'&&cu[0].role==='weight'&&bu[0].op.name==='Gemm'&&attr(bu[0].op,'transB',0)===1&&attr(bu[0].op,'alpha',1)===1&&['MatMul','QLinearMatMul'].includes(cu[0].op.name)&&shapeEqual([...base.shape].reverse(),source.shape);
+    const transpose=base.shape.length===2&&/^FLOAT/.test(base.dtype)&&bu?.length===1&&cu?.length===1&&bu[0].role==='weight'&&cu[0].role==='weight'&&bu[0].op.name==='Gemm'&&attr(bu[0].op,'transB',0)===1&&attr(bu[0].op,'alpha',1)===1&&(['MatMul','QLinearMatMul'].includes(cu[0].op.name)||qgemm(cu[0].op)&&!attr(cu[0].op,'transB',0))&&shapeEqual([...base.shape].reverse(),source.shape);
     if(!transpose&&!shapeEqual(base.shape,source.shape)){rows.push({...row,status:'unmatched',reason:'tensor_shape_mismatch'});continue;}
     if(!virtualFold&&!foldBatchNorm&&base.readWindow&&source.readWindow&&count(base.shape)>1_048_576){
       rows.push({...row,...await compareWindows(base,source,{method,signal,onProgress})});continue;
@@ -360,9 +411,23 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
       q=affine(qs.get(name),source);if(q.reason){rows.push({...row,status:'not_assessed',reason:q.reason,quantization:{candidate:qs.get(name)||[]},numerical_similarity:null,numerical_representation:'incomparable_units_without_affine_contract'});continue;}
     }else if(['FLOAT32','FLOAT64'].includes(base.dtype)&&['FLOAT16','BFLOAT16'].includes(source.dtype)){floatFormat=source.dtype;
     }else if(base.dtype!==source.dtype){rows.push({...row,status:'not_assessed',reason:'conversion_requires_a_separate_numeric_contract',numerical_similarity:weightSimilarity(a.values,b.values),fp16_risk:/^FLOAT/.test(base.dtype)?fp16Risk(a.values):null});continue;}
-    const compared=compare(a.values,b.values,q,{method,folded:!!row.transformation,floatFormat});
+    const tensorMethod=row.parameter_role==='bias'&&biasMethod?biasMethod:method;
+    let compared=compare(a.values,b.values,q,{method:tensorMethod,folded:!!row.transformation,floatFormat});
+    if(q&&method==='symmetric_int8_range'&&row.parameter_role==='weight'){
+      const serialized=compared;
+      compared=compareRange(a.values,b.values,q);
+      compared.serialized_scale_observation={half_step_exceeded_count:serialized.half_step_exceeded_count,rounding_mismatch_count:serialized.rounding_mismatch_count,maximum_absolute_error:serialized.maximum_absolute_error,maximum_error_steps:serialized.maximum_error_steps,arithmetic:serialized.affine_arithmetic};
+      if(compared.status==='not_assessed')compared={...compared,numerical_similarity:weightSimilarity(a.values,b.values,{reconstruct:(v,i)=>(v-q.zero_points[q.index(i)])*q.scales[q.index(i)]})};
+    }
+    // Diagnostics evaluate every value under each complete tensor recipe.
+    // They never mix arithmetic per element or silently change the selected hypothesis.
+    if(q&&source.dtype==='INT8'&&base.dtype==='FLOAT32'&&compared.status==='out_of_bound'){
+      compared.arithmetic_diagnostics=['nearest_even','nearest_even_fp32'].map(m=>arithmeticDiagnostic(compare(a.values,b.values,q,{method:m}),m));
+      compared.arithmetic_diagnostics.push(arithmeticDiagnostic(compareRange(a.values,b.values,q),'symmetric_int8_range'));
+      compared.interpretation='Selected arithmetic hypothesis does not reproduce the codes. Alternative full-tensor recipes are observations, not evidence of tampering or historical derivation.';
+    }
     if(!q&&!floatFormat&&compared.numerical_similarity.observed==='changed_values'&&base.shape.length>1)compared.permutation_observations=[...new Set([0,base.shape.length-1])].map(axis=>exactAxisPermutation(a.values,b.values,base.shape,axis));
-    rows.push({...row,...compared,quantization:q?{parameterization:q.parameterization,axis:q.axis,scales:q.scales,zero_points:q.zero_points,range:q.range,derivation:q.derivation||null}:null,fp16_risk:base.dtype==='FLOAT32'?fp16Risk(a.values):null});
+    rows.push({...row,...compared,quantization:q?{parameterization:q.parameterization,axis:q.axis,scales:q.scales,zero_points:q.zero_points,range:q.range,contract_cautions:q.contract_cautions||[],derivation:q.derivation||null}:null,fp16_risk:base.dtype==='FLOAT32'?fp16Risk(a.values):null});
     onProgress?.({completed:rows.length,total:right.main.size});
   }
   const unmatchedBaseline=[...left.main.keys()].filter(n=>!auxLeft.has(n)&&!used.has(n)&&!foldConsumed.has(n));
@@ -373,8 +438,8 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     excluded_quantization_parameters:{baseline:[...auxLeft].sort(),candidate:[...auxRight].sort()},folded_baseline_parameters:[...foldConsumed].sort(),
     other_tensor_scopes:nested.map(r=>({scope:r.scope,role:r.role,name:r.name}))};
   const complete=BigInt(coverage.compared_values)>0n&&rows.length>0&&!coverage.unmatched&&!coverage.not_assessed&&!unmatchedBaseline.length&&!nested.length;
-  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.1.0',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
-    hypothesis:{method,fold_batchnorm:foldBatchNorm,mapping},status:coverage.out_of_bound?'mismatch':complete?'consistent':'incomplete',
+  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.2.0',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
+    hypothesis:{method,...(biasMethod?{bias_method:biasMethod}:{}),fold_batchnorm:foldBatchNorm,mapping},status:coverage.out_of_bound?'mismatch':complete?'consistent':'incomplete',
     coverage, parameter_coverage:Object.fromEntries(['weight','bias','other_initializer'].map(role=>{const selected=rows.filter(r=>r.parameter_role===role);return [role,{total:selected.length,matched:selected.filter(r=>r.status==='match').length,out_of_bound:selected.filter(r=>r.status==='out_of_bound').length,unmatched:selected.filter(r=>r.status==='unmatched').length,not_assessed:selected.filter(r=>r.status==='not_assessed').length}];})), tensors:rows, structural_comparison:structural, weight_regions:weightRegions(rows), historical_derivation:'not_established',model_execution:false,interpretation_boundary:BOUNDARY};
   if(controls)body.control_comparison=compareLineageControls(body,controls);
   if(declaration)body.declaration=bindLineageDeclaration(declaration,body);
@@ -382,7 +447,9 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
   return {...body,receipt_sha256:sha256TextHex(canonicalJson(body))};
 }
 export function validateWeightLineage(receipt) {
-  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
+  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0','1.2.0'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
+  if(!METHODS.has(receipt.hypothesis?.method))throw Error('Unsupported lineage arithmetic hypothesis.');
+  if(receipt.hypothesis.bias_method&&(!['nearest_even','nearest_even_fp32'].includes(receipt.hypothesis.bias_method)||!['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(receipt.hypothesis.method)))throw Error('Unsupported bias arithmetic hypothesis.');
   const {receipt_sha256,...body}=receipt;
   if(!/^[a-f0-9]{64}$/.test(receipt.baseline?.sha256)||!/^[a-f0-9]{64}$/.test(receipt.candidate?.sha256)||sha256TextHex(canonicalJson(body))!==receipt_sha256)throw Error('Lineage receipt digest mismatch.');
   if(!Array.isArray(receipt.tensors)||receipt.coverage?.candidate_tensors!==receipt.tensors.length)throw Error('Lineage receipt coverage mismatch.');
@@ -402,7 +469,7 @@ export function validateWeightLineage(receipt) {
       compared+=BigInt(row.compared_value_count);
       if(!row.baseline||baselineNames.has(row.baseline))throw Error('Non-unique compared baseline.');baselineNames.add(row.baseline);
       for(const key of ['half_step_exceeded_count','different_value_count','rounding_mismatch_count','saturated_reference_count','nonfinite_count'])if(row[key]!=null&&(!/^(0|[1-9][0-9]*)$/.test(row[key])||BigInt(row[key])>BigInt(row.compared_value_count)))throw Error('Invalid lineage metric count.');
-      if(row.status==='match'&&[...(receipt.hypothesis.method==='nearest_even_fp32'?[]:['half_step_exceeded_count']),'different_value_count','rounding_mismatch_count','nonfinite_count'].some(k=>BigInt(row[k]||0)>0n))throw Error('Matched tensor contains contradictory differences.');
+      if(row.status==='match'&&[...(fp32Method(row.parameter_role==='bias'&&receipt.hypothesis.bias_method||receipt.hypothesis.method)&&!row.range_scale_contract?[]:['half_step_exceeded_count']),'different_value_count','rounding_mismatch_count','nonfinite_count'].some(k=>BigInt(row[k]||0)>0n))throw Error('Matched tensor contains contradictory differences.');
     }else if(['match','out_of_bound'].includes(row.status))throw Error('Assessed lineage row has no compared values.');
   }
   if(String(compared)!==receipt.coverage.compared_values)throw Error('Lineage value conservation mismatch.');
@@ -435,7 +502,7 @@ export function compareLineageControls(receipt,input){
   const controls=input.controls.map(entry=>{
     if(entry.known_unrelated!==true||typeof entry.label_source!=='string'||!entry.label_source)throw Error('Controls require an explicit unrelated-model label and its source.');
     const r=validateWeightLineage(entry.receipt);
-    if(r.baseline.sha256!==receipt.baseline.sha256||r.candidate.sha256===receipt.candidate.sha256||r.hypothesis.method!==receipt.hypothesis.method||r.hypothesis.fold_batchnorm!==receipt.hypothesis.fold_batchnorm)throw Error('Control reference, hypothesis or candidate identity is incompatible.');
+    if(r.baseline.sha256!==receipt.baseline.sha256||r.candidate.sha256===receipt.candidate.sha256||r.hypothesis.method!==receipt.hypothesis.method||(r.hypothesis.bias_method||null)!==(receipt.hypothesis.bias_method||null)||r.hypothesis.fold_batchnorm!==receipt.hypothesis.fold_batchnorm)throw Error('Control reference, hypothesis or candidate identity is incompatible.');
     return {...entry,receipt:r};
   });
   if(new Set(controls.map(c=>c.receipt.candidate.sha256)).size!==controls.length)throw Error('Duplicate control artifact.');

@@ -1754,7 +1754,7 @@ function buildOnnxQuantBinding({ node, nodeIndex, importedOpset, role, tensorNam
   const scale = decodeOnnxQuantParameter(initializers.get(scaleName), scaleName, "scale", tensorMap.get(scaleName));
   const zeroPoint = zeroPointName
     ? decodeOnnxQuantParameter(initializers.get(zeroPointName), zeroPointName, "zero_point", tensorMap.get(zeroPointName))
-    : zeroPointOptional ? { status: "defaulted", values: [0], dtype: tensor?.dtype || "UINT8", shape: [] } : { status: "not_assessed_missing_parameter", values: [], dtype: "UNKNOWN", shape: [] };
+    : zeroPointOptional ? { status: "defaulted", values: Array(scale.values.length || 1).fill(0), dtype: tensor?.dtype || "UINT8", shape: [...scale.shape] } : { status: "not_assessed_missing_parameter", values: [], dtype: "UNKNOWN", shape: [] };
   const scaleValueCount = scale.values.length;
   const zeroPointValueCount = zeroPoint.values.length;
   const scaleCount = scaleValueCount || scale.declaredCount || 0;
@@ -1787,6 +1787,7 @@ function buildOnnxQuantBinding({ node, nodeIndex, importedOpset, role, tensorNam
   const legalRange = integerDtypeRange(zeroPoint.dtype || tensor?.dtype);
   if (zeroPoint.dtype !== "UNKNOWN" && !integerDtypeRange(zeroPoint.dtype)) reasons.push("zero_point_dtype_must_be_supported_integer_type");
   if (zeroPoint.dtype !== "UNKNOWN" && tensor?.dtype && tensor.dtype !== "UNKNOWN" && zeroPoint.dtype !== tensor.dtype) reasons.push(`zero_point_dtype_${zeroPoint.dtype}_does_not_match_tensor_dtype_${tensor.dtype}`);
+  if (node.opType === "DequantizeLinear" && tensor?.dtype === "INT32" && zeroPoint.values.some(value => value !== 0)) reasons.push("int32_dequantization_requires_zero_point_zero");
   if (zeroPoint.values.some((value) => !Number.isInteger(Number(value)))) reasons.push("zero_point_values_must_be_integers");
   if (legalRange && zeroPoint.values.some((value) => Number(value) < legalRange[0] || Number(value) > legalRange[1])) reasons.push("zero_point_out_of_dtype_range");
   if (scaleCount > 0 && zeroPointCount > 0 && zeroPoint.status !== "defaulted" && zeroPointCount !== scaleCount) reasons.push("scale_zero_point_cardinality_mismatch");

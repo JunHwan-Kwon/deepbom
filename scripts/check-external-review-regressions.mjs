@@ -62,9 +62,10 @@ assert.equal(r.status,0,r.stderr);
 const bom=JSON.parse(await readFile(bomPath,'utf8'));
 const properties=bom.metadata.component.properties;
 assert.ok(Number(properties.find(x=>x.name==='deepbom:conformance:violationCount')?.value)>0);
-for (const [field,value] of [['status','pass'],['violationCount','0'],['profile','forged_profile']]) {
+assert.ok(Number(properties.find(x=>x.name==='deepbom:finding:highSeverityCount')?.value)>0);
+for (const [field,value] of [['conformance:status','pass'],['conformance:violationCount','0'],['conformance:profile','forged_profile'],['finding:highSeverityCount','0']]) {
   const forged=structuredClone(bom);
-  forged.metadata.component.properties.find(x=>x.name===`deepbom:conformance:${field}`).value=value;
+  forged.metadata.component.properties.find(x=>x.name===`deepbom:${field}`).value=value;
   const file=`${scratch}/forged-${field}.json`;
   await writeFile(file,JSON.stringify(forged));
   r=cli(['bin/deepbom.mjs','verify','web/samples/mobilenet_v1_025_224_float.tflite','--bom',file,'--compact']);

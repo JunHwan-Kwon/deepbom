@@ -65,7 +65,7 @@
     },
     {
       "file": "bin/deepbom-mcp.mjs",
-      "sha256": "66194a6bb519c06900699f235aaa74ec281a3fa1d84153eef59ee3fd5b22f6e6",
+      "sha256": "f3e10bd673a741b4cf02b66156919456f49e965a4209e325ed33310641903a93",
       "language": "mjs",
       "role": "runtime",
       "functions": 60,
@@ -97,10 +97,10 @@
     },
     {
       "file": "bin/deepbom.mjs",
-      "sha256": "26428ae99c56b8ee35f0e13eb008d059222c7d14e6066f8e744c5c81ab4c20df",
+      "sha256": "e97ab72b102b3073649a50ec8250ffc34859b545a948ab6e23b47945f3c917bf",
       "language": "mjs",
       "role": "runtime",
-      "functions": 215,
+      "functions": 216,
       "calculation_candidates": 24
     },
     {
@@ -185,7 +185,7 @@
     },
     {
       "file": "channels/python/src/deepbom/__init__.py",
-      "sha256": "259f7893986dcfb22d9b7a73b46d2b8b6156cc01f1da317bd2080266f93e0bee",
+      "sha256": "6464910a36d5fb6d2283d34b7b9f496f6290bd7ba31d9b0deb377c7a3bba6666",
       "language": "py",
       "role": "runtime",
       "functions": 1,
@@ -305,7 +305,7 @@
     },
     {
       "file": "channels/python/src/deepbom/api.py",
-      "sha256": "d50e52f45d5b964747e82e74a339d851096a6a7629fa57601baab9b8929ca533",
+      "sha256": "b89ac84dc91dba3fb23a7206871611409cffe36af5acc232ef415bd425e98c30",
       "language": "py",
       "role": "runtime",
       "functions": 30,
@@ -1601,7 +1601,7 @@
     },
     {
       "file": "web/lib/app-config.js",
-      "sha256": "d97dcee3fa913e4fbcc2e93f96c5297f2832bcb1fb1ca41189cb13a16930e3e3",
+      "sha256": "1b4a5e513c4a580fac5673ece8a7900938719575ac5d54902c369fa182ca9af0",
       "language": "js",
       "role": "runtime",
       "functions": 15,
@@ -2049,7 +2049,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "0701c409490fbdb25b5406c122b21af270f7e036268c4781a04d5a728dc22814",
+      "sha256": "bc075ba681f3c4cd29986a8f232593ae7d73057559d5d558ca12e47d5a956bbd",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2321,15 +2321,15 @@
     },
     {
       "file": "web/lib/declared-input-domain.js",
-      "sha256": "d241b2de9e0f9e608c06a07aad920ba965816b5d9c25a42f429bacab030680ec",
+      "sha256": "208773400fc073255e4839d4f788b16c08c37def6d0192d3dfef58f9cf39fd73",
       "language": "js",
       "role": "runtime",
-      "functions": 9,
+      "functions": 16,
       "calculation_candidates": 0
     },
     {
       "file": "web/lib/deepbom-property-taxonomy.js",
-      "sha256": "216279b19d6afa8a495efd669de172ecee1a2b887d0bbef0a50ee0adf9e779e7",
+      "sha256": "f9a7f0c1ff343816e190322193749c8d66ff13d16ff327dc615eae42e0b50c56",
       "language": "js",
       "role": "runtime",
       "functions": 2,
@@ -2977,10 +2977,10 @@
     },
     {
       "file": "web/lib/interface-contract.js",
-      "sha256": "c253095e5cebfb2fd623c8e1c762d4c0ec53fa93050562d75e1aa9ebb70711be",
+      "sha256": "674a6928ce3227ffefa68732f183bf18df27efaf619171c7dea4890fdfc0136a",
       "language": "js",
       "role": "runtime",
-      "functions": 48,
+      "functions": 49,
       "calculation_candidates": 2
     },
     {
@@ -3201,7 +3201,7 @@
     },
     {
       "file": "web/lib/model-file.js",
-      "sha256": "ee50c91b18eb736e86d7f2eb76fa7c75009a168d58389d4d7a4dd21f00460520",
+      "sha256": "aab484619aa6ce4757e62f547176f0ac6062c6860dbae459f08ada6bf4bb1bfb",
       "language": "js",
       "role": "runtime",
       "functions": 25,
@@ -5409,10 +5409,10 @@
     },
     {
       "file": "web/lib/weight-lineage.js",
-      "sha256": "2a4483c6ff3cf48bf06ff433a70c9f80bb0353506ddfe174d2d9180e3144d726",
+      "sha256": "c979992cf8b196b1c5db7fc769022e6e74b46cd11a7f6ab64bf7dd72b28ca6ae",
       "language": "js",
       "role": "runtime",
-      "functions": 102,
+      "functions": 120,
       "calculation_candidates": 4
     },
     {
@@ -5537,15 +5537,15 @@
     },
     {
       "file": "web/onnx.js",
-      "sha256": "a62822307c2aefea00bbb100124d8313c9f9b19359d237aff88b89645f260d55",
+      "sha256": "a631f1b1a88799fd172d4795ad41115520733714207f88ba1da2fc7cdf02a086",
       "language": "js",
       "role": "runtime",
-      "functions": 496,
+      "functions": 497,
       "calculation_candidates": 54
     },
     {
       "file": "web/search/lineage-worker.js",
-      "sha256": "63c5137f3d9f229767ef3fd537f55c11b38c0c178cfeffb3040aae0f6523f809",
+      "sha256": "6cb56e88fc4bb451fcc3899e2839dffb395d034de7e2c308152ed8047986e849",
       "language": "js",
       "role": "runtime",
       "functions": 4,
@@ -5553,10 +5553,10 @@
     },
     {
       "file": "web/search/lineage.js",
-      "sha256": "40aef835f5b7927f7aa287ec09f80e8902f429b1315a60a990e6ff76c3d109d3",
+      "sha256": "92f1c6f38df1d78c062cbe52d34263a22dba69117127021e8b00f084cb973cd8",
       "language": "js",
       "role": "runtime",
-      "functions": 28,
+      "functions": 31,
       "calculation_candidates": 0
     },
     {

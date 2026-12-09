@@ -1,0 +1,37 @@
+{
+  "schema": "deepbom.independent_numeric_replay.v1",
+  "checks": [
+    {
+      "status": "passed",
+      "independent_backend": "NumPy 2.5.4 / ONNX 1.23.2",
+      "all_paired_tensors": 429,
+      "values": 7027218,
+      "candidate": "xray-qdq.onnx",
+      "model_execution": false
+    },
+    {
+      "status": "passed",
+      "independent_backend": "NumPy 2.5.4 / ONNX 1.23.2",
+      "all_paired_tensors": 429,
+      "values": 7027218,
+      "candidate": "xray-qlinear.onnx",
+      "model_execution": false
+    }
+  ],
+  "official_models": {
+    "status": "passed",
+    "independent_backend": "NumPy 2.5.4 / ONNX 1.22.0",
+    "fully_compared_quantized_tensors": 533,
+    "model_execution": false
+  },
+  "oracle_sources": [
+    {
+      "path": "scripts/check-xray-lineage-numpy.py",
+      "sha256": "f9a4d667b0f8100b4a49c1f03e619d76b2b153ad29e1c470dbdae4529f3b5d7d"
+    },
+    {
+      "path": "scripts/check-public-lineage-numpy.py",
+      "sha256": "36799e69b91cb92451c8efbf823da6371129f2225ea2fab2ce8b05b683dad130"
+    }
+  ]
+}

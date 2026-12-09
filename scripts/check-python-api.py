@@ -28,6 +28,18 @@ expect(callable(deepbom.model_ir), "model_ir must be exported")
 expect(callable(deepbom.numerical_evidence), "numerical_evidence must be exported")
 expect(callable(deepbom.visualization_manifest), "visualization_manifest must be exported")
 
+for method in (deepbom.lineage, deepbom.diff):
+    with patch.object(api, "_invoke_json", return_value={}) as invoke:
+        method("base.onnx", "candidate.onnx", lineage_method="symmetric_int8_range", lineage_bias_method="nearest_even")
+        args = invoke.call_args.args[0]
+        expect(args[args.index("--lineage-method") + 1] == "symmetric_int8_range", "range-scale contract must reach the engine")
+        expect(args[args.index("--lineage-bias-method") + 1] == "nearest_even", "explicit bias arithmetic must reach the engine")
+    try:
+        method("base.onnx", "candidate.onnx", lineage_bias_method="automatic")
+        raise AssertionError("invalid bias method accepted")
+    except ValueError:
+        pass
+
 with patch.object(api, "_invoke_json", return_value={"schema": "deepbom.artifact_evidence_envelope.v1"}) as invoke:
     result = deepbom.audit("model.gguf")
     expect(result["schema"].endswith("envelope.v1"), "audit must return the parsed document")
