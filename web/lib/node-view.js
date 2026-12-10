@@ -1472,7 +1472,7 @@ export function createNodeViewController({
     if (!artifactIrOperators(state.analysis).some((op) => op.index === numeric)) return;
     state.selectedOpIndex = numeric;
     if (state.viewScope === "selection") applyViewScope("selection");
-    else if (notify) ensureSelectedVisible();
+    else ensureSelectedVisible();
     if (openInspector || (notify && window.matchMedia?.("(max-width: 680px)").matches)) state.inspectorOpen = true;
     if (notify) onSelectOp(numeric);
     render();

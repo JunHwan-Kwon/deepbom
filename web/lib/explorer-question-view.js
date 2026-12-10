@@ -6,6 +6,7 @@ export const EXPLORER_QUESTION_SCHEMA = "deepbom.explorer_question_entry.v1";
 const QUANT_FINDING_PATTERN = /quant|scale|zero.?point|dead channel|weight integrity|requant/i;
 
 function finiteNonNegative(value) {
+  if (value == null || value === "" || typeof value === "boolean") return null;
   const number = Number(value);
   return Number.isFinite(number) && number >= 0 ? number : null;
 }
@@ -44,7 +45,7 @@ function memoryQuestion(analysis, glance) {
   const required = llmLowerBound ?? finiteNonNegative(glance?.memory?.artifactPlusArenaBytes);
   const capacity = deviceCapacityBytes(analysis);
   const source = llmLowerBound != null
-    ? "serialized weights plus conditional KV/SSM state lower bound"
+    ? "serialized residency and any explicitly modeled state lower bound"
     : required != null
       ? "artifact plus deterministic arena plan"
       : "required residency";

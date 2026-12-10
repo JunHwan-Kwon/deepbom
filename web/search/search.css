@@ -7,3 +7,5 @@
 .query-panel p,.query-panel code{overflow-wrap:anywhere;word-break:break-word}
 
 button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .controls label:has(#lineageFold){display:flex;align-items:center;gap:.6rem}#lineageFold{width:18px;min-height:18px;height:18px;flex:0 0 18px;margin:0;padding:0}
+
+.pair-evidence{padding:20px;border:1px solid var(--line);border-radius:8px;margin:20px 0}.pair-evidence-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:16px}.pair-evidence-card{padding:16px;border:1px solid var(--line);border-radius:6px;overflow-wrap:anywhere}.pair-evidence-card h4{margin:0 0 12px}.pair-evidence-card p{font-size:.87rem;line-height:1.5}.pair-evidence-card[data-status=mismatch]>strong{color:var(--risk,#a43131)}.pair-evidence-card[data-status=incomplete]>strong{color:var(--muted)}.score-basis{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.model-table .score-meter{height:6px}#tensorDetailsSummary{line-height:1.6}#graphComparison{scroll-margin-top:24px}.pair-evidence-card a{display:inline-block;min-height:24px}

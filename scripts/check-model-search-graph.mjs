@@ -38,3 +38,17 @@ const mq=compareGraphSummaries(mobile,mobileQuant).operator_family_graph,rq=comp
 assert(mq.similarity>90);assert(rq.similarity>90);assert(mq.similarity>compareGraphSummaries(mobile,resnet).operator_family_graph.similarity);assert(mobile.family_normalization.some(n=>n.reason.includes('activation')));
 assert(!compareGraphs(publicGraph('mobilenetv2-12'),publicGraph('mobilenetv2-12-int8')).correspondence.exact_serialized_main_graph);
 console.log(JSON.stringify({public_conversion_retrieval:'passed',method:mq.method,mobilenetv2:mq.similarity,resnet50:rq.similarity,not_graph_equivalence:true}));
+// Cross-format depthwise retrieval is conditional on the serialized contract.
+const dw=graph(model([nodeWithIntegerAttributes('Conv','dw',['x','w'],['y'],{group:2})],[tensor('w',1,[2,1,1,1],float32([1,1]))],[valueInfo('x',1,[1,2,4,4])],[valueInfo('y',1,[1,2,4,4])],13));
+assert(graphSummary(dw).family_normalization.some(n=>n.reason.startsWith('depthwise family')));
+const unknownChannels=structuredClone(dw);unknownChannels.nodes[0].inputs[0].shape[1]=null;
+assert(!graphSummary(unknownChannels).family_normalization.some(n=>n.reason.startsWith('depthwise family')));
+const grouped=structuredClone(dw);grouped.nodes[0].inputs[0].shape[1]=4;grouped.nodes[0].inputs[1].shape[1]=2;
+assert(!graphSummary(grouped).family_normalization.some(n=>n.reason.startsWith('depthwise family')));
+const invalidOutput=structuredClone(dw);invalidOutput.nodes[0].inputs[1].shape[0]=3;
+assert(!graphSummary(invalidOutput).family_normalization.some(n=>n.reason.startsWith('depthwise family')));
+const tfliteMobile=await profileFromSearchFiles([new File([readFileSync('web/samples/mobilenet_v2_1.0_224_quant.tflite')],'mobilenet.tflite')]);
+const crossMobile=compareGraphSummaries(graphSummary(tfliteMobile.graph),mobile).operator_family_graph;
+const crossResnet=compareGraphSummaries(graphSummary(tfliteMobile.graph),resnet).operator_family_graph;
+assert(crossMobile.similarity>crossResnet.similarity);assert(crossMobile.similarity<100);
+console.log(JSON.stringify({cross_format_depthwise:'passed',mobilenet:crossMobile.similarity,resnet:crossResnet.similarity,strict_graph_unchanged:true}));

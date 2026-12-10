@@ -118,7 +118,7 @@ function overlap(left,right,frequencies,documents) {
   for(const [k,n]of b)wb+=n*weight(k);
   return {matched_nodes:common,query_nodes:left.length,candidate_nodes:right.length,similarity:pct(2*common,left.length+right.length),query_coverage:pct(common,left.length),candidate_coverage:pct(common,right.length),rarity_weighted_similarity:pct(2*weightedCommon,wa+wb)};
 }
-const FAMILY_METHOD='deepbom.operator_family_neighborhoods.v2';
+const FAMILY_METHOD='deepbom.operator_family_neighborhoods.v3';
 function familyFeatures(graph){
   const aliases=new Map(),omitted=[],constantOutputs=new Set(graph.nodes.filter(n=>standard(n)&&n.op==='Constant').flatMap(n=>n.outputs.map(t=>t.tensor)));
   const activations=new Set(['Relu','Relu6','Clip','Sigmoid','Tanh','LeakyRelu','Elu','HardSigmoid','HardSwish','RELU','RELU6','LOGISTIC','TANH','LEAKY_RELU','HARD_SWISH']);
@@ -128,6 +128,13 @@ function familyFeatures(graph){
   const nodes=graph.nodes.filter(n=>!removed.has(n.id)&&!(standard(n)&&n.op==='Constant')).map(original=>{
     const n={...original,inputs:original.inputs.map(t=>({...t,tensor:resolve(t.tensor)}))};
     if(n.domain==='com.microsoft'&&n.opset===1){const ports={QLinearAdd:[0,3],QLinearMul:[0,3],QLinearAveragePool:[0],QLinearGlobalAveragePool:[0]}[n.op];if(ports){omitted.push({node:n.id,op:n.op,reason:'documented contrib compute ports; affine parameters omitted in coarse retrieval'});n.inputs=ports.map(i=>n.inputs[i]);n.op=n.op.slice(7);}}
+    // ONNX represents depthwise convolution as grouped Conv. Verify the
+    // channel/group contract before classifying it for coarse retrieval.
+    const group=Array.isArray(n.attributes)?n.attributes.find(a=>a.name==='group')?.int_value:null;
+    const inputShape=n.inputs[0]?.shape,weightShape=n.inputs[1]?.shape;
+    if(standard(n)&&n.op==='Conv'&&group>1&&inputShape?.[1]===group&&weightShape?.[1]===1&&weightShape[0]%group===0){
+      n.op='DepthwiseConv';omitted.push({node:n.id,op:'Conv',reason:'depthwise family: group equals input channels and weight input channels per group is one'});
+    }
     const parameters=n.inputs.filter(t=>t?.initializer||constantOutputs.has(t?.tensor));if(parameters.length)omitted.push({node:n.id,op:n.op,reason:'constant parameter ports omitted in coarse retrieval',ports:parameters.length});
     n.inputs=n.inputs.filter(t=>t&&!t.initializer&&!constantOutputs.has(t.tensor));if(n.op==='Gemm')n.op='MatMul';return n;
   });

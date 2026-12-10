@@ -308,9 +308,12 @@ async function buildVisualPngFiles() {
 
 function jumpToGraphOp(opIndex) {
   if (!workspace.current) return;
-  switchExplorerTab("ops");
   setActiveWorkspace("graph", { force: true });
-  requestAnimationFrame(() => selectGraphOp(workspace.current, Number(opIndex), { scrollTable: true }));
+  switchExplorerTab("node");
+  requestAnimationFrame(() => {
+    selectGraphOp(workspace.current, Number(opIndex), { scrollTable: false, fromEvidenceCursor: true, openInspector: true });
+    nodeViewPanel?.scrollIntoView({block:"start",behavior:"smooth"});
+  });
 }
 
 function graphScenarioMatchesAnalysis(scenario, analysis) {
@@ -381,9 +384,10 @@ function renderGraphExplorer(analysis) {
     if (!hierarchyPanel) {
       hierarchyPanel = document.createElement("details"); hierarchyPanel.dataset.modelHierarchy = "";
       const label = document.createElement("summary"); label.textContent = "Model hierarchy · groups, connections and evidence";
-      hierarchyPanel.append(label, document.createElement("div")); graphExplorer.prepend(hierarchyPanel);
+      hierarchyPanel.append(label, document.createElement("div"));
+      const back = graphExplorer.querySelector("#returnToReview");
+      if (back) back.after(hierarchyPanel); else graphExplorer.prepend(hierarchyPanel);
     }
-    hierarchyPanel.open = analysisView.model_ir.program.operations.length > 0;
     mountModelHierarchy(hierarchyPanel.lastElementChild, analysisView.model_ir, analysisView.model_hierarchy, {
       onSelect(op) {
         if (!analysisView.model_ir.program.programs[0]?.entry_region_refs.includes(op.region_ref)) return;

@@ -116,7 +116,7 @@ export function createWorkflowController({
   function syncWorkflowTabs(config = configFor()) {
     const primaryWorkspace = primaryOrder.includes(activeWorkspace) ? activeWorkspace : "audit";
     const activeIndex = Math.max(0, primaryOrder.indexOf(primaryWorkspace));
-    const availableIndex = ["idle", "selected", "locked"].includes(state) ? 0 : state === "running" ? 1 : primaryOrder.length - 1;
+    const availableIndex = ["idle", "selected", "locked", "running"].includes(state) ? 0 : primaryOrder.length - 1;
     for (const step of primaryWorkflowSteps) {
       const index = primaryOrder.indexOf(step.dataset.workflowStep);
       step.dataset.workflowIndex = String(index);
@@ -173,9 +173,16 @@ export function createWorkflowController({
     const hasAnalysis = Boolean(getAnalysis());
     const moduleWorkspace = moduleWorkspaceId(activeWorkspace);
     dropzone.hidden = false;
-    modelPlan.hidden = state === "idle";
+    modelPlan.hidden = state === "idle" || hasAnalysis && !["selected", "running"].includes(state);
     workflowConsole.hidden = state === "idle";
-    if (reviewSummaryPanel) reviewSummaryPanel.hidden = !hasAnalysis;
+    if (reviewSummaryPanel) reviewSummaryPanel.hidden = !(hasAnalysis && activeWorkspace === "input");
+    for (const id of ["evidenceContextDisclosure", "artifactIdentityDisclosure"]) {
+      const item = body.querySelector(`#${id}`); if (item) item.hidden = !(hasAnalysis && activeWorkspace === "input");
+    }
+    const targetDetails=body.querySelector('#targetDeviceDisclosure');
+    if(targetDetails) targetDetails.hidden=!hasAnalysis || !["input","audit"].includes(activeWorkspace);
+    const tools=body.querySelector('#advancedToolsDisclosure');
+    if(tools) tools.hidden=!hasAnalysis || ["input","findings","graph","output"].includes(activeWorkspace);
     if (artifactDossier) artifactDossier.hidden = !(hasAnalysis && activeWorkspace === "input");
     auditWorkbench.hidden = !(hasAnalysis && activeWorkspace === "audit");
     const activeTab = auditTabs.find((tab) => tab.dataset.auditTab === activeAuditTab);
@@ -263,6 +270,8 @@ export function createWorkflowController({
   function updateState(nextState, detail = {}) {
     state = nextState;
     body.dataset.workflowState = nextState;
+    const input = body.querySelector('#artifactInputDisclosure');
+    if (input && ["idle", "selected", "running", "audited"].includes(nextState)) input.open = nextState !== "audited";
     const config = configFor(nextState, detail);
     workflowMode.textContent = config.mode;
     workflowNextAction.textContent = config.action;

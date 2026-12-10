@@ -21,6 +21,7 @@ try{
  assert(await page.locator('#relationshipGraph svg').isVisible());await page.locator('#modelRows [data-model-action=compare]').first().click();
  await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});assert(await page.locator('#comparisonPanel').isVisible());
  assert((await page.locator('#payloadSummary').textContent()).includes('Payload evidence'));assert((await page.locator('#moduleFilter option').count())>1);
+ await page.locator('#tensorDetails > summary').click();
  await page.locator('#moduleFilter').selectOption({index:1});await page.waitForFunction(()=>!document.getElementById('moduleSummary').textContent.startsWith('All modules'));
  await page.locator('#tensorFilter').fill('zz-no-tensor');await page.waitForFunction(()=>document.getElementById('tensorRows').textContent.includes('No tensors match'));
  await page.locator('#tensorFilter').fill('');await page.locator('#moduleFilter').selectOption('');await page.waitForFunction(()=>document.getElementById('tensorRows').textContent.includes('Query:'));
@@ -33,6 +34,13 @@ try{
  assert((await page.locator('#queryLinks').textContent()).includes('Paired-weight receipt'));
  await page.locator('#filter').fill('onnxmodelzoo/resnet50-v1-12');await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  assert(await page.locator('#graphComparison').isVisible());await page.locator('#graphView').selectOption('compute_skeleton');assert((await page.locator('#graphCoverage').textContent()).includes('Matching edges'));
+ assert.equal(await page.locator('#pairEvidence .pair-evidence-card').count(),0,'Unrelated file pair must not inherit model-level receipts');
+ await page.locator('#filter').fill('onnxmodelzoo/mobilenetv2-12-int8');
+ const retrievalScore=await page.locator('#modelRows .score').first().textContent();
+ await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
+ assert.equal(await page.locator('#comparisonStats strong').first().textContent(),retrievalScore);
+ assert((await page.locator('#pairEvidence .pair-evidence-card').count())>=2);assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);assert(!(await page.locator('#tensorDetailsSummary').textContent()).includes('NaN'));
+ for(const metric of ['raw','skeleton','tensor','family']){await page.locator('#scoreBasis').selectOption(metric);assert.equal(await page.locator('#comparisonStats strong').first().textContent(),await page.locator('#modelRows .score').first().textContent());}
  const graphDownload=page.waitForEvent('download');await page.locator('#exportComparison').click();const graphReport=JSON.parse(await readFile(await(await graphDownload).path()));assert(graphReport.graph.raw);assert(graphReport.graph.compute_skeleton);assert(graphReport.graph_similarity.corpus.documents>=30);
  await page.goto(tensorSharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  const sharedURL=page.url();assert(sharedURL.includes('&compare='));await page.goto(sharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});

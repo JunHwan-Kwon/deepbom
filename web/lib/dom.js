@@ -245,7 +245,7 @@ export function targetStack(totals) {
     if (share <= 0) continue;
     const segment = document.createElement("i");
     segment.className = label;
-    segment.style.flexBasis = `${Math.max(2, share * 100)}%`;
+    segment.style.flex = `0 0 ${share * 100}%`;
     segment.title = `${label}: ${formatPercent(share)}`;
     node.append(segment);
   }

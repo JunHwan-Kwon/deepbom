@@ -415,6 +415,7 @@ function scaleSpreadPanel(analysis, { onOpenScaleVector = null } = {}) {
     .sort((left, right) => right.ratio - left.ratio || Number(left.tensor.index) - Number(right.tensor.index));
   panelStatus(node, rows.length ? `${formatNumber(rows.length)} kernel vectors` : "no per-axis kernel vectors", rows.length ? "OBSERVED + DERIVED" : "NOT_APPLICABLE");
   if (!rows.length) {
+    node.classList.add("artifact-panel-not-applicable");
     node.append(emptyState("No compute kernel carries multiple quantization scales. Per-tensor quantization is summarized above."));
     return node;
   }

@@ -196,8 +196,8 @@ export function workflowConfigForState(state, {
     },
     audited: {
       mode: scope.completion,
-      active: "audit",
-      activeIndex: 1,
+      active: "input",
+      activeIndex: 0,
       availableIndex: order.length - 1,
       action: "Review assessed evidence and boundaries",
       detail: `${scope.assessed}. ${scope.runtimeBoundary}.`,

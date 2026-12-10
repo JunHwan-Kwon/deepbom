@@ -1,3 +1,5 @@
+// UX/Search v6 preserves earlier indexes and adds 1,682,668 bytes plus the 0.58.32 catalog.
+// Measured 143.19 MiB; reserve 1.75 MiB, with per-file and startup caps unchanged.
 // 2026-12-11 retains old Search assets and adds one 7,088,462-byte full-digest
 // profile plus a 1,681,525-byte immutable index; reserve 8.5 MiB, per-file caps unchanged.
 // Preserve prior search snapshots; the 2.8.2 lineage-v4 index adds 1,681,473 bytes.
@@ -87,7 +89,7 @@ const dist = path.resolve("dist");
 // Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
 // Search snapshot: 18.7 MB of lazy compressed profiles plus a 203 KB index; measured dist 124.91 MiB.
 // Keep the existing per-file and pre-interaction limits.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 141.75);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 143.5);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

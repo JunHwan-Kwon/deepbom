@@ -92,8 +92,8 @@ const css = readFileSync(path.join(ROOT, "web", "research-theme.css"), "utf8");
 const shellCss = readFileSync(path.join(ROOT, "web", "app-shell.css"), "utf8");
 const workflow = [...html.matchAll(/data-navigation-role="workflow"/g)].length;
 const domains = [...html.matchAll(/data-audit-primary="true"/g)].length;
-if (workflow !== 4 || domains !== 5) {
-  throw new Error(`Expected four workflow stages and five evidence domains, found ${workflow}/${domains}.`);
+if (workflow !== 5 || domains !== 5) {
+  throw new Error(`Expected five primary workspaces and five evidence domains, found ${workflow}/${domains}.`);
 }
 for (const evidenceClass of expectedClasses) {
   if (!css.includes(`[data-evidence-class="${evidenceClass}"]`)) {

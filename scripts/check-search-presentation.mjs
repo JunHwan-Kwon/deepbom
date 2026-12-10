@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import {searchScore,pairReceipts} from '../web/lib/search-presentation.js';
+import {findingDisplayGroup} from '../web/lib/findings-viewer.js';
+const comparison={structure:{similarity:2.19},graph_similarity:{similarity:0,rarity_weighted_similarity:0,operator_family_graph:{similarity:97,rarity_weighted_similarity:96.2},width_independent:{similarity:45}}};
+assert.equal(searchScore(comparison).value,96.2);assert.equal(searchScore(comparison,'raw').value,0);assert.equal(searchScore(comparison,'skeleton').value,45);assert.equal(searchScore(comparison,'tensor').value,2.19);
+assert.equal(searchScore({structure:{similarity:0}}).value,0);assert.equal(searchScore({structure:{similarity:NaN}}).value,null);assert.equal(searchScore({structure:{similarity:99}},'raw').value,null);
+assert.equal(searchScore(comparison,'tensor').comparable,'tensor');
+const a='a'.repeat(64),b='b'.repeat(64),c='c'.repeat(64),pair={receipt_sha256:'1'.repeat(64),parent:{artifact_sha256:a},child:{artifact_sha256:b},status:'mismatch'};
+const models=[{pair_evidence:[pair]},{pair_evidence:[pair,{...pair,receipt_sha256:'2'.repeat(64),child:{artifact_sha256:c}}]}];
+assert.deepEqual(pairReceipts(models,{artifact_sha256:a},{artifact_sha256:b}),[pair]);assert.deepEqual(pairReceipts(models,{artifact_sha256:b},{artifact_sha256:a}),[pair]);assert.deepEqual(pairReceipts(models,{repository:'same name'},{artifact_sha256:b}),[]);assert.deepEqual(pairReceipts(models,{artifact_sha256:a},{artifact_sha256:'d'.repeat(64)}),[]);
+assert.equal(findingDisplayGroup({id:'EA-IOC-0001',finding_kind:'artifact_defect'}),'action');
+assert.equal(findingDisplayGroup({id:'EA-LIN-0001',finding_kind:'evidence_gap',severity:'high'}),'context');
+assert.equal(findingDisplayGroup({finding_kind:'caution',severity:'informational'}),'detail');
+assert.equal(findingDisplayGroup({finding_kind:'caution',severity:'medium'}),'action');
+console.log('Search score definitions, zero/unknown separation, exact pair binding and receipt deduplication passed.');

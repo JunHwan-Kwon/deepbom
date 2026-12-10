@@ -68,7 +68,7 @@ function checkDefaultPage() {
   const primaryWorkflowSteps = [...html.matchAll(/<button[^>]*data-workflow-step="([^"]+)"[^>]*data-navigation-role="workflow"[^>]*>/g)].map((match) => match[1]);
   const analysisTools = [...html.matchAll(/<button[^>]*data-workflow-step="([^"]+)"[^>]*data-navigation-role="tool"[^>]*>/g)].map((match) => match[1]);
   expectExactOrder(`${label} primary workflow rail`, primaryWorkflowSteps, PRIMARY_WORKFLOW_ORDER);
-  expectExactOrder(`${label} complete navigation inventory`, [...primaryWorkflowSteps.slice(0, 3), ...analysisTools, primaryWorkflowSteps[3]], WORKFLOW_ORDER);
+  expectExactSet(`${label} complete navigation inventory`, [...primaryWorkflowSteps, ...analysisTools], WORKFLOW_ORDER);
   expectExactSet(`${label} workflow module markers`, workflowModules, moduleWorkspaces);
   expectContainsAll(`${label} workflow rail`, workflowSteps, moduleWorkspaces);
   expectExactSet(`${label} output module tabs`, moduleTabs, outputWorkspaces);

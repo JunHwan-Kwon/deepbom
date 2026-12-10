@@ -191,7 +191,8 @@
     <link rel="stylesheet" href="./onnx-domain.css" />
     <link rel="stylesheet" href="./research-theme.css" />
     <link rel="stylesheet" href="./weight-workspace.css" />
-  </head>
+  <link rel="stylesheet" href="/web/service-workspace.css">
+</head>
   <!-- The application module is interaction-loaded, so the first paint has to
        declare the same idle state it will re-affirm once it runs. Without this
        the pre-audit panels render, then vanish on the first interaction. -->
@@ -423,16 +424,16 @@
             <p class="start-boundary">No account or installation required. Static analysis runs on this device.</p>
 
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
-            <p id="artifactContextCopy">Drop a supported file into this panel, or use the controls alongside. Analysis runs on this device.</p>
-            <p class="artifact-drop-target">Drop a supported artifact anywhere in this panel</p>
-          </div>
-          <div class="upload-controls">
-            <select id="targetSelect" hidden aria-hidden="true"></select>
+            <p id="artifactContextCopy">Drop a supported file into this panel, or select it below. Analysis runs on this device.</p>
             <label class="file-button file-button-formats artifact-picker">
               <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
               <span>Select artifact</span>
               <small>ONNX, TFLite, GGUF, SafeTensors and more</small>
             </label>
+          </div>
+          <div class="upload-controls">
+            <select id="targetSelect" hidden aria-hidden="true"></select>
+
             <button class="run-audit-button" id="runAudit" type="button" disabled>Run Static Audit</button>
             <div class="sample-model-control">
               <label for="sampleModelSelect">Verified example</label>
@@ -640,18 +641,24 @@
           <div class="workflow-rail" id="workflowRail" role="tablist" aria-label="Review workflow">
             <button class="workflow-step active" type="button" data-workflow-step="input" data-navigation-role="workflow">
               <span>Evidence subject</span>
-              <strong>Artifact</strong>
-              <p>Identity, files, and scope</p>
+              <strong>Summary</strong>
+              <p>Verdict and next actions</p>
             </button>
-            <button class="workflow-step" type="button" data-workflow-step="audit" data-navigation-role="workflow">
-              <span>Review</span>
-              <strong>Audit</strong>
-              <p>Static signals and risks</p>
-            </button>
+
             <button class="workflow-step" type="button" data-workflow-step="findings" data-navigation-role="workflow">
               <span>Results</span>
               <strong>Findings</strong>
               <p>Ranked actionable findings</p>
+            </button>
+            <button class="workflow-step" type="button" data-workflow-step="graph" data-navigation-role="workflow" data-analysis-depth="deep">
+              <span>Graph</span>
+              <strong>Graph</strong>
+              <p>Ops, tensors, links</p>
+            </button>
+            <button class="workflow-step" type="button" data-workflow-step="audit" data-navigation-role="workflow">
+              <span>Review</span>
+              <strong>Deployment</strong>
+              <p>Static signals and risks</p>
             </button>
             <button class="workflow-step" type="button" data-workflow-step="output" data-navigation-role="workflow">
               <span>Output</span>
@@ -666,11 +673,7 @@
               <p>Open only the investigation needed for this review.</p>
             </header>
             <div class="analysis-tool-rail" role="toolbar" aria-label="Analysis tools">
-            <button class="workflow-step analysis-tool" type="button" data-workflow-step="graph" data-navigation-role="tool" data-analysis-depth="deep">
-              <span>Graph</span>
-              <strong>Explorer</strong>
-              <p>Ops, tensors, links</p>
-            </button>
+
             <button class="workflow-step analysis-tool" type="button" data-workflow-step="weight" data-navigation-role="tool" data-analysis-depth="deep">
               <span>Numerical</span>
               <strong>Weight</strong>
@@ -1854,6 +1857,7 @@
       <section id="metadataWorkspace" aria-label="Provenance IR workspace" hidden></section>
       <section class="weight-workspace" id="weightWorkspace" aria-label="Weight analysis workspace" hidden></section>
       <section class="graph-explorer" id="graphExplorer" hidden>
+        <button id="returnToReview" type="button" class="secondary-action return-to-review" hidden>← Return to previous view</button>
         <div class="section-head">
           <div>
             <h2>Graph and Tensor Explorer</h2>

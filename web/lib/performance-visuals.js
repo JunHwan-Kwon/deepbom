@@ -1714,12 +1714,14 @@ export function createPerformanceVisualController({
         node.type = "button";
         node.className = `flame-segment ${segment.tone || "neutral"}`;
         node.setAttribute("aria-label", `${segment.label}: ${formatPercent(share)}`);
-        node.style.flexBasis = `${Math.max(3, share * 100)}%`;
+        node.dataset.share=String(share);
         const label = document.createElement("strong");
-        label.textContent = share >= 0.045 ? segment.label : "";
+        label.textContent = segment.label;
         const detail = document.createElement("span");
-        detail.textContent = share >= 0.09 ? formatPercent(share) : "";
-        node.append(label, detail);
+        detail.textContent = formatPercent(share);
+        const track=document.createElement("span");track.className="contribution-track";
+        const fill=document.createElement("i");fill.style.width=`${share*100}%`;track.append(fill);
+        node.append(label, track, detail);
         // Rich hover tooltip replaces native title
         const tipLines = [[null, segment.label]];
         if (segment.detail) tipLines.push([null, segment.detail]);
@@ -1755,6 +1757,9 @@ export function createPerformanceVisualController({
       return card;
     }
     card.append(targetStack(row.totals));
+    const legend=document.createElement("p");legend.className="target-stack-legend";
+    legend.textContent="Modeled composition: compute · memory · packing · boundary · fallback (left to right; zero terms omitted)";
+    card.append(legend);
     const metrics = document.createElement("div");
     metrics.className = "target-metrics";
     metrics.append(

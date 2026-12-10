@@ -53,6 +53,13 @@ export function renderExecutionPlacementView(root, analysis, runtimeEvidence = n
   }
 }
 
+// Compact summary uses the same source-derived stages as the detailed view.
+export function renderExecutionPlacementProgress(analysis, runtimeEvidence = null, doc = document) {
+  const root = placementTopology(doc, buildExecutionPlacementEvidence(analysis, runtimeEvidence));
+  for (const detail of root.querySelectorAll('details')) detail.open = false;
+  return root;
+}
+
 function placementHeader(doc, evidence) {
   const head = el(doc, "div", "mini-panel-head execution-placement-head");
   const title = el(doc, "div");

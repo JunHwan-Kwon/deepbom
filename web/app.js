@@ -1,3 +1,4 @@
+import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison} from './lib/service-workspace.js';
 import { installHuggingFacePicker } from "./lib/huggingface-picker.js";
 import { initializeNumericalWasm } from "./lib/numerical-wasm.js";
 await initializeNumericalWasm();
@@ -388,7 +389,15 @@ function mk(tag, cls) { const e = document.createElement(tag); if (cls) e.classN
 
 let graphWorkspace = null;
 const evidenceCursor = createEvidenceCursor();
+let graphReturn = null;
+let cancelWorkspaceScroll = () => {};
+function rememberReviewPosition() {
+  if (getActiveWorkspace() === "graph") return;
+  graphReturn = {workspace:getActiveWorkspace(),auditTab:workflowController.activeAuditTab,scrollY:window.scrollY,focus:document.activeElement};
+  const back=document.getElementById("returnToReview");if(back)back.hidden=false;
+}
 function jumpToGraphOp(opIndex) {
+  rememberReviewPosition();
   return graphWorkspace?.jumpToGraphOp(opIndex);
 }
 function previewDelegationScenario(scenario) {
@@ -406,6 +415,13 @@ function selectGraphOp(analysis, opIndex, options = {}) {
 
 const appSurface = detectAppSurface(window.location);
 prepareAppSurface(appSurface, document);
+prepareServiceWorkspace(document);
+document.getElementById("returnToReview").addEventListener("click",()=>{
+  if(!graphReturn)return;const previous=graphReturn;graphReturn=null;
+  setActiveWorkspace(previous.workspace,{force:true});setActiveAuditTab(previous.auditTab);
+  requestAnimationFrame(()=>{window.scrollTo({top:previous.scrollY,behavior:"instant"});previous.focus?.focus?.({preventScroll:true});});
+  document.getElementById("returnToReview").hidden=true;
+});
 installQuantEvidenceChains(document, { onOpenOp: (opIndex) => jumpToGraphOp(opIndex) });
 
 const appElements = bindAppElements();
@@ -1735,6 +1751,7 @@ const exportContractController = createExportContractController({
   onProductionComparison: updateProductionInterfaceFinding,
 });
 bindReviewSummaryActions(reviewSummaryPanel, {
+  lineage: () => openLocalWeightComparison(analyzedModelFile || pendingModelFile),
   bom: () => { navigateToWorkspace("output"); setActiveModule("export_contracts"); document.getElementById("bomExportVariant")?.focus({ preventScroll: true }); },
   findings: () => navigateToWorkspace("findings"),
   report: () => navigateToWorkspace("output"),
@@ -2044,7 +2061,7 @@ function updateProductionInterfaceFinding(comparison) {
       actions: ["Block release until every named external parameter and the implementation SHA-256 are bound to the audited artifact."],
     });
   }
-  renderFindings(findingsBody, currentAnalysisView(), { runtimeEvidence: runtimeAssignmentEvidence, onSelectEvidence: handleEvidenceSelection, onExplain: value => evidenceWhyController.open(value) });
+  renderFindings(findingsBody, currentAnalysisView(), { runtimeEvidence: runtimeAssignmentEvidence, onCompareReference: () => openLocalWeightComparison(analyzedModelFile || pendingModelFile), onSelectEvidence: handleEvidenceSelection, onExplain: value => evidenceWhyController.open(value) });
   renderCurrentReviewSummary(current);
 }
 
@@ -2452,6 +2469,8 @@ function updateWorkflowState(state, detail = {}) {
 }
 
 function setActiveWorkspace(workspace = "input", options = {}) {
+  cancelWorkspaceScroll();
+  if (workspace === "graph" && getActiveWorkspace() !== "graph") rememberReviewPosition();
   weightWorkspaceController?.sync();
   metadataWorkspaceController?.sync();
   return workflowController.setWorkspace(workspace, options);
@@ -2460,7 +2479,7 @@ function setActiveWorkspace(workspace = "input", options = {}) {
 function navigateToWorkspace(workspace = "input") {
   if (!setActiveWorkspace(workspace)) return false;
   const target = {
-    input: current ? artifactDossier : dropzone?.querySelector(".upload-controls"),
+    input: current ? reviewSummaryPanel : dropzone?.querySelector(".upload-controls"),
     audit: auditWorkbench,
     findings: findingsPanel,
     output: outputModuleSelector,
@@ -2482,8 +2501,9 @@ function navigateToWorkspace(workspace = "input") {
   };
   const observer = new ResizeObserver(reveal);
   observer.observe(document.body);
-  window.setTimeout(reveal, 0);
-  window.setTimeout(() => observer.disconnect(), 1500);
+  const startTimer = window.setTimeout(reveal, 0);
+  const stopTimer = window.setTimeout(() => observer.disconnect(), 1500);
+  cancelWorkspaceScroll = () => { observer.disconnect(); clearTimeout(startTimer); clearTimeout(stopTimer); };
   return true;
 }
 
@@ -4515,6 +4535,7 @@ function handleEvidenceSelection(selection) {
     ...selection,
   }, { source: "finding" });
   if (state.op_index != null) {
+    rememberReviewPosition();
     setActiveWorkspace("graph", { force: true });
     switchExplorerTab("node");
     selectGraphOp(currentAnalysisView(), state.op_index, { scrollTable: false, fromEvidenceCursor: true });
@@ -4598,6 +4619,7 @@ async function render(analysis, { keepTab = false, keepModule = false } = {}) {
   resetDeepBomPanel();
   renderFindings(findingsBody, artifactView, {
     runtimeEvidence: runtimeAssignmentEvidence,
+    onCompareReference: () => openLocalWeightComparison(analyzedModelFile || pendingModelFile),
     onSelectEvidence: handleEvidenceSelection,
     onExplain: (explanation) => evidenceWhyController.open(explanation),
   });
@@ -4618,6 +4640,10 @@ function renderCurrentReviewSummary(analysis) {
     runtimeEvidence: runtimeAssignmentEvidence,
   });
   renderReviewSummary(reviewSummaryPanel, summary);
+  renderSummaryDecisions(reviewSummaryPanel, currentAnalysisView(), {runtimeAssignmentEvidence}, item => {
+    navigateToWorkspace("audit");
+    if(item.auditTab) setActiveAuditTab(item.auditTab);
+  });
 }
 
 function applyPendingConversionReceipt(analysis) {

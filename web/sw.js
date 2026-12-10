@@ -1,6 +1,9 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v621";
+const CACHE_NAME = "tflite-wasm-static-audit-v622";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./service-workspace.css",
+  "./lib/service-workspace.js",
+  "./lib/search-presentation.js",
   "./lib/weight-lineage.js",
   "./lib/weight-lineage-bom.js",
   "./lib/change-policy.js",
@@ -472,6 +475,7 @@ const APP_ASSETS = [
 // Keep installation bounded. The complete module graph remains cacheable and
 // is stored as each format, research view, or runtime is actually requested.
 const APP_SHELL_ASSETS = [
+  "./service-workspace.css",
   "./",
   "./index.html",
   "./medical.html",

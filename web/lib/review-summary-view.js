@@ -37,6 +37,7 @@ export function renderReviewSummary(root, summary) {
   for (const [field, label, tone] of COUNT_FIELDS) {
     const item = doc.createElement("div");
     item.dataset.tone = tone;
+    item.dataset.count = String(summary.verdict[field]);
     const value = doc.createElement("strong");
     value.textContent = String(summary.verdict[field]);
     const caption = doc.createElement("span");
@@ -53,6 +54,7 @@ export function renderReviewSummary(root, summary) {
   actions.className = "review-summary-actions";
   actions.append(
     actionButton(doc, "Download BOM", "bom"),
+    actionButton(doc, "Compare with a reference", "lineage"),
     actionButton(doc, "Review findings", "findings"),
     actionButton(doc, "Open report", "report"),
     actionButton(doc, "Why these counts?", "explain"),
@@ -82,8 +84,9 @@ function actionButton(doc, label, action) {
 }
 
 function reproductionBlock(doc, reproduction) {
-  const section = doc.createElement("section");
+  const section = doc.createElement("details");
   section.className = "review-summary-reproduction";
+  const toggle=doc.createElement("summary");toggle.textContent="Reproduce this analysis";section.append(toggle);
   const text = doc.createElement("div");
   const label = doc.createElement("span");
   label.textContent = "Reproduce with a local AI agent or terminal";

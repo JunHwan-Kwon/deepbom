@@ -95,3 +95,13 @@ Replace the schematic receipt with a complete validated receipt. Control receipt
 The v3 catalog uses `deepbom.operator_family_neighborhoods.v2` for candidate retrieval. Each operator contributes one feature at each radius 0, 1 and 2; Dice and directional coverage use these feature counts. This preserves a coarse signal when conversion changes a two-hop neighborhood. Missing intermediate ranks do not become negative evidence in this coarse view. Raw graph scores and exact correspondence still retain the original descriptor requirements. Previous profiles and the v2 catalog remain immutable.
 
 The coarse retrieval view additionally omits known unary activations, constant parameter ports and Constant nodes, and normalizes documented Microsoft QLinear compute ports and Gemm to MatMul. Every omission is recorded in `family_normalization`; raw graph correspondence still displays activations, attributes and dimensions. This score retrieves candidates and cannot certify architecture equivalence.
+
+## Search presentation and cross-format retrieval (2026-12-11)
+
+The v6 snapshot uses `deepbom.operator_family_neighborhoods.v3`. ONNX Conv is classified as depthwise for coarse retrieval only when the declared group equals its input channels, weight input channels per group equals one, and output channels are a multiple of group. Missing shapes and ordinary grouped Conv do not satisfy this check. Raw descriptors and strict operator correspondence are unchanged.
+
+The catalog defaults to model name. A selected comparison metric drives both result ordering and the comparison heading. Format-normalized graph retrieval, serialized graph, width-independent compute skeleton, and tensor names/shapes remain separate metrics. For graph-based retrieval, graph-bearing candidates precede tensor-only candidates; selecting the tensor metric compares all candidates on that same basis. The chosen score never changes the archived conversion receipts.
+
+Tensor-name alignment is secondary and initially collapsed. Unpaired rows mean no name/shape correspondence was established, not that the computation lacks those tensors. Downloads retain every row. Weight-result cards require both exact artifact SHA-256 values to match a stored pair. Each arithmetic hypothesis retains its own status, parameter coverage and receipt link; the interface does not select a favorable hypothesis to declare ancestry.
+
+Workspace's **Compare with a reference** action transfers the selected File to a same-origin Search window using an origin-, window- and nonce-bound message. The candidate stays in memory; this action stores neither the file nor its name in a URL, browser storage or an upload. The user supplies the reference file.

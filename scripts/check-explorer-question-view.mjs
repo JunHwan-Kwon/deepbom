@@ -31,6 +31,7 @@ expect(item(tfliteSummary, "memory").state === "unassessed"
   && item(tfliteSummary, "memory").answer.includes("capacity is unbound"), "Memory fit must fail closed when capacity is absent.");
 expect(item(tfliteSummary, "runtime").evidence === "STATIC ONLY", "Missing runtime assignment must not be promoted to observed evidence.");
 
+expect(item(tfliteSummary, "memory").answer.includes("8.0 MiB") || item(tfliteSummary, "memory").answer.includes("8 MiB"), "Absent LLM memory must retain the actual artifact-plus-arena bound.");
 const capacityBound = structuredClone(tflite);
 capacityBound.target_profile.device_memory_capacity_bytes = 16 * 1024 * 1024;
 const capacitySummary = buildExplorerQuestionSummary(capacityBound, baseGlance);
@@ -56,6 +57,7 @@ expect(item(onnxSummary, "fallback").answer.includes("9 source-backed EP profile
 expect(item(onnxSummary, "runtime").state === "issue"
   && item(onnxSummary, "runtime").answer.includes("3/5"), "Partial runtime assignment coverage must retain its exact denominator.");
 
+expect(item(onnxSummary, "memory").state === "unassessed" && item(onnxSummary, "memory").answer.includes("not fully assessable"), "Absent residency cannot become a zero-byte lower bound.");
 console.log("Explorer question entry check passed (4 questions, fail-closed memory, static/runtime evidence separation).");
 
 function item(summary, id) {

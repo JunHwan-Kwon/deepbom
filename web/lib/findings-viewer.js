@@ -57,7 +57,7 @@ function appendEvidenceRow(table, source, text) {
   table.append(tr);
 }
 
-export function renderFindings(findingsBody, analysis, { onSelectEvidence = null, onExplain = null, runtimeEvidence = null } = {}) {
+export function renderFindings(findingsBody, analysis, { onSelectEvidence = null, onExplain = null, onCompareReference = null, runtimeEvidence = null } = {}) {
   if (!findingsBody) return;
 
   const findings = findingsForReview(analysis, runtimeEvidence);
@@ -84,7 +84,7 @@ export function renderFindings(findingsBody, analysis, { onSelectEvidence = null
     card.className = `finding-card finding-${f.severity} finding-cat-${f.category}`;
     card.dataset.findingId = f.id;
     card.dataset.findingKind = f.finding_kind;
-    card.open = !compact || index === 0;
+    card.open = findingDisplayGroup(f) === "action" && (!compact || index === 0);
 
     // Header row: severity badge + category + title
     const hdr = document.createElement("summary");
@@ -160,6 +160,12 @@ export function renderFindings(findingsBody, analysis, { onSelectEvidence = null
       remainder.textContent = `+${Math.max(0, references.opIndices.length - 4) + Math.max(0, references.tensorIndices.length - 3)} linked items`;
       evidenceActions.append(remainder);
     }
+    if (f.id === "EA-LIN-0001" && typeof onCompareReference === "function") {
+      const compare = document.createElement("button"); compare.type="button";
+      compare.className="secondary-action finding-evidence-link";
+      compare.textContent="Compare with a reference model"; compare.onclick=onCompareReference;
+      evidenceActions.append(compare);
+    }
     if (typeof onExplain === "function") {
       const why = document.createElement("button");
       why.type = "button";
@@ -208,7 +214,24 @@ export function renderFindings(findingsBody, analysis, { onSelectEvidence = null
   collapseAll.addEventListener("click", () => cards.forEach((card) => { card.open = false; }));
   mobileActions.append(expandAll, collapseAll);
 
-  findingsBody.replaceChildren(summary, mobileActions, ...cards);
+  const groups = new Map([["action", []], ["detail", []], ["context", []]]);
+  cards.forEach((card, index) => groups.get(findingDisplayGroup(findings[index])).push(card));
+  const order = {high:0,medium:1,low:2,informational:3};
+  const action = groups.get("action");
+  action.sort((a,b) => Number(b.dataset.findingKind === "artifact_defect")-Number(a.dataset.findingKind === "artifact_defect")
+    || (order[findings.find(f=>f.id===a.dataset.findingId).severity]??4)-(order[findings.find(f=>f.id===b.dataset.findingId).severity]??4));
+  const sections = [];
+  for (const [key,label] of [["detail","Detailed numerical observations"],["context","Additional documentation and runtime evidence"]]) {
+    const group=groups.get(key);if(!group.length)continue;
+    const details=document.createElement("details");details.className="finding-group";details.dataset.findingGroup=key;
+    const toggle=document.createElement("summary");toggle.textContent=`${label} (${group.length})`;
+    details.append(toggle,...group);sections.push(details);
+  }
+  const explanation=document.createElement("p");explanation.className="findings-summary";
+  explanation.textContent="Artifact defects and model-specific cautions appear first. Collapsed groups retain all supporting observations and external evidence needs; exports contain every finding.";
+  expandAll.addEventListener("click",()=>sections.forEach(section=>section.open=true));
+  collapseAll.addEventListener("click",()=>sections.forEach(section=>section.open=false));
+  findingsBody.replaceChildren(summary, explanation, mobileActions, ...action, ...sections);
 }
 
 export async function buildFindingEvidenceExplanation(finding = {}) {
@@ -315,4 +338,10 @@ export function renderFindingsCalibration(findingsBody, cal) {
   const summary = findingsBody.querySelector(".findings-summary");
   if (summary) summary.after(card);
   else findingsBody.prepend(card);
+}
+
+export function findingDisplayGroup(f) {
+  if (f.finding_kind === "artifact_defect") return "action";
+  if (f.finding_kind === "evidence_gap" || ["EA-IOC-0001", "EA-OUT-0001"].includes(f.id)) return "context";
+  return f.severity === "informational" ? "detail" : "action";
 }
