@@ -1,3 +1,5 @@
+// 2026-12-11 retains old Search assets and adds one 7,088,462-byte full-digest
+// profile plus a 1,681,525-byte immutable index; reserve 8.5 MiB, per-file caps unchanged.
 // Preserve prior search snapshots; the 2.8.2 lineage-v4 index adds 1,681,473 bytes.
 // Preserve graph-v2 and append the conversion-aware multiscale graph-v3 index (+1.7 MiB).
 // 2.8.0 retains earlier snapshots and adds 34 compressed graph profiles plus a 1.4 MiB index; measured 128.97 MiB.
@@ -85,7 +87,7 @@ const dist = path.resolve("dist");
 // Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
 // Search snapshot: 18.7 MB of lazy compressed profiles plus a 203 KB index; measured dist 124.91 MiB.
 // Keep the existing per-file and pre-interaction limits.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 133.25);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 141.75);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

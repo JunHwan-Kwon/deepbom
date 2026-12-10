@@ -1,0 +1,20 @@
+{
+  "schema": "deepbom.search_refresh_validation.v1",
+  "snapshot": "2026-12-11-payload-v5",
+  "base_snapshot": "2026-12-09-lineage-v4",
+  "model_downloads": 0,
+  "source": "previously completed local receipts; stopped scanner was not resumed",
+  "index_models": 83,
+  "unchanged_profiles": 82,
+  "updated_models": [
+    "deepseek-ai/DeepSeek-V4-Pro-0813"
+  ],
+  "completed_files_added": 66,
+  "tensor_payload_hashes_added": 149782,
+  "structure_scores_unchanged": true,
+  "selection_unchanged": true,
+  "index_bytes": 1681525,
+  "profile_bytes": 7088462,
+  "checkpoint_bytes": 15595699,
+  "scheduled_collection": "disabled; explicit workflow dispatch only"
+}

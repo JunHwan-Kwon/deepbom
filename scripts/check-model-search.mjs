@@ -61,6 +61,23 @@ await assert.rejects(()=>profileFromSearchFiles([shardA,shardIndex]),/missing fi
 await assert.rejects(()=>profileFromSearchFiles([shardA,shardB,shardIndex,shard('extra.safetensors','extra')]),/not bound/);
 const wrongIndex=new File([JSON.stringify({weight_map:{'a.weight':'b.safetensors','b.weight':'a.safetensors'}})],'model.safetensors.index.json');
 await assert.rejects(()=>profileFromSearchFiles([shardA,shardB,wrongIndex]),/actual shard/);
+// Incremental receipts must preserve the model revision and all prior verified files.
+const {mergeSearchPayloadCatalogs}=await import('./model-search-payload-catalogs.mjs');
+const receiptFile={path:'model.safetensors',file:'files/'+h+'.json.gz',sha256:h,decoded_sha256:h,verified_file_sha256:h,verified_bytes:24,status:'complete'};
+const payloadModel={repository:'A/model',revision:'a'.repeat(40),planned_files:1,planned_bytes:24,completed_files:0,verified_bytes:0,status:'incomplete',files:[]};
+const completePayload={...payloadModel,completed_files:1,verified_bytes:24,status:'complete',files:[receiptFile]};
+const payloadCatalog=(name,model)=>({path:`evidence/models/payload-checks/${name}/catalog.json`,catalog:{schema:'deepbom.full_payload_catalog.v1',models:[model]}});
+const payloadBase=payloadCatalog('base',payloadModel),payloadUpdate=payloadCatalog('update',completePayload);
+const mergedPayloads=mergeSearchPayloadCatalogs([payloadBase,payloadUpdate]);
+assert.equal(mergedPayloads.get('A/model').catalogPath,payloadUpdate.path);
+assert.equal(mergeSearchPayloadCatalogs([payloadBase]).get('A/model').catalogPath,payloadBase.path);
+for(const patch of [{revision:'b'.repeat(40)},{planned_files:2},{status:'incomplete'},{files:[]},{verified_bytes:0}]){
+ assert.throws(()=>mergeSearchPayloadCatalogs([payloadBase,payloadCatalog('update',{...completePayload,...patch})]));
+}
+assert.throws(()=>mergeSearchPayloadCatalogs([payloadBase,payloadBase]),/Duplicate payload catalog/);
+assert.throws(()=>mergeSearchPayloadCatalogs([payloadBase,payloadCatalog('update',{...completePayload,repository:'B/unbound'})]),/no base model/);
+assert.throws(()=>mergeSearchPayloadCatalogs([payloadCatalog('base',completePayload),payloadCatalog('update',{...completePayload,files:[{...receiptFile,sha256:other}]})]),/changed a verified receipt/);
+assert.throws(()=>mergeSearchPayloadCatalogs([payloadBase,payloadCatalog('update',{...completePayload,files:[{...receiptFile,file:'../outside.json.gz'}]})]));
 const catalog=JSON.parse(await readFile('web/search/data/catalog.json'));const index=await decodeSearchAsset(new Uint8Array(await readFile('web/search/data/'+catalog.index.file)),catalog.index);
 assert.equal(index.models.length,catalog.scope.indexed_models);assert(index.models.length>=40);assert(index.models.every(m=>index.policy.publishers.includes(m.repository.split('/')[0])&&index.policy.declared_licenses.includes(m.license)));
 assert.equal(new Set(index.models.map(m=>m.id)).size,index.models.length);

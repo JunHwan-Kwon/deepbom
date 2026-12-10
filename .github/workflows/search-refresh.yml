@@ -1,7 +1,6 @@
 name: Accumulate public Search evidence
 on:
-  schedule:
-    - cron: '17 0 * * 1'
+  # Model collection requires an explicit manual run; no scheduled downloads.
   workflow_dispatch:
 permissions:
   contents: write

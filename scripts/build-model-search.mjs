@@ -8,16 +8,19 @@ import {gzipSync,gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 import {embeddedEvidence} from '../web/lib/bom-variants.js';
+import {mergeSearchPayloadCatalogs} from './model-search-payload-catalogs.mjs';
 import {validateSearchProfile,buildSearchProfile,scoreImpact,SEARCH_METHOD} from '../web/lib/model-search.js';
 const check=process.argv.includes('--check'),sha=b=>createHash('sha256').update(b).digest('hex');
 const policyPath='config/model-search.v1.json',policy=JSON.parse(await readFile(policyPath));
 const published=new Set(execFileSync('git',['ls-files','-z','web/search/data'],{encoding:'utf8'}).split('\0').filter(Boolean));
-const output='web/search/data',observations=JSON.parse(await readFile(policy.observations)),payloads=JSON.parse(await readFile(policy.payloads));
+const output='web/search/data',observations=JSON.parse(await readFile(policy.observations));
+const payloadPaths=[policy.payloads,...(policy.payload_updates||[])];
+const payloadMap=mergeSearchPayloadCatalogs(await Promise.all(payloadPaths.map(async path=>({path,catalog:JSON.parse(await readFile(path))}))));
 const manifest=JSON.parse(await readFile(policy.manifest)),hub=JSON.parse(gunzipSync(await readFile(policy.hub_observations)));
-const observed=new Map(observations.models.map(r=>[r.repository,r])),payloadMap=new Map(payloads.models.map(r=>[r.repository,r]));
+const observed=new Map(observations.models.map(r=>[r.repository,r]));
 const hubMap=new Map(hub.models.map(r=>[r.repository,r])),models=[],excluded={},expected=new Set(['catalog.json']);
-const producer=await Promise.all([policyPath,'scripts/build-model-search.mjs','web/lib/model-search.js','web/lib/model-search-graph.js','web/lib/lineage-declaration.js'].map(async path=>({path,sha256:sha(await readFile(path))})));
-const sources=await Promise.all([policy.manifest,policy.observations,policy.payloads,policy.hub_observations].map(async path=>({path,sha256:sha(await readFile(path))})));
+const producer=await Promise.all([policyPath,'scripts/build-model-search.mjs','scripts/model-search-payload-catalogs.mjs','web/lib/model-search.js','web/lib/model-search-graph.js','web/lib/lineage-declaration.js'].map(async path=>({path,sha256:sha(await readFile(path))})));
+const sources=await Promise.all([policy.manifest,policy.observations,...payloadPaths,policy.hub_observations].map(async path=>({path,sha256:sha(await readFile(path))})));
 async function emit(file,bytes){expected.add(file);if(check){if(!Buffer.from(await readFile(`${output}/${file}`)).equals(bytes))throw Error(`Stale search artifact: ${file}`);}else{if(file!=='catalog.json'&&published.has(`${output}/${file}`)&&!Buffer.from(await readFile(`${output}/${file}`)).equals(bytes))throw Error(`Published search artifact is immutable: ${file}. Choose a new snapshot/method or content-addressed profile.`);await mkdir(dirname(`${output}/${file}`),{recursive:true});await writeFile(`${output}/${file}`,bytes);}}
 async function checked(path,record){const bytes=await readFile(path);if(sha(bytes)!==record.sha256)throw Error(`Receipt digest mismatch: ${path}`);const raw=gunzipSync(bytes,{maxOutputLength:512*1024*1024});if(sha(raw)!==record.decoded_sha256)throw Error(`Decoded receipt digest mismatch: ${path}`);return JSON.parse(raw);}
 const excludedBy=reason=>{excluded[reason]=(excluded[reason]||0)+1;};
@@ -48,10 +51,10 @@ for(const input of manifest.models){
  if(tensors.length!==indexRow.tensor_count)throw Error('Tensor inventory count mismatch');
  const tensorMap=new Map(tensors.map(t=>[JSON.stringify([t.shard_path,t.name,t.dtype,t.shape]),t]));
  if(tensorMap.size!==tensors.length)throw Error('Ambiguous duplicate tensor identity in public inventory');
- const payload=payloadMap.get(input.repository),hashSources=[];
+ const payloadSource=payloadMap.get(input.repository),payload=payloadSource?.model,hashSources=[];
  if(payload?.revision!==input.revision)throw Error('Payload revision mismatch');
  for(const file of payload.files||[]){
-  const path=`${dirname(policy.payloads)}/${file.file}`,receipt=await checked(path,file);
+  const path=`${dirname(payloadSource.catalogPath)}/${file.file}`,receipt=await checked(path,file);
   if(receipt.repository!==input.repository||receipt.revision!==input.revision||receipt.path!==file.path||receipt.status!=='complete'||receipt.verified_file_sha256!==file.verified_file_sha256)throw Error('Payload identity or completion mismatch');
   const artifact=artifacts.find(a=>a.path===receipt.path);
   if(!artifact||artifact.header_sha256!==receipt.header_sha256)throw Error('Payload/header identity mismatch');
