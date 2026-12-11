@@ -107,8 +107,12 @@ export function renderFindings(findingsBody, analysis, { onSelectEvidence = null
     // Evidence table
     const evTable = document.createElement("table");
     evTable.className = "finding-evidence";
+    const evidenceRows = new Map();
     for (const ev of f.evidence) {
-      appendEvidenceRow(evTable, ev.source, ev.text);
+      const sources = evidenceRows.get(ev.text) || new Set(); sources.add(ev.source); evidenceRows.set(ev.text, sources);
+    }
+    for (const [text, sources] of evidenceRows) {
+      appendEvidenceRow(evTable, [...sources].join('\n'), text.trim() === f.title.trim() ? '' : text);
     }
 
     // Impact

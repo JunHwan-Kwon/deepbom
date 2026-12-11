@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+import {relationshipData,receiptTotals,cliStatusCode} from '../web/lib/model-relationships.js';
+const catalog=JSON.parse(await readFile('web/search/data/catalog.json'));
+const {models}=JSON.parse(gunzipSync(await readFile('web/search/data/'+catalog.index.file)));
+const map=relationshipData({models});
+assert(map.edges.filter(e=>e.kind==='arithmetic').length>=3);
+assert(!map.stages.some(([id])=>id==='local'));
+assert.equal(map.edges.filter(e=>e.kind==='declared').length,0);
+for(const e of map.edges){
+ assert(e.receipts.every(p=>p.parent.artifact_sha256===e.from&&p.child.artifact_sha256===e.to));
+ assert.equal(new Set(e.receipts.map(p=>p.receipt_sha256)).size,e.receipts.length,'No duplicate hypothesis from its two endpoint records');
+ for(const p of e.receipts){const t=receiptTotals(p);assert(t.matched+t.outOfBound+t.unassessed===t.total);assert.equal(t.unmatchedReference,p.coverage.unmatched_baseline.length);assert.equal(p.process_exit_code,undefined);}
+}
+assert(map.edges.some(e=>e.mixed&&e.label.includes('Mixed outcomes')));
+assert.equal(receiptTotals({parameter_coverage:{}}).unmatchedReference,null,'Unknown reference coverage is not zero');
+assert.equal(cliStatusCode('incomplete'),3);assert.equal(cliStatusCode('unknown'),null);
+const pair=map.edges.find(e=>e.mixed),parent=models.find(m=>m.artifact_sha256===pair.from),child=models.find(m=>m.artifact_sha256===pair.to);
+const query={identity:{local:true,artifact_sha256:pair.to,label:'private.tflite'}};
+const local=relationshipData({models,query,ranked:new Map([[parent.id,{}]]),scoreOf:()=>({value:96,label:'Structure only'})});
+assert.equal(local.nodes.filter(n=>n.stage==='local').length,1);assert.equal(local.nodes.find(n=>n.stage==='local').modelId,null);
+assert(local.edges.some(e=>e.kind==='structure'));assert(local.edges.some(e=>e.kind==='arithmetic'));
+const fixture=structuredClone(child);fixture.hub.base_models=[parent.repository];
+const declaration=relationshipData({models:[parent,fixture],queryId:fixture.id,query:{identity:fixture}});
+const edge=declaration.edges.find(e=>e.kind==='declared');assert(edge);
+const unbound=declaration.nodes.find(n=>n.key===edge.from);assert.equal(unbound.sha256,null,'Repository parent declaration must not be silently bound to an indexed file');assert.equal(unbound.revision,null);
+console.log('Relationship roles, mixed hypotheses, exact file binding, directional coverage, declaration boundaries and unknown exit status passed.');

@@ -7,11 +7,16 @@ let server,base=process.argv[2];
 if(!base){server=createStaticTestServer(resolve('dist'));server.prependListener('request',request=>{const url=new URL(request.url,'http://local');if(url.pathname.endsWith('/')){url.pathname+=url.pathname==='/'?'web/index.html':'index.html';request.url=url.pathname+url.search;}});await new Promise(r=>server.listen(0,'127.0.0.1',r));base=`http://127.0.0.1:${server.address().port}`;}
 const out=process.env.DEEPBOM_SEARCH_OUTPUT_DIR;if(out)await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-const context=await browser.newContext({viewport:{width:1440,height:1000},extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage();
+const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:1000},extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage();
+await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
 const errors=[],requests=[];page.on('pageerror',error=>errors.push(error.message));context.on('request',request=>requests.push({method:request.method(),url:request.url(),body:request.postData()}));
 try{
  assert.equal((await page.goto(base+'/search/')).status(),200);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),{timeout:90000});
  const expectedCatalog=JSON.parse(await readFile('web/search/data/catalog.json'));assert((await page.locator('#catalogStats').textContent()).includes(String(expectedCatalog.scope.indexed_models)));assert.equal(await page.locator('#modelRows tr').count(),12);
+ assert(await page.locator('#relationshipPanel').isVisible());assert.equal(await page.locator('.relationship-stage[data-stage=local]').count(),0);
+ assert((await page.locator('.relationship-edge-choice[data-kind=arithmetic]').count())>=3);
+ assert.match(await page.locator('.relationship-detail').textContent(),/process exit not recorded/);
+ if(out)await page.screenshot({path:out+'/search-evidence-map.png',fullPage:true});
  await page.locator('#filter').fill('zz-no-such-model');assert((await page.locator('#modelRows').textContent()).includes('No models match'));
  await page.locator('#filter').fill('');await page.locator('#publisher').selectOption('BAAI');assert.equal(await page.locator('#modelRows tr').count(),2);
  await page.locator('#publisher').selectOption('');await page.locator('#sort').selectOption('downloads');assert.equal(await page.locator('#scoreHeading').textContent(),'Hub downloads');
@@ -39,7 +44,11 @@ try{
  const retrievalScore=await page.locator('#modelRows .score').first().textContent();
  await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  assert.equal(await page.locator('#comparisonStats strong').first().textContent(),retrievalScore);
- assert((await page.locator('#pairEvidence .pair-evidence-card').count())>=2);assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);assert(!(await page.locator('#tensorDetailsSummary').textContent()).includes('NaN'));
+ await page.locator('#pairEvidence button').click();
+ assert((await page.locator('.relationship-receipts tbody tr').count())>=2);
+ assert.match(await page.locator('.relationship-detail').textContent(),/different outcomes/);
+ assert.match(await page.locator('.relationship-detail').textContent(),/unmatched reference tensors/);
+assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);assert(!(await page.locator('#tensorDetailsSummary').textContent()).includes('NaN'));
  for(const metric of ['raw','skeleton','tensor','family']){await page.locator('#scoreBasis').selectOption(metric);assert.equal(await page.locator('#comparisonStats strong').first().textContent(),await page.locator('#modelRows .score').first().textContent());}
  const graphDownload=page.waitForEvent('download');await page.locator('#exportComparison').click();const graphReport=JSON.parse(await readFile(await(await graphDownload).path()));assert(graphReport.graph.raw);assert(graphReport.graph.compute_skeleton);assert(graphReport.graph_similarity.corpus.documents>=30);
  await page.goto(tensorSharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
@@ -50,7 +59,7 @@ try{
  const privateName='PRIVATE-DO-NOT-UPLOAD.safetensors';await page.locator('#localFiles').setInputFiles({name:privateName,mimeType:'application/octet-stream',buffer:Buffer.concat([prefix,header,Buffer.alloc(24)])});
  await page.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='PRIVATE-DO-NOT-UPLOAD.safetensors'&&!document.getElementById('localFiles').disabled,{timeout:90000});assert.equal(new URL(page.url()).hash,'');
  assert((await page.locator('#queryFacts').textContent()).includes('0 supplied payload digests'));
- const profileDownload=page.waitForEvent('download');await page.locator('#exportQuery').click();const local=JSON.parse(await readFile(await(await profileDownload).path()));assert.equal(local.summary.tensor_count,1);assert.equal(local.scope.payload_status,'not_scanned');assert.equal(local.identity.local,true);
+ const profileDownload=page.waitForEvent('download');await page.locator('#exportQuery').click();const local=JSON.parse(await readFile(await(await profileDownload).path()));assert.equal(local.summary.tensor_count,1);assert.equal(local.scope.payload_status,'not_scanned');assert.equal(local.identity.local,true);assert.equal(await page.locator('.relationship-stage[data-stage=local]').count(),1);
  await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});assert((await page.locator('#payloadSummary').textContent()).includes('not compared'));
  assert(!requests.some(r=>r.url.includes(privateName)||r.body?.includes(privateName)));assert(!requests.some(r=>r.method!=='GET'));assert(!requests.some(r=>r.url.includes('/api/')));
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile page overflow');

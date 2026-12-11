@@ -133,6 +133,7 @@ const CHECKS = [
   "scripts/check-lineage-search-evidence.mjs",
   "scripts/check-weight-lineage-browser.mjs",
   "scripts/check-model-search.mjs",
+  "scripts/check-model-relationships.mjs",
   "scripts/check-model-search-graph.mjs",
   "scripts/build-model-search.mjs --check",
   "scripts/check-model-search-browser.mjs",

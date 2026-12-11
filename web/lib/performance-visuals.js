@@ -1757,9 +1757,6 @@ export function createPerformanceVisualController({
       return card;
     }
     card.append(targetStack(row.totals));
-    const legend=document.createElement("p");legend.className="target-stack-legend";
-    legend.textContent="Modeled composition: compute · memory · packing · boundary · fallback (left to right; zero terms omitted)";
-    card.append(legend);
     const metrics = document.createElement("div");
     metrics.className = "target-metrics";
     metrics.append(

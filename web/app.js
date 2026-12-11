@@ -1,3 +1,4 @@
+import {renderReportHistoryList} from './lib/report-history-view.js';
 import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison} from './lib/service-workspace.js';
 import { installHuggingFacePicker } from "./lib/huggingface-picker.js";
 import { initializeNumericalWasm } from "./lib/numerical-wasm.js";
@@ -415,6 +416,7 @@ function selectGraphOp(analysis, opIndex, options = {}) {
 
 const appSurface = detectAppSurface(window.location);
 prepareAppSurface(appSurface, document);
+installQuantEvidenceChains(document, { onOpenOp: (opIndex) => jumpToGraphOp(opIndex) });
 prepareServiceWorkspace(document);
 document.getElementById("returnToReview").addEventListener("click",()=>{
   if(!graphReturn)return;const previous=graphReturn;graphReturn=null;
@@ -422,8 +424,6 @@ document.getElementById("returnToReview").addEventListener("click",()=>{
   requestAnimationFrame(()=>{window.scrollTo({top:previous.scrollY,behavior:"instant"});previous.focus?.focus?.({preventScroll:true});});
   document.getElementById("returnToReview").hidden=true;
 });
-installQuantEvidenceChains(document, { onOpenOp: (opIndex) => jumpToGraphOp(opIndex) });
-
 const appElements = bindAppElements();
 const {
   topbar,
@@ -3919,6 +3919,7 @@ async function analyzeFile(file) {
         comparison_target_count: comparisonTargetCount,
       };
     }
+    renderSummaryAuditTiming();
     analysisEstimate.textContent = formatMeasuredAudit(durationMs);
     analysisEstimateNote.textContent = "Measured from Run Static Audit to rendered completion on this browser; retained locally to calibrate future estimates.";
     pendingModelFile = file;
@@ -4640,6 +4641,7 @@ function renderCurrentReviewSummary(analysis) {
     runtimeEvidence: runtimeAssignmentEvidence,
   });
   renderReviewSummary(reviewSummaryPanel, summary);
+  renderSummaryAuditTiming();
   renderSummaryDecisions(reviewSummaryPanel, currentAnalysisView(), {runtimeAssignmentEvidence}, item => {
     navigateToWorkspace("audit");
     if(item.auditTab) setActiveAuditTab(item.auditTab);
@@ -5242,6 +5244,14 @@ async function handlePendingRerun(file) {
   }
 }
 
+function renderSummaryAuditTiming() {
+  const durationMs = current?.static_audit_timing?.wall_ms;
+  if (!Number.isFinite(durationMs)) return;
+  let measured = reviewSummaryPanel.querySelector('.review-audit-duration');
+  if (!measured) { measured = document.createElement('p'); measured.className = 'review-audit-duration'; reviewSummaryPanel.querySelector('.review-summary-head')?.after(measured); }
+  measured.textContent = `Static audit completed in ${(durationMs / 1000).toFixed(1)} s on this browser. This is analysis time, not model inference latency.`;
+}
+
 async function renderLocalReports() {
   if (!localReportsList) return;
   const historySettings = readReportHistorySettings();
@@ -5264,75 +5274,30 @@ async function renderLocalReports() {
     updateCompareButton();
     return;
   }
-  localReportsList.replaceChildren(...snapshots.map((snap) => {
-    const row = mk("div", "local-report-row");
-    if (selectedSnapshotIds.has(snap.id)) row.classList.add("selected");
-
-    const check = document.createElement("input");
-    check.type = "checkbox";
-    check.checked = selectedSnapshotIds.has(snap.id);
-    check.addEventListener("change", () => {
-      if (check.checked) selectedSnapshotIds.add(snap.id); else selectedSnapshotIds.delete(snap.id);
-      row.classList.toggle("selected", check.checked);
-      updateCompareButton();
-    });
-
-    const info = mk("div", "local-report-info");
-    const title = mk("strong");
-    title.textContent = snap.filename || "(unnamed)";
-    if (snap.rulepackVersion && snap.rulepackVersion !== RULEPACK_VERSION) {
-      const drift = mk("em", "maturity-badge maturity-beta");
-      drift.textContent = "rulepack updated";
-      drift.title = `Audited with ${snap.rulepackVersion}; current is ${RULEPACK_VERSION}. Re-run to refresh estimates.`;
-      title.append(" ", drift);
-    }
-    const meta = mk("span", "local-report-meta");
-    meta.textContent = `${snap.target} · ${snap.operatorCount} ops · ${new Date(snap.updatedAt).toLocaleString()} · run ×${snap.runCount} · ${snap.analyzerVersion}/${snap.rulepackVersion}${snap.userNote ? ` · 📝 ${snap.userNote}` : ""}`;
-    const sha = mk("span", "local-report-sha");
-    sha.textContent = `SHA-256 ${(snap.sha256 || "").slice(0, 16)}…`;
-    info.append(title, meta, sha);
-
-    const actions = mk("div", "local-report-actions");
-    // Reopen: view the stored report — no original model required
-    const reopen = mk("button", "secondary-action"); reopen.type = "button"; reopen.textContent = "Reopen";
-    reopen.title = "Reopen the saved report (original model not required)";
-    reopen.addEventListener("click", () => showSnapshotSummary(snap));
-    const dl = mk("button", "secondary-action"); dl.type = "button"; dl.textContent = "Download";
-    dl.title = "Download the stored report markdown + snapshot JSON";
-    dl.addEventListener("click", () => {
+  renderReportHistoryList(localReportsList, snapshots, {
+    selectedIds: selectedSnapshotIds, rulepackVersion: RULEPACK_VERSION,
+    onSelectionChange: updateCompareButton, onReopen: showSnapshotSummary,
+    onDownload: (snap) => {
       if (snap.reportMarkdown) downloadText(`deepbom-report-${(snap.sha256 || "x").slice(0, 8)}.md`, snap.reportMarkdown);
       downloadText(`deepbom-snapshot-${(snap.sha256 || "x").slice(0, 8)}.json`, JSON.stringify(snap, null, 2));
-    });
-    // Rerun: needs the original artifact — re-select and verify by SHA-256
-    const rerun = mk("button", "secondary-action"); rerun.type = "button"; rerun.textContent = "Rerun";
-    rerun.title = "Rerun with the current rulepack — original model selection required; the file is verified against the stored SHA-256";
-    rerun.addEventListener("click", async () => {
+    },
+    onRerun: async (snap) => {
       if (current && currentModelBytes && current.model_sha256 === snap.sha256) {
         setStatus("Loaded artifact matches the original audit — re-running", "ok");
-        updateWorkflowState("running"); await analyzeLoadedModel(currentFilename);
-        return;
+        updateWorkflowState("running"); await analyzeLoadedModel(currentFilename); return;
       }
       pendingRerun = { sha256: snap.sha256, target: snap.target, filename: snap.filename };
       setStatus(`Select the original model file (${snap.filename}) to re-run — it will be verified against the stored SHA-256`, "ok");
       fileInput.click();
-    });
-    const note = mk("button", "secondary-action"); note.type = "button"; note.textContent = "Note";
-    note.title = "Attach a note to this saved report";
-    note.addEventListener("click", async () => {
+    },
+    onNote: async (snap) => {
       const text = window.prompt("Note for this report (max 500 chars):", snap.userNote || "");
       if (text !== null) { await updateSnapshotNote(snap.id, text); await renderLocalReports(); }
-    });
-    const del = mk("button", "secondary-action danger"); del.type = "button"; del.textContent = "Delete";
-    del.addEventListener("click", async () => {
-      await deleteSnapshot(snap.id);
-      selectedSnapshotIds.delete(snap.id);
-      await renderLocalReports();
-    });
-    actions.append(reopen, dl, rerun, note, del);
-
-    row.append(check, info, actions);
-    return row;
-  }));
+    },
+    onDelete: async (snap) => {
+      await deleteSnapshot(snap.id); selectedSnapshotIds.delete(snap.id); await renderLocalReports();
+    },
+  });
   updateCompareButton();
 }
 

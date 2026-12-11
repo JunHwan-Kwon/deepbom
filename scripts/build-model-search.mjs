@@ -111,7 +111,7 @@ if(policy.conversion_pairs){
   const path=`${dirname(policy.conversion_pairs)}/${pair.file}`,receipt=validateWeightLineage(await checked(path,pair));
   if(receipt.receipt_sha256!==pair.receipt_sha256||receipt.baseline.sha256!==pair.parent.artifact_sha256||receipt.candidate.sha256!==pair.child.artifact_sha256||receipt.status!==pair.status)throw Error('Public pair identity mismatch.');
   for(const model of models)if([pair.parent,pair.child].some(e=>e.repository===model.repository&&e.revision===model.revision&&e.artifact_sha256===model.artifact_sha256)){
-   (model.pair_evidence ||= []).push({path,sha256:pair.sha256,decoded_sha256:pair.decoded_sha256,receipt_sha256:pair.receipt_sha256,method:pair.method,status:pair.status,parameter_coverage:pair.parameter_coverage,compared_values:pair.coverage.compared_values,relation_basis:pair.relation_basis,parent:pair.parent,child:pair.child});
+   (model.pair_evidence ||= []).push({path,sha256:pair.sha256,decoded_sha256:pair.decoded_sha256,receipt_sha256:pair.receipt_sha256,method:pair.method,status:pair.status,parameter_coverage:pair.parameter_coverage,compared_values:receipt.coverage.compared_values,coverage:receipt.coverage,candidate_weight_dtypes:[...new Set(receipt.tensors.filter(t=>t.parameter_role==='weight').map(t=>t.candidate_dtype).filter(Boolean))].sort(),relation_basis:pair.relation_basis,parent:pair.parent,child:pair.child});
   }
  }
 }

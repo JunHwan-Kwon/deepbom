@@ -102,6 +102,15 @@ The v6 snapshot uses `deepbom.operator_family_neighborhoods.v3`. ONNX Conv is cl
 
 The catalog defaults to model name. A selected comparison metric drives both result ordering and the comparison heading. Format-normalized graph retrieval, serialized graph, width-independent compute skeleton, and tensor names/shapes remain separate metrics. For graph-based retrieval, graph-bearing candidates precede tensor-only candidates; selecting the tensor metric compares all candidates on that same basis. The chosen score never changes the archived conversion receipts.
 
-Tensor-name alignment is secondary and initially collapsed. Unpaired rows mean no name/shape correspondence was established, not that the computation lacks those tensors. Downloads retain every row. Weight-result cards require both exact artifact SHA-256 values to match a stored pair. Each arithmetic hypothesis retains its own status, parameter coverage and receipt link; the interface does not select a favorable hypothesis to declare ancestry.
+Tensor-name alignment is secondary and initially collapsed. Unpaired rows mean no name/shape correspondence was established, not that the computation lacks those tensors. Downloads retain every row. Recorded weight results require both exact artifact SHA-256 values to match a stored pair. Each arithmetic hypothesis retains its own status, parameter coverage and receipt link; the interface does not select a favorable hypothesis to declare ancestry.
 
 Workspace's **Compare with a reference** action transfers the selected File to a same-origin Search window using an origin-, window- and nonce-bound message. The candidate stays in memory; this action stores neither the file nor its name in a URL, browser storage or an upload. The user supplies the reference file.
+
+
+## Relationship map and comparison handoff
+
+The map groups files by their comparison role. It omits empty stages and shows **Your file** only for a local input. Publisher declarations, undirected structure similarity, and numerical comparisons have separate line styles and keyboard-accessible edge selectors. Large stage columns group more than 20 artifacts by publisher. Parent repository declarations retain unspecified revisions and hashes; they are not silently bound to a catalog file.
+
+Selecting an arithmetic edge displays every archived hypothesis, paired-tensor counts, compared values, unassessed candidate tensors, and unmatched reference tensors. Mixed outcomes remain visible. The CLI status mapping is explicitly distinguished from a recorded process exit code; the archived pair catalog does not record process exits. Receipt downloads retain their original identities. The `2026-12-11-evidence-map-v7` index adds coverage and candidate weight dtypes from existing validated receipts, without downloading models or replacing earlier snapshots.
+
+Workspace confirms file receipt in the comparison tab, focuses the reference picker before background structure matching finishes, and provides retry and same-tab fallback actions when popups are blocked. Browser regression checks cover the transfer and local-only file handling. `node scripts/check-model-relationships.mjs` checks exact-file binding, mixed results, unknown coverage and declaration boundaries.

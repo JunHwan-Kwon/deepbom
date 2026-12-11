@@ -21,6 +21,10 @@ export function prepareServiceWorkspace(doc = document) {
   fold('advancedToolsDisclosure', 'Additional analysis tools', [palette], palette);
   // Keep the top-level workspace navigation independent from the input panel.
   $('workflowConsole').prepend($('workflowRail'));
+  for (const id of ['summary','insightDashboard','perfVisuals','tables','diagramSection','findingsPanel','graphExplorer','metadataWorkspace','weightWorkspace','redesignPanel','inferencePanel']) {
+    const panel = $(id);
+    if (panel && !$('workflowConsole').contains(panel)) $('workflowConsole').append(panel);
+  }
   const glance = $('modelGlancePanel');
   const glanceDetails = fold('deploymentDecisionDetails', 'Detailed target model, cost components and top operations', [glance], glance);
   glanceDetails.classList.add('panel-disclosure');
@@ -55,18 +59,41 @@ export function renderSummaryDecisions(root, analysis, runtimeEvidence, onOpen) 
 
 // Transfer only between the two same-origin windows, in memory. No storage or
 // server request contains the file, filename, digest or analysis.
+let closeComparisonTransfer = () => {};
 export function openLocalWeightComparison(file) {
-  if (!(file instanceof File)) { window.open('/search/#lineage', '_blank', 'noopener'); return; }
-  const nonce = crypto.randomUUID();
-  const child = window.open(`/search/#transfer=${nonce}`, '_blank');
-  if (!child) return;
+  closeComparisonTransfer();
+  const trigger = document.activeElement;
+  document.getElementById('comparisonTransferNotice')?.remove();
+  const notice = document.createElement('div'); notice.id = 'comparisonTransferNotice'; notice.className = 'comparison-transfer-notice';
+  const message = document.createElement('p'); message.setAttribute('role','status');
+  const help = document.createElement('p'); help.textContent = 'Choose the original reference model (usually FP32), then select the conversion hypothesis to compare supported weights. Files stay in this browser.';
+  const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry opening comparison'; retry.hidden = true;
+  retry.onclick = () => openLocalWeightComparison(file);
+  const fallback = document.createElement('a'); fallback.href = '/search/#lineage'; fallback.textContent = 'Open in this tab and select both files'; fallback.hidden = true;
+  notice.append(message, help, retry, fallback);
+  const container = trigger?.closest('.review-summary-actions, .finding-evidence-actions');
+  if (container) container.after(notice); else document.getElementById('reviewSummaryPanel')?.append(notice);
+  const failed = text => { message.textContent = text; notice.dataset.state = 'error'; retry.hidden = false; fallback.hidden = false; };
+  const hasFile = file instanceof File, nonce = crypto.randomUUID();
+  message.textContent = hasFile ? `Opening comparison for ${file.name}…` : 'Opening the model comparison. Select your reference and candidate files there.';
+  let child;
+  try { child = window.open(hasFile ? `/search/#transfer=${nonce}` : '/search/#lineage', '_blank'); }
+  catch { failed('The comparison window could not open. Retry or continue in this tab.'); return; }
+  if (!child) { failed('Your browser blocked the comparison window. Allow pop-ups for this site, retry, or continue in this tab.'); return; }
+  if (!hasFile) { child.opener = null; message.textContent = 'Comparison opened. Select a reference and candidate model in the new tab.'; return; }
+  message.textContent = `Sending ${file.name} to the comparison tab locally…`;
+  let timer;
   const finish = () => { window.removeEventListener('message', receive); clearTimeout(timer); };
   const receive = event => {
-    if (event.origin !== location.origin || event.source !== child || event.data?.type !== 'deepbom-comparison-ready' || event.data.nonce !== nonce) return;
-    child.postMessage({type: 'deepbom-comparison-file', nonce, file}, location.origin); finish();
+    if (event.origin !== location.origin || event.source !== child || event.data?.nonce !== nonce) return;
+    if (event.data.type === 'deepbom-comparison-ready') child.postMessage({type:'deepbom-comparison-file',nonce,file}, location.origin);
+    else if (event.data.type === 'deepbom-comparison-received') {
+      finish(); notice.dataset.state = 'ready'; message.textContent = 'Candidate received. Choose your reference model in the comparison tab.';
+      fallback.hidden = false;
+    }
   };
-  const timer = setTimeout(finish, 60000);
-  window.addEventListener('message', receive);
+  timer = setTimeout(() => { finish(); failed('The comparison tab did not confirm receipt. Retry or select the files directly.'); }, 60000);
+  window.addEventListener('message', receive); closeComparisonTransfer = finish;
 }
 
 function compactViewChoice(doc, id, text, buttons, key, containerSelector) {

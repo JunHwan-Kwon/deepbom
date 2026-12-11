@@ -308,10 +308,14 @@ async function buildVisualPngFiles() {
 
 function jumpToGraphOp(opIndex) {
   if (!workspace.current) return;
+  const analysis = artifactIrAnalysisView(workspace.current), index = Number(opIndex);
+  if (!graphOps(analysis).some(op => Number(op.index) === index)) return;
+  evidenceCursor?.select?.({artifact_sha256: analysis.model_sha256 || null, op_index: index, tensor_index: null}, {source:"graph-link"});
+  workspace.selectedOpIndex = index;
   setActiveWorkspace("graph", { force: true });
   switchExplorerTab("node");
   requestAnimationFrame(() => {
-    selectGraphOp(workspace.current, Number(opIndex), { scrollTable: false, fromEvidenceCursor: true, openInspector: true });
+    selectGraphOp(analysis, index, { scrollTable: false, fromEvidenceCursor: true, openInspector: true });
     nodeViewPanel?.scrollIntoView({block:"start",behavior:"smooth"});
   });
 }
@@ -1568,7 +1572,7 @@ function selectGraphOp(analysis, opIndex, options = {}) {
     graphSearch.value = "";
   }
   workspace.selectedOpIndex = opIndex;
-  if (options.fromEvidenceCursor) nodeViewController.revealOp(opIndex);
+  if (options.fromEvidenceCursor) nodeViewController.revealOp(opIndex, {openInspector:options.openInspector === true});
   else nodeViewController.selectOp(opIndex, { openInspector: options.openInspector === true });
   quantEvidenceController.selectOp(opIndex);
   renderGraphOpRows(analysis);

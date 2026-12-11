@@ -1452,11 +1452,11 @@ export function createNodeViewController({
     render();
   }
 
-  function revealOp(index) {
+  function revealOp(index, {openInspector = false} = {}) {
     const numeric = Number(index);
     if (!artifactIrOperators(state.analysis).some((op) => op.index === numeric)) return false;
     state.selectedOpIndex = numeric;
-    if (window.matchMedia?.("(max-width: 680px)").matches) state.inspectorOpen = true;
+    if (openInspector || window.matchMedia?.("(max-width: 680px)").matches) state.inspectorOpen = true;
     if (state.hierarchy) {
       const group = state.hierarchy.groupByOp.get(numeric);
       if (group) openHierarchyGroup(group);
@@ -1583,6 +1583,27 @@ export function createNodeViewController({
     render();
   }
 
+  function searchMatches() {
+    const term = state.search.trim().toLowerCase();
+    return artifactIrOperators(state.analysis).filter(op => {
+      const row = projectionRow(state.projection, op.index, state.projectionIndex);
+      return `#${op.index} ${op.name || ""} ${outputShape(op)} ${row ? contractShape(row.projected_outputs) : ""} ${providerLabel(state.analysis, op)}`.toLowerCase().includes(term);
+    });
+  }
+
+  // Typing only updates highlighting; the input, caret, IME and viewport remain mounted.
+  function updateSearchHighlights() {
+    if (!mountedRoot || !state.analysis) return;
+    const matches = searchMatches(), indices = new Set(matches.map(op => op.index));
+    const groups = new Set(matches.map(op => state.hierarchy?.groupByOp.get(op.index)?.id));
+    for (const node of mountedRoot.querySelectorAll('.nv-node')) {
+      const match = node.dataset.groupId ? groups.has(node.dataset.groupId) : indices.has(Number(node.dataset.opIndex));
+      node.classList.toggle('search-dim', Boolean(state.search.trim()) && !match);
+    }
+    const status = mountedRoot.querySelector('.nv-search-status');
+    if (status) status.textContent = state.search.trim() ? `${matches.length} matching operators · Enter: next · Shift+Enter: previous · Escape: clear` : 'Search by operator, index, shape or provider. Enter moves to a match.';
+  }
+
   function render() {
     disposeViewport?.();
     disposeViewport = null;
@@ -1596,20 +1617,22 @@ export function createNodeViewController({
     search.setAttribute("aria-label", "Search graph nodes");
     search.addEventListener("input", () => {
       state.search = search.value;
-      render();
+      updateSearchHighlights();
     });
     search.addEventListener("keydown", (event) => {
+      if (event.isComposing) return;
+      if (event.key === "Escape") {
+        event.preventDefault(); state.search = ""; search.value = ""; updateSearchHighlights(); return;
+      }
       if (event.key !== "Enter" || !search.value.trim()) return;
-      const term = search.value.trim().toLowerCase();
-      const match = artifactIrOperators(state.analysis).find((op) => {
-        const row = projectionRow(state.projection, op.index, state.projectionIndex);
-        return `#${op.index} ${op.name || ""} ${outputShape(op)} ${row ? contractShape(row.projected_outputs) : ""} ${providerLabel(state.analysis, op)}`
-          .toLowerCase()
-          .includes(term);
-      });
+      event.preventDefault();
+      const matches = searchMatches(), selected = matches.findIndex(op => op.index === state.selectedOpIndex);
+      const index = event.shiftKey ? (selected < 0 ? matches.length - 1 : (selected - 1 + matches.length) % matches.length) : (selected + 1) % matches.length;
+      const match = matches[index];
       if (match) {
         if (state.hierarchy) revealOp(match.index);
         onSelectOp(match.index);
+        mountedRoot.querySelector('input[aria-label="Search graph nodes"]')?.focus({preventScroll:true});
       }
     });
     const overlays = element("div", "nv-segments");
@@ -1758,7 +1781,9 @@ export function createNodeViewController({
       next.addEventListener("click", () => moveFlag(1));
       flagControls.append(previous, next);
     }
-    toolbar.append(search, overlays, viewControls, flagControls);
+    const searchStatus = element("p", "nv-search-status");
+    searchStatus.setAttribute("role", "status");
+    toolbar.append(search, searchStatus, overlays, viewControls, flagControls);
     if (state.scrollable) toolbar.append(element("p", "nv-scroll-hint", "Scroll to explore · Ctrl/⌘ + wheel to zoom"));
 
     const heading = element("div", "nv-heading");
@@ -1831,6 +1856,7 @@ export function createNodeViewController({
     layout.append(viewport, detail);
     shell.append(heading, toolbar, layout);
     mountedRoot.replaceChildren(shell);
+    updateSearchHighlights();
   }
 
   return { setAnalysis, setProjection, mount, sync, render, selectOp, revealOp, fit, reviewState, resetInteractionState };

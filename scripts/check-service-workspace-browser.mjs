@@ -26,6 +26,21 @@ try{
  assert.equal(await page.locator('#targetDeviceDisclosure').getAttribute('open'),null);
  assert.equal(await page.locator('#artifactInputDisclosure').getAttribute('open'),null);
  assert(await page.locator('#reviewSummaryPanel').isVisible());
+ assert.match(await page.locator('.review-audit-duration').textContent(),/completed in [\d.]+ s/);
+ assert(await page.evaluate(()=>['summary','insightDashboard','perfVisuals','graphExplorer'].every(id=>document.getElementById('workflowConsole').contains(document.getElementById(id)))));
+ // Follow an operation link before Graph has ever been opened.
+ await tab('audit').click();await page.locator('#analysisTopic').selectOption('quant-labs');await page.locator('[data-quant-lab-tab=residual-contract]').click();
+ const opLink=page.locator('[data-migration-open-graph="28"]').first();
+ await opLink.evaluate(e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});
+ await opLink.click();await page.waitForFunction(()=>document.body.dataset.workspace==='graph');
+ await page.waitForFunction(()=>document.querySelector('#nodeViewPanel .nv-node.selected')?.dataset.opIndex==='28');
+ const graphSearch=page.getByRole('searchbox',{name:'Search graph nodes',exact:true});
+ await graphSearch.pressSequentially('ADD');assert.equal(await graphSearch.inputValue(),'ADD');assert(await graphSearch.evaluate(e=>e===document.activeElement));
+ await graphSearch.press('Enter');assert(await graphSearch.evaluate(e=>e===document.activeElement));
+ assert.match(await page.locator('#nodeViewPanel .nv-node.selected').textContent(),/ADD/);
+ await graphSearch.press('Escape');assert.equal(await graphSearch.inputValue(),'');
+ result.graph_keyboard_and_cross_tab_navigation=true;
+ await page.locator('#returnToReview').click();await page.locator('#analysisTopic').selectOption('overview');await tab('input').click();
  await page.screenshot({path:out+'/summary.png',fullPage:true});
  await page.locator('[data-review-summary-action=findings]').click();
  const ids=await page.locator('#findingsBody [data-finding-id]').evaluateAll(es=>es.map(e=>e.dataset.findingId));
@@ -33,9 +48,19 @@ try{
  const contextGroup=page.locator('#findingsBody .finding-group').filter({has:page.locator('[data-finding-id="EA-LIN-0001"]')});
  assert.equal(await contextGroup.getAttribute('open'),null);await contextGroup.locator('> summary').click();
  const lineage=page.locator('[data-finding-id="EA-LIN-0001"]');await lineage.locator('summary').click();
+ // A blocked popup must expose a visible recovery route, preserving the current file.
+ await page.evaluate(()=>{window.originalOpen=window.open;window.open=()=>null;});
+ await lineage.getByRole('button',{name:'Compare with a reference'}).click();
+ assert(await page.locator('#comparisonTransferNotice[data-state=error]').isVisible());
+ assert(await page.getByRole('button',{name:'Retry opening comparison'}).isVisible());
+ assert.equal(await page.locator('#comparisonTransferNotice a').getAttribute('href'),'/search/#lineage');
+ await page.evaluate(()=>{window.open=window.originalOpen;delete window.originalOpen;});
  const popupPromise=context.waitForEvent('page');await lineage.getByRole('button',{name:'Compare with a reference'}).click();const search=await popupPromise;
  await search.waitForFunction(()=>document.getElementById('lineageCandidate').files.length===1,null,{timeout:120000});
  assert.equal(await search.locator('#lineageCandidate').evaluate(e=>e.files[0].name),'mobilenet_v2_1.0_224_quant.tflite');
+ assert(await search.locator('#comparisonTransfer').isVisible());
+ await search.waitForFunction(()=>document.activeElement===document.getElementById('lineageBaseline'));
+ result.compare_progress_and_popup_recovery=true;
  await search.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='mobilenet_v2_1.0_224_quant.tflite'&&!document.getElementById('localFiles').disabled,null,{timeout:120000});
  result.cross_format_top=await search.locator('#modelRows tr').evaluateAll(es=>es.slice(0,8).map(e=>({model:e.querySelector('.model-name').textContent,score:e.querySelector('.score').textContent})));
  assert.equal(new URL(search.url()).hash,'');await search.close();
@@ -51,8 +76,25 @@ try{
  assert.deepEqual(ids.sort(),evidence.findings.map(f=>f.id).sort());result.artifact_sha256=evidence.identity.sha256;
  const cliRun=spawnSync(process.execPath,['bin/deepbom.mjs','audit','web/samples/mobilenet_v2_1.0_224_quant.tflite','--target','android_mid_a55','--format','envelope'],{encoding:'utf8',maxBuffer:32*1024*1024,timeout:90000});assert.equal(cliRun.status,0,cliRun.stderr);const cli=JSON.parse(cliRun.stdout);assert.equal(evidence.identity.sha256,cli.identity.sha256);assert.deepEqual(evidence.findings,cli.findings,'UI regrouping must preserve complete CLI findings');result.cli_finding_parity=true;
  await writeFile(out+'/evidence.json',JSON.stringify(evidence));
+ await page.evaluate(async()=>{const {saveAuditSnapshot}=await import('/web/lib/report-store.js');for(let i=0;i<21;i++)await saveAuditSnapshot({sha256:String(i).padStart(64,'0'),target:'android_mid_a55',filename:`history-fixture-${i}.tflite`,operatorCount:65,analyzerVersion:'test',rulepackVersion:'test'});});
+ await page.locator('#reportHistoryRetention').dispatchEvent('change');
+ await page.waitForFunction(()=>document.querySelectorAll('#localReportsList .local-report-row').length===21);
+ assert.equal(await page.locator('#localReportsList > .local-report-row').count(),5);assert.equal(await page.locator('#localReportsList .older-reports').getAttribute('open'),null);
+ assert.equal(await page.locator('#localReportsList .older-reports .local-report-row').count(),16);result.collapsed_history=true;
+ const reportModule=await page.locator('#localReportsPanel').evaluate(e=>e.closest('[data-module-panel]')?.dataset.modulePanel);
+ if(reportModule)await page.locator(`[data-module-tab="${reportModule}"]`).click();
+ const older=page.locator('#localReportsList .older-reports');await older.locator('summary').click();
+ const saved=older.locator('.local-report-row').first(),savedName=await saved.locator('strong').textContent();
+ const snapshotDownload=page.waitForEvent('download');await saved.getByRole('button',{name:'Download',exact:true}).click();
+ const savedJson=JSON.parse(await readFile(await(await snapshotDownload).path()));assert(savedName.startsWith(savedJson.filename));
+ await saved.getByRole('checkbox').check();await page.locator('#localReportsList > .local-report-row').first().getByRole('checkbox').check();assert(await page.locator('#compareReportsBtn').isEnabled());
+ page.once('dialog',dialog=>dialog.accept('History UI regression note'));await saved.getByRole('button',{name:'Note',exact:true}).click();
+ await page.waitForFunction(()=>document.getElementById('localReportsList').textContent.includes('History UI regression note'));
+ assert(await older.getAttribute('open')!==null);await older.locator('.local-report-row').first().getByRole('button',{name:'Delete',exact:true}).click();
+ await page.waitForFunction(()=>document.querySelectorAll('#localReportsList .local-report-row').length===20);result.saved_history_actions=true;
+
  for(const name of ['input','findings','graph','audit','output']){await page.setViewportSize({width:390,height:844});await tab(name).click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name}: mobile page overflow`);}
- await tab('input').click();await page.screenshot({path:out+'/summary-mobile.png',fullPage:true});await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:out+'/summary-dark.png'});
+ await tab('input').click();assert(await page.locator('.review-audit-duration').isVisible());await page.screenshot({path:out+'/summary-mobile.png',fullPage:true});await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:out+'/summary-dark.png'});
  assert(!requests.some(r=>r.url.includes('mobilenet_v2_1.0_224_quant.tflite')||r.body?.includes('mobilenet_v2_1.0_224_quant.tflite')),'Selected file must never leave browser memory');
  assert.deepEqual(errors,[]);result.page_errors=errors;result.status='passed';console.log(JSON.stringify(result));await writeFile(out+'/result.json',JSON.stringify(result,null,2));
 }catch(error){console.error(JSON.stringify({errors,state:await page.locator('body').getAttribute('data-workflow-state'),workspace:await page.locator('body').getAttribute('data-workspace'),status:await page.locator('#status').textContent()}));await page.screenshot({path:out+'/failure.png',fullPage:true});throw error;}finally{await browser.close();await new Promise(r=>server.close(r));}

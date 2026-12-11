@@ -1,13 +1,13 @@
 {
   "schema": "deepbom.model_search_catalog.v1",
   "method": "deepbom.model_search_method.v1",
-  "snapshot": "2026-12-11-retrieval-v6",
+  "snapshot": "2026-12-11-evidence-map-v7",
   "index": {
-    "file": "index-2026-12-11-retrieval-v6.json.gz",
-    "sha256": "1fd65fff1aa0603e9da920ba7a241e8c7b2f2fbc9e3484d8347096e09c25ddeb",
-    "decoded_sha256": "2ff46c0bb2eb51b3c8c69bcf0972678dc8ceea797e07a73571774a1b07e21e64",
-    "bytes": 1682668,
-    "decoded_bytes": 18107645
+    "file": "index-2026-12-11-evidence-map-v7.json.gz",
+    "sha256": "de4bae223f4fd1780e9f5c057249aa51c75e51651233dddb315c267b2b8fea92",
+    "decoded_sha256": "019b611132eb883f32eaac079004dabd61b7999efcd341a53009535a50150fff",
+    "bytes": 1690467,
+    "decoded_bytes": 18270029
   },
   "scope": {
     "selected_models": 79,
@@ -24,11 +24,11 @@
   "producer": [
     {
       "path": "config/model-search.v1.json",
-      "sha256": "b6f34d162631b93a785afcd342906059c37131ed44f5cc326da2cab7859450e3"
+      "sha256": "31028e0effeb5d2ff3c9d43f168f10a2de8c202db83d83552e2dc8b86089a971"
     },
     {
       "path": "scripts/build-model-search.mjs",
-      "sha256": "54135541b2980033cca0eda629fc451d8de7c00cdfebe4d3d8d5bec0c0a5ecd5"
+      "sha256": "3a77ac0aabc9ef0fe602a76829ddb4717e45cd0979c937f794dcce2262f4d87b"
     },
     {
       "path": "scripts/model-search-payload-catalogs.mjs",
