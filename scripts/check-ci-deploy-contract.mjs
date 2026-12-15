@@ -123,7 +123,7 @@ expect(publicQualityWorkflow.includes("paths:") && publicQualityWorkflow.include
 for (const snippet of [
   "actions/checkout@v5",
   "actions/setup-node@v6",
-  "timeout-minutes: 10",
+  "timeout-minutes: 20",
   "DEEPBOM_CHECK_TIMEOUT_MS: 120000",
   "node scripts/verify-public-source-export.mjs .",
   "npm run check:cli-docs",
@@ -470,7 +470,7 @@ function checkPublicDistributionCiContract() {
     "actions/checkout@v5",
     "actions/setup-node@v6",
     "node-version: 24.12.0",
-    "timeout-minutes: 10",
+    "timeout-minutes: 20",
     "DEEPBOM_CHECK_TIMEOUT_MS: 120000",
     "npm ci",
     "npm audit --audit-level=high",

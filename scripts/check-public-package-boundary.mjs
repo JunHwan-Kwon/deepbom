@@ -15,6 +15,7 @@ const expectedMembers = [
   "bin/deepbom-self-test.onnx",
   "bin/deepbom.mjs",
   "package.json",
+  "pkg/gguf_lineage.wasm",
   "pkg/release-manifest.json",
   "pkg/tflite_wasm_audit_bg.wasm",
   "sdk/index.d.mts",
@@ -79,6 +80,11 @@ assert(Number.isInteger(releaseManifest.public_bundle_input_count) && releaseMan
 const wasm = await readFile(path.join(packageRoot, "pkg", "tflite_wasm_audit_bg.wasm"));
 assert(sha256(wasm) === releaseManifest.runtime?.tflite_wasm_sha256, "Packaged WASM digest does not reproduce.");
 assertWasmHasNoDebugCustomSections(wasm);
+const ggufWasm = await readFile(path.join(packageRoot, "pkg", "gguf_lineage.wasm"));
+const ggufBuild = JSON.parse(await readFile(path.join(root, "third_party", "gguf-lineage", "build.json"), "utf8"));
+assert(sha256(ggufWasm) === releaseManifest.runtime?.gguf_lineage_wasm_sha256, "Packaged GGUF kernel differs from the release manifest.");
+assert(sha256(ggufWasm) === ggufBuild.wasm_sha256, "Packaged GGUF kernel differs from the pinned arithmetic build.");
+assertWasmHasNoDebugCustomSections(ggufWasm);
 
 const selfTestRelativePath = releaseManifest.runtime?.self_test?.file;
 assert(selfTestRelativePath === "bin/deepbom-self-test.onnx", "Release manifest self-test path drifted.");

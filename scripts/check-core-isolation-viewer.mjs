@@ -126,7 +126,13 @@ try {
     await page.locator("#privacyAgree").check();
     await page.locator("#acceptAgreement").click();
   }
-  await page.locator('[data-audit-tab="roofline"]').click();
+  await page.locator('[data-workflow-step="audit"]').click();
+  await page.locator("#analysisTopic").selectOption("roofline");
+  const disclosures = page.locator("#coreIsolationPanel").locator("xpath=ancestor::details");
+  for (let index = 0; index < await disclosures.count(); index++) {
+    const disclosure = disclosures.nth(index);
+    if (!(await disclosure.evaluate((node) => node.open))) await disclosure.locator(":scope > summary").click();
+  }
   await page.locator("#coreIsolationPanel:not([hidden])").waitFor({ timeout: 10_000 });
   const integrated = await page.locator("#coreIsolationPanel").evaluate((node) => ({
     hidden: node.hidden || getComputedStyle(node).display === "none",

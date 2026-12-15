@@ -16,12 +16,12 @@
         {
           "type": "application",
           "name": "deepbom",
-          "version": "2.9.0+git.4b345ad08889.bundle.62ade25ba76a",
-          "bom-ref": "deepbom-analyzer-deepbom-2.9.0-4b345ad0888942c264c8eb42ebdbfa0742d9142f",
+          "version": "2.9.0+git.a8e9fa354b36.bundle.a4972c571114",
+          "bom-ref": "deepbom-analyzer-deepbom-2.9.0-a8e9fa354b368ae859d18d6bff9fa0e7c30fc977",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "62ade25ba76a7afeb812fceaf708239cc25e609887814f14e61155b179935dd3"
+              "content": "a4972c5711147add8334bd8bb0533f16e6ef1da56d1b4daea9c68cb7fe5600d8"
             }
           ],
           "externalReferences": [
@@ -48,7 +48,7 @@
             },
             {
               "name": "deepbom:analyzer:buildCommit",
-              "value": "4b345ad0888942c264c8eb42ebdbfa0742d9142f"
+              "value": "a8e9fa354b368ae859d18d6bff9fa0e7c30fc977"
             },
             {
               "name": "deepbom:analyzer:buildSourceState",
@@ -64,7 +64,7 @@
             },
             {
               "name": "deepbom:analyzer:rulepackSha256",
-              "value": "325934afc45ab9fddb2e36bc44b91c01279339ed726b35f2daec1812e50ba73a"
+              "value": "81d0e5605d7294f53abe66fc6690acf6b2a083bc5da0be0bf2d8ef06caa2fd8a"
             },
             {
               "name": "deepbom:validation:interfaceCorpusProfileId",
@@ -146,7 +146,7 @@
               }
             ],
             "tools": [
-              "deepbom-analyzer-deepbom-2.9.0-4b345ad0888942c264c8eb42ebdbfa0742d9142f"
+              "deepbom-analyzer-deepbom-2.9.0-a8e9fa354b368ae859d18d6bff9fa0e7c30fc977"
             ]
           }
         ]
@@ -439,7 +439,7 @@
         },
         {
           "name": "deepbom:analyzer:rulepackSha256",
-          "value": "325934afc45ab9fddb2e36bc44b91c01279339ed726b35f2daec1812e50ba73a"
+          "value": "81d0e5605d7294f53abe66fc6690acf6b2a083bc5da0be0bf2d8ef06caa2fd8a"
         }
       ],
       "externalReferences": [
@@ -450,7 +450,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "e082631a3905b086614d0d9653ab7172fa0db3438c3f0eb05b7aa8d366d6bd12"
+              "content": "22d50cbd4e878e88a27645cb8c398e164ad00a617abd831a9abd5866262f0919"
             }
           ]
         },
@@ -461,7 +461,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "8ab2735d46c2efcecb431c9e7d29871d586b9c35cbcbd37163a89a7a027c76ed"
+              "content": "7931b5435fc4c8f8b297462cac20d0ca7b93cbd8099edc051f178c0bfc56243a"
             }
           ]
         },
@@ -472,7 +472,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "5633a03567056560f14ffaf0a50e3c7455b16ec2f18cfba2b173a2d9ccd8b9ca"
+              "content": "bc47bcc67ce387c6b403ba555ded8c9cf198102a0bf5ab4cd0bca079af3eb367"
             }
           ]
         }

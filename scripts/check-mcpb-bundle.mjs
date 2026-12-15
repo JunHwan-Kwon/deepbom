@@ -44,9 +44,11 @@ const entries = zip.getEntries().filter((entry) => !entry.isDirectory).map((entr
 assert.deepEqual(entries, [
   "LICENSE",
   "README.md",
+  "THIRD_PARTY_NOTICES.md",
   "manifest.json",
   "server/bin/deepbom-self-test.onnx",
   "server/bin/deepbom.mjs",
+  "server/pkg/gguf_lineage.wasm",
   "server/pkg/release-manifest.json",
   "server/pkg/tflite_wasm_audit_bg.wasm",
   "skills/deepbom-aibom/LICENSE",
@@ -60,6 +62,7 @@ assert.deepEqual(entries, [
 for (const relative of [
   "bin/deepbom.mjs",
   "bin/deepbom-self-test.onnx",
+  "pkg/gguf_lineage.wasm",
   "pkg/release-manifest.json",
   "pkg/tflite_wasm_audit_bg.wasm",
 ]) {
@@ -67,6 +70,8 @@ for (const relative of [
   const bundleBytes = zip.getEntry(`server/${relative}`).getData();
   assert.equal(sha256(bundleBytes), sha256(npmBytes), `MCPB member diverged from npm: ${relative}`);
 }
+assert.equal(sha256(zip.getEntry("THIRD_PARTY_NOTICES.md").getData()),
+  sha256(await readFile(path.join(releaseRoot, "npm", "package", "THIRD_PARTY_NOTICES.md"))), "MCPB must preserve the npm third-party notices");
 assert.equal(sha256(await readFile(bundlePath)), releaseManifest.artifacts.mcpb.sha256);
 const bundledReadme = await readFile(path.join(packageRoot, "README.md"), "utf8");
 assert.match(bundledReadme, /^## Privacy Policy$/m);

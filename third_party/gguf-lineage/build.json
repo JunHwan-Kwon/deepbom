@@ -9,9 +9,10 @@
     "-ffunction-sections",
     "-fdata-sections",
     "-mexec-model=reactor",
+    "-Wl,--strip-all",
     "-Wl,--export=kernel_abi,--export=encode,--export=malloc,--export=free,--max-memory=134217728"
   ],
-  "wasm_sha256": "a31df555895b7f7edf8d8f29b6c26e677283c1fa7bcaa1b368304f381911120c",
+  "wasm_sha256": "a7ebc2f252d42d219537cc295cffd5939af08effb28f2fed0a6e84faba4f7c60",
   "inputs": {
     "portable.h": "adbaf16362d6e4934480837d0b91ca820a755d266dffaa5a95f67f2ff0117af6",
     "bridge.c": "4264753946879d3760afb138e2c2fc5b0d64fd52f2848ace2cba75fbc89819bd",

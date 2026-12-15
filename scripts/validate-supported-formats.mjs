@@ -915,6 +915,22 @@ async function assertProvidedDownloadLinkage(id, downloadsDirectory, extractedDi
   assert(raw?.zip, `${id} Raw Data ZIP download was not captured and verified`);
   const extracted = path.join(extractedDirectory, raw.filename.replace(/\.zip$/i, ""), "static", "static_analysis.json");
   const actual = JSON.parse(await readFile(extracted, "utf8"));
+  const ir = JSON.parse(await readFile(path.join(path.dirname(extracted), "artifact_ir.json"), "utf8"));
+  const expectedView = { ...expected };
+  if (ir.graph.status === "serialized") {
+    // Reports use primary-scope IR values, including embedded Core ML operands.
+    // Native parser counts describe a different inventory and remain unchanged.
+    const scope = ir.graph.primary_scope_ref;
+    expectedView.operator_count = ir.graph.operators.filter((row) => row.scope_ref === scope).length;
+    expectedView.tensor_count = ir.graph.values.filter((row) => row.scope_ref === scope).length;
+    assert(actual.ops.length === expectedView.operator_count, `${id} exported operator rows do not conserve primary-scope IR`);
+    assert(actual.tensors.length === expectedView.tensor_count, `${id} exported tensor rows do not conserve primary-scope IR`);
+    for (const native of expected.tensors || []) {
+      const projected = actual.tensors.find((row) => row.index === native.index);
+      assert(projected?.name === native.name && projected?.dtype === native.dtype
+        && JSON.stringify(projected?.shape) === JSON.stringify(native.shape), `${id} native tensor changed in report projection: ${native.index}`);
+    }
+  }
   const paths = [
     ["format"], ["model_sha256"], ["operator_count"], ["tensor_count"], ["total_macs"],
     ["size_breakdown", "constant_bytes"], ["tensor_liveness", "peak_bytes"],
@@ -924,7 +940,7 @@ async function assertProvidedDownloadLinkage(id, downloadsDirectory, extractedDi
     ["coreml", "description", "predicted_probabilities_name"],
   ];
   for (const pathParts of paths) {
-    let expectedValue = expected;
+    let expectedValue = expectedView;
     let actualValue = actual;
     for (const part of pathParts) {
       expectedValue = expectedValue?.[part];

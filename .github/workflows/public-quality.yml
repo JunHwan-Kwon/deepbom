@@ -31,7 +31,7 @@ jobs:
   public-core:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 20
     env:
       DEEPBOM_CHECK_TIMEOUT_MS: 120000
     steps:

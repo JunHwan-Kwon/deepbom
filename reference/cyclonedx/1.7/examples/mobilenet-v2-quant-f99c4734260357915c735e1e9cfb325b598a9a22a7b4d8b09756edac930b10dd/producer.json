@@ -8,22 +8,22 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.9.0",
-      "buildCommit": "4b345ad0888942c264c8eb42ebdbfa0742d9142f",
+      "buildCommit": "f0e643135aabb4d5270b98f8593babb0c21e10a5",
       "buildSourceState": "clean",
-      "buildContentSha256": "62ade25ba76a7afeb812fceaf708239cc25e609887814f14e61155b179935dd3",
+      "buildContentSha256": "02891d6df7358871988ae2bb5f0fceed7c037a25724c01e41bdd9fe2bc339ea1",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
       "buildContentHashBasis": [
-        "908 files",
+        "924 files",
         "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 60226664753e85aaae1940497478f381856f91d75fc40d1406c91c5426963113",
-        "roots: web, pkg/gguf_lineage.wasm, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
+        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 78a279f25a171ca7ccf8e27248c425e48806472bfca3507f34c26b8badd9f489",
+        "roots: web, pkg/gguf_lineage.wasm, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src, wrangler.jsonc, worker",
         "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
         "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
-        "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
+        "directory excludes: .git, .wrangler, dist, node_modules, target"
       ],
-      "buildContentManifestSha256": "60226664753e85aaae1940497478f381856f91d75fc40d1406c91c5426963113",
+      "buildContentManifestSha256": "78a279f25a171ca7ccf8e27248c425e48806472bfca3507f34c26b8badd9f489",
       "rulepackVersion": "deepbom.rulepack.2026-07-24.63",
-      "rulepackSha256": "325934afc45ab9fddb2e36bc44b91c01279339ed726b35f2daec1812e50ba73a",
+      "rulepackSha256": "e8655a7b0ba8e65500419a09ecbe6ae1f7c8aa53e95da7b6d5336a0573364347",
       "rulepackHashBasis": [
         "web/lib/weight-similarity.js (graph search and complete-value lineage methods)",
         "web/lib/weight-permutation.js (graph search and complete-value lineage methods)",
@@ -160,6 +160,7 @@
         "src/xnnpack_rulepack_generated.rs (generated XNNPACK delegate documentary rules)",
         "reference/xnnpack-readme/README-v2.21.0.md (pinned XNNPACK delegate README snapshot)",
         "reference/xnnpack-readme/rule-manifest-v2.21.0.json (XNNPACK delegate semantic rule manifest)",
+        "scripts/generate-xnnpack-delegate-rulepack.mjs (XNNPACK delegate rule generator and source digest contract)",
         "src/target_profiles.rs (target profiles and target-specific planning contracts)",
         "src/lib.rs (quantization classification and XNNPACK planning rules)",
         "src/lib.rs (TFLite runtime-version floor derivation)",
@@ -193,6 +194,7 @@
         "src/residual_contract_distortion.rs (exhaustive residual contract-distortion solver)",
         "web/lib/residual-contract-distortion.js (independent browser residual contract-distortion validator)",
         "web/lib/residual-contract-distortion-worker.js (independent browser residual contract-distortion worker)",
+        "scripts/generate-ort-rulepack.mjs (pinned ORT rule generator and source digest contract)",
         "web/lib/xnnpack-selector-evidence.js (public XNNPACK evidence identity and arithmetic adapter)",
         "web/lib/ort-compatibility-evidence.js (public ORT evidence identity and conservation adapter)",
         "web/onnx.js (ONNX rule/reconstruction)",
@@ -237,7 +239,8 @@
         "web/lib/declared-input-domain.js (declared input domain comparison)",
         "web/lib/interface-contract.js (external interface contract comparison)",
         "web/lib/report-findings.js (authoritative finding rules)",
-        "web/lib/finding-contract.js (finding evidence-pointer contract)"
+        "web/lib/finding-contract.js (finding evidence-pointer contract)",
+        "protected authenticated rule source set (3 owners; implementation paths withheld; included in RULEPACK_SHA256)"
       ],
       "xnnpackSupportBasis": "TensorFlow Lite XNNPACK delegate README at tensorflow/tensorflow@87bbf65b8d23d3f06912b1b2183587e1884bc45c; README SHA-256 85524b3e6acfe5429b9d8b7c1ef47dde79a4543ccbe2f73a0e276f8e7e0eb93c, byte-identical to tag v2.21.0 at a481b10260dfdf833a1b16007eead49c1d7febf3; 133/133 artifact-visible op constraints are machine mapped by manifest 657160ac6438d2a2752bb1574acf6e2057f5d478dcffbb38779212f792033c79; quantized runtime build flags remain runtime-only requirements; source-enumerated kernel candidates use pinned google/XNNPACK@23a67314f7afdbb76191589ae090d82bf55afbfa",
       "rulepackProvenance": {
@@ -397,14 +400,14 @@
     "wasm_sha256": "e8e81d9be0a80c876721864b0ad0f8d65d375b36600e8dece4a46cc906287abb"
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "169f3bc2908b6b907c5ce948f490fa9b0b022d06fb0f4305f5ef2b06368a3cda",
-    "deepbom_artifact_evidence_envelope.json": "56be596876c2a2326f60c247fde6da5b2ed23720929f7e14411455eae879036a",
+    "deepbom_cyclonedx_evidence.cdx.json": "e75d8d60103f9819341717b2b8fbf921ebe019e0b538c90d0eda049075d904ac",
+    "deepbom_artifact_evidence_envelope.json": "e31c3ceab323b8641443c3d6b63f1c4dff6fa8fa0e8539ae4f4fede94ec7b2c1",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "d61855c5b0457274f46fed2274c5eb18c090d03bedd175e2585d7207cb35fdc0",
-    "deepbom_observed_formulation.cdx.json": "34b1816ced51f1c9ba152c663d25282c7b92c88bb81d7a2cf5d95d58632c16e6",
-    "deepbom_runtime_requirements.json": "bd81b43f154a4af349c63f59d7e5da575689cdee27ec1e7e96f60b215c960dda",
-    "deepbom_missing_provenance_fields.json": "befb92da06da33921d0c97d5aa761b1579608451c2bd37007394fec593360f39"
+    "deepbom_interface_contracts.json": "0ce8b5c940c906ad2fa95ee48f7a64243ed0eb796fe55b81e21d449dbc3a3530",
+    "deepbom_observed_formulation.cdx.json": "cc37efbccb981947151393c453e0e46a7af5e236e68099d810a7790c1e5d62e0",
+    "deepbom_runtime_requirements.json": "c102ba46e342afe197f573897ea109625687d2129f0cc14bfff608a4c3f7b463",
+    "deepbom_missing_provenance_fields.json": "126fb26cd396c4f73d41bfbd8e3a144ea0a47e96ede17e51b35c654c5e9967f0"
   },
-  "directory": "mobilenet-v2-quant-b350a327abb2da209eb329a265b3c8db9534de1bd07343f359a6bbec0ab26288"
+  "directory": "mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd"
 }

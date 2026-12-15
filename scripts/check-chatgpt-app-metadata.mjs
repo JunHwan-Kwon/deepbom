@@ -1,8 +1,13 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { existsSync } from "node:fs";
 import { ANALYZER_SEMANTIC_VERSION } from "../web/lib/app-config.js";
 import { AGENT_CONTRACT, EVIDENCE_CONTRACT } from "../bin/deepbom-public-contract-versions.mjs";
-import { CHATGPT_MCP_CONTRACT } from "../worker/chatgpt-mcp.js";
+// Public metadata is distributed without the private hosted-server runtime.
+// Private deployment checks also bind these declarations to that runtime.
+const CHATGPT_MCP_CONTRACT = existsSync("worker/chatgpt-mcp.js")
+  ? (await import("../worker/chatgpt-mcp.js")).CHATGPT_MCP_CONTRACT
+  : null;
 
 const page = await readFile("web/chatgpt/index.html", "utf8");
 const privacy = await readFile("web/legal/privacy.html", "utf8");
@@ -66,9 +71,9 @@ assert.doesNotMatch(icon, /<script|javascript:|(?:href|xlink:href)=["']https?:/i
 assertPng(directoryIcon, 512, "directory icon");
 assertPng(composerIcon, 256, "composer icon", 10_000);
 
-const toolNames = CHATGPT_MCP_CONTRACT.tools.map((tool) => tool.name);
-assert.deepEqual(toolNames, ["deepbom_analyze_file", "deepbom_capabilities", "deepbom_publish_analysis", "deepbom_publish_error", "deepbom_query_file", "deepbom_publish_query", "deepbom_workflow_guide", "deepbom_open_lineage", "deepbom_export_bom"]);
-for (const tool of CHATGPT_MCP_CONTRACT.tools.filter(tool => tool.name.startsWith("deepbom_publish_"))) {
+const toolNames = ["deepbom_analyze_file", "deepbom_capabilities", "deepbom_publish_analysis", "deepbom_publish_error", "deepbom_query_file", "deepbom_publish_query", "deepbom_workflow_guide", "deepbom_open_lineage", "deepbom_export_bom"];
+if (CHATGPT_MCP_CONTRACT) assert.deepEqual(CHATGPT_MCP_CONTRACT.tools.map((tool) => tool.name), toolNames);
+for (const tool of (CHATGPT_MCP_CONTRACT?.tools || []).filter(tool => tool.name.startsWith("deepbom_publish_"))) {
   assert.deepEqual(tool._meta.ui.visibility, ["app"]);
   assert.equal(tool._meta["openai/visibility"], "private");
 }
@@ -85,7 +90,11 @@ assert.equal(portalSubmission.app_info.category, "DEVELOPER_TOOLS");
 assert.equal(portalSubmission.test_cases.length, 5);
 assert.equal(portalSubmission.negative_test_cases.length, 3);
 assert.deepEqual(Object.keys(portalSubmission.tools), toolNames);
-for (const tool of CHATGPT_MCP_CONTRACT.tools) {
+for (const imported of Object.values(portalSubmission.tools)) {
+  for (const key of ["readOnlyHint", "openWorldHint", "destructiveHint"]) assert.equal(typeof imported.annotations[key], "boolean");
+  for (const value of Object.values(imported.justifications)) assert.match(value, /\S/);
+}
+for (const tool of CHATGPT_MCP_CONTRACT?.tools || []) {
   const imported = portalSubmission.tools[tool.name];
   assert(imported, `portal import is missing ${tool.name}`);
   assert.deepEqual(imported.annotations, {
@@ -117,7 +126,7 @@ const chatGptSkill = await readFile("docs/chatgpt-app/skills/deepbom-artifact-ev
 assert.match(chatGptSkill, /deepbom_query_file/);
 assert.match(chatGptSkill, /next_offset/);
 
-console.log("ChatGPT app metadata passed (listing copy, legal/support pages, eval prompts, discovery boundary, and public/private tool visibility).\n");
+console.log(`ChatGPT app metadata passed (listing, legal/support pages, evals, discovery and tool declarations${CHATGPT_MCP_CONTRACT ? ", hosted-runtime binding and tool visibility" : "; hosted-runtime checks run in private deployment CI"}).`);
 
 function assertPng(bytes, expectedSize, label, maximumBytes = 5 * 1024 * 1024) {
   assert.deepEqual(bytes.subarray(0, 8), Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), `${label} is not PNG`);

@@ -716,12 +716,12 @@
     "analyzer": "deepbom",
     "analyzer_semantic_version": "2.9.0",
     "analyzer_build_version": "2026-08-03",
-    "analyzer_build_commit": "4b345ad0888942c264c8eb42ebdbfa0742d9142f",
+    "analyzer_build_commit": "f0e643135aabb4d5270b98f8593babb0c21e10a5",
     "analyzer_build_source_state": "clean",
-    "analyzer_bundle_content_sha256": "62ade25ba76a7afeb812fceaf708239cc25e609887814f14e61155b179935dd3",
+    "analyzer_bundle_content_sha256": "02891d6df7358871988ae2bb5f0fceed7c037a25724c01e41bdd9fe2bc339ea1",
     "analyzer_bundle_content_hash_method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
     "rulepack_version": "deepbom.rulepack.2026-07-24.63",
-    "rulepack_sha256": "325934afc45ab9fddb2e36bc44b91c01279339ed726b35f2daec1812e50ba73a",
+    "rulepack_sha256": "e8655a7b0ba8e65500419a09ecbe6ae1f7c8aa53e95da7b6d5336a0573364347",
     "rulepack_hash_basis": [
       "web/lib/weight-similarity.js (graph search and complete-value lineage methods)",
       "web/lib/weight-permutation.js (graph search and complete-value lineage methods)",
@@ -858,6 +858,7 @@
       "src/xnnpack_rulepack_generated.rs (generated XNNPACK delegate documentary rules)",
       "reference/xnnpack-readme/README-v2.21.0.md (pinned XNNPACK delegate README snapshot)",
       "reference/xnnpack-readme/rule-manifest-v2.21.0.json (XNNPACK delegate semantic rule manifest)",
+      "scripts/generate-xnnpack-delegate-rulepack.mjs (XNNPACK delegate rule generator and source digest contract)",
       "src/target_profiles.rs (target profiles and target-specific planning contracts)",
       "src/lib.rs (quantization classification and XNNPACK planning rules)",
       "src/lib.rs (TFLite runtime-version floor derivation)",
@@ -891,6 +892,7 @@
       "src/residual_contract_distortion.rs (exhaustive residual contract-distortion solver)",
       "web/lib/residual-contract-distortion.js (independent browser residual contract-distortion validator)",
       "web/lib/residual-contract-distortion-worker.js (independent browser residual contract-distortion worker)",
+      "scripts/generate-ort-rulepack.mjs (pinned ORT rule generator and source digest contract)",
       "web/lib/xnnpack-selector-evidence.js (public XNNPACK evidence identity and arithmetic adapter)",
       "web/lib/ort-compatibility-evidence.js (public ORT evidence identity and conservation adapter)",
       "web/onnx.js (ONNX rule/reconstruction)",
@@ -935,7 +937,8 @@
       "web/lib/declared-input-domain.js (declared input domain comparison)",
       "web/lib/interface-contract.js (external interface contract comparison)",
       "web/lib/report-findings.js (authoritative finding rules)",
-      "web/lib/finding-contract.js (finding evidence-pointer contract)"
+      "web/lib/finding-contract.js (finding evidence-pointer contract)",
+      "protected authenticated rule source set (3 owners; implementation paths withheld; included in RULEPACK_SHA256)"
     ]
   },
   "interpretation_boundary": "Missing means not found in the artifact or supplied release context, not proof that the organization lacks the information. Partial preserves artifact-derived evidence without promoting it to a producer declaration."

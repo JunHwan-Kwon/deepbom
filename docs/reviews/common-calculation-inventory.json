@@ -2057,7 +2057,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "9955ec60b3fe2c8cca0a2539ef4edc6561601ac5f23c1d6eff0efaa792f69dac",
+      "sha256": "5d2bb3575ed1803dda9b7c0d980c798cd58b1e00b22247f0f51e7fad47382322",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2841,7 +2841,7 @@
     },
     {
       "file": "web/lib/gguf-lineage-build.generated.js",
-      "sha256": "86a0060d8b879bb5167da2e1391a8c1a92b95b8f5df0814e11ac7268c540d45f",
+      "sha256": "de83f14cc6c8d6266845e0b0a6a99a34982a490111f745396e62900168aa5e8a",
       "language": "js",
       "role": "generated_source",
       "functions": 0,

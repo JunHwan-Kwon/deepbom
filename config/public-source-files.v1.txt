@@ -406,6 +406,7 @@ docs/evidence-ir/compatibility/0.58.37.json
 docs/evidence-ir/compatibility/0.58.38.json
 docs/evidence-ir/compatibility/0.58.39.json
 docs/evidence-ir/compatibility/0.58.4.json
+docs/evidence-ir/compatibility/0.58.40.json
 docs/evidence-ir/compatibility/0.58.5.json
 docs/evidence-ir/compatibility/0.58.6.json
 docs/evidence-ir/compatibility/0.58.7.json
@@ -4746,6 +4747,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f86ffd7f45b5dd58dd053beda5ef
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f86ffd7f45b5dd58dd053beda5ef19c51ac55987206a5197cfd98dfd3d475f1d/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f86ffd7f45b5dd58dd053beda5ef19c51ac55987206a5197cfd98dfd3d475f1d/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f86ffd7f45b5dd58dd053beda5ef19c51ac55987206a5197cfd98dfd3d475f1d/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f99c4734260357915c735e1e9cfb325b598a9a22a7b4d8b09756edac930b10dd/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fd438d27d91045c57e899c4004ae9269e225cd26433c7d2374f4227f029c605a/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fd438d27d91045c57e899c4004ae9269e225cd26433c7d2374f4227f029c605a/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fd438d27d91045c57e899c4004ae9269e225cd26433c7d2374f4227f029c605a/deepbom_cyclonedx_evidence.cdx.json
