@@ -13,3 +13,28 @@ assert.equal(findingDisplayGroup({id:'EA-LIN-0001',finding_kind:'evidence_gap',s
 assert.equal(findingDisplayGroup({finding_kind:'caution',severity:'informational'}),'detail');
 assert.equal(findingDisplayGroup({finding_kind:'caution',severity:'medium'}),'action');
 console.log('Search score definitions, zero/unknown separation, exact pair binding and receipt deduplication passed.');
+
+// Real catalog regression: strict zeros are measured, not absent evidence.
+const {readFileSync}=await import('node:fs');const {gunzipSync}=await import('node:zlib');
+const {compareSearchSummaries}=await import('../web/lib/model-search.js');
+const {matchesModelQuery}=await import('../web/lib/model-query.js');
+const catalog=JSON.parse(readFileSync('web/search/data/catalog.json'));
+const index=JSON.parse(gunzipSync(readFileSync('web/search/data/'+catalog.index.file)));
+const mobile=index.models.find(m=>m.repository==='google/tflite-mobilenet-v2-int8');
+const efficient=index.models.find(m=>m.repository==='google/tflite-efficientnet-lite0-int8');
+const real=compareSearchSummaries(mobile.summary,efficient.summary,index.graph_corpus);
+assert(searchScore(real).value>80);
+for(const basis of ['raw','skeleton','tensor']){
+ assert.equal(searchScore(real,basis).value,0);assert.match(searchScore(real,basis).reason,/No shared/);
+ assert.equal(searchScore(compareSearchSummaries(mobile.summary,mobile.summary),basis).value,100);
+}
+for(const basis of ['raw','skeleton','tensor'])assert.equal(searchScore(null,basis).value,null);
+assert.equal(searchScore({structure:{similarity:0,query_tensors:0,candidate_tensors:15}},'tensor').value,null);
+assert.equal(searchScore({graph_similarity:{similarity:0,query_nodes:0,candidate_nodes:20}},'raw').value,null);
+assert(matchesModelQuery('Qwen/Qwen3-8B-Instruct','Qwen3 8B'));
+assert(matchesModelQuery('Qwen/Qwen3-8B-Instruct','qwen instruct'));
+assert(!matchesModelQuery('Qwen/Qwen3-0.8B','8b'));
+assert(!matchesModelQuery('Qwen/Qwen3-18B','8b'));
+assert(matchesModelQuery('Qwen/Qwen3-0.8B','0.8B'));
+assert(matchesModelQuery('Qwen/Qwen3-8B-Instruct','Ｑｗｅｎ３ ８Ｂ'));
+console.log('Real TFLite strict/family/self comparisons, missing evidence and word/parameter-size queries passed.');

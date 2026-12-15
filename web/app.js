@@ -1,5 +1,5 @@
 import {renderReportHistoryList} from './lib/report-history-view.js';
-import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison} from './lib/service-workspace.js';
+import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison, openArtifactInput} from './lib/service-workspace.js';
 import { installHuggingFacePicker } from "./lib/huggingface-picker.js";
 import { initializeNumericalWasm } from "./lib/numerical-wasm.js";
 await initializeNumericalWasm();
@@ -1751,6 +1751,7 @@ const exportContractController = createExportContractController({
   onProductionComparison: updateProductionInterfaceFinding,
 });
 bindReviewSummaryActions(reviewSummaryPanel, {
+  replace: () => { navigateToWorkspace("input"); openArtifactInput(); },
   lineage: () => openLocalWeightComparison(analyzedModelFile || pendingModelFile),
   bom: () => { navigateToWorkspace("output"); setActiveModule("export_contracts"); document.getElementById("bomExportVariant")?.focus({ preventScroll: true }); },
   findings: () => navigateToWorkspace("findings"),

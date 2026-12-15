@@ -1,3 +1,4 @@
+import {matchesModelQuery} from '/web/lib/model-query.js';
 import {mountRelationshipMap} from '/web/lib/model-relationships.js';
 import {searchScore, pairReceipts} from '/web/lib/search-presentation.js';
 const $=id=>document.getElementById(id),fmt=value=>Number(value).toLocaleString('en-US'),pct=value=>value==null?'Not assessed':`${value.toFixed(2)}%`;
@@ -27,7 +28,7 @@ function publicLinks(target,model){target.replaceChildren();if(!model)return;
 }
 function renderCatalog(){
  const term=$('filter').value.trim().toLowerCase(),publisher=$('publisher').value,order=$('sort').value;
- let rows=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)&&`${m.repository} ${m.task||''} ${m.summary.declared_architecture.join(' ')}`.toLowerCase().includes(term));
+ let rows=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)&&matchesModelQuery(`${m.repository} ${m.task||''} ${m.summary.declared_architecture.join(' ')}`,term));
  rows.sort((a,b)=>order==='similarity'?Number(currentScore(ranked.get(b.id)).comparable==='graph')-Number(currentScore(ranked.get(a.id)).comparable==='graph')||similarityOf(ranked.get(b.id))-similarityOf(ranked.get(a.id))||a.repository.localeCompare(b.repository):order==='downloads'?(b.hub.downloads??-1)-(a.hub.downloads??-1)||a.repository.localeCompare(b.repository):order==='name'?a.repository.localeCompare(b.repository):(b.impact.score??-1)-(a.impact.score??-1)||a.repository.localeCompare(b.repository));
  if(modelOffset>=rows.length)modelOffset=0;$('resultCount').textContent=`${fmt(rows.length)} matching public models${queryId?' · query model omitted':''} · ${catalog.snapshot}`;
  $('scoreHeading').textContent=order==='similarity'?'Structure similarity':order==='downloads'?'Hub downloads':order==='spread'?'Structure spread':'Evidence scope';
@@ -38,7 +39,7 @@ function renderCatalog(){
   if(model.summary.declared_architecture.length)name.append(text('small',model.summary.declared_architecture.join(' / ')));
   if(order==='similarity'){
    const scored=currentScore(ranked.get(model.id)),match=scored.metric;
-   score.append(text('span',pct(scored.value),'score'),text('small',`${scored.label}${scored.weighted?' · rarity weighted':''} · query ${pct(match?.query_coverage)} · candidate ${pct(match?.candidate_coverage)}`));
+   score.append(text('span',pct(scored.value),'score'),text('small',scored.reason),text('small',`${scored.label}${scored.weighted?' · rarity weighted':''} · query ${pct(match?.query_coverage)} · candidate ${pct(match?.candidate_coverage)}`));
    if(scored.value!=null){const bar=text('div',null,'score-meter'),fill=text('span');fill.style.width=`${scored.value}%`;bar.append(fill);score.append(bar);}
   }else if(order==='downloads')score.append(text('span',model.hub.downloads==null?'Unknown':fmt(model.hub.downloads),'score'),text('small',`Observed ${model.hub.observed_at.slice(0,10)} · not unique users`));
   else if(order==='name')score.append(text('span',model.format?.toUpperCase()||model.summary.dtypes.slice(0,2).join(' / '),'score'),text('small',`${model.pair_evidence?.length||0} paired-weight receipts`));
@@ -97,7 +98,7 @@ function renderComparisonScore(){
  if(!comparison)return;
  const score=currentScore(comparison),m=score.metric;
  metrics($('comparisonStats'),[[pct(score.value),score.label+(score.weighted?' · rarity weighted':'')],[pct(m?.query_coverage),'Query coverage in this metric'],[pct(m?.candidate_coverage),'Candidate coverage in this metric']]);
- $('comparisonMetricNote').textContent='Same metric as the catalog. Structural similarity retrieves candidates; it does not establish equal weights or historical derivation.';
+ $('comparisonMetricNote').textContent=`${score.reason} Same metric as the catalog. Structural similarity retrieves candidates; it does not establish equal weights or historical derivation.`;
 }
 function renderPairEvidence(){
  const root=$('pairEvidence');root.replaceChildren(text('h3','Recorded weight comparisons'));
@@ -177,7 +178,13 @@ if(transferNonce){
    detail.textContent='Choose your original reference model now. Public structure matching will load in the background.';
    progress.dataset.state='inspecting';
    await import('./lineage.js');$('lineageCandidate').dispatchEvent(new Event('change',{bubbles:true}));
-   $('lineageBaseline').focus({preventScroll:true});
+   // Initial navigation can reset focus while deferred modules are loading.
+   // Wait for the page to finish, and do not move a user's existing focus.
+   const focusReference=()=>requestAnimationFrame(()=>{
+    if(document.activeElement===document.body)$('lineageBaseline').focus({preventScroll:true});
+   });
+   if(document.readyState==='complete')focusReference();
+   else window.addEventListener('load',focusReference,{once:true});
    await initialized;
    const ok=catalog?await chooseQuery({files:[file]}):false;
    progress.dataset.state=ok?'ready':'error';progress.setAttribute('aria-busy','false');
@@ -187,5 +194,5 @@ if(transferNonce){
  }
 }
 
-const metricHelp={family:'Format-normalized graph groups equivalent operator families across formats. It does not compare weights.',skeleton:'Compute skeleton compares operation patterns while ignoring channel widths. It can find wider or narrower versions of a design.',raw:'Serialized graph compares the stored operators and their neighborhoods. Export and quantization rewrites can lower this score.',tensor:'Tensor names and shapes compares the recorded inventory. Renaming tensors can lower this score even when graphs are related.'};
+const metricHelp={family:'Format-normalized graph groups equivalent operator families across formats. It does not compare weights.',skeleton:'Exact two-hop neighborhoods with dimensions omitted; operator versions, activation settings, tensor ranks and ports must still match. Zero means no matching neighborhoods under these rules.',raw:'Exact two-hop neighborhoods including stored operators, versions, attributes, shapes and dtypes. Zero means none match, not that the model families are unrelated.',tensor:'Matches normalized tensor names and shapes. Different naming conventions can produce zero matches even for related structures. Missing inventories are not assessed.'};
 $('scoreBasis').addEventListener('change',()=>{$('scoreHelp').textContent=metricHelp[$('scoreBasis').value];});

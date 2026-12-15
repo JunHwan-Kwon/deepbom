@@ -1,9 +1,11 @@
+import {matchesModelQuery} from '/web/lib/model-query.js';
 const status=document.getElementById('evidenceStatus'),body=document.getElementById('modelRows');
 const search=document.getElementById('modelSearch'),filter=document.getElementById('modelFilter');
 const names={full_file_verified:'Whole-file checks',structure_verified:'Structure checks',selected_artifacts_verified:'Selected artifacts',access_restricted:'Access required',no_selected_inspectable_weights:'No selected weight format',failed:'Needs investigation',input_limit:'Input limit'};
 const node=(tag,text,cls)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=text;if(cls)el.className=cls;return el;};
 const standard=document.getElementById('bomStandard'),variantChoice=document.getElementById('bomVariant');
-let evidence,variants,inspection,requestedRevision='';
+let evidence,variants,inspection,bomSizes,requestedRevision='';
+const byteLabel=n=>Number.isSafeInteger(n)&&n>=0?`${(n/(n>=1000000?1000000:1000)).toFixed(1)} ${n>=1000000?'MB':'KB'}`:'Size unavailable';
 function readLocation(){
  const params=new URL(location.href).searchParams;
  search.value=params.get('q')||'';filter.value=params.get('inspection')||'';
@@ -22,7 +24,10 @@ function downloadsFor(row,variant){
  const area=node('div',undefined,'model-downloads'),download=node('button','Download BOM'),copy=node('button','Copy model link'),message=node('p');
  message.setAttribute('role','status');download.type=copy.type='button';
  const chosenStandard=standard.value,chosenVariant=variantChoice.value;
- const selected=variant?.downloads?.[chosenVariant]?.[chosenStandard]?.url;
+ const downloadRecord=variant?.downloads?.[chosenVariant]?.[chosenStandard];
+ const selected=downloadRecord?.url;
+ download.textContent=`Download BOM · ${byteLabel(downloadRecord?.bytes)}`;
+ if(Number.isSafeInteger(downloadRecord?.bytes))download.title=`${downloadRecord.bytes.toLocaleString('en-US')} bytes · ${chosenVariant}`;
  if(selected){
   const source=node('a','View source JSON');source.href=selected;source.target='_blank';source.rel='noopener';
   download.onclick=async()=>{
@@ -45,7 +50,7 @@ function render(){
  const query=search.value.trim().toLowerCase();const passing=['full_file_verified','structure_verified','selected_artifacts_verified'];
  const current=row=>inspection?.models.find(m=>m.repository===row.repository&&m.revision===row.revision);
  const currentStatus=row=>current(row)?.listed_status||row.status;
- const rows=evidence.models.filter(row=>(!requestedRevision||row.revision===requestedRevision)&&(!query||`${row.repository} ${row.task||''}`.toLowerCase().includes(query))&&(!filter.value||(filter.value==='attention'?(row.installed_bundle_index_limit_exceeded||(!current(row)?.supplemental?.length&&row.graph_limits?.length)):currentStatus(row)===filter.value)));
+ const rows=evidence.models.filter(row=>(!requestedRevision||row.revision===requestedRevision)&&(!query||matchesModelQuery(`${row.repository} ${row.task||''}`,query))&&(!filter.value||(filter.value==='attention'?(row.installed_bundle_index_limit_exceeded||(!current(row)?.supplemental?.length&&row.graph_limits?.length)):currentStatus(row)===filter.value)));
  body.replaceChildren();
  for(const row of rows){
   const latest=current(row),payloadComplete=latest?.payload_status==='complete',displayStatus=currentStatus(row);
@@ -61,7 +66,7 @@ function render(){
   if(row.installed_bundle_index_limit_exceeded)details.append(node('p','The inspected index exceeds the installed package’s 16 MiB bundle-index limit. Per-file structure evidence does not imply that package import succeeds.'));
   if(row.error)details.append(node('p',row.error));
   for(const limit of row.graph_limits||[])details.append(node('p',`${latest?.supplemental?.length?'Initial snapshot limitation: ':''}${limit}`));
-  const variant=latest?.bom_directory?{downloads:Object.fromEntries(['standard','extended'].map(kind=>[kind,Object.fromEntries(['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'].map(standard=>[standard,{url:`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${latest.bom_directory}/${standard}.${kind}.json`}]))]))}:variants?.models.find(m=>m.repository===row.repository);more.append(downloadsFor(row,variant));
+  const variant=latest?.bom_directory?{downloads:Object.fromEntries(['standard','extended'].map(kind=>[kind,Object.fromEntries(['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'].map(standard=>[standard,{url:`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${latest.bom_directory}/${standard}.${kind}.json`,bytes:bomSizes?.directories?.[latest.bom_directory]?.[bomSizes.contents.indexOf(kind)]?.[bomSizes.standards.indexOf(standard)]}]))]))}:variants?.models.find(m=>m.repository===row.repository);more.append(downloadsFor(row,variant));
   const observed=latest;
   if(observed){
    details.append(node('p',`Serialized structure: ${observed.structure_status}. Quantization declarations retained: ${observed.raw_quantization_declarations}. Source-specific quantization validation: ${observed.quantization_status}.`));
@@ -79,6 +84,7 @@ try{
  const response=await fetch('/evidence/models/2026-12-08/summary.json');if(!response.ok)throw Error(`HTTP ${response.status}`);evidence=await response.json();
  if(evidence.schema!=='deepbom.major_model_evidence_summary.v1'||!Array.isArray(evidence.models))throw Error('Unexpected evidence schema');
  try{const r=await fetch('/evidence/models/variants/catalog.json');if(r.ok)variants=await r.json();}catch{}
+ try{const r=await fetch('/web/data/bom-sizes.json');if(r.ok){const data=await r.json();if(data.schema==='deepbom.bom_download_sizes.v1'&&Array.isArray(data.contents)&&Array.isArray(data.standards)&&data.directories&&typeof data.directories==='object')bomSizes=data;}}catch{}
  try{const r=await fetch('/evaluate/models/inspection-progress.json');if(r.ok){const data=await r.json();if(data.schema==='deepbom.model_inspection_index.v1'&&Array.isArray(data.models))inspection=data;}}catch{}
  const eligible=new Set(inspection?.models.map(m=>`${m.repository}@${m.revision}`));
  evidence.models=evidence.models.filter(row=>inspection?eligible.has(`${row.repository}@${row.revision}`):['full_file_verified','structure_verified','selected_artifacts_verified'].includes(row.status));

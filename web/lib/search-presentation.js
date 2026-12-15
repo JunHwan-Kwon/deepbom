@@ -9,8 +9,17 @@ export function searchScore(comparison, basis = 'family') {
   };
   let [metric, label, weighted] = choices[basis] || choices.family;
   if (basis === 'family' && !graph) [metric, label, weighted] = choices.tensor;
-  const value = weighted ? metric?.rarity_weighted_similarity ?? metric?.similarity : metric?.similarity;
-  return {value: Number.isFinite(value) ? value : null, metric, label, weighted,
+  const measured = weighted ? metric?.rarity_weighted_similarity ?? metric?.similarity : metric?.similarity;
+  const missing = !metric || metric.status === 'not_assessed'
+    || metric.query_nodes === 0 || metric.candidate_nodes === 0
+    || metric.query_tensors === 0 || metric.candidate_tensors === 0;
+  const value = !missing && Number.isFinite(measured) ? measured : null;
+  const tensor = basis === 'tensor' || (basis === 'family' && !graph);
+  const matched = tensor ? metric?.matched_tensors : metric?.matched_nodes;
+  const reason = value == null ? (tensor ? 'Not assessed: a comparable tensor inventory is unavailable.' : 'Not assessed: graph features for this comparison are unavailable.')
+    : value === 0 ? (tensor ? 'No shared tensor names and shapes.' : 'No shared exact neighborhoods under this metric.')
+    : Number.isFinite(matched) ? `${matched} matching ${tensor ? 'tensor name/shape records' : 'graph features'}.` : 'Assessed using the stated comparison features.';
+  return {value, metric, label, weighted, reason,
     comparable: basis === 'tensor' || !graph ? 'tensor' : 'graph'};
 }
 

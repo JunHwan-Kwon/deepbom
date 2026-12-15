@@ -33,6 +33,17 @@ try {
   await page.locator('#themeToggle').click();const after=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.notEqual(before,after,'Theme paints on '+route);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width);}
  }
+ if(built){
+  await page.goto(origin+'/evaluate/models/?q=MiniMax-M3.1-Flash&standard=spdx-2.3&variant=extended');
+  const button=page.locator('#modelRows .model-downloads button').filter({hasText:'Download BOM'}).first();await button.waitFor();
+  const sizes=JSON.parse(readFileSync('web/data/bom-sizes.json'));
+  const inspection=JSON.parse(readFileSync('web/evaluate/models/inspection-progress.json'));
+  const row=inspection.models.find(m=>m.repository.includes('MiniMax-M3.1-Flash'));
+  const size=sizes.directories[row.bom_directory][1][1];assert.equal((await button.getAttribute('title')).split(' bytes')[0],size.toLocaleString('en-US'));
+  assert.match(await button.textContent(),/MB/);
+  assert(!requests.some(url=>url.includes('spdx-2.3.extended.json')),'Size is shown without fetching the BOM');
+  await page.locator('#bomVariant').selectOption('standard');assert.match(await button.textContent(),/KB/);
+ }
  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),staticPage=await nojs.newPage();await staticPage.goto(origin+'/evaluate/models/');assert.equal(await staticPage.locator('#modelRows tr').count(),6);assert.match(await staticPage.locator('#inspectionSnapshot').textContent(),/2026-12-09/);await nojs.close();
  const data=JSON.parse(readFileSync('web/data/discovery.json'));
  for(const row of data.entries)if(row.bom){assert(row.revision&&row.revision.length===40);const local=row.bom.split('/deepbom/main/')[1];assert(local&&existsSync(local),'BOM file exists: '+row.id);}

@@ -1,6 +1,8 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v630";
+const CACHE_NAME = "tflite-wasm-static-audit-v631";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/model-query.js",
+  "./data/bom-sizes.json",
   "./lib/model-search.js",
   "./lib/model-search-graph.js",
   "./lib/model-search-io.js",

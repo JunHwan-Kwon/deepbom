@@ -53,6 +53,7 @@ export function renderReviewSummary(root, summary) {
   const actions = doc.createElement("div");
   actions.className = "review-summary-actions";
   actions.append(
+    actionButton(doc, "Inspect another model", "replace"),
     actionButton(doc, "Download BOM", "bom"),
     actionButton(doc, "Compare with a reference", "lineage"),
     actionButton(doc, "Review findings", "findings"),
@@ -115,7 +116,7 @@ function targetCopy(summary) {
   const target = summary.target?.label || summary.target?.id;
   const binding = summary.target?.binding_source;
   if (!target) return "No target-specific cost profile was applied.";
-  return `Target cost profile: ${target}${binding === "default" ? " (default)" : ""}. Change the target above if it differs from your device.`;
+  return `Target cost profile: ${target}${["default", "default_assumption"].includes(binding) ? " (default assumption)" : " (selected assumption)"}. Shared by ONNX and TFLite; this is not a detected device. Change the target above if needed.`;
 }
 
 // 셋은 evidence capability 의 상태 분포다. 세는 대상을 문장에 남겨 두어야

@@ -29,21 +29,25 @@ await page.route('https://huggingface.co/**', async route => {
 });
 try{
  await page.goto(base,{waitUntil:'domcontentloaded'});
- await page.locator('#huggingFacePicker > summary').click();
- await page.waitForFunction(()=>document.querySelector('#huggingFacePicker')?.dataset.ready==='true');
- if(!await page.locator('#huggingFacePicker').evaluate(el=>el.open)) await page.locator('#huggingFacePicker > summary').click();
- async function discover(repo){await page.locator('[data-hf-input]').fill(repo);await page.locator('[data-hf-lookup]').click();await page.waitForFunction(()=>!document.querySelector('[data-hf-lookup]').disabled);}
+ async function openSourceControls(){
+  const replace=page.locator('[data-review-summary-action=replace]');if(await replace.isVisible())await replace.click();
+  const advanced=page.locator('.advanced-artifact-inputs');if(!await advanced.evaluate(e=>e.open))await advanced.locator('> summary').click();
+  if(!await page.locator('#huggingFacePicker').evaluate(el=>el.open))await page.locator('#huggingFacePicker > summary').click();
+  await page.waitForFunction(()=>document.querySelector('#huggingFacePicker')?.dataset.ready==='true');
+ }
+ await openSourceControls();
+ async function discover(repo){await openSourceControls();await page.locator('[data-hf-input]').fill(repo);await page.locator('[data-hf-lookup]').click();await page.waitForFunction(()=>!document.querySelector('[data-hf-lookup]').disabled);}
  async function analyze(){await page.locator('[data-hf-load]').click();await page.waitForFunction(()=>/Loaded \d+ file/.test(document.querySelector('[data-hf-status]').textContent),null,{timeout:60000});await page.waitForFunction(()=>/audit run complete|Audit failed/i.test(document.querySelector('#status').textContent),null,{timeout:60000});assert.match(await page.locator('#status').textContent(),/audit run complete/i);}
  await discover('https://huggingface.co/test/onnx/blob/main/model.onnx');
  assert.match(await page.locator('[data-hf-command]').textContent(),new RegExp(revision));await analyze();
  assert(workers.filter(url=>url.includes('static-audit-worker')).length >= 2, 'ONNX preflight and analysis must use separate background workers');
- const receiptWait=page.waitForEvent('download');await page.locator('[data-hf-receipt]').click();const receiptFile=await receiptWait;
+ await openSourceControls();const receiptWait=page.waitForEvent('download');await page.locator('[data-hf-receipt]').click();const receiptFile=await receiptWait;
  const receipt=JSON.parse(await readFile(await receiptFile.path(),'utf8'));assert.equal(receipt.files[0].sha256,sha(onnx));assert.equal(receipt.revision,revision);
  await discover('test/external');await analyze();assert.match(await page.locator('#onnxExternalDataStatus').textContent(),/verified/i);
  await discover('test/safe');await analyze();assert.match(await page.locator('#selectedModelMeta').textContent(),/config.json/);
- const safeWait=page.waitForEvent('download');await page.locator('[data-hf-receipt]').click();const safeFile=await safeWait;const safeReceipt=JSON.parse(await readFile(await safeFile.path(),'utf8'));assert.equal(safeReceipt.files.length,2);
+ await openSourceControls();const safeWait=page.waitForEvent('download');await page.locator('[data-hf-receipt]').click();const safeFile=await safeWait;const safeReceipt=JSON.parse(await readFile(await safeFile.path(),'utf8'));assert.equal(safeReceipt.files.length,2);
  await discover('test/large');assert(await page.locator('[data-hf-load]').isDisabled());assert.match(await page.locator('[data-hf-status]').textContent(),/larger than 256/);
- await discover('test/denied');assert.match(await page.locator('[data-hf-status]').textContent(),/requires access/);assert(await page.locator('[data-hf-choices]').isHidden());
+ await discover('test/denied');assert.match(await page.locator('[data-hf-status]').textContent(),/not found, or access is required/);assert(await page.locator('[data-hf-choices]').isHidden());
  await page.locator('[data-hf-input]').fill('test/slow');await page.locator('[data-hf-lookup]').click();await page.locator('[data-hf-cancel]').click();await page.waitForFunction(()=>!document.querySelector('[data-hf-lookup]').disabled);assert.match(await page.locator('[data-hf-status]').textContent(),/Cancelled/);
  await discover('test/onnx');assert(await page.locator('[data-hf-load]').isEnabled());
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow');

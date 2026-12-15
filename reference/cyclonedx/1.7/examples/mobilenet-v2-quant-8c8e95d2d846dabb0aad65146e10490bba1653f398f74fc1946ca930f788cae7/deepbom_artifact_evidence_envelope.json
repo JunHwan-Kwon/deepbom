@@ -4049,12 +4049,12 @@
     "analyzer": "deepbom",
     "analyzer_semantic_version": "2.9.0",
     "analyzer_build_version": "2026-08-03",
-    "analyzer_build_commit": "30ff752b2defe2e1c7c0f1a40984a3e3b177b2de",
+    "analyzer_build_commit": "b0fb7e54efeefaafd3eabecc1279656b499e6b46",
     "analyzer_build_source_state": "clean",
-    "analyzer_bundle_content_sha256": "74f9fda3173bcd199c8983bf4bafb46503c0e50a613207bcf9d6546ce5edd75c",
+    "analyzer_bundle_content_sha256": "f189f16d57dd585f2035422fba775e065621aa3723e415fd27091502717ed0a4",
     "analyzer_bundle_content_hash_method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
     "rulepack_version": "deepbom.rulepack.2026-07-24.63",
-    "rulepack_sha256": "81d0e5605d7294f53abe66fc6690acf6b2a083bc5da0be0bf2d8ef06caa2fd8a",
+    "rulepack_sha256": "e8655a7b0ba8e65500419a09ecbe6ae1f7c8aa53e95da7b6d5336a0573364347",
     "rulepack_hash_basis": [
       "web/lib/weight-similarity.js (graph search and complete-value lineage methods)",
       "web/lib/weight-permutation.js (graph search and complete-value lineage methods)",
@@ -4191,6 +4191,7 @@
       "src/xnnpack_rulepack_generated.rs (generated XNNPACK delegate documentary rules)",
       "reference/xnnpack-readme/README-v2.21.0.md (pinned XNNPACK delegate README snapshot)",
       "reference/xnnpack-readme/rule-manifest-v2.21.0.json (XNNPACK delegate semantic rule manifest)",
+      "scripts/generate-xnnpack-delegate-rulepack.mjs (XNNPACK delegate rule generator and source digest contract)",
       "src/target_profiles.rs (target profiles and target-specific planning contracts)",
       "src/lib.rs (quantization classification and XNNPACK planning rules)",
       "src/lib.rs (TFLite runtime-version floor derivation)",
@@ -4224,6 +4225,7 @@
       "src/residual_contract_distortion.rs (exhaustive residual contract-distortion solver)",
       "web/lib/residual-contract-distortion.js (independent browser residual contract-distortion validator)",
       "web/lib/residual-contract-distortion-worker.js (independent browser residual contract-distortion worker)",
+      "scripts/generate-ort-rulepack.mjs (pinned ORT rule generator and source digest contract)",
       "web/lib/xnnpack-selector-evidence.js (public XNNPACK evidence identity and arithmetic adapter)",
       "web/lib/ort-compatibility-evidence.js (public ORT evidence identity and conservation adapter)",
       "web/onnx.js (ONNX rule/reconstruction)",
@@ -4268,9 +4270,10 @@
       "web/lib/declared-input-domain.js (declared input domain comparison)",
       "web/lib/interface-contract.js (external interface contract comparison)",
       "web/lib/report-findings.js (authoritative finding rules)",
-      "web/lib/finding-contract.js (finding evidence-pointer contract)"
+      "web/lib/finding-contract.js (finding evidence-pointer contract)",
+      "protected authenticated rule source set (3 owners; implementation paths withheld; included in RULEPACK_SHA256)"
     ]
   },
   "evidence_boundary": "Serialized artifact facts and deterministic static derivations. Declarations and runtime measurements are accepted only through separately identified inputs.",
-  "envelope_sha256": "10cc8b3bf7e0c4d89bd261a7e98b56647b35ab9189fba95830e1e09d66fed24a"
+  "envelope_sha256": "2e7d5fde660ff6277b10b226bcbb72cd31ad942e386ed8e07ab3e9487814b068"
 }

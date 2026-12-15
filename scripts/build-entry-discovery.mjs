@@ -1,4 +1,4 @@
-import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {DOCUMENTATION_PAGES} from '../web/guides/docs-catalog.js';
 const json=async p=>JSON.parse(await readFile(p,'utf8'));
@@ -33,3 +33,13 @@ for (const [file,id,copy] of [
  if(before===after&&!before.includes(esc(copy)))throw Error(`Missing ${id} placeholder`);
  if(process.argv.includes('--check')){if(before!==after)throw Error(`${file} scope description is stale.`);}else await writeFile(file,after);
 }
+
+const standards=['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'],contents=['standard','extended'],directories={};
+for(const directory of [...new Set(inspection.models.map(m=>m.bom_directory).filter(Boolean))]) {
+  if(!/^evidence\/models\/[a-zA-Z0-9_./-]+$/.test(directory)||directory.split('/').includes('..'))throw Error('Invalid BOM directory');
+  directories[directory]=await Promise.all(contents.map(kind=>Promise.all(standards.map(async standard=>{
+    const file=await stat(`${directory}/${standard}.${kind}.json`);if(!file.isFile())throw Error('Missing BOM file');return file.size;
+  }))));
+}
+const sizesPath='web/data/bom-sizes.json',sizes=JSON.stringify({schema:'deepbom.bom_download_sizes.v1',standards,contents,directories})+'\n';
+if(process.argv.includes('--check')){if(await readFile(sizesPath,'utf8')!==sizes)throw Error('Recorded BOM byte sizes are stale.');}else await writeFile(sizesPath,sizes);

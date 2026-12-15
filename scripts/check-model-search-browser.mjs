@@ -15,8 +15,11 @@ try{
  const expectedCatalog=JSON.parse(await readFile('web/search/data/catalog.json'));assert((await page.locator('#catalogStats').textContent()).includes(String(expectedCatalog.scope.indexed_models)));assert.equal(await page.locator('#modelRows tr').count(),12);
  assert(await page.locator('#relationshipPanel').isVisible());assert.equal(await page.locator('.relationship-stage[data-stage=local]').count(),0);
  assert((await page.locator('.relationship-edge-choice[data-kind=arithmetic]').count())>=3);
- assert.match(await page.locator('.relationship-detail').textContent(),/process exit not recorded/);
+ assert.doesNotMatch(await page.locator('.relationship-detail').textContent(),/process exit|CLI status/);
+ assert.match(await page.locator('.relationship-detail').textContent(),/reference tensors|Full receipt/);
  if(out)await page.screenshot({path:out+'/search-evidence-map.png',fullPage:true});
+ await page.locator('#filter').fill('Qwen3 0.8B');assert.match(await page.locator('#modelRows').textContent(),/Qwen3\.5-0\.8B/);
+ await page.locator('#filter').fill('8b');assert.doesNotMatch(await page.locator('#modelRows').textContent(),/0\.8B|18B/);
  await page.locator('#filter').fill('zz-no-such-model');assert((await page.locator('#modelRows').textContent()).includes('No models match'));
  await page.locator('#filter').fill('');await page.locator('#publisher').selectOption('BAAI');assert.equal(await page.locator('#modelRows tr').count(),2);
  await page.locator('#publisher').selectOption('');await page.locator('#sort').selectOption('downloads');assert.equal(await page.locator('#scoreHeading').textContent(),'Hub downloads');
@@ -34,6 +37,13 @@ try{
  assert.equal(comparison.schema,'deepbom.model_search_comparison.v1');assert(comparison.rows.length>100);assert(comparison.evidence.query.provenance.length>0);assert.equal(comparison.graph_similarity,null);
  // Graph profiles are independently downloadable and have graph correspondence.
  const tensorSharedURL=page.url();
+ await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);
+ await page.locator('#filter').fill('google/tflite-mobilenet-v2-int8');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden);
+ await page.locator('#filter').fill('google/tflite-efficientnet-lite0-int8');
+ assert(parseFloat(await page.locator('#modelRows .score').first().textContent())>80);
+ for(const basis of ['skeleton','raw','tensor']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').first().textContent(),'0.00%');assert.match(await page.locator('#modelRows').textContent(),/No shared/);}
+ await page.locator('#scoreBasis').selectOption('family');
+
  await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);
  await page.locator('#filter').fill('onnxmodelzoo/mobilenetv2-12');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden,{timeout:90000});
  assert((await page.locator('#queryLinks').textContent()).includes('Paired-weight receipt'));
@@ -59,6 +69,7 @@ assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);ass
  const privateName='PRIVATE-DO-NOT-UPLOAD.safetensors';await page.locator('#localFiles').setInputFiles({name:privateName,mimeType:'application/octet-stream',buffer:Buffer.concat([prefix,header,Buffer.alloc(24)])});
  await page.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='PRIVATE-DO-NOT-UPLOAD.safetensors'&&!document.getElementById('localFiles').disabled,{timeout:90000});assert.equal(new URL(page.url()).hash,'');
  assert((await page.locator('#queryFacts').textContent()).includes('0 supplied payload digests'));
+ for(const basis of ['raw','skeleton']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').first().textContent(),'Not assessed');}await page.locator('#scoreBasis').selectOption('family');
  const profileDownload=page.waitForEvent('download');await page.locator('#exportQuery').click();const local=JSON.parse(await readFile(await(await profileDownload).path()));assert.equal(local.summary.tensor_count,1);assert.equal(local.scope.payload_status,'not_scanned');assert.equal(local.identity.local,true);assert.equal(await page.locator('.relationship-stage[data-stage=local]').count(),1);
  await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});assert((await page.locator('#payloadSummary').textContent()).includes('not compared'));
  assert(!requests.some(r=>r.url.includes(privateName)||r.body?.includes(privateName)));assert(!requests.some(r=>r.method!=='GET'));assert(!requests.some(r=>r.url.includes('/api/')));

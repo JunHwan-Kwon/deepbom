@@ -1,3 +1,4 @@
+import {matchesModelQuery} from './model-query.js';
 let mounted = false;
 export function mountEntryDiscovery() {
 if (mounted || typeof document === "undefined") return;
@@ -15,7 +16,7 @@ async function render(){
  if(!term){root.replaceChildren();return;}
  status.textContent=loaded?'':'Loading public model names…';
  try{await load();if(value!==input.value.trim())return;
-  const terms=term.split(/\s+/),rows=entries.filter(m=>terms.every(t=>`${m.title} ${m.description} ${m.keywords||''}`.toLocaleLowerCase().includes(t)));
+  const rows=entries.filter(m=>matchesModelQuery(`${m.title} ${m.description} ${m.keywords||''}`,term));
   rows.sort((a,b)=>Number(b.title.toLocaleLowerCase()===term)-Number(a.title.toLocaleLowerCase()===term)||Number(a.kind==='guide')-Number(b.kind==='guide')||a.title.localeCompare(b.title));
   const heading=node('h3',`${rows.length} results`);root.replaceChildren(heading);
   for(const row of rows.slice(0,12)){

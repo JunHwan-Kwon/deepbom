@@ -6,16 +6,16 @@
     {
       "kind": "private_web_preflight_basis",
       "command": "node scripts/check-deploy.mjs --establish-observation",
-      "elapsed_seconds": 504.681,
-      "observed_at": "2026-12-15T08:59:31.965313+00:00",
-      "source_commit": "ff106e8269be1e14638105d0233723541f7ec0ef",
+      "elapsed_seconds": 497.346,
+      "observed_at": "2026-12-15T09:36:22.891024+00:00",
+      "source_commit": "9826d485a2294d10ae8416c5dc1c50d4ab5193e5",
       "version": "2.9.0",
       "conclusion": "success",
       "platform": "linux-x64",
       "exit_code": 0,
-      "log_sha256": "382297c054404c312ab20322625480dfbe5536696c3eddc1747030dbf7fb8c54",
+      "log_sha256": "1f31d97728278f7613f0ee76bf3ad87ceb90309df8f893ce507b6acdbf04a20b",
       "check_count": 118,
-      "qualification": "Clean-source deployment preflight for local model discovery and review-priority UI. Browser source/dist, installed CLI parity, mobile layout and no-upload checks are retained separately. No model collection was performed."
+      "qualification": "Clean-source preflight for model inspection UX: exact-versus-unassessed search metrics, word and parameter-size queries, source-access errors, transfer feedback, CPU-profile disclosure, repeat inspection and recorded BOM byte sizes. Local browser, CLI parity and mobile checks are retained separately; no model collection."
     },
     {
       "kind": "release_contract_channel_equivalence",

@@ -2375,7 +2375,7 @@ export function buildEngineeringReportArtifacts(analysis, {
       ["Format", code(String(analysis.format || identity.format || "unknown").toUpperCase())],
       ["Artifact bytes", hasOwn(analysis, "file_size") ? `${formatBytes(analysis.file_size)} (${formatNumber(analysis.file_size)} B)` : "not emitted"],
       ["SHA-256", code(analysis.model_sha256 || identity.sha256 || "pending-browser-export")],
-      ["Target", identity.target_label],
+      ["CPU cost-profile assumption (not a detected device)", identity.target_label],
       ["Operators / tensors", `${formatNumber(analysis.operator_count ?? identity.operator_count ?? (artifactIrOperators(analysis) || []).length)} / ${formatNumber(analysis.tensor_count ?? identity.tensor_count ?? (artifactIrValues(analysis) || []).length)}`],
       [onnx ? "Assessed MAC total" : "MACs", onnx
         ? `${analysis.mac_assessment?.total_assessed_macs_decimal ?? formatNumber(analysis.mac_assessment?.total_assessed_macs ?? analysis.total_macs ?? identity.total_macs ?? 0)}; numeric mirror ${analysis.mac_assessment?.total_assessed_macs == null ? "withheld outside safe integer range" : formatNumber(analysis.mac_assessment.total_assessed_macs)}; coverage ${analysis.mac_assessment?.assessed_compute_ops ?? 0}/${analysis.mac_assessment?.compute_ops ?? 0} compute op(s); status ${analysis.mac_assessment?.status || "not_assessed"}`

@@ -45,7 +45,8 @@ await assert.rejects(loadHuggingFaceSelection(catalog, 'weights/model.safetensor
 await assert.rejects(loadHuggingFaceSelection(catalog, 'weights/model.safetensors', { fetchImpl: async () => new Response(Buffer.alloc(tensor.length)) }), /SHA-256/);
 await assert.rejects(discoverHuggingFace('owner/model', { fetchImpl: async () => Response.json({ ...metadata, sha: 'main' }) }), /inconsistent/);
 await assert.rejects(discoverHuggingFace('owner/model', { fetchImpl: async () => Response.json({ ...metadata, siblings: [...metadata.siblings, metadata.siblings[0]] }) }), /duplicate/);
-await assert.rejects(discoverHuggingFace('owner/model', { fetchImpl: async () => new Response('', { status: 403 }) }), /requires access/);
+for(const status of [401,403])await assert.rejects(discoverHuggingFace('owner/model', { fetchImpl: async () => new Response('', { status }) }), /not found, or access is required/);
+await assert.rejects(discoverHuggingFace('owner/model', { fetchImpl: async () => new Response('', { status:404 }) }), /not found.*model ID/);
 await assert.rejects(discoverHuggingFace('owner/model', { fetchImpl: async () => new Response('', { status: 429 }) }), /rate limit/);
 await assert.rejects(readBoundedResponse(new Response(new Uint8Array(20)), 10), /limit/);
 const controller = new AbortController(); controller.abort();

@@ -13,7 +13,9 @@ export function prepareServiceWorkspace(doc = document) {
   const input = fold('artifactInputDisclosure', 'Replace model or add evidence', [$('dropzone')], $('dropzone'));
   input.open = true;
   input.after($('workflowConsole'));
-  fold('targetDeviceDisclosure', 'Change target device or accelerator', [$('targetSwitcherBar'), $('acceleratorSwitcherBar')], $('reviewSummaryPanel'));
+  const target = fold('targetDeviceDisclosure', 'Change CPU cost profile or accelerator', [$('targetSwitcherBar'), $('acceleratorSwitcherBar')], $('reviewSummaryPanel'));
+  const targetNote = doc.createElement('p'); targetNote.textContent = 'The CPU cost profile is a saved analysis assumption shared by ONNX and TFLite. It does not identify your device. Choose a profile that matches the intended deployment.';
+  target.querySelector('summary').after(targetNote);
   fold('evidenceContextDisclosure', 'Analysis scope, runtime evidence and usage preferences',
     [$('formatCapabilityPanel'), $('auditClaimBoundary'), $('webUsageControls')].filter(Boolean), $('artifactDossier'));
   fold('artifactIdentityDisclosure', 'Artifact identity and file evidence', [$('artifactDossier')], $('artifactDossier'));
@@ -93,7 +95,7 @@ export function openLocalWeightComparison(file) {
     if (event.data.type === 'deepbom-comparison-ready') child.postMessage({type:'deepbom-comparison-file',nonce,file}, location.origin);
     else if (event.data.type === 'deepbom-comparison-received') {
       finish(); notice.dataset.state = 'ready'; message.textContent = 'Candidate received. Choose your reference model in the comparison tab.';
-      fallback.hidden = false;
+      fallback.hidden = true; retry.hidden = true;
     }
   };
   timer = setTimeout(() => { finish(); failed('The comparison tab did not confirm receipt. Retry or select the files directly.'); }, 60000);
@@ -121,4 +123,12 @@ function compactViewChoice(doc, id, text, buttons, key, containerSelector) {
   const observer = new MutationObserver(sync);
   buttons.forEach(button => observer.observe(button, {attributes:true, attributeFilter:['class','disabled','hidden','data-format-applicable']}));
   sync();
+}
+
+export function openArtifactInput(doc = document) {
+  const input = doc.getElementById('artifactInputDisclosure');
+  if (!input) return;
+  input.open = true;
+  input.scrollIntoView({behavior: 'smooth', block: 'start'});
+  input.querySelector('summary')?.focus({preventScroll: true});
 }

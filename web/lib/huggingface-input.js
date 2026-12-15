@@ -45,7 +45,8 @@ export function hfFileUrl(repository, revision, file) {
 }
 export async function readBoundedResponse(response, limit, { signal, onProgress, total = null } = {}) {
   if (!response.ok) throw new Error(response.status === 401 || response.status === 403
-    ? 'This repository requires access. Download it with your Hugging Face account, then select the local file or package.'
+    ? 'This repository or file was not found, or access is required. Check the address and your Hugging Face access, then select a local download if needed.'
+    : response.status === 404 ? 'This repository or file was not found. Check the model ID, revision and file path.'
     : response.status === 429 ? 'Hugging Face rate limit reached. Try again later or use a local download.'
     : `Hugging Face request failed with HTTP ${response.status}.`);
   const declared = response.headers.get('content-length');
