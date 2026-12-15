@@ -20,9 +20,9 @@ export function renderReviewSummary(root, summary) {
   const eyebrow = doc.createElement("span");
   eyebrow.textContent = "Static review result";
   const title = doc.createElement("h2");
-  title.textContent = summary.verdict.artifact_defect_count
-    ? "Artifact defects require review"
-    : "No artifact defect was observed";
+  const high = Object.values(summary.findings || {}).flat().filter(row => ["high", "critical"].includes(row.severity)).length;
+  const defects = summary.verdict.artifact_defect_count;
+  title.textContent = `${defects} artifact defect${defects === 1 ? "" : "s"}${high ? ` · ${high} high-priority finding${high === 1 ? "" : "s"} to review` : summary.verdict.caution_count || summary.verdict.evidence_needed_count ? " · review findings and evidence gaps" : " observed in the applicable checks"}`;
   const scope = doc.createElement("p");
   scope.textContent = summary.verdict.scope;
   titleWrap.append(eyebrow, title, scope);
@@ -115,7 +115,7 @@ function targetCopy(summary) {
   const target = summary.target?.label || summary.target?.id;
   const binding = summary.target?.binding_source;
   if (!target) return "No target-specific cost profile was applied.";
-  return `Target: ${target}${binding ? ` (${binding})` : ""}.`;
+  return `Target cost profile: ${target}${binding === "default" ? " (default)" : ""}. Change the target above if it differs from your device.`;
 }
 
 // 셋은 evidence capability 의 상태 분포다. 세는 대상을 문장에 남겨 두어야

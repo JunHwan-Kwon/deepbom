@@ -260,3 +260,9 @@ code { font-family: var(--mono); font-size: 0.9em; }
   .fact-table tr:first-child td { border-top: 0; }
   .fact-table td { padding-left: 0; }
 }
+
+:root[data-theme=light]{color-scheme:light;--bg:#e9eeeb;--ink:#131b18;--ink-soft:#34423d;--muted:#606d67;--line:#d0d7d2;--line-strong:#a8b4ad;--surface:#fffefa;--surface-tint:#f3f5f1;--accent:#0d6654;--blue:#315d73;--warn:#895528}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0c100f;--ink:#ece9df;--ink-soft:#c2cbc5;--muted:#939e98;--line:#2b3430;--line-strong:#4a5751;--surface:#141917;--surface-tint:#1a211e;--accent:#6abca6;--blue:#83afc2;--warn:#d2a06a}
+.shared-theme-toggle{font:inherit;font-size:13px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:5px;min-height:40px;padding:8px 12px;cursor:pointer}.shared-theme-toggle:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+.brief-header{width:min(1320px,calc(100% - 2.5rem));max-width:1320px}

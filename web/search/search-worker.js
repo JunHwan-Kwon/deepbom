@@ -27,7 +27,7 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
   }else{
    if(!index)throw Error('Load the catalog first.');
    if(operation==='query'){
-    query=payload.files?await profileFromSearchFiles(payload.files,status):await profile(payload.id);queryId=payload.files?null:payload.id;comparison=null;
+    query=payload.profile?validateSearchProfile(payload.profile):payload.files?await profileFromSearchFiles(payload.files,status):await profile(payload.id);queryId=payload.files||payload.profile?null:payload.id;comparison=null;
     if(payload.lineageReceipt){const {validateWeightLineage}=await import('/web/lib/weight-lineage.js');const receipt=validateWeightLineage(payload.lineageReceipt);if(query.identity.artifact_sha256!==receipt.candidate.sha256)throw Error('Lineage receipt does not bind this candidate file.');query.scope.weight_lineage={status:receipt.status,receipt_sha256:receipt.receipt_sha256,baseline_sha256:receipt.baseline.sha256,origin:'local_paired_verification'};query.provenance.push({weight_lineage:receipt});}
     const ranked=rankSearch(query.summary,index.models,index.graph_corpus).filter(row=>row.id!==queryId).map(row=>({id:row.id,comparison:row.comparison}));
     result={query:present(query),queryId,ranked};

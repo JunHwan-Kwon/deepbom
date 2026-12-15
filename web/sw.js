@@ -1,6 +1,13 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v628";
+const CACHE_NAME = "tflite-wasm-static-audit-v630";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/model-search.js",
+  "./lib/model-search-graph.js",
+  "./lib/model-search-io.js",
+  "./lib/entry-discovery.js",
+  "./lib/workspace-discovery.js",
+  "./data/discovery.json",
+  // Public catalog bytes are fetched on demand, separately from local files.
   "./service-workspace.css",
   "./lib/service-workspace.js",
   "./lib/report-history-view.js",
@@ -580,7 +587,9 @@ self.addEventListener("fetch", (event) => {
   if (isAuthenticatedAssetPath(url.pathname)) {
     return;
   }
-  const isAppAsset = CACHEABLE_SUFFIXES.some((suffix) => url.pathname.endsWith(suffix));
+  const publicSearchData = url.origin === self.location.origin && /^\/(?:web\/)?search\/data\/[a-zA-Z0-9._-]+$/.test(url.pathname);
+  const publicSearchWorker = url.origin === self.location.origin && /^\/(?:web\/)?search\/search-worker\.js$/.test(url.pathname);
+  const isAppAsset = publicSearchData || publicSearchWorker || CACHEABLE_SUFFIXES.some((suffix) => url.pathname.endsWith(suffix));
 
   if (!isAppAsset || event.request.method !== "GET") {
     return;

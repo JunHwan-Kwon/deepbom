@@ -46,6 +46,10 @@ export function prepareServiceWorkspace(doc = document) {
 
 export function renderSummaryDecisions(root, analysis, runtimeEvidence, onOpen) {
   if (!root || !analysis) return;
+  const generation = Symbol(); root.discoveryGeneration = generation;
+  import('./workspace-discovery.js').then(({mountWorkspaceDiscovery}) => {
+    if (root.isConnected && root.discoveryGeneration === generation) mountWorkspaceDiscovery(root, analysis);
+  }).catch(error => console.error('Public structure comparison unavailable', error));
   const cards = renderExplorerQuestionEntry({analysis, glance: buildModelAtGlance(analysis), runtimeEvidence, onOpen});
   cards.id = 'summaryDecisions';
   const heading = document.createElement('h3'); heading.textContent = 'Target at a glance';

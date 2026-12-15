@@ -65,6 +65,13 @@
   applyTheme(initialSavedTheme || systemTheme(), initialSavedTheme ? "user" : "system");
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (!document.getElementById("themeToggle")) {
+      const nav = document.querySelector('.brief-nav, .evaluation-nav, .docs-header nav, nav[aria-label="Main navigation"]');
+      if (nav) {
+        const button = document.createElement('button'); button.id = 'themeToggle'; button.type = 'button'; button.className = 'shared-theme-toggle';
+        const label = document.createElement('span'); label.id = 'themeToggleLabel'; button.append(label); nav.append(button);
+      }
+    }
     updateControl(root.dataset.theme || systemTheme());
     document.getElementById("themeToggle")?.addEventListener("click", () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";

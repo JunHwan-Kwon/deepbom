@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {existsSync,readFileSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {chromium} from 'playwright';
+import {createStaticTestServer} from './static-test-server.mjs';
+const root=resolve(process.argv[2]||'.'),built=root.endsWith('/dist'),server=createStaticTestServer(root);
+server.prependListener('request',req=>{const u=new URL(req.url,'http://local');let n=u.pathname;if(n.endsWith('/'))n+='index.html';if(!existsSync(root+n)&&existsSync(root+'/web'+n))n='/web'+n;req.url=n+u.search;});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
+const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await context.newPage(),requests=[],errors=[];
+context.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
+await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+try {
+ await page.goto(origin+'/web/');
+ for(const id of ['modelPlan','runAudit','reviewSummaryPanel'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
+ assert.equal(await page.locator('#huggingFacePicker').isVisible(),false,'Advanced sources start collapsed');
+ assert.equal(await page.locator('.artifact-picker').isVisible(),true);
+ await page.locator('#modelNameSearch').fill('mobilenet');await page.locator('#homeSearchResults article').first().waitFor();
+ assert(!requests.some(u=>new URL(u).pathname==='/web/app.js'),'Model name search is independent of analyzer loading');
+ assert(!requests.some(u=>u.includes('mobilenet')),'Search text stays local');
+ await page.locator('#modelNameSearch').fill('qwen');await page.waitForFunction(()=>document.querySelector('#homeSearchResults h4')?.textContent.toLowerCase().includes('qwen'));
+ const downloadLink=page.locator('#homeSearchResults a').filter({hasText:'Download BOM'}).first(),bomUrl=await downloadLink.getAttribute('href');
+ await context.route(bomUrl,r=>r.fulfill({status:200,contentType:'application/json',body:readFileSync(bomUrl.split('/deepbom/main/')[1])}));
+ const downloaded=page.waitForEvent('download');await downloadLink.click();const file=await downloaded;
+ assert(readFileSync(await file.path()).equals(readFileSync(bomUrl.split('/deepbom/main/')[1])),'BOM download preserves the recorded bytes');
+
+ for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Entry layout overflow at '+width);}
+ await page.screenshot({path:'/tmp/deepbom-entry-final.png'});
+ await page.locator('#modelNameSearch').fill('');await page.locator('.advanced-artifact-inputs > summary').click();assert(await page.locator('#huggingFacePicker').isVisible());assert(await page.locator('#artifactBundleInput').count()===1);
+ for(const route of ['/search/','/evaluate/models/','/for-agents/',...(built?['/guides/quickstart/']:[])]){
+  await page.goto(origin+route);await page.locator('#themeToggle').waitFor();
+  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.slice(0,5).map(e=>e.textContent.trim())),['Workspace','Search','Get started','Docs','Evaluate']);
+  const before=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
+  await page.locator('#themeToggle').click();const after=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.notEqual(before,after,'Theme paints on '+route);
+  for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width);}
+ }
+ const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),staticPage=await nojs.newPage();await staticPage.goto(origin+'/evaluate/models/');assert.equal(await staticPage.locator('#modelRows tr').count(),6);assert.match(await staticPage.locator('#inspectionSnapshot').textContent(),/2026-12-09/);await nojs.close();
+ const data=JSON.parse(readFileSync('web/data/discovery.json'));
+ for(const row of data.entries)if(row.bom){assert(row.revision&&row.revision.length===40);const local=row.bom.split('/deepbom/main/')[1];assert(local&&existsSync(local),'BOM file exists: '+row.id);}
+ assert.deepEqual(errors,[]);console.log('Entry discovery passed: private name search, model-bound downloads, mobile layout, consistent navigation/theme, and no-JavaScript evidence rows.');
+}finally{await browser.close();await new Promise(r=>server.close(r));}

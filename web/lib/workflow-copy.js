@@ -121,13 +121,13 @@ export function workflowActionCopyFor(workspace, fallback = {}, format = "tflite
   const scope = formatEvidenceScope(format);
   if (workspace === "input" && Number(fallback.availableIndex) > 0) {
     return {
-      action: "Replace artifact or target",
-      detail: "The current audit remains available until a replacement is selected and analyzed.",
+      action: "Review findings before exporting",
+      detail: "Open Findings to review high-priority items and see which evidence is still needed.",
     };
   }
   const copy = {
     input: ["Select artifact", ["tflite", "onnx"].includes(scope.id) ? "Choose a local artifact and reference target." : "Choose a local artifact or package."],
-    audit: ["Review static evidence", `${scope.assessed}.`],
+    audit: ["Check target assumptions", "Review modeled placement and memory, then add runtime evidence for your device."],
     findings: ["Review artifact findings", "Review format-applicable integrity, numerical, interface, package, and deployment-contract findings."],
     graph: ["Inspect serialized graph", "Search decoded ops, tensors, and producer/consumer links without treating unobserved runtime order as fact."],
     weight: ["Inspect weight distributions", "Inspect stored values, compare tensor distributions, and trace their serialized operation bindings. Activation evidence can be imported separately."],
@@ -199,8 +199,8 @@ export function workflowConfigForState(state, {
       active: "input",
       activeIndex: 0,
       availableIndex: order.length - 1,
-      action: "Review assessed evidence and boundaries",
-      detail: `${scope.assessed}. ${scope.runtimeBoundary}.`,
+      action: "Review findings before exporting",
+      detail: "Open Findings to review high-priority items and see which evidence is still needed.",
     },
     runtime: {
       mode: "Runtime evidence updated",

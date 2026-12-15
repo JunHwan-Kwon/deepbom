@@ -86,8 +86,8 @@ function checkDefaultPage() {
   expectAbsent(`${label} public regulatory result panel`, moduleResultPanels, "regulatory_report");
 
   const auditedInputCopy = workflowActionCopyFor("input", { availableIndex: 10 });
-  if (auditedInputCopy.action !== "Replace artifact or target" || !auditedInputCopy.detail.includes("current audit remains available")) {
-    errors.push("audited Artifact workspace must describe replacement without claiming that no artifact is selected.");
+  if (auditedInputCopy.action !== "Review findings before exporting" || !auditedInputCopy.detail.includes("high-priority")) {
+    errors.push("audited summary must lead to findings review before export.");
   }
   const outputCopy = workflowActionCopyFor("output");
   if (!outputCopy.detail.includes("login-free") || !outputCopy.detail.includes("raw derivatives") || outputCopy.detail.includes("sign in for the complete editable report")) {
@@ -148,7 +148,7 @@ function checkPrivacyAndAccessibilityContract() {
     [!html.includes('id="agreementBackdrop"'), "local static analysis must not be blocked by a privacy acknowledgement modal"],
     [!html.includes('id="consentGate"'), "static analysis must not be gated on optional research telemetry"],
     [!appSource.includes("initPrivacyAgreementUi") && !appSource.includes("agreementBackdrop"), "local static analysis must not retain a privacy acknowledgement controller"],
-    [html.includes("Inspect a model. Export its evidence."), "first-visit surface must state the deployment-artifact problem before controls"],
+    [html.includes("Search a model name or drop a file to inspect it."), "first-visit surface must make name search and local file inspection clear"],
     [html.includes('id="preAuditReference"') && html.includes('id="sampleEvidenceGlance"'), "first-visit evidence guide must preserve the selected hash-pinned baseline without forcing it into the task path"],
     [html.includes("Why this matters for medical AI"), "medical-AI relevance must remain visible without changing the general product scope"],
     [html.includes("zero-weight, shape/op/dtype/quantization-equivalent synthetic reconstruction"), "offline device path must distinguish its synthetic reconstruction from the original artifact"],

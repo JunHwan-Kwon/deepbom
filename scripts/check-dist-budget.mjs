@@ -94,7 +94,8 @@ const dist = path.resolve("dist");
 // Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
 // Search snapshot: 18.7 MB of lazy compressed profiles plus a 203 KB index; measured dist 124.91 MiB.
 // Keep the existing per-file and pre-interaction limits.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 153.75);
+// Shared Search import adapters and the generated entry index add 0.25 MiB; per-file limits stay fixed.
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 154);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

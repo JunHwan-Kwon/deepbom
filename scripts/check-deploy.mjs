@@ -67,6 +67,7 @@ const CHECKS = [
   "scripts/check-artifact-ir-consumers.mjs",
   "scripts/check-evidence-ui-contract.mjs",
   "scripts/check-html-entrypoints.mjs",
+  "scripts/check-entry-discovery.mjs",
   "scripts/check-importmap-runtime-cache.mjs",
   "scripts/check-hash-contract.mjs",
   "scripts/check-package-verifier.mjs",

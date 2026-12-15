@@ -10,6 +10,18 @@ export function receiptTotals(pair) {
   return {matched:rows.reduce((n,r)=>n+r.matched,0),total:rows.reduce((n,r)=>n+r.total,0),outOfBound:rows.reduce((n,r)=>n+r.out_of_bound,0),unassessed:rows.reduce((n,r)=>n+r.unmatched+r.not_assessed,0),unmatchedReference:pair.coverage?.unmatched_baseline?.length??null};
 }
 
+export function receiptOutcome(pair) {
+  const t = receiptTotals(pair), reasons = [];
+  if (t.outOfBound) reasons.push(`${t.outOfBound} tensors disagree`);
+  else if (pair.status === 'mismatch') reasons.push('Recorded numerical disagreement; inspect the receipt');
+  else if (t.total > 0 && t.matched === t.total) reasons.push('Paired values agree');
+  else reasons.push('Comparison incomplete');
+  if (t.unassessed) reasons.push(`${t.unassessed} candidate tensors not assessed`);
+  if (t.unmatchedReference) reasons.push(`${t.unmatchedReference} reference tensors not paired`);
+  else if (t.unmatchedReference == null) reasons.push('Reference coverage not recorded here');
+  return reasons.join(' · ');
+}
+
 // Stages describe comparison roles, never inferred chronology or ancestry.
 export function relationshipData({models,query=null,queryId=null,ranked=new Map(),scoreOf=()=>({value:null}),scope='recorded'}={}) {
   const byHash=new Map(models.filter(m=>hashOf(m)).map(m=>[hashOf(m),m])),byRepo=new Map(models.map(m=>[m.repository,m]));
@@ -88,10 +100,9 @@ export function mountRelationshipMap(root,options){
   function renderDetail(edge){const a=nodes.get(edge.from),b=nodes.get(edge.to);detail.replaceChildren(el('h3',edge.kind==='arithmetic'?'Recorded arithmetic comparisons':edge.kind==='structure'?'Structure comparison':'Publisher declaration'),el('p',`${a.label} ${edge.kind==='structure'?'↔':'→'} ${b.label}`,'relationship-endpoints'));
     if(edge.kind==='arithmetic'){
       detail.append(el('p',edge.mixed?'These hypotheses produce different outcomes. A successful row does not override a failed row or establish the converter’s historical settings.':'The result applies to the recorded procedure and coverage.','note'));
-      const table=el('table'),head=el('thead'),tr=el('tr');for(const v of ['Hypothesis','Paired tensors','Outcome / CLI status'])tr.append(el('th',v));head.append(tr);const body=el('tbody');
-      for(const pair of edge.receipts){const totals=receiptTotals(pair),row=el('tr'),method=el('td',HYPOTHESIS_LABELS[pair.method]||pair.method),count=el('td',`${totals.matched}/${totals.total} agree`),outcome=el('td',pair.status);count.append(el('small',`${BigInt(pair.compared_values||0).toLocaleString('en-US')} values · ${totals.outOfBound} out of bound · ${totals.unassessed} candidate tensors unassessed`));
+      const table=el('table'),head=el('thead'),tr=el('tr');for(const v of ['Hypothesis','Paired tensors','Result and remaining evidence'])tr.append(el('th',v));head.append(tr);const body=el('tbody');
+      for(const pair of edge.receipts){const totals=receiptTotals(pair),row=el('tr'),method=el('td',HYPOTHESIS_LABELS[pair.method]||pair.method),count=el('td',`${totals.matched}/${totals.total} agree`),outcome=el('td',receiptOutcome(pair));count.append(el('small',`${BigInt(pair.compared_values||0).toLocaleString('en-US')} values · ${totals.outOfBound} out of bound · ${totals.unassessed} candidate tensors unassessed`));
         count.append(el('small',totals.unmatchedReference==null?'Reference coverage: see full receipt':`${totals.unmatchedReference} unmatched reference tensors`));
-        const code=cliStatusCode(pair.status);outcome.append(el('small',pair.process_exit_code!=null?`Recorded exit code ${pair.process_exit_code}`:`CLI status maps to ${code??'unknown'}; process exit not recorded`));
         const download=el('a','Full receipt ↗');download.href=receiptUrl(pair);method.append(download);row.append(method,count,outcome);body.append(row);}
       table.append(head,body);const wrap=el('div',null,'relationship-receipts');wrap.append(table);detail.append(wrap,el('p','Numerical agreement, unmatched reference structure and consumer approval are separate. These checks do not establish accuracy, runtime equivalence or authorized derivation.','note'));
     }else if(edge.kind==='structure'){detail.append(el('strong',`${percent(edge.score)} · ${edge.metric}`),el('p',`Query coverage ${percent(edge.queryCoverage)} · candidate coverage ${percent(edge.candidateCoverage)}.`),el('p','This is candidate retrieval from recorded structure. It does not compare weight values or identify a parent.','note'));}

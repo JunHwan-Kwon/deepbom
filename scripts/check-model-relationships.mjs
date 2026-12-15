@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
-import {relationshipData,receiptTotals,cliStatusCode} from '../web/lib/model-relationships.js';
+import {relationshipData,receiptTotals,receiptOutcome,cliStatusCode} from '../web/lib/model-relationships.js';
 const catalog=JSON.parse(await readFile('web/search/data/catalog.json'));
 const {models}=JSON.parse(gunzipSync(await readFile('web/search/data/'+catalog.index.file)));
 const map=relationshipData({models});
@@ -26,3 +26,10 @@ const declaration=relationshipData({models:[parent,fixture],queryId:fixture.id,q
 const edge=declaration.edges.find(e=>e.kind==='declared');assert(edge);
 const unbound=declaration.nodes.find(n=>n.key===edge.from);assert.equal(unbound.sha256,null,'Repository parent declaration must not be silently bound to an indexed file');assert.equal(unbound.revision,null);
 console.log('Relationship roles, mixed hypotheses, exact file binding, directional coverage, declaration boundaries and unknown exit status passed.');
+
+const completeWithGap=map.edges.flatMap(e=>e.receipts).find(p=>{const t=receiptTotals(p);return t.total===108&&t.matched===108&&t.unmatchedReference===70;});
+assert(completeWithGap);
+assert.equal(receiptOutcome(completeWithGap),'Paired values agree · 70 reference tensors not paired');
+assert.match(receiptOutcome({parameter_coverage:{},status:'not_assessed'}),/Comparison incomplete.*coverage not recorded/);
+assert.match(receiptOutcome(map.edges.flatMap(e=>e.receipts).find(p=>p.status==='mismatch')),/disagree/);
+assert(!receiptOutcome(completeWithGap).includes('CLI'));

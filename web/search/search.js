@@ -133,7 +133,7 @@ async function download(kind){if(busy)return;setBusy(true);try{const blob=await 
 async function init(){
  setBusy(true);$('retry').hidden=true;status('Loading and checking the public catalog…');createWorker();
  try{const result=await request('init');catalog=result.catalog;query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;models=result.models;modelMap=new Map(models.map(m=>[m.id,m]));
-  metrics($('catalogStats'),[[fmt(models.length),'Indexed public models'],[fmt(catalog.scope.indexed_publishers),'Publisher namespaces'],[fmt(models.reduce((n,m)=>n+m.summary.tensor_count,0)),'Recorded tensors'],[catalog.snapshot,'Pinned catalog snapshot']]);
+  metrics($('catalogStats'),[[fmt(models.length),'Indexed public artifacts'],[fmt(catalog.scope.indexed_publishers),'Publisher namespaces'],[fmt(models.reduce((n,m)=>n+m.summary.tensor_count,0)),'Recorded tensors'],[catalog.snapshot,'Pinned catalog snapshot']]);
   $('publisher').replaceChildren(new Option('All publishers',''),...[...new Set(models.map(m=>m.repository.split('/')[0]))].sort().map(p=>new Option(p,p)));
   for(const id of ['filter','publisher','sort'])$(id).disabled=false;status('Catalog ready. Select a public model or choose your own local file.');
   setBusy(false);renderCatalog();renderRelationships();await applyHash();
@@ -186,3 +186,6 @@ if(transferNonce){
   window.addEventListener('message',receive);source.postMessage({type:'deepbom-comparison-ready',nonce:transferNonce},location.origin);
  }
 }
+
+const metricHelp={family:'Format-normalized graph groups equivalent operator families across formats. It does not compare weights.',skeleton:'Compute skeleton compares operation patterns while ignoring channel widths. It can find wider or narrower versions of a design.',raw:'Serialized graph compares the stored operators and their neighborhoods. Export and quantization rewrites can lower this score.',tensor:'Tensor names and shapes compares the recorded inventory. Renaming tensors can lower this score even when graphs are related.'};
+$('scoreBasis').addEventListener('change',()=>{$('scoreHelp').textContent=metricHelp[$('scoreBasis').value];});

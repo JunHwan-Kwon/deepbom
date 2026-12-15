@@ -47,13 +47,19 @@ function evidenceTextNode(value) {
 
 function appendEvidenceRow(table, source, text) {
   const tr = document.createElement("tr");
-  const tdSrc = document.createElement("td");
-  tdSrc.className = "ev-source";
-  tdSrc.textContent = source;
   const tdText = document.createElement("td");
   tdText.className = "ev-text";
   tdText.append(evidenceTextNode(text));
-  tr.append(tdSrc, tdText);
+  tdText.colSpan = 2;
+  const detail = document.createElement("details");
+  detail.className = "finding-evidence-source";
+  const label = document.createElement("summary");
+  label.textContent = "View evidence paths";
+  const paths = document.createElement("code");
+  paths.textContent = source;
+  detail.append(label, paths);
+  tdText.append(detail);
+  tr.append(tdText);
   table.append(tr);
 }
 

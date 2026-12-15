@@ -4,6 +4,20 @@
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 504.681,
+      "observed_at": "2026-12-15T08:59:31.965313+00:00",
+      "source_commit": "ff106e8269be1e14638105d0233723541f7ec0ef",
+      "version": "2.9.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "exit_code": 0,
+      "log_sha256": "382297c054404c312ab20322625480dfbe5536696c3eddc1747030dbf7fb8c54",
+      "check_count": 118,
+      "qualification": "Clean-source deployment preflight for local model discovery and review-priority UI. Browser source/dist, installed CLI parity, mobile layout and no-upload checks are retained separately. No model collection was performed."
+    },
+    {
       "kind": "release_contract_channel_equivalence",
       "command": "node scripts/check-channel-equivalence.mjs --no-build --release-contract --artifacts .local-validation/release-2.9.0/channels",
       "elapsed_seconds": 281.048,

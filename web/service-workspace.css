@@ -94,3 +94,33 @@ body[data-workflow-state=idle] #runAudit{display:none}
 .target-stack .compute,.target-stack-legend .compute{background:#3976ae}.target-stack .memory,.target-stack-legend .memory{background:#a9bbcc}.target-stack .packing,.target-stack-legend .packing{background:#e0e7ec}.target-stack .break,.target-stack-legend .break{background:repeating-linear-gradient(45deg,#94a1af,#94a1af 3px,#e9edf1 3px,#e9edf1 6px)}.target-stack .fallback,.target-stack-legend .fallback{background:#465768}
 .older-reports{margin:12px 0}.older-reports>summary{cursor:pointer;min-height:44px;padding:12px 4px;font-weight:600}.review-audit-duration{font-size:13px;color:var(--muted);line-height:1.6}.finding-evidence .ev-source{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:700px){#workflowConsole .section-head{flex-wrap:wrap}#workflowConsole .workspace-topic{width:100%;box-sizing:border-box}.local-report-row{grid-template-columns:auto minmax(0,1fr)!important}.local-report-actions{grid-column:1/-1;flex-wrap:wrap}.local-report-info{min-width:0;overflow-wrap:anywhere}}
+
+/* Entry state has inputs only; optional context follows an actual inspection. */
+[hidden]{display:none!important}
+body[data-workflow-state=idle] :is(#modelPlan,#webUsageControls,#formatCapabilityPanel,#evidenceContextDisclosure,#artifactIdentityDisclosure,#advancedToolsDisclosure,.workflow-runbook,#artifactDossier,#modelGlancePanel){display:none!important}
+body[data-workflow-state=idle] .topbar :is(.eyebrow,.product-deck,.product-use-case-nav,#status){display:none}
+body[data-workflow-state=idle] .topbar{align-items:center;padding-top:16px;padding-bottom:16px}
+body[data-workflow-state=idle] #dropzone{display:block;max-width:900px;margin:24px auto;border:0;background:transparent;padding:24px}
+body[data-workflow-state=idle] :is(#artifactContextTitle,#artifactContextCopy){display:none}
+.entry-heading{text-align:center;margin:14px 0 24px}.entry-heading h2{font-size:44px;margin:0 0 12px;letter-spacing:.03em}.entry-heading p{font-size:17px;line-height:1.6}
+.entry-input{display:flex;align-items:center;border:1px solid var(--line);border-radius:28px;background:var(--surface);padding:7px;gap:8px}.entry-input:focus-within{outline:2px solid var(--evidence-observed);outline-offset:2px}.entry-input input{min-width:0;flex:1;border:0;background:transparent;padding:12px 16px;font:inherit;color:var(--ink);outline:none}.entry-input button{min-height:44px;border-radius:24px;padding:8px 18px}
+.artifact-intro .artifact-picker{min-height:54px;align-items:center;margin:12px 0;padding:12px}.artifact-intro .artifact-picker span{font-size:15px}.start-boundary{text-align:center}
+body[data-workflow-state=idle] .upload-controls{align-items:center;justify-content:center;gap:12px}.entry-results{border-top:1px solid var(--line);padding-top:12px;margin-top:24px;text-align:left}.entry-results article{padding:16px 0;border-bottom:1px solid var(--line)}.entry-results h4{margin:0;font-size:17px;overflow-wrap:anywhere}.entry-results p{font-size:13px;color:var(--muted);overflow-wrap:anywhere}.entry-results nav{display:flex;flex-wrap:wrap;gap:8px 18px}.entry-results a{padding:8px 0;min-height:28px;font-size:14px}.entry-results h3{font-size:16px}#homeSearchStatus{font-size:14px;line-height:1.6}
+#webUsageControls:empty,#homeSearchStatus:empty,.sample-evidence-glance:empty{display:none!important}
+.finding-evidence-source{margin-top:8px}.finding-evidence-source summary{cursor:pointer;min-height:32px;font-size:13px}.finding-evidence-source code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.6}
+body:not([data-workflow-state=idle]) :is(.entry-heading,#modelSearchForm,#homeSearchResults,#homeSearchStatus){display:none}
+@media(max-width:520px){body[data-workflow-state=idle] #dropzone{padding:12px;margin:12px auto}.entry-heading h2{font-size:34px}.entry-input input{padding:10px;font-size:16px}.entry-input button{padding:8px 12px}}
+
+.workspace-similar{border-top:1px solid var(--line);margin-top:20px;padding-top:16px}.workspace-similar article{padding:16px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.workspace-similar p{font-size:14px;line-height:1.6}.workspace-similar a{display:inline-block;min-height:36px;padding:6px 0}
+
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+body[data-workflow-state=idle] .local-analysis-notice{display:none}
+body[data-workflow-state=idle] .start-paths{justify-content:center;display:flex;gap:12px 20px;flex-wrap:wrap;margin:0 auto 32px;font-size:14px}
+body[data-workflow-state=idle] #dropzone{margin-bottom:0}
+.entry-heading p{font-size:17px!important}.entry-input button{border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+.start-boundary{font-weight:400!important;font-size:13px!important;line-height:1.5}
+body[data-workflow-state=idle] .sample-model-control{margin-top:8px}
+body[data-workflow-state=idle] #dropzone{width:100%;min-width:0;box-sizing:border-box}
+.artifact-intro .artifact-picker{position:relative;width:100%;box-sizing:border-box;cursor:pointer}.artifact-intro .artifact-picker input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.artifact-intro .artifact-picker small{white-space:normal;overflow-wrap:anywhere}.artifact-intro .artifact-picker:focus-within{outline:2px solid var(--evidence-observed);outline-offset:3px}
+
+body[data-workflow-state=idle] .topbar h1{font-size:26px}

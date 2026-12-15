@@ -87,6 +87,7 @@ function requestApplication() {
 }
 
 function requestsApplication(target) {
+  if (target instanceof Element && target.closest("#modelSearchForm, #homeSearchResults")) return false;
   return target instanceof Element && Boolean(target.closest(
     "#fileInput, #artifactBundleInput, #runAudit, #trySampleModel, #dropzone, #authOpen, #copyCitationBtn, #webUsageControls, [data-sample-id], [data-target-id], [data-module]",
   ));
@@ -141,3 +142,11 @@ document.addEventListener("dragenter", requestApplication, { capture: true, pass
 // A bounded document reload resets a failed browser module map. Resume only
 // that explicit recovery attempt; ordinary visits remain interaction-loaded.
 if (hasPendingReloadRecovery()) requestApplication();
+
+// Name search loads its small, local-only index without starting the analyzer.
+const entrySearch = () => import("./lib/entry-discovery.js").then(module => module.mountEntryDiscovery()).catch(() => {
+  const status = document.getElementById("homeSearchStatus");
+  if (status) status.textContent = "Search could not load. Retry or open Search from the navigation.";
+});
+document.getElementById("modelNameSearch")?.addEventListener("focus", entrySearch);
+document.getElementById("modelSearchForm")?.addEventListener("submit", event => { event.preventDefault(); entrySearch(); });

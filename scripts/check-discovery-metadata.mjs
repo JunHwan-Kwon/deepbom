@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import { DOCUMENTATION_PAGES } from "../web/guides/docs-catalog.js";
 import { readFileSync } from "node:fs";
 
@@ -16,6 +17,7 @@ const guidePaths = [
 ];
 const guidePages = guidePaths.map((file) => readFileSync(file, "utf8"));
 const packageVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
+const published = JSON.parse(readFileSync("release/published-channels.json", "utf8"));
 const errors = [];
 
 // The linked-data graph is what lets an answer engine resolve "DEEPBOM" to
@@ -100,15 +102,15 @@ for (const [condition, message] of [
   [html.includes('class="product-about"') && !html.includes('class="seo-footer"') && !styles.includes(".seo-footer"),
     "product information is available to visitors rather than hidden in a crawler-only footer"],
   [agentPage.includes('rel="canonical" href="https://deepbom.org/for-agents/"'), "agent guide has a canonical URL"],
-  [agentPage.includes("there is no hosted DEEPBOM analysis endpoint") && agentPage.includes("browser-sandbox integration"),
+  [agentPage.includes("Remote MCP connectors provide a control plane") && agentPage.includes("without sending model bytes to DEEPBOM") && agentPage.includes("browser-sandbox integration"),
     "agent guide distinguishes local execution from the ChatGPT browser-sandbox path"],
   [agentPage.includes("browser-observed runtime benchmark") && agentPage.includes("must not describe static output as measured latency"),
     "agent guide separates optional browser measurement from static analysis"],
   [agentPage.includes("integrate codex") && agentPage.includes("integrate claude-code") && agentPage.includes("--apply"),
     "agent guide documents preview-before-apply installation"],
-  [agentPage.includes(`deepbom@${packageVersion}`) && !agentPage.includes("verified-version"),
+  [agentPage.includes(`deepbom@${published.npm}`) && !agentPage.includes("verified-version"),
     "agent guide pins every zero-install command to the verified release"],
-  [agentPage.includes(`deepbom-${packageVersion}.mcpb`) && agentPage.includes(`channels-v${packageVersion}`),
+  [agentPage.includes(`deepbom-${published.mcpb}.mcpb`) && agentPage.includes(`channels-v${published.mcpb}`),
     "agent guide links the version-matched local Claude Desktop extension"],
   [agentNodes.some((node) => node["@type"] === "TechArticle" && node.url === "https://deepbom.org/for-agents/"),
     "agent guide carries a citable TechArticle identity"],
@@ -176,3 +178,5 @@ if (errors.length) {
 }
 
 console.log("Discovery metadata check passed (title, social cards, PWA identity, and canonical build-generated discovery files).\n");
+
+execFileSync(process.execPath,['scripts/build-entry-discovery.mjs','--check'],{stdio:'inherit'});

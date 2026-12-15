@@ -4081,7 +4081,7 @@ async function prepareStagedTfliteTargets(file, inspection) {
   if (inspection?.formatId !== "tflite") return;
   try {
     await ensureAnalyzerReady();
-    if (pendingModelFile !== file || current || pendingModelInspection !== inspection) return;
+    if (pendingModelFile !== file || current || pendingModelInspection !== inspection || document.body.dataset.workflowState !== "selected") return;
     pendingModelInspection = estimateModelAnalysis(file, {
       readBytes: inspection.readBytes,
       elapsed: inspection.probeMs,
@@ -4090,7 +4090,7 @@ async function prepareStagedTfliteTargets(file, inspection) {
     renderModelPlan(stagedModelCopy(file, pendingModelInspection, selectedTargetLabel()));
     setStatus("Artifact selected", "ok");
   } catch (error) {
-    if (pendingModelFile !== file || pendingModelInspection !== inspection) return;
+    if (pendingModelFile !== file || pendingModelInspection !== inspection || document.body.dataset.workflowState !== "selected") return;
     console.error("[stagedTfliteTargets]", error);
     runAudit.disabled = true;
     runAudit.textContent = "Analyzer unavailable";

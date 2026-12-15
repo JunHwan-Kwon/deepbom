@@ -5,9 +5,9 @@ import {mkdir,readFile,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {chromium} from 'playwright';
 import {createStaticTestServer} from './static-test-server.mjs';
-const root=resolve('.'),out=process.env.DEEPBOM_UX_OUTPUT_DIR||'/tmp/deepbom-service-ux';await mkdir(out,{recursive:true});
+const root=resolve(process.argv.includes('--dist')?'dist':'.'),out=process.env.DEEPBOM_UX_OUTPUT_DIR||'/tmp/deepbom-service-ux';await mkdir(out,{recursive:true});
 const server=createStaticTestServer(root);server.prependListener('request',request=>{const url=new URL(request.url,'http://local');let name=url.pathname;if(name.endsWith('/'))name+='index.html';if(!existsSync(root+name)&&existsSync(root+'/web'+name))name='/web'+name;else if(!existsSync(root+name)&&existsSync(root+'/dist'+name))name='/dist'+name;request.url=name+url.search;});
-await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.argv[2]||`http://127.0.0.1:${server.address().port}`;
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=process.argv[2]&&!process.argv[2].startsWith('--')?process.argv[2]:`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'});const page=await context.newPage(),errors=[],requests=[];
 context.on('page',p=>p.on('pageerror',e=>errors.push(e.message)));page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>requests.push({url:r.url(),method:r.method(),body:r.postData()}));
 await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin!==base)return route.abort();if(u.pathname.startsWith('/api/'))return route.fulfill({status:401,contentType:'application/json',body:'{"error":"Sign in required"}'});return route.continue();});
@@ -16,9 +16,27 @@ const result={};
 try{
  await page.goto(base+'/web/');await page.waitForFunction(()=>document.body.dataset.workflowState==='idle');
  assert.equal(await page.locator('#runAudit').isVisible(),false);
+ assert.equal(await page.locator('#modelPlan').isVisible(),false);
+ assert.equal(await page.locator('#authLogout').isVisible().catch(()=>false),false);
+ await page.locator('#modelNameSearch').fill('qwen');await page.locator('#homeSearchResults article').first().waitFor();
+ assert(!requests.some(r=>new URL(r.url).pathname==='/web/app.js'),'Name search must not load the analyzer');
+ assert((await page.locator('#homeSearchResults article').count())>0);
+ assert((await page.locator('#homeSearchResults a').evaluateAll(es=>es.map(e=>e.href))).every(u=>!u.startsWith('javascript:')));
+ await page.locator('#modelNameSearch').fill('<img src=x onerror=alert(1)>');await page.waitForFunction(()=>document.querySelector('#homeSearchStatus').textContent.startsWith('No matching'));
+ assert.equal(await page.locator('#homeSearchResults img').count(),0);
+ await page.locator('#modelNameSearch').fill('');assert.equal(await page.locator('#homeSearchResults').isVisible(),false);
+ await page.evaluate(()=>{window.progressObservations=[];new MutationObserver(()=>{if(document.body.dataset.workflowState==='running')window.progressObservations.push({plan:document.querySelector('#analysisPlanStatus')?.textContent,mode:document.querySelector('#workflowMode')?.textContent,action:document.querySelector('#workflowNextAction')?.textContent});}).observe(document.body,{subtree:true,childList:true,characterData:true});});
+
  await page.locator('#fileInput').setInputFiles('web/samples/mobilenet_v2_1.0_224_quant.tflite');await page.locator('#runAudit:not(:disabled)').waitFor();assert.equal(await page.locator('.artifact-intro #fileInput').count(),1);
  const started=Date.now();await page.locator('#runAudit').click();await page.waitForFunction(()=>document.body.dataset.workflowState==='audited',null,{timeout:120000});await page.waitForTimeout(500);
  result.elapsed_seconds=(Date.now()-started)/1000;
+ const observed=await page.evaluate(()=>window.progressObservations);assert(observed.length>0);assert(!observed.some(r=>/ready to run/i.test(`${r.plan} ${r.mode} ${r.action}`)));
+ const reviewHeadline=await page.locator('#reviewSummaryPanel h2').textContent();assert.match(reviewHeadline,/0 artifact defects.*high-priority findings to review/);
+ await page.locator('[data-review-summary-action=similar]').click();
+ await page.waitForFunction(()=>document.querySelectorAll('#workspaceSimilarModels article').length>0,null,{timeout:60000});
+ assert.match(await page.locator('#workspaceSimilarModels article').first().textContent(),/tflite-mobilenet-v2-int8.*100.00%/s);
+ result.inline_structure_comparison=true;
+
  assert.equal(await page.locator('body').getAttribute('data-workspace'),'input');
  assert.deepEqual(await page.locator('#workflowRail [data-navigation-role=workflow]').evaluateAll(es=>es.map(e=>e.querySelector('strong').textContent.trim())),['Summary','Findings','Graph','Deployment','Report']);
  assert.equal(await page.locator('#summaryDecisions .explorer-question-card').count(),4);
@@ -42,12 +60,12 @@ try{
  result.graph_keyboard_and_cross_tab_navigation=true;
  await page.locator('#returnToReview').click();await page.locator('#analysisTopic').selectOption('overview');await tab('input').click();
  await page.screenshot({path:out+'/summary.png',fullPage:true});
- await page.locator('[data-review-summary-action=findings]').click();
+ await page.locator('.workflow-runbook [data-workflow-step=findings]').click();
  const ids=await page.locator('#findingsBody [data-finding-id]').evaluateAll(es=>es.map(e=>e.dataset.findingId));
  assert.equal(ids.length,new Set(ids).size);result.findings=ids.length;
  const contextGroup=page.locator('#findingsBody .finding-group').filter({has:page.locator('[data-finding-id="EA-LIN-0001"]')});
  assert.equal(await contextGroup.getAttribute('open'),null);await contextGroup.locator('> summary').click();
- const lineage=page.locator('[data-finding-id="EA-LIN-0001"]');await lineage.locator('summary').click();
+ const lineage=page.locator('[data-finding-id="EA-LIN-0001"]');await lineage.locator('> summary').click();
  // A blocked popup must expose a visible recovery route, preserving the current file.
  await page.evaluate(()=>{window.originalOpen=window.open;window.open=()=>null;});
  await lineage.getByRole('button',{name:'Compare with a reference'}).click();
@@ -59,7 +77,7 @@ try{
  await search.waitForFunction(()=>document.getElementById('lineageCandidate').files.length===1,null,{timeout:120000});
  assert.equal(await search.locator('#lineageCandidate').evaluate(e=>e.files[0].name),'mobilenet_v2_1.0_224_quant.tflite');
  assert(await search.locator('#comparisonTransfer').isVisible());
- await search.waitForFunction(()=>document.activeElement===document.getElementById('lineageBaseline'));
+ await search.waitForFunction(()=>document.activeElement===document.getElementById('lineageBaseline'),null,{timeout:120000});
  result.compare_progress_and_popup_recovery=true;
  await search.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='mobilenet_v2_1.0_224_quant.tflite'&&!document.getElementById('localFiles').disabled,null,{timeout:120000});
  result.cross_format_top=await search.locator('#modelRows tr').evaluateAll(es=>es.slice(0,8).map(e=>({model:e.querySelector('.model-name').textContent,score:e.querySelector('.score').textContent})));
@@ -74,6 +92,7 @@ try{
  await page.locator('#returnToReview').click();assert.equal(await page.locator('body').getAttribute('data-workspace'),'audit');await page.waitForTimeout(500);assert(Math.abs(await page.evaluate(()=>scrollY)-previousY)<200,'Return restores reading position');
  await tab('output').click();await page.locator('[data-module-tab=engineering_report]').click();const pending=page.waitForEvent('download');await page.locator('#downloadEvidenceJson').click();const d=await pending;const evidence=JSON.parse(await readFile(await d.path()));
  assert.deepEqual(ids.sort(),evidence.findings.map(f=>f.id).sort());result.artifact_sha256=evidence.identity.sha256;
+ const priority=evidence.findings.filter(f=>['high','critical'].includes(f.severity)).length;assert(reviewHeadline.includes(`${priority} high-priority findings`),'Headline count comes from the exported evidence');
  const cliRun=spawnSync(process.execPath,['bin/deepbom.mjs','audit','web/samples/mobilenet_v2_1.0_224_quant.tflite','--target','android_mid_a55','--format','envelope'],{encoding:'utf8',maxBuffer:32*1024*1024,timeout:90000});assert.equal(cliRun.status,0,cliRun.stderr);const cli=JSON.parse(cliRun.stdout);assert.equal(evidence.identity.sha256,cli.identity.sha256);assert.deepEqual(evidence.findings,cli.findings,'UI regrouping must preserve complete CLI findings');result.cli_finding_parity=true;
  await writeFile(out+'/evidence.json',JSON.stringify(evidence));
  await page.evaluate(async()=>{const {saveAuditSnapshot}=await import('/web/lib/report-store.js');for(let i=0;i<21;i++)await saveAuditSnapshot({sha256:String(i).padStart(64,'0'),target:'android_mid_a55',filename:`history-fixture-${i}.tflite`,operatorCount:65,analyzerVersion:'test',rulepackVersion:'test'});});
