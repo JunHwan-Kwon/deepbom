@@ -181,8 +181,10 @@ expect(
   "The quality job must retain bounded history for recorded corpus-analyzer provenance checks.",
 );
 expect(workflow.includes("cancel-in-progress: true"), "A newer deployment should cancel a stale deployment run.");
-expect(!workflow.includes("npx playwright install"), "Browser installation belongs in the Full Quality workflow, not deployment.");
-expect(!workflow.includes("check:explorer-redesign-dist"), "Minified browser viewer checks must not restore Chromium to the deployment path.");
+expect(workflow.includes("npx playwright install --with-deps chromium")
+  && workflow.indexOf("npx playwright install --with-deps chromium") < workflow.indexOf("npm run check:deploy"),
+  "Deploy must install its pinned Chromium before the workflow-guide browser smoke check.");
+expect(!workflow.includes("check:explorer-redesign-dist"), "Deployment must retain its bounded browser smoke checks rather than the full minified-viewer matrix.");
 expect(!workflow.includes("- name: Run Rust checks"), "Rust checks belong in the Full Quality workflow, not the time-bounded deployment path.");
 expect(!workflow.includes("- name: Run native trace sink checks"), "Native trace checks belong in the Full Quality workflow, not deployment.");
 expect(workflow.includes("wasm-bindgen/wasm-pack/releases/download/v0.13.1"), "Deployment must use the pinned official wasm-pack release binary.");

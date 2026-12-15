@@ -1,6 +1,7 @@
 import { runNode } from "./run-utils.mjs";
 
-// Keep the production gate deterministic and fast. Browser matrices, corpus
+// Keep the production gate deterministic and fast, including bounded browser smoke checks.
+// Full browser matrices, corpus
 // sweeps, and exhaustive research checks run in the Full Quality workflow.
 const CHECKS = [
   "scripts/write-build-metadata.mjs",
