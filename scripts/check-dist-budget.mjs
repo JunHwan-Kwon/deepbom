@@ -1,3 +1,6 @@
+// Release 2.9.0 including immutable compatibility 0.58.39 measures 153.53 MiB.
+// Reserve 256 KiB; preserve every per-file and startup limit.
+// Optional self-contained MCP comparison worker adds 7.3 MiB raw; measured total 152.82 MiB. Initial-page and per-file limits are unchanged.
 // Evidence-map v7 adds a 1,690,467-byte immutable index and the 0.58.33 crosswalk.
 // Reserve 2 MiB for retained evidence; per-file and startup caps are unchanged.
 // UX/Search v6 preserves earlier indexes and adds 1,682,668 bytes plus the 0.58.32 catalog.
@@ -91,7 +94,7 @@ const dist = path.resolve("dist");
 // Add 512 KiB total; full model BOMs stay on GitHub and the 16 MiB per-file gate remains.
 // Search snapshot: 18.7 MB of lazy compressed profiles plus a 203 KB index; measured dist 124.91 MiB.
 // Keep the existing per-file and pre-interaction limits.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 145.5);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 153.75);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

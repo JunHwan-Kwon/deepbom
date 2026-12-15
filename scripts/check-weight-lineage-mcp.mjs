@@ -28,6 +28,7 @@ try{
    const blocked=await rpc('tools/call',{name,arguments:{baseline,candidate,lineage_controls:'/etc/passwd'}});
    assert(blocked.isError,'control receipts must obey allowed roots');
  }
+ for(const name of ['deepbom_lineage','deepbom_diff']){const r=await rpc('tools/call',{name,arguments:{baseline,candidate,lineage_policy:'candidate_parameters'}});assert(!r.isError,JSON.stringify(r));assert.equal((name==='deepbom_lineage'?r.structuredContent.policy:r.structuredContent.weight_lineage_policy).decision,'ACCEPT');}
  const diff=await rpc('tools/call',{name:'deepbom_diff',arguments:{baseline,candidate}});
  assert(!diff.isError,JSON.stringify(diff));assert.equal(diff.structuredContent.weight_lineage.coverage.matched,121);
  const qat=await rpc('tools/call',{name:'deepbom_diff',arguments:{baseline,candidate,lineage_method:'qat'}});

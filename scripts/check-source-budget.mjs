@@ -1,3 +1,4 @@
+// Conversion profiles, policy/MCP delivery and regression coverage: measured runtime 15,135,214 bytes; preserve per-file caps.
 // 2.8.3 retains two immutable compatibility snapshots and their review (+320 KiB docs); runtime and per-file caps unchanged.
 // 2.8.2 retains two source-pinned compatibility snapshots and arithmetic/reproduction documentation (+400 KiB docs).
 // 34 compact graph records, queue state and public pair receipts add bounded corpus evidence; model bytes are excluded.
@@ -37,7 +38,8 @@ import {
 // Reserve 64 KiB for these documentation assets; keep every per-file ceiling unchanged.
 // Search adds a bounded worker, tensor comparison core, local import and a standalone page (~70 KiB).
 // Evidence-map UI and transfer/search controls: +24 KiB; per-file caps unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14696);
+// ONNX correspondence contracts and shared lineage presentation: +32 KiB, measured 15,076,465 bytes; per-file caps unchanged.
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14832);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -74,7 +76,9 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Retain immutable compatibility 0.58.16 and its source-pinned index (+144 KiB).
 // 0.58.17 adds one immutable compatibility snapshot; runtime file caps stay unchanged.
 // Immutable 0.58.33 crosswalk and map guide: +256 KiB.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 13476);
+// Retain immutable 0.58.34 with ONNX contract and transform owners: +144 KiB docs.
+// Append the 145 KiB immutable 0.58.37 snapshot; runtime and per-file caps are unchanged.
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14260);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
@@ -87,7 +91,8 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 13476);
 // Browser usability regression and anonymous usage-storage checks add 16 KiB.
 // Includes executable expiry, conformance-tamper and input-domain regressions (~7 KiB).
 // Keyboard, transfer, history and map regression coverage: +16 KiB.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4772);
+// Malformed-receipt, ONNX-transform and browser regressions: +32 KiB.
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4820);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.
@@ -106,7 +111,8 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Allow the append-only export entries for the qualified 2.8.2 reference sets.
 // 2.8.3 retains five measured delivery observations (+4 KiB tooling records).
 // Receipt-derived index coverage and dtype metadata: +4 KiB tooling.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2700);
+// Shared GGUF release assets and license verification add bounded build tooling (+8 KiB).
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2728);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1504);

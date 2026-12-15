@@ -279,6 +279,10 @@ try {
     await page.screenshot({ path: path.join(output, "app-analysis-failure.png"), fullPage: true });
     throw error;
   }
+  await page.locator('[data-workflow-step="audit"]').click();
+  if (!await page.locator('#advancedToolsDisclosure').evaluate(node => node.open)) {
+    await page.locator('#advancedToolsDisclosure > summary').click();
+  }
   await page.locator('[data-workflow-step="redesign"]').click();
   await page.locator("#redesignPanel .se-viewport").waitFor({ state: "visible" });
   await page.waitForFunction(() => [...document.querySelectorAll("#redesignPanel .se-wire")].some(p => !p.getAttribute("d").startsWith("M0,0")));
@@ -288,6 +292,10 @@ try {
   await page.waitForFunction(() => !document.querySelector('#runAudit')?.disabled);
   await page.locator('#runAudit').click();
   await page.waitForFunction(() => document.querySelector('#redesignPanel .se-source-strip')?.textContent.includes('mobilenet_v2'));
+  await page.locator('[data-workflow-step="audit"]').click();
+  if (!await page.locator('#advancedToolsDisclosure').evaluate(node => node.open)) {
+    await page.locator('#advancedToolsDisclosure > summary').click();
+  }
   await page.locator('[data-workflow-step="redesign"]').click();
   const redesign = page.locator('#redesignPanel');
   await page.waitForFunction(() => document.querySelector('#redesignPanel .se-wire-group'));

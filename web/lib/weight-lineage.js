@@ -1,3 +1,11 @@
+import {validateProfileObservation} from './lineage-profile-validation.js';
+import {compareStoredScalar} from './lineage-payload.js';
+import {ggufMethod,compareGguf,readImportance} from './gguf-lineage.js';
+import {fp8Method,fp8ScaleName,compareFp8} from './fp8-lineage.js';
+import {LINEAGE_METHODS,producerMethod,lineageProfile} from './lineage-profiles.js';
+import {compareProducerArithmetic} from './onnx-producer-arithmetic.js';
+import {onnxTransformContext,onnxTransformMatches,evaluateConvTransform,softmaxUpgradeControls} from './onnx-lineage-transforms.js';
+import {onnxLineageContracts,compareExactIntegerSources} from './onnx-lineage-contracts.js';
 import {exactAxisPermutation} from './weight-permutation.js';
 import {genericLineageSources,tfliteAffineContracts} from './lineage-sources.js';
 import {bindLineageDeclaration} from './lineage-declaration.js';
@@ -9,8 +17,8 @@ import { sha256TextHex } from './sha256-sync.js';
 import { hashSource, readBytes, verifySourceAfterRead } from './numerical-ir/weight-sources.js';
 
 export const WEIGHT_LINEAGE_SCHEMA = 'deepbom.weight_lineage.v1';
-const METHODS = new Set(['nearest_even', 'nearest_even_fp32', 'symmetric_int8_range', 'qat', 'adaround', 'unspecified', 'fine_tune', 'distillation']);
-const fp32Method=method=>['nearest_even_fp32','symmetric_int8_range'].includes(method);
+const METHODS = new Set(LINEAGE_METHODS);
+const fp32Method=method=>producerMethod(method)||['nearest_even_fp32','symmetric_int8_range'].includes(method);
 const BOUNDARY = 'Exhaustive comparison of the reported paired tensor values under an explicit conversion hypothesis. Numerical consistency does not authenticate publisher identity, prove historical derivation, or establish graph equivalence, accuracy, calibration quality or regulatory approval. Unpaired and unassessed tensors remain outside the conclusion.';
 const shapeEqual = (a,b) => canonicalJson(a) === canonicalJson(b);
 const standard = op => op.standard_domain === true || ['', 'ai.onnx'].includes(op.domain);
@@ -61,9 +69,10 @@ function quantizationPorts(op){
   return [];
 }
 const qgemm=op=>op.domain==='com.microsoft'&&op.onnx_imported_opset===1&&op.name==='QGemm';
-const normalizedOperatorName=op=>(standard(op)&&['QLinearConv','QLinearMatMul'].includes(op.name)||qgemm(op))?op.graph_node_name.replace(/^fused /,'').replace(/_quant$/,''):op.graph_node_name;
-function auxiliary(analysis) {
+const normalizedOperatorName=op=>(standard(op)&&['Conv','MatMul','Gemm','QLinearConv','QLinearMatMul'].includes(op.name)||qgemm(op))?op.graph_node_name.replace(/^fused /,'').replace(/_quant$/,''):op.graph_node_name;
+function auxiliary(analysis,extraPorts=new Map()) {
   const names = new Set();
+  for(const [op,ports] of extraPorts)for(const index of ports)if(op.input_names[index])names.add(op.input_names[index]);
   for (const b of analysis.onnx_quantization_binding?.bindings || []) {
     if (b.scale_tensor_name) names.add(b.scale_tensor_name);
     if (b.zero_point_tensor_name) names.add(b.zero_point_tensor_name);
@@ -77,7 +86,7 @@ function auxiliary(analysis) {
   // An initializer is auxiliary only when every use is a quantization
   // parameter. Shared bias/weight/activation uses must be compared normally.
   for (const op of analysis.ops || []) for (const [index,name] of (op.input_names || []).entries()) {
-    const parameterSlots=quantizationPorts(op);
+    const parameterSlots=[...quantizationPorts(op),...(extraPorts.get(op)||[])];
     if(!parameterSlots.includes(index))names.delete(name);
   }
   for(const output of analysis.outputs || [])names.delete(output.name);
@@ -108,6 +117,8 @@ function contracts(analysis) {
   return map;
 }
 async function augmentOnnxContracts(analysis,map,sources,{method}={}) {
+  const traced=await onnxLineageContracts(analysis,sources,decode);
+  for(const [name,rows] of traced.bindings)map.set(name,[...(map.get(name)||[]),...rows]);
   for(const op of analysis.ops||[]){
     if(standard(op)&&op.name==='QLinearConv'&&op.input_names[8]&&sources.get(op.input_names[8])?.dtype==='INT32'){
       if(sources.get(op.input_names[1])?.dtype!=='FLOAT32'||sources.get(op.input_names[4])?.dtype!=='FLOAT32')continue;
@@ -142,6 +153,7 @@ async function augmentOnnxContracts(analysis,map,sources,{method}={}) {
       const rows=map.get(name)||[];rows.push(row);map.set(name,rows);
     }
   }
+  return traced.parameterPorts;
 }
 function affine(rows, source) {
   // A singleton []/[1] discrepancy is retained as a schema caution. It
@@ -313,9 +325,9 @@ function foldPlan(analysis, sourceMap) {
     const conv=bindings[0].op, next=consumers.get(conv.output_names[0])||[];
     if(next.length!==1||next[0].name!=='BatchNormalization'||!standard(next[0]))continue;
     const bn=next[0];
-    if(attr(bn,'training_mode',0)!==0||bn.output_names.filter(Boolean).length!==1||analysis.outputs?.some(t=>t.name===conv.output_names[0]))continue;
+    if(!Number.isInteger(bn.onnx_imported_opset)||bn.onnx_imported_opset<7||attr(bn,'spatial',1)!==1||attr(bn,'training_mode',0)!==0||bn.output_names.filter(Boolean).length!==1||analysis.outputs?.some(t=>t.name===conv.output_names[0]))continue;
     const parameters=bn.input_names.slice(1,5).map(n=>sourceMap.get(n));
-    if(parameters.some(p=>!p)||parameters.some(p=>p.dtype!=='FLOAT32'))continue;
+    if(parameters.some(p=>!p)||parameters.some(p=>p.dtype!=='FLOAT32'||p.shape.length!==1))continue;
     plans.set(name,{conv,bn,parameters,epsilon:attr(bn,'epsilon',1e-5),bias:conv.input_names[2]||null});
   }
   return plans;
@@ -339,19 +351,27 @@ async function foldedValues(plan, source, sourceMap, method) {
   return {values:output,bias:outBias,transformation:{kind:'conv_batchnorm_fold',conv:plan.conv.graph_node_name||plan.conv.index,batchnorm:plan.bn.graph_node_name||plan.bn.index,epsilon:plan.epsilon,parameters:plan.parameters.map(p=>p.name),rounding:fp32Method(method)?'variance-plus-epsilon, sqrt, factor, multiply and bias intermediates rounded to FP32':'factor and final weights/bias rounded to FP32'}};
 }
 export async function verifyWeightLineage({baselineSource,candidateSource,baselineAnalysis,candidateAnalysis,
-  method='nearest_even',biasMethod=null,mapping=[],foldBatchNorm=false,declaration=null,controls=null,signal,onProgress}={}) {
+  method='nearest_even',importanceSource=null,biasMethod=null,mapping=[],foldBatchNorm=false,declaration=null,controls=null,signal,onProgress}={}) {
   if(!METHODS.has(method))throw Error('Unknown lineage quantization method.');
+  if(importanceSource&&method!=='gguf_scalar_production')throw Error('Importance matrices require the GGUF production profile.');
+  if(ggufMethod(method)&&[baselineAnalysis?.format,candidateAnalysis?.format].some(f=>f!=='gguf'))throw Error('The GGUF encoder profile requires paired GGUF artifacts.');
+  const importance=await readImportance(importanceSource,{signal});
+  if(fp8Method(method)&&[baselineAnalysis?.format,candidateAnalysis?.format].some(f=>f!=='safetensors'))throw Error('The FP8 profile requires paired SafeTensors artifacts.');
+  if(producerMethod(method)&&[baselineAnalysis?.format,candidateAnalysis?.format].some(f=>f!=='onnx'))throw Error('The INC profile requires paired ONNX artifacts.');
   if(![baselineAnalysis?.format,candidateAnalysis?.format].every(f=>['onnx','tflite','safetensors','gguf'].includes(f)))throw Error('Weight lineage supports ONNX, TFLite, SafeTensors and GGUF artifacts.');
   if(foldBatchNorm&&baselineAnalysis.format!=='onnx')throw Error('The explicit Conv-BatchNorm folding contract requires ONNX.');
   if(biasMethod!==null&&(!['nearest_even','nearest_even_fp32'].includes(biasMethod)||!['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(method)))throw Error('Bias arithmetic override requires a nearest-even conversion hypothesis.');
   if(!Array.isArray(mapping))throw Error('Lineage mapping must be an array.');
-  const [baselineHash,candidateHash]=await Promise.all([hashSource(baselineSource,{signal}),hashSource(candidateSource,{signal})]);
+  const identityBytes=[0,0],identityTotal=(baselineSource.size??baselineSource.byteLength??0)+(candidateSource.size??candidateSource.byteLength??0);
+  const progress=i=>({bytes})=>{identityBytes[i]=bytes;onProgress?.({phase:'identity',completed:identityBytes[0]+identityBytes[1],total:identityTotal});};
+  const [baselineHash,candidateHash]=await Promise.all([hashSource(baselineSource,{signal,onProgress:progress(0)}),hashSource(candidateSource,{signal,onProgress:progress(1)})]);
   for(const [analysis,hash] of [[baselineAnalysis,baselineHash],[candidateAnalysis,candidateHash]])if(analysis.model_sha256&&analysis.model_sha256!==hash)throw Error('Lineage artifact identity mismatch.');
   const left=baselineAnalysis.format==='onnx'?sources(await readBytes(baselineSource),baselineAnalysis):await genericLineageSources(baselineSource,baselineAnalysis),right=candidateAnalysis.format==='onnx'?sources(await readBytes(candidateSource),candidateAnalysis):await genericLineageSources(candidateSource,candidateAnalysis);
-  const auxLeft=auxiliary(baselineAnalysis),auxRight=auxiliary(candidateAnalysis);
   const usesLeft=weightUses(baselineAnalysis),usesRight=weightUses(candidateAnalysis),qs=candidateAnalysis.format==='tflite'?await tfliteAffineContracts(candidateSource,candidateAnalysis):contracts(candidateAnalysis),baseQs=baselineAnalysis.format==='tflite'?await tfliteAffineContracts(baselineSource,baselineAnalysis):contracts(baselineAnalysis);
-  await augmentOnnxContracts(candidateAnalysis,qs,right.main,{method});
-  await augmentOnnxContracts(baselineAnalysis,baseQs,left.main,{method});
+  const portsRight=await augmentOnnxContracts(candidateAnalysis,qs,right.main,{method});
+  const portsLeft=await augmentOnnxContracts(baselineAnalysis,baseQs,left.main,{method});
+  const auxLeft=auxiliary(baselineAnalysis,portsLeft),auxRight=auxiliary(candidateAnalysis,portsRight);
+  if(fp8Method(method))for(const r of right.main.values())if(r?.dtype==='F8_E4M3'&&right.main.has(fp8ScaleName(r.name,method)))auxRight.add(fp8ScaleName(r.name,method));
   const explicit=new Map(),reserved=new Set();
   for(const m of mapping){
     if(!m||Object.keys(m).some(k=>!['baseline','candidate'].includes(k))||!left.main.get(m.baseline)||!right.main.get(m.candidate)||explicit.has(m.candidate)||reserved.has(m.baseline))throw Error('Invalid, duplicate or ambiguous lineage mapping.');
@@ -360,6 +380,9 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
   const structural=compareGraphs(graphFromAnalysis(baselineAnalysis),graphFromAnalysis(candidateAnalysis),{view:'compute_skeleton'});
   const nodePairs=new Map((structural.pairs||[]).filter(p=>p.basis==='unique_two_hop_neighborhood'||p.basis==='unique_width_independent_neighborhood').map(p=>[p.candidate,p.query]));
   const plans=foldBatchNorm?foldPlan(baselineAnalysis,left.main):new Map(), used=new Set(),rows=[],folds=new Map(),foldConsumed=new Set();
+  const contexts=baselineAnalysis.format==='onnx'&&candidateAnalysis.format==='onnx' ? await Promise.all([onnxTransformContext(baselineAnalysis,left.main,decode),onnxTransformContext(candidateAnalysis,right.main,decode)]) : null;
+  const transformedMatches=contexts?await onnxTransformMatches(...contexts):null;
+  if(contexts)for(const [name,rows]of softmaxUpgradeControls(...contexts))if(!transformedMatches.direct.has(name))transformedMatches.direct.set(name,rows);
   for(const [name,source] of right.main) {
     signal?.throwIfAborted();if(auxRight.has(name))continue;
     let baseName=explicit.get(name), basis='explicit_tensor_mapping';
@@ -378,7 +401,24 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
         }
       }
     }
-    let base=left.main.get(baseName), virtualFold=null;
+    let base=left.main.get(baseName), virtualFold=null,layout=null;
+    const use=usesRight.get(name),boundPlan=foldBatchNorm&&use?.length===1?transformedMatches?.plans.get(use[0].op.index):null;
+    const retainedConv=use?.length===1&&transformedMatches?.pair.has(use[0].op.index)&&!transformedMatches.plans.has(use[0].op.index)&&contexts[0].analysis.ops.find(o=>o.index===transformedMatches.pair.get(use[0].op.index))?.name==='Conv';
+    if(boundPlan&&!explicit.has(name)&&!reserved.has(boundPlan.weight)&&['weight','bias'].includes(use[0].role)){
+      const bias=use[0].role==='bias';baseName=bias?(boundPlan.bias||boundPlan.weight+'::folded_zero_bias'):boundPlan.weight;
+      base=bias?{name:baseName,dtype:'FLOAT32',shape:[left.main.get(boundPlan.weight).shape[0]]}:left.main.get(baseName);
+      virtualFold=folds.get('chain:'+boundPlan.weight)||await evaluateConvTransform(boundPlan,left.main,decode,method);folds.set('chain:'+boundPlan.weight,virtualFold);
+      virtualFold={...virtualFold,comparisonValues:bias?virtualFold.bias:virtualFold.values};basis=bias&&!boundPlan.bias?'derived_zero_conv_bias_after_batchnorm_fold':'graph_bound_conv_affine_chain';
+    }
+    if(!base&&!explicit.has(name)){
+      const byViewName=contexts?.[0].views.get(name.replace(/_quantized$/,''));
+      const candidates=transformedMatches?.direct.get(name)||(byViewName?[{view:byViewName,reference_op:byViewName.nodes.at(-1),candidate_op:use?.[0]?.op.index??null,port:use?.[0]?.role??null}]:[]);
+      const origins=new Set(candidates.map(x=>x.view.origin));
+      if(candidates.length&&origins.size===1&&!reserved.has(candidates[0].view.origin)){
+        const v=candidates[0].view;
+        if(candidates.every(x=>shapeEqual(x.view.source.shape,v.source.shape))){baseName=v.origin+'::binding:'+name;base=v.source;layout={kind:'constant_layout',source:v.origin,source_shape:left.main.get(v.origin)?.shape||v.source.shape,target_shape:v.source.shape,view_nodes:v.nodes,controls:v.controls,dependencies:v.dependencies||[],expression:v.expression||null,parameter_ports:candidates.map(x=>({reference_op:x.reference_op,candidate_op:x.candidate_op,port:x.port}))};basis='graph_bound_constant_layout';}
+      }
+    }
     if(!base&&foldBatchNorm){
       const use=usesRight.get(name);
       const matches=use?.length===1&&use[0].role==='bias'&&use[0].op.graph_node_name
@@ -389,25 +429,44 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
       }
     }
     const row={candidate:name,baseline:baseName||null,shape:source?.shape||null,baseline_dtype:base?.dtype||null,candidate_dtype:source?.dtype||null,parameter_role:usesRight.get(name)?.length===1?usesRight.get(name)[0].role:'other_initializer',matching_basis:basis,transformation:null};
-    if(!source||!base||used.has(baseName)){rows.push({...row,status:'unmatched',reason:'no_unambiguous_one_to_one_pair'});continue;}
-    used.add(baseName);
+    if(!source||!base||used.has(baseName)&&!layout){
+      const unused=source&&contexts&&!contexts[1].consumers.has(name)&&!candidateAnalysis.outputs?.some(t=>t.name===name)&&right.rows.every(r=>r.scope==='main_graph'&&r.role==='graph_initializer')&&!candidateAnalysis.ops.some(o=>o.onnx_model_local_function||o.onnx_attributes?.some(a=>a.has_graph||a.graph_count||['GRAPH','GRAPHS'].includes(a.type)));
+      rows.push({...row,status:'unmatched',reason:unused?'unused_serialized_candidate_constant':'no_unambiguous_one_to_one_pair',...(unused?{scope_observation:{kind:'unreferenced_initializer',graph_inputs:0,graph_outputs:0,comparison:'not_compared'}}:{})});continue;}
+    if((fp8Method(method)||ggufMethod(method))&&base.dtype===source.dtype&&['FLOAT32','FLOAT16','BFLOAT16'].includes(base.dtype)&&shapeEqual(base.shape,source.shape)){used.add(baseName);rows.push({...row,...await compareStoredScalar({baselineSource,candidateSource,baselineAnalysis,candidateAnalysis,base,source,signal,onProgress})});continue;}
+    if(ggufMethod(method)&&!['FLOAT16','FLOAT32','BFLOAT16'].includes(source.dtype)){
+      if(!shapeEqual(base.shape,source.shape)){rows.push({...row,status:'unmatched',reason:'tensor_shape_mismatch'});continue;}
+      used.add(baseName);rows.push({...row,...await compareGguf({base,source,candidateSource,candidateAnalysis,method,importance,signal,onProgress})});continue;
+    }
+    if(fp8Method(method)&&source.dtype==='F8_E4M3'){
+      if(!shapeEqual(base.shape,source.shape)){rows.push({...row,status:'unmatched',reason:'tensor_shape_mismatch'});continue;}
+      used.add(baseName);rows.push({...row,...await compareFp8({base,source,scale:right.main.get(fp8ScaleName(name,method)),candidateSource,candidateAnalysis,method,signal,onProgress})});continue;
+    }
+    used.add(baseName);if(layout&&left.main.has(layout.source))used.add(layout.source);
     const bu=usesLeft.get(baseName),cu=usesRight.get(name);
     const transpose=base.shape.length===2&&/^FLOAT/.test(base.dtype)&&bu?.length===1&&cu?.length===1&&bu[0].role==='weight'&&cu[0].role==='weight'&&bu[0].op.name==='Gemm'&&attr(bu[0].op,'transB',0)===1&&attr(bu[0].op,'alpha',1)===1&&(['MatMul','QLinearMatMul'].includes(cu[0].op.name)||qgemm(cu[0].op)&&!attr(cu[0].op,'transB',0))&&shapeEqual([...base.shape].reverse(),source.shape);
     if(!transpose&&!shapeEqual(base.shape,source.shape)){rows.push({...row,status:'unmatched',reason:'tensor_shape_mismatch'});continue;}
+    if(!virtualFold&&['INT64','UINT64'].includes(base.dtype)&&base.dtype===source.dtype){
+      if(!shapeEqual(baseQs.get(baseName)||[],qs.get(name)||[])){rows.push({...row,status:'not_assessed',reason:'quantized_baseline_contract_changed'});continue;}
+      const compared=await compareExactIntegerSources(base,source,{method,signal});if(layout){row.transformation=layout;if(compared.compared_value_count)for(const n of [...layout.controls,...layout.dependencies])foldConsumed.add(n);}
+      rows.push({...row,...compared});continue;
+    }
     if(!virtualFold&&!foldBatchNorm&&base.readWindow&&source.readWindow&&count(base.shape)>1_048_576){
       rows.push({...row,...await compareWindows(base,source,{method,signal,onProgress})});continue;
     }
-    let a=virtualFold?(virtualFold.bias?{values:virtualFold.bias}:{reason:virtualFold.reason}):await decode(base),b=await decode(source),fold=null;
+    let a=virtualFold?((virtualFold.comparisonValues||virtualFold.bias)?{values:virtualFold.comparisonValues||virtualFold.bias}:{reason:virtualFold.reason}):await decode(base),b=await decode(source),fold=null;
+    if(layout)row.transformation=layout;
     if(virtualFold)row.transformation=virtualFold.transformation||null;
-    if(!virtualFold&&plans.has(baseName)){
+    if(!virtualFold&&!retainedConv&&plans.has(baseName)){
       fold=await foldedValues(plans.get(baseName),base,left.main,method);folds.set(baseName,fold);
       if(fold.values){a=fold;row.transformation=fold.transformation;fold.transformation.parameters.forEach(n=>foldConsumed.add(n));}
       else a=fold;
-    }else if(!virtualFold&&foldBatchNorm){
+    }else if(!virtualFold&&!retainedConv&&foldBatchNorm){
       const entry=[...plans].find(([,p])=>p.bias===baseName);
       if(entry){fold=folds.get(entry[0])||await foldedValues(entry[1],left.main.get(entry[0]),left.main,method);folds.set(entry[0],fold);a=fold.bias?{values:fold.bias}:fold;row.transformation=fold.transformation||null;}
     }
     if(a.reason||b.reason){rows.push({...row,status:'not_assessed',reason:a.reason||b.reason});continue;}
+    if(virtualFold?.transformation){for(const n of [...virtualFold.transformation.parameters||[],...virtualFold.transformation.controls||[]])foldConsumed.add(n);}
+    if(layout)for(const n of [...layout.controls,...layout.dependencies])foldConsumed.add(n);
     if(transpose){const values=new Float64Array(a.values.length),[height,width]=base.shape;for(let y=0;y<height;y++)for(let x=0;x<width;x++)values[x*height+y]=a.values[y*width+x];a={...a,values};row.transformation={kind:'gemm_transB_to_matmul',baseline_shape:base.shape,candidate_shape:source.shape,permutation:[1,0],source:'ONNX Gemm transB=1 and alpha=1; both initializer parameter ports are uniquely bound'};}
     row.serialized_sources={baseline:base.serialized_scope||'main_graph_initializer',candidate:source.serialized_scope||'main_graph_initializer'};
     row.decoding={baseline:a.decoding||{representation:'explicit_fp32_batchnorm_fold'},candidate:b.decoding||null};
@@ -418,7 +477,8 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     }else if(['FLOAT32','FLOAT64'].includes(base.dtype)&&['FLOAT16','BFLOAT16'].includes(source.dtype)){floatFormat=source.dtype;
     }else if(base.dtype!==source.dtype){rows.push({...row,status:'not_assessed',reason:'conversion_requires_a_separate_numeric_contract',numerical_similarity:weightSimilarity(a.values,b.values),fp16_risk:/^FLOAT/.test(base.dtype)?fp16Risk(a.values):null});continue;}
     const tensorMethod=row.parameter_role==='bias'&&biasMethod?biasMethod:method;
-    let compared=compare(a.values,b.values,q,{method:tensorMethod,folded:!!row.transformation,floatFormat});
+    let compared=compare(a.values,b.values,q,{method:producerMethod(tensorMethod)?'nearest_even_fp32':tensorMethod,folded:!!row.transformation,floatFormat});
+    if(q&&producerMethod(method))compared=compareProducerArithmetic(a.values,b.values,q,source.dtype,method,compared);
     if(q&&method==='symmetric_int8_range'&&row.parameter_role==='weight'){
       const serialized=compared;
       compared=compareRange(a.values,b.values,q);
@@ -444,38 +504,52 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     excluded_quantization_parameters:{baseline:[...auxLeft].sort(),candidate:[...auxRight].sort()},folded_baseline_parameters:[...foldConsumed].sort(),
     other_tensor_scopes:nested.map(r=>({scope:r.scope,role:r.role,name:r.name}))};
   const complete=BigInt(coverage.compared_values)>0n&&rows.length>0&&!coverage.unmatched&&!coverage.not_assessed&&!unmatchedBaseline.length&&!nested.length;
-  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.2.1',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
-    hypothesis:{method,...(biasMethod?{bias_method:biasMethod}:{}),fold_batchnorm:foldBatchNorm,mapping},status:coverage.out_of_bound?'mismatch':complete?'consistent':'incomplete',
+  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.5.0',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
+    hypothesis:{method,...(importance?{importance:importance.identity}:{}),...(biasMethod?{bias_method:biasMethod}:{}),fold_batchnorm:foldBatchNorm,mapping,...(lineageProfile(method)?{profile:lineageProfile(method)}:{})},status:coverage.out_of_bound?'mismatch':complete?'consistent':'incomplete',
     coverage, parameter_coverage:Object.fromEntries(['weight','bias','other_initializer'].map(role=>{const selected=rows.filter(r=>r.parameter_role===role);return [role,{total:selected.length,matched:selected.filter(r=>r.status==='match').length,out_of_bound:selected.filter(r=>r.status==='out_of_bound').length,unmatched:selected.filter(r=>r.status==='unmatched').length,not_assessed:selected.filter(r=>r.status==='not_assessed').length}];})), tensors:rows, structural_comparison:structural, weight_regions:weightRegions(rows), historical_derivation:'not_established',model_execution:false,interpretation_boundary:BOUNDARY};
   if(controls)body.control_comparison=compareLineageControls(body,controls);
   if(declaration)body.declaration=bindLineageDeclaration(declaration,body);
+  if(importanceSource)await verifySourceAfterRead(importanceSource,importance.identity.sha256,{signal});
   await verifySourceAfterRead(baselineSource,baselineHash,{signal});await verifySourceAfterRead(candidateSource,candidateHash,{signal});
   return {...body,receipt_sha256:sha256TextHex(canonicalJson(body))};
 }
 export function validateWeightLineage(receipt) {
-  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0','1.2.0','1.2.1'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
+  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0','1.2.0','1.2.1','1.3.0','1.4.0','1.5.0'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
   if(!METHODS.has(receipt.hypothesis?.method))throw Error('Unsupported lineage arithmetic hypothesis.');
+  if(lineageProfile(receipt.hypothesis.method)&&canonicalJson(receipt.hypothesis.profile)!==canonicalJson(lineageProfile(receipt.hypothesis.method)))throw Error('Producer profile identity mismatch.');
   if(receipt.hypothesis.bias_method&&(!['nearest_even','nearest_even_fp32'].includes(receipt.hypothesis.bias_method)||!['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(receipt.hypothesis.method)))throw Error('Unsupported bias arithmetic hypothesis.');
   const {receipt_sha256,...body}=receipt;
   if(!/^[a-f0-9]{64}$/.test(receipt.baseline?.sha256)||!/^[a-f0-9]{64}$/.test(receipt.candidate?.sha256)||sha256TextHex(canonicalJson(body))!==receipt_sha256)throw Error('Lineage receipt digest mismatch.');
   if(!Array.isArray(receipt.tensors)||receipt.coverage?.candidate_tensors!==receipt.tensors.length)throw Error('Lineage receipt coverage mismatch.');
   for(const [status,key] of [['match','matched'],['out_of_bound','out_of_bound'],['unmatched','unmatched'],['not_assessed','not_assessed']])if(receipt.coverage[key]!==receipt.tensors.filter(r=>r.status===status).length)throw Error('Lineage receipt status counts mismatch.');
   if(receipt.tensors.some(r=>!['match','out_of_bound','unmatched','not_assessed'].includes(r.status)))throw Error('Invalid tensor result.');
+  const decimal=value=>typeof value==='string'&&/^(0|[1-9][0-9]*)$/.test(value);
+  const uniqueNames=value=>Array.isArray(value)&&value.every(n=>typeof n==='string'&&n.length>0)&&new Set(value).size===value.length;
+  const coverage=receipt.coverage;
+  if(typeof receipt.hypothesis.fold_batchnorm!=='boolean'||!Array.isArray(receipt.hypothesis.mapping))throw Error('Missing lineage computation settings.');
+  for(const key of ['unmatched_baseline','folded_baseline_parameters'])if(!uniqueNames(coverage[key]))throw Error('Invalid lineage coverage scope.');
+  for(const key of ['baseline','candidate'])if(!uniqueNames(coverage.excluded_quantization_parameters?.[key]))throw Error('Invalid lineage auxiliary scope.');
+  if(!Array.isArray(coverage.other_tensor_scopes)||!decimal(coverage.compared_values))throw Error('Invalid lineage value coverage.');
   const names=new Set(),baselineNames=new Set();let compared=0n;
   for(const row of receipt.tensors){
-    if(typeof row.candidate!=='string'||names.has(row.candidate))throw Error('Duplicate lineage candidate.');names.add(row.candidate);
+    if(typeof row.candidate!=='string'||!row.candidate||names.has(row.candidate))throw Error('Duplicate lineage candidate.');names.add(row.candidate);
     if(row.compared_value_count!=null){
-      if(!/^(0|[1-9][0-9]*)$/.test(row.compared_value_count)||BigInt(row.compared_value_count)!==BigInt(count(row.shape)??-1))throw Error('Lineage compared-value count mismatch.');
+      if(!Array.isArray(row.shape)||row.shape.some(n=>!Number.isSafeInteger(n)||n<0)||!decimal(row.compared_value_count)||BigInt(row.compared_value_count)!==BigInt(count(row.shape)??-1))throw Error('Lineage compared-value count mismatch.');
+      if(typeof row.baseline!=='string'||!row.baseline||typeof row.baseline_dtype!=='string'||typeof row.candidate_dtype!=='string')throw Error('Missing compared tensor identity.');
+      if(!decimal(row.nonfinite_count)||(!decimal(row.different_value_count)&&!decimal(row.rounding_mismatch_count)))throw Error('Missing lineage comparison observations.');
+      const decisionKeys=['scale_mismatch_count',...(fp32Method(row.parameter_role==='bias'&&receipt.hypothesis.bias_method||receipt.hypothesis.method)&&!row.range_scale_contract?[]:['half_step_exceeded_count']),'different_value_count','rounding_mismatch_count'];
+      if(row.status==='out_of_bound'&&!decisionKeys.some(k=>decimal(row[k])&&BigInt(row[k])>0n))throw Error('Contradiction has no differing values.');
       const metrics=row.numerical_similarity;
       if(metrics){
         for(const key of ['value_count','finite_pair_count','nonfinite_pair_count','equal_value_count','signed_zero_difference_count'])if(!/^(0|[1-9][0-9]*)$/.test(metrics[key]||''))throw Error('Invalid full-value metric count.');
         if(metrics.value_count!==row.compared_value_count||BigInt(metrics.finite_pair_count)+BigInt(metrics.nonfinite_pair_count)!==BigInt(metrics.value_count)||BigInt(metrics.equal_value_count)>BigInt(metrics.finite_pair_count)||BigInt(metrics.signed_zero_difference_count)>BigInt(metrics.equal_value_count))throw Error('Full-value metric conservation mismatch.');
         if(metrics.cosine!=null&&(!Number.isFinite(metrics.cosine)||metrics.cosine< -1||metrics.cosine>1||BigInt(metrics.nonfinite_pair_count)>0n))throw Error('Invalid full-value cosine.');
       }
+      validateProfileObservation(receipt,row);
       compared+=BigInt(row.compared_value_count);
       if(!row.baseline||baselineNames.has(row.baseline))throw Error('Non-unique compared baseline.');baselineNames.add(row.baseline);
-      for(const key of ['half_step_exceeded_count','different_value_count','rounding_mismatch_count','saturated_reference_count','nonfinite_count'])if(row[key]!=null&&(!/^(0|[1-9][0-9]*)$/.test(row[key])||BigInt(row[key])>BigInt(row.compared_value_count)))throw Error('Invalid lineage metric count.');
-      if(row.status==='match'&&[...(fp32Method(row.parameter_role==='bias'&&receipt.hypothesis.bias_method||receipt.hypothesis.method)&&!row.range_scale_contract?[]:['half_step_exceeded_count']),'different_value_count','rounding_mismatch_count','nonfinite_count'].some(k=>BigInt(row[k]||0)>0n))throw Error('Matched tensor contains contradictory differences.');
+      for(const key of ['scale_mismatch_count','half_step_exceeded_count','different_value_count','rounding_mismatch_count','saturated_reference_count','nonfinite_count'])if(row[key]!=null&&(!/^(0|[1-9][0-9]*)$/.test(row[key])||BigInt(row[key])>BigInt(row.compared_value_count)))throw Error('Invalid lineage metric count.');
+      if(row.status==='match'&&[...(fp32Method(row.parameter_role==='bias'&&receipt.hypothesis.bias_method||receipt.hypothesis.method)&&!row.range_scale_contract?[]:['half_step_exceeded_count']),'scale_mismatch_count','different_value_count','rounding_mismatch_count','nonfinite_count'].some(k=>BigInt(row[k]||0)>0n))throw Error('Matched tensor contains contradictory differences.');
     }else if(['match','out_of_bound'].includes(row.status))throw Error('Assessed lineage row has no compared values.');
   }
   if(String(compared)!==receipt.coverage.compared_values)throw Error('Lineage value conservation mismatch.');

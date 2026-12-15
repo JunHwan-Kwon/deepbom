@@ -65,6 +65,47 @@ const cases = platformSmoke ? fileCases.slice(0, 2) : [
   { path: fixtures.mlpackage, format: "coreml", bundle: "coreml_mlpackage" },
   { path: fixtures.sharded, format: "safetensors", bundle: "safetensors_sharded_repository" },
 ];
+// Exercise the separately packaged encoder on every release platform. Auditing a
+// GGUF header alone does not establish that this runtime asset is discoverable.
+const lineageDirectory = path.join(releaseRoot, "install-probe", "lineage path with spaces");
+await mkdir(lineageDirectory, { recursive: true });
+const referenceGguf = path.join(lineageDirectory, "reference.gguf");
+const candidateGguf = path.join(lineageDirectory, "candidate.gguf");
+const changedGguf = path.join(lineageDirectory, "changed.gguf");
+const values = Array.from({ length: 32 }, (_, i) => i === 0 ? 127 : i === 1 ? -127 : i - 16);
+const fp32 = Buffer.alloc(128), q8 = Buffer.alloc(34);
+values.forEach((value, i) => { fp32.writeFloatLE(value, i * 4); q8.writeInt8(value, i + 2); });
+q8.writeUInt16LE(0x3c00, 0); // binary16 scale 1; the reference maximum is exactly 127.
+function singleTensorGguf(type, payload) {
+  const u32 = n => { const b = Buffer.alloc(4); b.writeUInt32LE(n); return b; };
+  const u64 = n => { const b = Buffer.alloc(8); b.writeBigUInt64LE(BigInt(n)); return b; };
+  const string = s => Buffer.concat([u64(Buffer.byteLength(s)), Buffer.from(s)]);
+  const header = Buffer.concat([Buffer.from("GGUF"), u32(3), u64(1), u64(1),
+    string("general.architecture"), u32(8), string("llama"),
+    string("blk.0.attn_q.weight"), u32(2), u64(32), u64(1), u32(type), u64(0)]);
+  return Buffer.concat([header, Buffer.alloc((32 - header.length % 32) % 32), payload]);
+}
+await writeFile(referenceGguf, singleTensorGguf(0, fp32));
+await writeFile(candidateGguf, singleTensorGguf(8, q8));
+const changedQ8 = Buffer.from(q8); changedQ8.writeInt8(126, 2);
+await writeFile(changedGguf, singleTensorGguf(8, changedQ8));
+const lineageChannels = [["source", process.execPath, ["bin/deepbom.mjs"]]];
+if (npmCli) lineageChannels.push(["installed npm", process.execPath, [npmCli]]);
+if (python) lineageChannels.push(["standalone", engine, []], ["installed Python", python, ["-m", "deepbom"]]);
+for (const [candidate, expectedExit, expectedStatus] of [[candidateGguf, 3, "consistent"], [changedGguf, 2, "mismatch"]]) {
+  for (const [label, command, prefix] of lineageChannels) {
+    const result = run(command, [...prefix, "lineage", referenceGguf, candidate,
+      "--lineage-method", "gguf_scalar_reference", "--lineage-policy", "candidate_parameters", "--compact"], {}, false);
+    assert.equal(result.status, expectedExit, `${label}: packaged GGUF lineage policy exit: ${result.stderr}`);
+    const assessment = json(result.stdout);
+    assert.equal(assessment.schema, "deepbom.lineage_assessment.v1");
+    assert.equal(assessment.receipt.status, expectedStatus);
+    assert.equal(assessment.receipt.coverage.compared_values, "32");
+    assert.equal(assessment.policy.decision, expectedExit === 3 ? "HOLD" : "REJECT");
+  }
+}
+console.log("Packaged GGUF encoder execution passed: exact payload, mutation, and policy in every installed channel.");
+
 const canonicalByPath = new Map();
 const capabilityArgs = ["capabilities", "--compact"];
 const canonicalCapabilities = json(run(process.execPath, ["bin/deepbom.mjs", ...capabilityArgs]).stdout);

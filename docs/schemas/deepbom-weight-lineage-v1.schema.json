@@ -29,7 +29,10 @@
         "1.0.1",
         "1.1.0",
         "1.2.0",
-        "1.2.1"
+        "1.2.1",
+        "1.3.0",
+        "1.4.0",
+        "1.5.0"
       ]
     },
     "baseline": {
@@ -84,13 +87,22 @@
         "method": {
           "enum": [
             "nearest_even",
+            "nearest_even_fp32",
+            "symmetric_int8_range",
+            "inc_v1_9_symmetric_128",
+            "inc_v1_9_symmetric_254",
+            "fp8_e4m3fn_channel_fp32_divide",
+            "fp8_e4m3fn_channel_bf16_divide",
+            "fp8_e4m3fn_channel_fp32_reciprocal",
+            "fp8_e4m3fn_channel_bf16_reciprocal",
+            "fp8_e4m3fn_block128_reciprocal",
+            "gguf_scalar_reference",
+            "gguf_scalar_production",
             "qat",
             "adaround",
             "unspecified",
             "fine_tune",
-            "distillation",
-            "nearest_even_fp32",
-            "symmetric_int8_range"
+            "distillation"
           ]
         },
         "fold_batchnorm": {
@@ -120,6 +132,43 @@
             "nearest_even",
             "nearest_even_fp32"
           ]
+        },
+        "profile": {
+          "type": "object",
+          "required": [
+            "id",
+            "version",
+            "sha256"
+          ]
+        },
+        "importance": {
+          "type": "object",
+          "required": [
+            "sha256",
+            "byte_length",
+            "entries",
+            "normalization"
+          ],
+          "properties": {
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            },
+            "byte_length": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 67108864
+            },
+            "entries": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            },
+            "normalization": {
+              "const": "binary32 division by call count"
+            }
+          },
+          "additionalProperties": false
         }
       }
     },

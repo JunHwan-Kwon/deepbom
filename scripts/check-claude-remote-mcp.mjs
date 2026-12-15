@@ -34,6 +34,7 @@ assert.deepEqual(tools.map((tool) => tool.name), [
   "deepbom_capabilities",
   "deepbom_publish_browser_analysis",
   "deepbom_publish_browser_error",
+  "deepbom_open_lineage",
   "deepbom_export_bom",
 ]);
 for (const tool of tools) {
@@ -49,7 +50,11 @@ assert.deepEqual(tools[2]._meta.ui.visibility, ["app"]);
 assert.deepEqual(tools[3]._meta.ui.visibility, ["app"]);
 
 const { resources } = await rpc("resources/list");
-assert.equal(resources.length, 1);
+assert.equal(resources.length, 2);
+assert.equal(resources[1].uri,"ui://deepbom/lineage-v1.html");
+const lineagePanel=await rpc("tools/call",{name:"deepbom_open_lineage",arguments:{method:"inc_v1_9_symmetric_254",policy:"no_clipping"}});
+assert.equal(lineagePanel.structuredContent.status,"awaiting_user_file_selection");
+assert.match((await rpc("resources/read",{uri:resources[1].uri})).contents[0].text,/mcp-lineage\/panel\.js/);
 assert.equal(resources[0].uri, CLAUDE_MCP_CONTRACT.widgetUri);
 const resource = await rpc("resources/read", { uri: CLAUDE_MCP_CONTRACT.widgetUri });
 assert.equal(resource.contents[0].mimeType, "text/html;profile=mcp-app");

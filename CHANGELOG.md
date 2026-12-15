@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.0 — Shared weight verification and release policies
+
+- Add named ONNX producer arithmetic, GGUF scalar encoders, and E4M3FN FP8 comparison profiles across the browser, CLI, SDKs, and MCP.
+- Separate stored-value agreement, numerical admissibility, and inspected coverage. Apply explicit release policies with ACCEPT, HOLD, and REJECT outcomes; preserve receipts and policy evidence in extended BOMs.
+- Add local-file comparison to remote MCP panels with progress, cancellation, recovery, and optional summary sharing.
+- Align Search scores and comparison details, simplify review navigation, and improve graph focus, accessible controls, and mobile layouts.
+- Package the pinned GGUF encoder and license notices in native engines and Cargo downloads. Preserve its byte identity during the Rust WASM build and exercise its payload/mutation checks in every platform release job.
+
 ## 2.8.3 — Numerical, standards and channel alignment
 
 - Preserve tiny full-value weight differences and finite extreme relative distances; emit bounded overflow observations instead of failing receipt serialization. Avoid repeated chunk statistics and per-value allocation in streaming comparisons. Lineage method 1.2.1 retains earlier receipt readers.

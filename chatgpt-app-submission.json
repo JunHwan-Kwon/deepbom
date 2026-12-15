@@ -92,6 +92,18 @@
         "destructive_justification": "Guidance has no external side effects. Website navigation is a separate user action, and local commands remain templates until run by the user in their own environment."
       }
     },
+    "deepbom_open_lineage": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": false,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Opens a local comparison panel without reading attachments or changing files. Users select both files and explicitly choose downloads or chat sharing.",
+        "open_world_justification": "Model bytes stay in the browser. The panel loads fixed DEEPBOM static assets and does not fetch arbitrary model URLs.",
+        "destructive_justification": "The comparison never modifies the selected model files."
+      }
+    },
     "deepbom_export_bom": {
       "annotations": {
         "readOnlyHint": false,

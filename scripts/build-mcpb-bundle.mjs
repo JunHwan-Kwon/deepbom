@@ -16,10 +16,12 @@ export async function buildMcpbBundle({ npmPackageRoot, outputRoot, version }) {
     "bin/deepbom-self-test.onnx",
     "pkg/release-manifest.json",
     "pkg/tflite_wasm_audit_bg.wasm",
+    "pkg/gguf_lineage.wasm",
   ]) {
     await writeFile(path.join(packageRoot, "server", relative), await readFile(path.join(npmPackageRoot, relative)));
   }
   await writeFile(path.join(packageRoot, "LICENSE"), await readFile(path.join(npmPackageRoot, "LICENSE")));
+  await writeFile(path.join(packageRoot,"THIRD_PARTY_NOTICES.md"),await readFile(path.join(npmPackageRoot,"THIRD_PARTY_NOTICES.md")));
   const npmReadme = await readFile(path.join(npmPackageRoot, "README.md"), "utf8");
   await writeFile(path.join(packageRoot, "README.md"), `${npmReadme.trimEnd()}\n\n${mcpbPrivacySection()}\n`);
 

@@ -107,7 +107,7 @@ try {
       throw new Error("Format viewer did not initialize the Full analysis surface before graph and quantization checks.");
     }
     await page.locator('[data-workflow-step="audit"]').click();
-    await page.locator('[data-audit-tab="quant"]').click();
+    await page.locator('#analysisTopic').selectOption('quant');
     const state = await page.locator("#perfVisuals").evaluate((root) => ({
       title: root.querySelector("#perfVisualTitle")?.textContent || "",
       heading: root.querySelector("#quantRiskHeatmapPanel h3")?.textContent || "",
@@ -163,8 +163,8 @@ try {
     }
 
     if (["gguf", "safetensors"].includes(format)) {
-      await page.locator('[data-audit-tab="stage"]').click();
-      await page.locator('[data-audit-tab="llm"]').click();
+      await page.locator('#analysisTopic').selectOption('stage');
+      await page.locator('#analysisTopic').selectOption('llm');
       const llmState = await page.locator("#perfVisuals").evaluate((root) => ({
         title: root.querySelector("#perfVisualTitle")?.textContent || "",
         panel: root.querySelector("#llmEvidencePanel")?.textContent || "",
@@ -182,11 +182,13 @@ try {
 
     if (format === "tflite") {
       if (state.evidenceRuntimeDisabled) throw new Error("TFLite runtime evidence navigation remained disabled after analysis.");
-      await page.locator('[data-evidence-stage="runtime"] button').click();
-      if (await page.locator("body").getAttribute("data-workspace") !== "runtime") throw new Error("Evidence Spine did not navigate to Runtime.");
+      if (!await page.locator('#advancedToolsDisclosure').evaluate(node => node.open)) await page.locator('#advancedToolsDisclosure > summary').click();
+      await page.locator('[data-workflow-step="runtime"]').click();
+      if (await page.locator("body").getAttribute("data-workspace") !== "runtime") throw new Error("Additional tools did not navigate to Runtime.");
       if (await page.locator("[data-evidence-stage] [aria-current='step']").evaluate((node) => node.closest("[data-evidence-stage]")?.dataset.evidenceStage) !== "runtime") throw new Error("Runtime evidence stage did not become current.");
-      await page.locator('[data-evidence-stage="deployment"] button').click();
-      if (await page.locator("body").getAttribute("data-workspace") !== "audit") throw new Error("Evidence Spine did not navigate to Deployment evidence.");
+      await page.locator('[data-workflow-step="audit"]').click();
+      await page.locator('#analysisTopic').selectOption('xnnpack');
+      if (await page.locator("body").getAttribute("data-workspace") !== "audit") throw new Error("Deployment topic did not open placement evidence.");
       if (await page.locator("[data-evidence-stage] [aria-current='step']").evaluate((node) => node.closest("[data-evidence-stage]")?.dataset.evidenceStage) !== "deployment") throw new Error("Deployment evidence stage did not become current.");
       const xnnpackPlacement = await page.evaluate(() => ({
         title: document.querySelector("#perfVisualTitle")?.textContent || "",
@@ -321,6 +323,7 @@ function validate(format, state) {
 }
 
 async function runAudit(page, modelPath, name) {
+  await openInput(page);
   await page.locator("#fileInput").setInputFiles({ name, mimeType: "application/octet-stream", buffer: readFileSync(modelPath) });
   await page.waitForFunction(() => !document.querySelector("#runAudit")?.disabled, null, { timeout: 30_000 });
   if (await page.locator("#workflowConsole").evaluate((node) => node.hidden)) {
@@ -343,6 +346,7 @@ async function runAudit(page, modelPath, name) {
 }
 
 async function runVerifiedExample(page) {
+  await openInput(page);
   await page.locator("#sampleModelSelect").selectOption("tflite-mobilenet-v2-int8");
   await page.locator("#trySampleModel").click();
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 120_000 });
@@ -351,10 +355,12 @@ async function runVerifiedExample(page) {
   if (await page.locator("#targetSwitcherBar").evaluate((node) => node.hidden)) {
     throw new Error("Verified TFLite example did not reveal its static target context.");
   }
+  await openInput(page);
   await page.locator("#sampleVerificationPanel:not([hidden])").waitFor({ timeout: 10_000 });
 }
 
 async function runMobileVerifiedExample(page) {
+  await openInput(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.locator("#sampleModelSelect").selectOption("tflite-mobilenet-v2-int8");
   await page.locator("#trySampleModel").click();
@@ -368,7 +374,8 @@ async function runMobileVerifiedExample(page) {
       status: document.querySelector("#status")?.textContent || "",
       progress: document.querySelector("#auditProgress")?.getAttribute("aria-valuenow"),
       workflowHidden: document.querySelector("#workflowConsole")?.hidden ?? true,
-      workbenchHidden: workbench?.hidden ?? true,
+      summaryHidden: document.querySelector("#reviewSummaryPanel")?.hidden ?? true,
+      visibleWorkflowTabs: [...document.querySelectorAll("#workflowRail [data-workflow-step]")].filter(node => node.getClientRects().length).length,
       selectorDisplay: selector ? getComputedStyle(selector).display : "none",
       selectorFontSize: getComputedStyle(document.querySelector("#mobileAuditView")).fontSize,
       sampleColumns: getComputedStyle(document.querySelector(".sample-model-control")).gridTemplateColumns,
@@ -383,11 +390,16 @@ async function runMobileVerifiedExample(page) {
       scale: window.visualViewport?.scale || 1,
     };
   });
-  if (!state.status.includes("audit run complete") || state.progress !== "100" || state.workflowHidden || state.workbenchHidden
-    || state.selectorDisplay === "none" || state.selectorFontSize !== "16px" || state.sampleColumns.split(" ").length !== 1
+  if (!state.status.includes("audit run complete") || state.progress !== "100" || state.workflowHidden || state.summaryHidden
+    || state.visibleWorkflowTabs !== 5 || state.sampleColumns.split(" ").length !== 1
     || state.firstResultTop < -1 || state.firstResultTop > 844 || state.overflow > 1 || state.scale !== 1) {
     throw new Error(`Mobile verified example workflow is not directly reviewable: ${JSON.stringify(state)}`);
   }
+}
+
+async function openInput(page) {
+  const disclosure = page.locator('#artifactInputDisclosure');
+  if (!await disclosure.evaluate(node => node.open)) await disclosure.locator(':scope > summary').click();
 }
 
 function createStaticServer(root) {

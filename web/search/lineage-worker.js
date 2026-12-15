@@ -1,3 +1,4 @@
+import {assessLineagePolicy} from '/web/lib/lineage-policy.js';
 import {initializeNumericalWasm} from '/web/lib/numerical-wasm.js';
 import {analyzeOnnxModel} from '/web/onnx.js';
 import {verifyWeightLineage} from '/web/lib/weight-lineage.js';
@@ -9,15 +10,18 @@ self.onmessage=async({data})=>{
     if(data.operation==='export'){
       if(!current)throw Error('Run a comparison first.');
       const {weightLineageBom}=await import('/web/lib/weight-lineage-bom.js');
-      const result=await weightLineageBom(current.receipt,current.analysis,{format:data.format,byteLength:current.bytes});
+      const result=await weightLineageBom(current.receipt,current.analysis,{format:data.format,byteLength:current.bytes,policy:current.policy});
       self.postMessage({id:data.id,result:new Blob([JSON.stringify(result,null,2)],{type:'application/json'})});return;
     }
     current=null;
-    const {baseline,candidate,method,biasMethod,foldBatchNorm,declarationFile,mappingFile,controlsFile}=data;
+    const {baseline,candidate,method,policyId,biasMethod,foldBatchNorm,declarationFile,mappingFile,controlsFile,importanceFile}=data;
     for(const file of [baseline,candidate])if(!file||!/\.(onnx|tflite|safetensors|gguf)$/i.test(file.name)||file.size>512*1024*1024)throw Error('Choose ONNX, TFLite, SafeTensors or GGUF files, each at most 512 MiB. For larger packages use the CLI.');
     self.postMessage({id:data.id,progress:'Reading both model files locally. No files are uploaded.'});
+    self.postMessage({id:data.id,progress:'Loading the local analysis engine…'});
     await initializeNumericalWasm();
-    const [a,b]=await Promise.all([baseline.arrayBuffer(),candidate.arrayBuffer()]);
+    self.postMessage({id:data.id,progress:'Reading the selected model files locally…'});
+    const bytes=async file=>/\.(onnx|tflite)$/i.test(file.name)?new Uint8Array(await file.arrayBuffer()):file;
+    const [a,b]=await Promise.all([bytes(baseline),bytes(candidate)]);
     const parse=async(file,bytes)=>{
       const format=file.name.split('.').at(-1).toLowerCase();
       if(format==='onnx')return analyzeOnnxModel(new Uint8Array(bytes),file.name);
@@ -29,10 +33,11 @@ self.onmessage=async({data})=>{
     const json=async file=>{if(!file)return null;if(file.size>2*1024*1024)throw Error('Sidecar exceeds 2 MiB.');const {parseStrictJson}=await import('/web/lib/metadata-model-adapters.js');return parseStrictJson(await file.text(),file.name);};
     const controls=await json(controlsFile),declaration=await json(declarationFile),mapping=await json(mappingFile)||[];
     let last=0;
-    const receipt=await verifyWeightLineage({baselineSource:new Uint8Array(a),candidateSource:new Uint8Array(b),baselineAnalysis:ba,candidateAnalysis:ca,method,biasMethod,foldBatchNorm,declaration,mapping,controls,
-      onProgress:({completed,total})=>{if(performance.now()-last>250){last=performance.now();self.postMessage({id:data.id,progress:'Compared '+completed+' of '+total+' candidate initializer records…'});}}});
-    ca.model_sha256=receipt.candidate.sha256;current={receipt,analysis:ca,bytes:candidate.size};
-    self.postMessage({id:data.id,result:receipt});
+    const receipt=await verifyWeightLineage({baselineSource:a,candidateSource:b,importanceSource:importanceFile||null,baselineAnalysis:ba,candidateAnalysis:ca,method,biasMethod,foldBatchNorm,declaration,mapping,controls,
+      onProgress:({phase,completed,total})=>{if(performance.now()-last>250){last=performance.now();self.postMessage({id:data.id,progress:phase==='identity'?'Verifying both file hashes: '+Math.floor(completed/1048576)+' / '+Math.ceil(total/1048576)+' MiB…':'Compared '+completed+' of '+total+(['values','weight_values'].includes(phase)?' values in the current tensor…':' candidate initializer records…'),completed,total});}}});
+    const policy=policyId?assessLineagePolicy(receipt,policyId):null;
+    ca.model_sha256=receipt.candidate.sha256;current={receipt,policy,analysis:ca,bytes:candidate.size};
+    self.postMessage({id:data.id,result:policy?{receipt,policy}:receipt});
   }catch(e){self.postMessage({id:data.id,error:e.message||'Lineage verification failed.'});}
   finally{busy=false;}
 };

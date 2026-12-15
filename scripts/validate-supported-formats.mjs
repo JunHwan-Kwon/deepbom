@@ -497,7 +497,8 @@ async function validateBrowserSelection(items) {
       await page.locator("#acceptAgreement").click();
     }
     const labels = await page.locator(".file-button-formats small").allTextContents();
-    assert(labels.some((value) => value.includes(".tflite") && value.includes(".mlmodel")), "Select model extension disclosure is incomplete");
+    assert(labels.some(value => value.includes("ONNX") && value.includes("TFLite"))
+      && (await page.locator("#fileInput").getAttribute("accept")).includes(".mlmodel"), "Select model formats or accepted extensions are incomplete");
     assert(labels.some((value) => value.includes(".mlpackage") && value.includes("sharded .safetensors")), "Select package extension disclosure is incomplete");
     const sampleIds = await page.locator("#sampleModelSelect option").evaluateAll((options) => options.map((option) => option.value));
     const expectedSampleIds = PUBLIC_SAMPLE_MODELS.map((sample) => sample.id);
@@ -512,6 +513,8 @@ async function validateBrowserSelection(items) {
       const browserErrorOffset = browserErrors.length;
       console.log(`[browser] ${item.id}: selecting artifact and running the actual UI audit`);
       try {
+        if (await page.locator('[data-workflow-step="input"]').isVisible()) await clickAndSettle(page, '[data-workflow-step="input"]');
+        await openAncestorDisclosures(page, page.locator("#sampleModelSelect"));
         if (item.sampleId) {
           await page.locator("#sampleModelSelect").selectOption(item.sampleId);
           await page.locator("#trySampleModel").click();
@@ -539,6 +542,9 @@ async function validateBrowserSelection(items) {
         const terminalStatus = await page.locator("#analysisPlanStatus").textContent();
         assert(terminalStatus.includes("audit run complete"), `${item.id} ${terminalStatus}`);
         await page.waitForFunction(() => document.querySelector("#analysisEstimate")?.textContent?.includes("measured"), null, { timeout: 10_000 });
+        await clickAndSettle(page, '[data-workflow-step="audit"]');
+        await clickAndSettle(page, '[data-audit-tab="overview"]');
+        await openAncestorDisclosures(page, page.locator("#executionPlacementPanel"));
         await page.evaluate(() => scrollTo(0, 0));
         const state = await page.evaluate(() => ({
           selected_model: document.querySelector("#selectedModelName")?.textContent || "",
@@ -973,6 +979,10 @@ async function captureUiResults(page, item) {
     module: button.dataset.workflowModule || "",
     label: button.textContent?.replace(/\s+/g, " ").trim() || "",
   })));
+  if (["gguf", "safetensors", "sharded_safetensors"].includes(item.id)) {
+    const graph = workspaceButtons.find((button) => button.id === "graph");
+    assert(graph?.disabled && graph?.ariaDisabled, `${item.id}: graphless artifact must not expose an enabled Graph tab`);
+  }
   for (const workspace of workspaceButtons) {
     if (!workspace.id) continue;
     const moduleLocked = workspace.module
@@ -1041,8 +1051,24 @@ async function captureUiResults(page, item) {
   return index;
 }
 
+async function openAncestorDisclosures(page, locator) {
+  const parents = locator.locator('xpath=ancestor::details');
+  for (let i = 0; i < await parents.count(); i++) {
+    const parent = parents.nth(i);
+    if (!await parent.evaluate(node => node.open)) await parent.locator(':scope > summary').click();
+  }
+}
+
 async function clickAndSettle(page, selector) {
-  await page.locator(selector).evaluate((element) => element.click());
+  const locator = page.locator(selector);
+  const target = await locator.evaluate(node => ({ role: node.dataset.navigationRole, audit: node.dataset.auditTab, graph: node.dataset.explorerTab }));
+  if (target.audit) await page.locator('#analysisTopic').selectOption(target.audit);
+  else if (target.graph) await page.locator('#graphViewChoice').selectOption(target.graph);
+  else {
+    if (target.role === 'tool') await page.locator('[data-workflow-step="audit"]').click();
+    await openAncestorDisclosures(page, locator);
+    await locator.click();
+  }
   await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   await page.waitForTimeout(40);
 }

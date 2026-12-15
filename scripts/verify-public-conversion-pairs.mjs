@@ -9,7 +9,7 @@ import {verifyWeightLineage,validateWeightLineage} from '../web/lib/weight-linea
 const args=process.argv.slice(2),get=(k,f)=>args.includes(k)?args[args.indexOf(k)+1]:f;
 const cache=get('--cache-dir',null),out=get('--output-dir',null);if(!cache||!out)throw Error('Use --cache-dir DIR --output-dir NEW_DIR. No models are downloaded or executed.');
 const manifest=JSON.parse(await readFile('config/model-search-pairs.v1.json')),sha=b=>createHash('sha256').update(b).digest('hex'),records=[];
-const producers=await Promise.all(['scripts/verify-public-conversion-pairs.mjs','web/onnx.js','web/lib/weight-lineage.js','web/lib/weight-similarity.js','web/lib/model-search-graph.js','config/model-search-pairs.v1.json'].map(async path=>({path,sha256:sha(await readFile(path))})));
+const producers=await Promise.all(['scripts/verify-public-conversion-pairs.mjs','web/onnx.js','web/lib/weight-lineage.js','web/lib/onnx-lineage-contracts.js','web/lib/onnx-lineage-transforms.js','web/lib/weight-similarity.js','web/lib/model-search-graph.js','config/model-search-pairs.v1.json'].map(async path=>({path,sha256:sha(await readFile(path))})));
 await mkdir(out,{recursive:true});
 for(const pair of manifest.pairs){
  const read=async endpoint=>{const bytes=await readFile(resolve(cache,endpoint.local_name));if(sha(bytes)!==endpoint.artifact_sha256)throw Error('Pinned input digest mismatch: '+endpoint.local_name);return bytes;};

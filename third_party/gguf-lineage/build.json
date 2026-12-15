@@ -1,0 +1,25 @@
+{
+  "source_revision": "7bd8282c37fcd9c4d7236106d664761a23318f18",
+  "compiler": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+  "flags": [
+    "--target=wasm32-wasi",
+    "-O2",
+    "-fno-fast-math",
+    "-ffp-contract=off",
+    "-ffunction-sections",
+    "-fdata-sections",
+    "-mexec-model=reactor",
+    "-Wl,--export=kernel_abi,--export=encode,--export=malloc,--export=free,--max-memory=134217728"
+  ],
+  "wasm_sha256": "a31df555895b7f7edf8d8f29b6c26e677283c1fa7bcaa1b368304f381911120c",
+  "inputs": {
+    "portable.h": "adbaf16362d6e4934480837d0b91ca820a755d266dffaa5a95f67f2ff0117af6",
+    "bridge.c": "4264753946879d3760afb138e2c2fc5b0d64fd52f2848ace2cba75fbc89819bd",
+    "portable-quants.c": "30673647ce096f8c67584552f4a461c3e456bce4ebd500fcd3fa4ec085938d34"
+  },
+  "runtime_inputs": {
+    "libc.a": "9fa52bc907afd1f24397e3c4be128ad566e57be2494ffe62be21d6f8f66099f0",
+    "crt1-reactor.o": "79102fa8249f48af79a4288f6d3e398b891326f62ebf534d020c5847c7b62b02",
+    "libclang_rt.builtins-wasm32.a": "1164cff4b756526cb5ebfb53b74813ba9d4de32b5d2190c9251d62bd2a1ec15c"
+  }
+}

@@ -111,4 +111,11 @@ def _verified_engine() -> tuple[Path, Optional[Path]]:
             raise RuntimeError(f"The packaged DEEPBOM {label} size does not match its manifest.")
         if _sha256(artifact) != record.get("sha256"):
             raise RuntimeError(f"The packaged DEEPBOM {label} failed its SHA-256 check.")
+    gguf = manifest.get("gguf_lineage_wasm")
+    if gguf is not None:
+        if not isinstance(gguf, dict) or gguf.get("path") != "pkg/gguf_lineage.wasm":
+            raise RuntimeError("The packaged GGUF encoder identity is invalid.")
+        gguf_path = engine_root / "pkg" / "gguf_lineage.wasm"
+        if not gguf_path.is_file() or gguf_path.stat().st_size != gguf.get("byte_length") or _sha256(gguf_path) != gguf.get("sha256"):
+            raise RuntimeError("The packaged GGUF encoder failed its manifest check.")
     return candidate, wasm_path.parent

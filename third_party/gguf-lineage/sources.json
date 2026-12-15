@@ -1,0 +1,41 @@
+{
+  "commit": "7bd8282c37fcd9c4d7236106d664761a23318f18",
+  "files": [
+    {
+      "path": "ggml-quants.c",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/ggml/src/ggml-quants.c",
+      "bytes": 228250,
+      "sha256": "07143d7068936ae46b3c528b2f3d4bbb666e74d88992165716174d243573965d"
+    },
+    {
+      "path": "ggml-quants.h",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/ggml/src/ggml-quants.h",
+      "bytes": 9803,
+      "sha256": "28ae5fca1f3be636b36cd6c4fa2ca74fd42d229bfbd5352eaf66f3727bb8a6da"
+    },
+    {
+      "path": "ggml-common.h",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/ggml/src/ggml-common.h",
+      "bytes": 135128,
+      "sha256": "af255601767325f087313fa84b9435cb77aeec37df6b61b98d9ecc65f29fb4a0"
+    },
+    {
+      "path": "ggml-impl.h",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/ggml/src/ggml-impl.h",
+      "bytes": 25604,
+      "sha256": "2ed56e264202906d107e26d08eabb242d3107b026ebfb78096fa1e5f94bdbbb8"
+    },
+    {
+      "path": "ggml.h",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/ggml/include/ggml.h",
+      "bytes": 111883,
+      "sha256": "c65c30fdb4dce95eac71c26bb38ae8423fbc80d79db91d2b2ffaea8c4e46276a"
+    },
+    {
+      "path": "LICENSE",
+      "url": "https://raw.githubusercontent.com/ggml-org/llama.cpp/7bd8282c37fcd9c4d7236106d664761a23318f18/LICENSE",
+      "bytes": 1078,
+      "sha256": "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d"
+    }
+  ]
+}

@@ -52,7 +52,8 @@ const ONNX_RULEPACK_SOURCES = [
 
 const RULEPACK_SOURCE_SLICES = [
   ...["web/lib/weight-similarity.js", "web/lib/weight-permutation.js", "web/lib/lineage-sources.js", "web/lib/lineage-declaration.js", "web/lib/model-search-graph.js", "web/lib/model-search.js"].map(path => ({label:"graph search and complete-value lineage methods",path})),
-  ...["web/lib/weight-lineage.js", "web/lib/change-policy.js", "web/lib/onnx-quantization-merge.js", "web/lib/onnx-mac-scenario.js"].map(path => ({label:"ONNX paired weights and conditional cost",path})),
+  ...["web/lib/lineage-profiles.js", "web/lib/lineage-profile-validation.js", "web/lib/lineage-policy.js", "web/lib/onnx-producer-arithmetic.js", "web/lib/fp8-lineage.js", "web/lib/gguf-lineage.js", "web/lib/gguf-lineage-build.generated.js", "web/lib/lineage-payload.js"].map(path => ({label:"Paired conversion procedures and consumer policies",path})),
+  ...["web/lib/weight-lineage.js", "web/lib/onnx-lineage-contracts.js", "web/lib/onnx-lineage-transforms.js", "web/lib/weight-lineage-summary.js", "web/lib/change-policy.js", "web/lib/onnx-quantization-merge.js", "web/lib/onnx-mac-scenario.js"].map(path => ({label:"ONNX paired weights and conditional cost",path})),
   ...["web/lib/hdf5-source.js", "web/lib/hdf5-attributes.js", "web/lib/metadata-model-adapters.js", "web/lib/artifact-evidence-envelope.js", "web/lib/spdx-artifact-export.js", "web/lib/spdx-30-artifact-export.js", "web/lib/spdx-license-declaration.js", "web/lib/spdx-license-identifiers.js"].map(path => ({label:"artifact metadata and SPDX projection",path})),
   { label: "common Evidence IR schema identities", path: "web/lib/evidence-ir.js" },
   // Rules moved out of format adapters must remain part of rulepack identity.
@@ -367,6 +368,7 @@ const RULEPACK_SOURCE_SLICES = [
 
 const BUNDLE_CONTENT_ROOTS = [
   "web",
+  path.join("pkg", "gguf_lineage.wasm"),
   path.join("pkg", "tflite_wasm_audit.js"),
   path.join("pkg", "tflite_wasm_audit_bg.wasm"),
   "package.json",

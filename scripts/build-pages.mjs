@@ -23,6 +23,7 @@ const protectedDeepBomPackage = ["web", "protected", "deepbom", "pkg"];
 const pkgRuntimeFiles = [
   "tflite_wasm_audit.js",
   "tflite_wasm_audit_bg.wasm",
+  "gguf_lineage.wasm",
 ];
 const deploymentExcludedWebFiles = [
   "samples/mobilenet_v1_025_224_float.tflite",
@@ -115,6 +116,7 @@ await appendServiceWorkerAssets(
 );
 await stampServiceWorkerBuild(path.join(dist, "web", "sw.js"), buildMetadata.bundleContentSha256);
 await bundleChatGptWidget();
+await bundleLineagePanel();
 await copyFile(
   path.join(root, "web", "chatgpt", "index.html"),
   path.join(dist, "chatgpt", "index.html"),
@@ -496,6 +498,22 @@ async function bundleChatGptWidget() {
   }
 }
 
+async function bundleLineagePanel() {
+  const html=await readFile(path.join(root,'web/search/index.html'),'utf8');
+  const start=html.indexOf('<section id="lineage"');
+  let depth=0,end=-1;
+  for(const match of html.slice(start).matchAll(/<section\b[^>]*>|<\/section>/g)){depth+=match[0].startsWith('</')?-1:1;if(depth===0){end=start+match.index+match[0].length;break;}}
+  if(start<0||end<10)throw Error('Lineage panel source missing.');
+  const plugin={name:'web-root-imports',setup(b){b.onResolve({filter:/^\/web\//},a=>({path:path.join(root,a.path)}));}};
+  for(const [entry,name,define] of [
+    ['web/lineage/mcp-panel.js','panel.js',{'__DEEPBOM_LINEAGE_PANEL_HTML__':JSON.stringify(html.slice(start,end))}],
+    ['web/search/lineage-worker.js','worker.js',{'import.meta.url':'globalThis.__deepbomWorkerModuleUrl'}]
+  ]){
+    const result=await build({absWorkingDir:root,entryPoints:[entry],outfile:path.join(dist,'mcp-lineage',name),bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,metafile:true,plugins:[plugin],define,legalComments:'none'});
+    if(Object.values(result.metafile.outputs).some(o=>o.imports.length))throw Error('Lineage MCP bundle must contain its script dependencies.');
+  }
+}
+
 async function bundleClaudeWidget() {
   const outdir = path.join(dist, "claude");
   await mkdir(outdir, { recursive: true });
@@ -695,6 +713,10 @@ async function writeCloudflareStaticAssetHeaders() {
     "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
   ];
   const publicCrossOriginAssets = [
+    "/mcp-lineage/panel.js",
+    "/mcp-lineage/worker.js",
+    "/search/search.css",
+    "/pkg/gguf_lineage.wasm",
     "/chatgpt/deepbom-widget.js",
     "/chatgpt/static-audit-worker.js",
     "/claude/deepbom-widget.js",

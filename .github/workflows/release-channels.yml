@@ -264,6 +264,9 @@ jobs:
           subject-path: |
             release/deepbom-core-*
             release/tflite_wasm_audit_bg-*.wasm
+            release/gguf_lineage-*.wasm
+            release/LICENSE
+            release/THIRD_PARTY_NOTICES.md
             release/deepbom-self-test-*.onnx
             release/engine-matrix.v1.json
             release/SHA256SUMS

@@ -1,56 +1,176 @@
-const $=id=>document.getElementById(id),el=(tag,value)=>{const n=document.createElement(tag);if(value!=null)n.textContent=String(value);return n;};
-let worker=null,receipt=null,offset=0,pending=null,sequence=0;
-const status=(text,error=false)=>{$('lineageStatus').textContent=text;$('lineageStatus').dataset.error=String(error);};
-function available(busy=false){$('lineageRun').disabled=busy||!$('lineageBaseline').files.length||!$('lineageCandidate').files.length;$('lineageCancel').hidden=!busy;$('lineageBom').disabled=busy||!receipt;$('lineageReceipt').disabled=busy||!receipt;for(const id of ['lineageBaseline','lineageCandidate','lineageMethod','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls'])$(id).disabled=busy;}
-function clear(){receipt=null;offset=0;$('lineageResult').hidden=true;$('lineageRows').replaceChildren();$('lineageGraph').replaceChildren();available();status('Select a reference model and a candidate. Verification reads all supported paired weights.');}
-function startWorker(){
-  worker?.terminate();worker=new Worker(new URL('./lineage-worker.js',import.meta.url),{type:'module',name:'deepbom-weight-lineage'});
-  worker.onmessage=({data})=>{
-    if(!pending||data.id!==pending.id)return;
-    if(data.progress){status(data.progress);return;}
-    const {resolve,reject,timer}=pending;pending=null;clearTimeout(timer);
-    if(data.error)reject(Error(data.error));else resolve(data.result);
+import {LINEAGE_METHODS,methodLabel} from '/web/lib/lineage-profiles.js';
+import {summarizeWeightLineage} from '/web/lib/weight-lineage-summary.js';
+
+const $ = id => document.getElementById(id);
+for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>o.value===method)){const o=document.createElement('option');o.value=method;o.textContent=methodLabel(method);$('lineageMethod').append(o);}
+const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
+const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
+let worker = null, receipt = null, policy = null, offset = 0, pending = null, sequence = 0, canExport = false;
+
+function status(text, error = false) {
+  $('lineageStatus').textContent = text;
+  $('lineageStatus').dataset.error = String(error);
+}
+function inputError() {
+  for (const id of ['lineageBaseline','lineageCandidate']) {
+    const file = $(id).files[0];
+    if (file && (!/\.(onnx|tflite|safetensors|gguf)$/i.test(file.name) || !file.size)) return 'Choose a nonempty ONNX, TFLite, SafeTensors or GGUF file.';
+    if (file?.size > 512 * 1024 * 1024) return 'Browser comparisons support up to 512 MiB per file. Use the CLI for larger files.';
+  }
+  return null;
+}
+function available(busy = false) {
+  $('lineage').setAttribute('aria-busy', String(busy));
+  $('lineageRun').disabled = busy || !!inputError() || !$('lineageBaseline').files.length || !$('lineageCandidate').files.length;
+  $('lineageCancel').hidden = !busy;
+  $('lineageProgress').hidden = !busy;
+  for (const id of ['lineageReceipt','lineageSearch','lineageBomFormat']) $(id).disabled = busy || !receipt;
+  $('lineagePolicyDownload').disabled=busy||!policy;
+  $('lineageImportance').disabled=busy||$('lineageMethod').value!=='gguf_scalar_production';
+  $('lineageBom').disabled = busy || !receipt || !canExport;
+  for (const id of inputs) $(id).disabled = busy;
+  if (!busy) {
+    $('lineageImportance').disabled=$('lineageMethod').value!=='gguf_scalar_production';
+    const onnx = ['lineageBaseline','lineageCandidate'].every(id => /\.onnx$/i.test($(id).files[0]?.name || ''));
+    $('lineageFold').disabled = !onnx;
+    if (!onnx) $('lineageFold').checked = false;
+    const conversion = ['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes($('lineageMethod').value);
+    $('lineageBiasMethod').disabled = !conversion;
+    if (!conversion) $('lineageBiasMethod').value = '';
+  }
+}
+function clear() {
+  receipt = null; policy = null; canExport = false; offset = 0;
+  $('lineageResult').hidden = true;
+  $('lineageRows').replaceChildren(); $('lineageGraph').replaceChildren();
+  available();
+  status(inputError() || 'Select a reference model and a candidate. Files stay in your browser.', !!inputError());
+}
+function stopWorker() {worker?.terminate(); worker = null; canExport = false;}
+function startWorker() {
+  stopWorker();
+  const entry=globalThis.__deepbomLineageWorkerUrl||new URL('./lineage-worker.js',import.meta.url).href;
+  const prelude=globalThis.__deepbomLineageWorkerUrl?`globalThis.__deepbomWorkerModuleUrl=${JSON.stringify(new URL('/web/lib/lineage-worker.js',entry).href)};`:'';
+  const url=URL.createObjectURL(new Blob([prelude+`import ${JSON.stringify(entry)};`],{type:'text/javascript'}));
+  worker = new Worker(url, {type:'module', name:'deepbom-weight-lineage'});URL.revokeObjectURL(url);
+  worker.onmessage = ({data}) => {
+    if (!pending || data.id !== pending.id) return;
+    if (data.progress) {
+      status(data.progress);
+      if (data.total > 0) { $('lineageProgress').max = data.total; $('lineageProgress').value = data.completed; }
+      return;
+    }
+    const {resolve, reject, timer} = pending; pending = null; clearTimeout(timer);
+    if (data.error) reject(Error(data.error)); else resolve(data.result);
   };
-  worker.onerror=e=>{if(pending){clearTimeout(pending.timer);pending.reject(Error(e.message||'Lineage worker failed.'));pending=null;}};
+  worker.onerror = event => {
+    if (pending) {clearTimeout(pending.timer); pending.reject(Error(event.message || 'Comparison interrupted. Run it again.')); pending = null;}
+    stopWorker();
+  };
 }
-function request(payload){if(!worker)startWorker();return new Promise((resolve,reject)=>{const id=++sequence;pending={id,resolve,reject,timer:setTimeout(()=>{worker.terminate();worker=null;pending=null;reject(Error('Verification exceeded 5 minutes. Use the CLI for this artifact.'));},300000)};worker.postMessage({id,...payload});});}
-function download(blob,name){const url=URL.createObjectURL(blob),a=el('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);}
-function render(){
-  const filter=$('lineageFilter').value,rows=receipt.tensors.filter(r=>!filter||r.status===filter);
-  $('lineageRows').replaceChildren(...rows.slice(offset,offset+100).map(r=>{
-    const tr=el('tr');tr.append(el('td',r.baseline||'No reference match'),el('td',r.candidate),el('td',r.status.replaceAll('_',' ')),
-      el('td',r.compared_value_count||'0'),el('td',r.maximum_error_steps==null?'—':r.maximum_error_steps.toPrecision(6)),el('td',r.numerical_similarity?.cosine==null?'Not assessed':r.numerical_similarity.cosine.toPrecision(6)),el('td',r.numerical_similarity?.observed||'Not assessed'),el('td',[r.reason||r.transformation?.kind||r.matching_basis,...(r.arithmetic_diagnostics||[]).filter(d=>d.status==='match').map(d=>'All values match alternative '+d.method),...(r.quantization?.contract_cautions||[]).map(d=>'Schema caution: '+d.reason)].join(' · ')));return tr;
+function request(payload) {
+  if (pending) return Promise.reject(Error('A comparison or export is already running.'));
+  if (!worker) startWorker();
+  $('lineageProgress').removeAttribute('value');
+  return new Promise((resolve, reject) => {
+    const id = ++sequence;
+    pending = {id, resolve, reject, timer:setTimeout(() => {
+      stopWorker(); pending = null;
+      reject(Error('Comparison exceeded five minutes. Use the CLI for this file, or choose a smaller file.'));
+    }, 300000)};
+    worker.postMessage({id, ...payload});
+  });
+}
+function download(blob, name) {
+  const url = URL.createObjectURL(blob), link = el('a'); link.href = url; link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function render() {
+  if (!receipt) return;
+  const filter = $('lineageFilter').value, query = $('lineageTensorSearch').value.trim().toLowerCase();
+  const rows = receipt.tensors.filter(row => (!filter || row.status === filter) && (!query || [row.baseline,row.candidate,row.reason].some(s => s?.toLowerCase().includes(query))));
+  $('lineageRows').replaceChildren(...rows.slice(offset, offset + 100).map(row => {
+    const tr = el('tr');
+    tr.append(el('td',row.baseline || 'No reference match'), el('td',row.candidate), el('td',row.status.replaceAll('_',' ')),
+      el('td',row.compared_value_count ?? 'Not assessed'), el('td',row.maximum_error_steps == null ? '—' : row.maximum_error_steps.toPrecision(6)),
+      el('td',row.numerical_similarity?.cosine == null ? 'Not assessed' : row.numerical_similarity.cosine.toPrecision(6)),
+      el('td',row.numerical_similarity?.observed || 'Not assessed'),
+      el('td',[row.reason || row.transformation?.kind || row.matching_basis,
+        ...(row.arithmetic_diagnostics || []).filter(d => d.status === 'match').map(d => 'All values match alternative ' + d.method),
+        ...(row.numerical_domain?.precast_out_of_range!=='0'&&row.numerical_domain?[`${row.numerical_domain.precast_out_of_range} pre-cast range exceedances; ${row.numerical_domain.saturation_contradictions} saturation contradictions`]:[]),
+        ...(row.fp8_contract?[row.fp8_contract.scale.derivation_checked?'Block scales recomputed':'Serialized channel scales bound; observer not inferred']:[]),
+        ...(row.gguf_contract?[`${row.gguf_contract.different_bytes} different encoded bytes`]:[]),
+        ...(row.quantization?.contract_cautions || []).map(d => 'Schema caution: ' + d.reason)].filter(Boolean).join(' · ')));
+    return tr;
   }));
-  $('lineagePage').textContent=rows.length?(offset+1)+'–'+Math.min(offset+100,rows.length)+' of '+rows.length:'No tensor rows';
-  $('lineagePrevious').disabled=offset===0;$('lineageNext').disabled=offset+100>=rows.length;
+  $('lineageEmpty').hidden = rows.length !== 0;
+  $('lineagePage').textContent = rows.length ? `${offset + 1}–${Math.min(offset + 100, rows.length)} of ${rows.length}` : 'No matching tensor rows';
+  $('lineagePrevious').disabled = offset === 0; $('lineageNext').disabled = offset + 100 >= rows.length;
 }
-function graph(){
-  const ns='http://www.w3.org/2000/svg',svg=document.createElementNS(ns,'svg');svg.setAttribute('viewBox','0 0 720 130');svg.setAttribute('role','img');svg.setAttribute('aria-label','Reference to candidate numerical consistency evidence, without historical ancestry assertion');
-  const add=(tag,attributes,text)=>{const n=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attributes))n.setAttribute(k,v);if(text)n.textContent=text;svg.append(n);};
+function graph() {
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns,'svg');
+  svg.setAttribute('viewBox','0 0 720 130'); svg.setAttribute('role','img');
+  svg.setAttribute('aria-label','Reference and candidate file hashes bound by this comparison');
+  const add = (tag, attrs, text) => {const n = document.createElementNS(ns,tag); for (const [k,v] of Object.entries(attrs)) n.setAttribute(k,v); if (text) n.textContent = text; svg.append(n);};
   add('line',{x1:230,y1:62,x2:490,y2:62,stroke:'currentColor','stroke-dasharray':'6 5'});
-  for(const [x,identity,title] of [[0,receipt.baseline,'Reference'],[490,receipt.candidate,'Candidate']]){add('rect',{x:x+2,y:22,width:225,height:80,rx:10,fill:'none',stroke:'currentColor'});add('text',{x:x+15,y:48,'font-size':14},title);add('text',{x:x+15,y:72,'font-size':12},identity.sha256.slice(0,24)+'…');}
-  add('text',{x:360,y:42,'text-anchor':'middle','font-size':12},receipt.status+' under hypothesis');add('text',{x:360,y:91,'text-anchor':'middle','font-size':11},'Historical derivation not established');
+  for (const [x, identity, title] of [[0,receipt.baseline,'Reference'],[490,receipt.candidate,'Candidate']]) {
+    add('rect',{x:x+2,y:22,width:225,height:80,rx:10,fill:'none',stroke:'currentColor'});
+    add('text',{x:x+15,y:48,'font-size':14},title); add('text',{x:x+15,y:72,'font-size':12},identity.sha256.slice(0,24)+'…');
+  }
+  add('text',{x:360,y:42,'text-anchor':'middle','font-size':14},'Paired-file comparison');
   $('lineageGraph').replaceChildren(svg);
 }
-$('lineageRun').onclick=async()=>{
-  receipt=null;$('lineageResult').hidden=true;available(true);status('Preparing local weight verification…');
-  try{
-    receipt=await request({operation:'verify',baseline:$('lineageBaseline').files[0],candidate:$('lineageCandidate').files[0],method:$('lineageMethod').value,biasMethod:$('lineageBiasMethod').value||null,foldBatchNorm:$('lineageFold').checked,declarationFile:$('lineageDeclaration').files[0],mappingFile:$('lineageMapping').files[0],controlsFile:$('lineageControls').files[0]});
-    const c=receipt.coverage;$('lineageResult').hidden=false;$('lineageConclusion').textContent=receipt.status+' · '+c.matched+' match · '+c.out_of_bound+' out of bound · '+c.unmatched+' unmatched · '+c.not_assessed+' not assessed';
-    $('lineageCoverage').textContent=(receipt.parameter_coverage?Object.entries(receipt.parameter_coverage).map(([role,v])=>`${role}: ${v.matched}/${v.total} matched`).join(' · ')+'. ':'')+c.compared_values+' values compared under '+receipt.hypothesis.method+(receipt.hypothesis.bias_method?' (bias: '+receipt.hypothesis.bias_method+')':'')+'. '+c.unmatched_baseline.length+' reference tensors remain unmatched. '+c.other_tensor_scopes.length+' nested/other tensor scopes are outside this version. SHA-256 receipt: '+receipt.receipt_sha256;
-    $('lineageStructure').textContent=receipt.structural_comparison?.status==='assessed'?JSON.stringify(receipt.structural_comparison.correspondence,null,2):'Serialized graph comparison not available for this format.';
-    $('lineageDeclarationResult').textContent=receipt.declaration?receipt.declaration.status+' · source SHA-256 '+receipt.declaration.source.sha256:'No publisher declaration supplied. This comparison tests the two selected files.';
-    $('lineageControlResult').textContent=receipt.control_comparison?JSON.stringify(receipt.control_comparison,null,2):'No labelled control receipts supplied.';
-    $('lineageRegions').textContent=(receipt.weight_regions?.regions||[]).map(r=>`Rows ${r.start+1}–${r.end+1}: ${r.observed.replaceAll('_',' ')} (${r.tensor_count} tensors)`).join('\n');
-    $('lineageFilter').value='';offset=0;render();graph();status('Verification complete. Download the full receipt or an Extended BOM. Your model files remain local.');
-  }catch(e){status(e.message,true);}finally{available();}
+function present() {
+  const c = receipt.coverage, summary = summarizeWeightLineage(receipt);
+  $('lineageResult').hidden = false;
+  window.dispatchEvent(new CustomEvent('deepbom-lineage-result',{detail:{receipt,policy,summary}}));
+  $('lineagePolicyResult').hidden=!policy;$('lineagePolicyDownload').hidden=!policy;$('lineageReceipt').hidden=!!policy;
+  $('lineagePolicyResult').textContent=policy?`${policy.policy.label}: ${policy.decision} — ${policy.reasons.length?policy.reasons.map(x=>x.replaceAll('_',' ')).join('; '):'Requirements satisfied for this policy.'}`:'';
+  $('lineageConclusion').textContent = summary.arithmetic;
+  $('lineageCounts').textContent = `${c.matched} match · ${c.out_of_bound} out of bound · ${c.unmatched} unmatched · ${c.not_assessed} not assessed`;
+  $('lineageArithmetic').textContent = receipt.hypothesis.method + (receipt.hypothesis.bias_method ? ' / bias: ' + receipt.hypothesis.bias_method : '');
+  $('lineageNumeric').textContent = summary.numerical.status === 'review_required' ? 'Review numerical conditions' : summary.numerical.status === 'not_assessed' ? 'Not assessed' : 'No recorded numerical exception';
+  const numericalNotes=[['int32_out_of_range','pre-cast values outside INT32'],['saturation_contradictions','saturation contradictions'],['clipped_values','values requiring clipping'],['half_step_exceedances','half-step residual exceedances'],['nonfinite_values','nonfinite values'],['schema_caution_tensors','tensors with schema cautions'],['unassessed_domain_tensors','tensors without an evaluated numerical acceptance bound']].filter(([k])=>BigInt(summary.numerical[k]||0)>0n).map(([k,label])=>`${summary.numerical[k]} ${label}.`);
+  $('lineageNumericDetail').textContent=numericalNotes.join(' ')||(summary.values.assessed==='0'?'No numerical values were assessed.':'Per-tensor observations are retained in the receipt.');
+  $('lineageValueCoverage').textContent = `${summary.values.assessed} / ${summary.values.candidate ?? 'unknown'} candidate values assessed`;
+  $('lineageScopeDetail').textContent = `${c.unmatched_baseline.length} reference tensors unmatched; ${c.other_tensor_scopes.length} other tensor scopes. Counts exclude separately listed quantization controls.`;
+  $('lineageCoverage').textContent = `${c.compared_values} values read for comparison. Receipt SHA-256: ${receipt.receipt_sha256}`;
+  $('lineageNextAction').textContent = summary.next_action;
+  $('lineageReferenceGaps').textContent = c.unmatched_baseline.length ? c.unmatched_baseline.join('\n') : 'No unmatched reference tensors in the reported scope.';
+  $('lineageStructure').textContent = receipt.structural_comparison?.status === 'assessed' ? JSON.stringify(receipt.structural_comparison.correspondence,null,2) : 'Serialized graph comparison is unavailable for this format.';
+  $('lineageDeclarationResult').textContent = receipt.declaration ? `${receipt.declaration.status} · source SHA-256 ${receipt.declaration.source.sha256}` : 'No publisher declaration supplied. This comparison tests the two selected files.';
+  $('lineageControlResult').textContent = receipt.control_comparison ? JSON.stringify(receipt.control_comparison,null,2) : 'No labelled control receipts supplied.';
+  $('lineageRegions').textContent = (receipt.weight_regions?.regions || []).map(r => `Rows ${r.start+1}–${r.end+1}: ${r.observed.replaceAll('_',' ')} (${r.tensor_count} tensors)`).join('\n');
+  $('lineageFilter').value = ''; $('lineageTensorSearch').value = ''; offset = 0; render(); graph();
+  $('lineageConclusion').focus({preventScroll:true});
+  $('lineageResult').scrollIntoView({block:'start'});
+}
+$('lineageRun').onclick = async () => {
+  if (pending || inputError()) return;
+  receipt = null; policy = null; canExport = false; $('lineageResult').hidden = true; available(true); status('Preparing local comparison…');
+  try {
+    const result = await request({operation:'verify', baseline:$('lineageBaseline').files[0], candidate:$('lineageCandidate').files[0],
+      method:$('lineageMethod').value, policyId:$('lineagePolicy').value, biasMethod:$('lineageBiasMethod').value || null, foldBatchNorm:$('lineageFold').checked,
+      declarationFile:$('lineageDeclaration').files[0], mappingFile:$('lineageMapping').files[0], importanceFile:$('lineageMethod').value==='gguf_scalar_production'?$('lineageImportance').files[0]:null, controlsFile:$('lineageControls').files[0]});
+    receipt=result.receipt||result;policy=result.policy||null;canExport = true; present(); status('Comparison complete. Download the receipt or a BOM with the full evidence.');
+  } catch (error) {status(error.message, true);} finally {available();}
 };
-$('lineageCancel').onclick=()=>{worker?.terminate();worker=null;if(pending){clearTimeout(pending.timer);pending.reject(Error('Verification cancelled.'));pending=null;}};
-for(const id of ['lineageBaseline','lineageCandidate','lineageMethod','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls'])$(id).onchange=clear;
-$('lineageFilter').onchange=()=>{offset=0;render();};
-$('lineagePrevious').onclick=()=>{offset=Math.max(0,offset-100);render();};$('lineageNext').onclick=()=>{offset+=100;render();};
-$('lineageReceipt').onclick=()=>{if(receipt)download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'deepbom-weight-lineage.json');};
-$('lineageBom').onclick=async()=>{if(!receipt)return;available(true);status('Building the standard-compliant Extended BOM locally…');try{download(await request({operation:'export',format:$('lineageBomFormat').value}),'deepbom-lineage.'+$('lineageBomFormat').value+'.json');status('BOM downloaded with the complete lineage receipt and candidate analysis.');}catch(e){status(e.message,true);}finally{available();}};
+$('lineageCancel').onclick = () => {
+  stopWorker();
+  if (pending) {clearTimeout(pending.timer); pending.reject(Error(receipt ? 'Export cancelled. The receipt is available; rerun the comparison to export a BOM.' : 'Comparison cancelled. You can change the files or run it again.')); pending = null;}
+};
+for (const id of inputs) $(id).onchange = clear;
+for (const [id,event] of [['lineageFilter','onchange'],['lineageTensorSearch','oninput']]) $(id)[event] = () => {offset = 0; render();};
+$('lineagePrevious').onclick = () => {offset = Math.max(0, offset - 100); render();};
+$('lineageNext').onclick = () => {offset += 100; render();};
+$('lineageReceipt').onclick = () => {if (receipt) download(new Blob([JSON.stringify(receipt,null,2)],{type:'application/json'}),'deepbom-weight-lineage.json');};
+$('lineageBom').onclick = async () => {
+  if (!receipt || !canExport || pending) return;
+  available(true); status('Building the BOM locally…');
+  try {download(await request({operation:'export',format:$('lineageBomFormat').value}),'deepbom-lineage.'+$('lineageBomFormat').value+'.json'); status('BOM downloaded with the complete receipt and candidate analysis.');}
+  catch (error) {status(error.message,true);} finally {available();}
+};
+$('lineageSearch').onclick = () => {if (receipt && !pending) window.dispatchEvent(new CustomEvent('deepbom-lineage-search',{detail:{file:$('lineageCandidate').files[0],receipt}}));};
 available();
 
-$('lineageSearch').onclick=()=>{if(receipt)window.dispatchEvent(new CustomEvent('deepbom-lineage-search',{detail:{file:$('lineageCandidate').files[0],receipt}}));};
+$('lineagePolicyDownload').onclick=()=>{if(policy&&!pending)download(new Blob([JSON.stringify({schema:'deepbom.lineage_assessment.v1',receipt,policy},null,2)],{type:'application/json'}),'deepbom-lineage-assessment.json');};

@@ -15,6 +15,7 @@ const RELEASE_REPOSITORY: &str = "https://github.com/JunHwan-Kwon/deepbom";
 const MAX_MATRIX_BYTES: u64 = 1024 * 1024;
 const MAX_ENGINE_BYTES: u64 = 512 * 1024 * 1024;
 const MAX_WASM_BYTES: u64 = 64 * 1024 * 1024;
+const MAX_NOTICE_BYTES: u64 = 2 * 1024 * 1024;
 const MAX_SELF_TEST_BYTES: u64 = 16 * 1024 * 1024;
 const DOWNLOAD_CHUNK_BYTES: usize = 64 * 1024;
 const RUNTIME_WASM_FILENAME: &str = "tflite_wasm_audit_bg.wasm";
@@ -28,6 +29,14 @@ struct EngineMatrix {
     source: SourceIdentity,
     wasm: Artifact,
     self_test: Artifact,
+    // Optional only for cached releases predating the GGUF encoder. New releases
+    // publish all three records together and verify every asset before execution.
+    #[serde(default)]
+    gguf_wasm: Option<Artifact>,
+    #[serde(default)]
+    license: Option<Artifact>,
+    #[serde(default)]
+    notices: Option<Artifact>,
     targets: Vec<Target>,
 }
 
@@ -213,6 +222,14 @@ fn install_or_verify_cached_engine(
         &matrix.self_test,
         MAX_SELF_TEST_BYTES,
     )?;
+    for (destination, artifact, maximum) in additional_assets(&matrix, &root) {
+        download_verified(
+            &asset_url(&artifact.filename),
+            &destination,
+            artifact,
+            maximum,
+        )?;
+    }
     write_atomic(&matrix_path, &matrix_bytes)?;
     set_executable(&executable)?;
     verify_cached(&matrix_path, &executable, &wasm, &self_test, &target_id)?;
@@ -259,6 +276,30 @@ fn parse_matrix(bytes: &[u8], target_id: &str) -> Result<EngineMatrix, String> {
         &self_test_filename(),
         MAX_SELF_TEST_BYTES,
     )?;
+    let extra_count = [
+        matrix.gguf_wasm.is_some(),
+        matrix.license.is_some(),
+        matrix.notices.is_some(),
+    ]
+    .into_iter()
+    .filter(|present| *present)
+    .count();
+    if extra_count != 0 && extra_count != 3 {
+        return Err("GGUF releases require the encoder and both license documents".to_string());
+    }
+    if let Some(asset) = &matrix.gguf_wasm {
+        validate_artifact(
+            asset,
+            &format!("gguf_lineage-{VERSION}.wasm"),
+            MAX_WASM_BYTES,
+        )?;
+    }
+    if let Some(asset) = &matrix.license {
+        validate_artifact(asset, "LICENSE", MAX_NOTICE_BYTES)?;
+    }
+    if let Some(asset) = &matrix.notices {
+        validate_artifact(asset, "THIRD_PARTY_NOTICES.md", MAX_NOTICE_BYTES)?;
+    }
     for target in &matrix.targets {
         let expected = executable_filename(&target.id);
         validate_artifact(&target.executable, &expected, MAX_ENGINE_BYTES)?;
@@ -335,7 +376,40 @@ fn verify_cached(
         Some(matrix.self_test.byte_length),
         &matrix.self_test.sha256,
         "self-test probe",
-    )
+    )?;
+    let root = matrix_path
+        .parent()
+        .ok_or_else(|| "invalid matrix cache path".to_string())?;
+    for (destination, artifact, _) in additional_assets(&matrix, root) {
+        verify_file(
+            &destination,
+            Some(artifact.byte_length),
+            &artifact.sha256,
+            &artifact.filename,
+        )?;
+    }
+    Ok(())
+}
+
+fn additional_assets<'a>(
+    matrix: &'a EngineMatrix,
+    root: &Path,
+) -> Vec<(PathBuf, &'a Artifact, u64)> {
+    let mut assets = Vec::new();
+    if let Some(asset) = &matrix.gguf_wasm {
+        assets.push((
+            root.join("pkg").join("gguf_lineage.wasm"),
+            asset,
+            MAX_WASM_BYTES,
+        ));
+    }
+    if let Some(asset) = &matrix.license {
+        assets.push((root.join("LICENSE"), asset, MAX_NOTICE_BYTES));
+    }
+    if let Some(asset) = &matrix.notices {
+        assets.push((root.join("THIRD_PARTY_NOTICES.md"), asset, MAX_NOTICE_BYTES));
+    }
+    assets
 }
 
 fn download_small(url: &str, maximum: u64) -> Result<Vec<u8>, String> {
@@ -680,6 +754,61 @@ mod tests {
         let mut value: serde_json::Value = serde_json::from_slice(&matrix_json()).unwrap();
         value["targets"][0]["platform"] = serde_json::json!("linux");
         assert!(parse_matrix(&serde_json::to_vec(&value).unwrap(), "windows-x64").is_err());
+    }
+
+    #[test]
+    fn gguf_matrix_assets_are_complete_and_verified_in_cache() {
+        let mut value: serde_json::Value = serde_json::from_slice(&matrix_json()).unwrap();
+        let digest = format!("{:x}", Sha256::digest(b"x"));
+        for (key, filename) in [
+            ("gguf_wasm", format!("gguf_lineage-{VERSION}.wasm")),
+            ("license", "LICENSE".to_string()),
+            ("notices", "THIRD_PARTY_NOTICES.md".to_string()),
+        ] {
+            value[key] =
+                serde_json::json!({"filename": filename, "byte_length": 1, "sha256": digest});
+        }
+        value["wasm"]["sha256"] = serde_json::json!(digest);
+        value["self_test"]["sha256"] = serde_json::json!(digest);
+        for target in value["targets"].as_array_mut().unwrap() {
+            target["executable"]["sha256"] = serde_json::json!(digest);
+        }
+        let bytes = serde_json::to_vec(&value).unwrap();
+        let matrix = parse_matrix(&bytes, "linux-x64").unwrap();
+        let root = env::temp_dir().join(format!(
+            "deepbom-cargo-assets-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(SystemTime::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        fs::create_dir_all(root.join("pkg")).unwrap();
+        let manifest = root.join("engine-matrix.v1.json");
+        fs::write(&manifest, bytes).unwrap();
+        let executable = root.join(executable_filename("linux-x64"));
+        let wasm = root.join("pkg").join(runtime_wasm_filename());
+        let probe = root.join(runtime_self_test_filename());
+        for file in [&executable, &wasm, &probe] {
+            fs::write(file, b"x").unwrap();
+        }
+        for (file, _, _) in additional_assets(&matrix, &root) {
+            fs::write(file, b"x").unwrap();
+        }
+        assert!(verify_cached(&manifest, &executable, &wasm, &probe, "linux-x64").is_ok());
+        for (file, _, _) in additional_assets(&matrix, &root) {
+            fs::write(&file, b"y").unwrap();
+            assert!(verify_cached(&manifest, &executable, &wasm, &probe, "linux-x64").is_err());
+            fs::remove_file(&file).unwrap();
+            assert!(verify_cached(&manifest, &executable, &wasm, &probe, "linux-x64").is_err());
+            fs::write(&file, b"x").unwrap();
+        }
+        value["gguf_wasm"]["filename"] = serde_json::json!("../escape.wasm");
+        assert!(parse_matrix(&serde_json::to_vec(&value).unwrap(), "linux-x64").is_err());
+        value["gguf_wasm"]["filename"] = serde_json::json!(format!("gguf_lineage-{VERSION}.wasm"));
+        value.as_object_mut().unwrap().remove("notices");
+        assert!(parse_matrix(&serde_json::to_vec(&value).unwrap(), "linux-x64").is_err());
+        fs::remove_dir_all(root).unwrap();
     }
 
     #[test]

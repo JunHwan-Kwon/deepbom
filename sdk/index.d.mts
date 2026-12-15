@@ -8,7 +8,8 @@ export interface InspectOptions extends Limits {
   gate?: "defects";
   policy?: "engineering" | "regulatory";
 }
-export interface LineageOptions extends Limits { lineageMethod?: "nearest_even" | "nearest_even_fp32" | "symmetric_int8_range" | "qat" | "adaround" | "unspecified" | "fine_tune" | "distillation"; lineageBiasMethod?: "nearest_even" | "nearest_even_fp32"; lineageMapping?: string; lineageDeclaration?: string; lineageControls?: string; foldBatchNorm?: boolean; }
+export interface LineageOptions extends Limits { lineageImportance?: string;
+  lineagePolicy?: "candidate_parameters" | "no_clipping" | "saturation_review" | "full_reference"; lineageMethod?: "inc_v1_9_symmetric_128" | "inc_v1_9_symmetric_254" | "gguf_scalar_reference" | "gguf_scalar_production" | "fp8_e4m3fn_channel_fp32_divide" | "fp8_e4m3fn_channel_bf16_divide" | "fp8_e4m3fn_channel_fp32_reciprocal" | "fp8_e4m3fn_channel_bf16_reciprocal" | "fp8_e4m3fn_block128_reciprocal" | "nearest_even" | "nearest_even_fp32" | "symmetric_int8_range" | "qat" | "adaround" | "unspecified" | "fine_tune" | "distillation"; lineageBiasMethod?: "nearest_even" | "nearest_even_fp32"; lineageMapping?: string; lineageDeclaration?: string; lineageControls?: string; foldBatchNorm?: boolean; }
 export interface AuditOptions extends InspectOptions, LineageOptions {
   lineageBaseline?: string;
   inputShapes?: Record<string, number[]>;

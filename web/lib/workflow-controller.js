@@ -122,9 +122,10 @@ export function createWorkflowController({
       step.dataset.workflowIndex = String(index);
       step.classList.toggle("active", step.dataset.workflowStep === primaryWorkspace);
       step.classList.toggle("complete", index < activeIndex);
-      step.classList.toggle("available", index <= availableIndex);
-      step.disabled = index > availableIndex;
-      step.removeAttribute("aria-disabled");
+      const available = index <= availableIndex && step.dataset.formatApplicable !== "false";
+      step.classList.toggle("available", available);
+      step.disabled = !available;
+      step.setAttribute("aria-disabled", String(!available));
     }
     const hasAnalysis = Boolean(getAnalysis());
     for (const step of analysisTools) {

@@ -150,6 +150,15 @@ $('exportQuery').onclick=()=>download('query');$('exportComparison').onclick=()=
 $('clearQuery').onclick=async()=>{if(busy)return;await request('reset');query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;history.replaceState(null,'',location.pathname);renderCatalog();for(const id of ['selectedTitle','queryFacts','queryScope','queryLinks','comparisonTitle','comparisonStats','comparisonScope','payloadSummary','candidateLinks','tensorRows','moduleRows'])$(id).replaceChildren();renderRelationships();status('Query cleared. Select another model to compare.');};
 window.addEventListener('hashchange',()=>{if(!busy)applyHash().catch(error=>status(error.message,true));});
 const initialized=init();
+window.addEventListener('deepbom-lineage-search',async event=>{
+ const {file,receipt}=event.detail||{};
+ if(!(file instanceof File)||!receipt)return;
+ await initialized;
+ if(busy){status('A search is already running. Wait for it to finish, then choose Search this candidate again.',true);return;}
+ if(!catalog){status('Load the public catalog before searching this candidate.',true);$('retry').hidden=false;return;}
+ const ok=await chooseQuery({files:[file],lineageReceipt:receipt});
+ if(ok){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+});
 const transferNonce=new URLSearchParams(location.hash.slice(1)).get('transfer');
 if(transferNonce){
  const progress=$('comparisonTransfer'),detail=$('transferDetail');progress.hidden=false;progress.dataset.state='waiting';progress.setAttribute('aria-busy','true');

@@ -1,0 +1,188 @@
+{
+  "wasm_sha256": "a31df555895b7f7edf8d8f29b6c26e677283c1fa7bcaa1b368304f381911120c",
+  "input_sha256": "25e636c3d0a349c4b667fc8a6650cedc9f631a0ae3748ac951d5b556529915a7",
+  "comparisons": [
+    {
+      "type": 2,
+      "entrypoint": "production",
+      "bytes": 576,
+      "sha256": "8199d15b56dcf786148ba82b1722dc0ce4f2a7983d850d7b6dcf6b383a426662"
+    },
+    {
+      "type": 2,
+      "entrypoint": "reference",
+      "bytes": 576,
+      "sha256": "d4d49a14f1b1c579595c7f56a8c9f86db06ef81a539cb4a556c8359c61918768"
+    },
+    {
+      "type": 3,
+      "entrypoint": "production",
+      "bytes": 640,
+      "sha256": "ae01f255e928a7ceab6a2ed9e1b60c9f0ddea20a4402f54a262ee42df40fd290"
+    },
+    {
+      "type": 3,
+      "entrypoint": "reference",
+      "bytes": 640,
+      "sha256": "1c07dbc1c81051321277c508308f69381d4a8af2e64c17bb37aface286184b0d"
+    },
+    {
+      "type": 6,
+      "entrypoint": "production",
+      "bytes": 704,
+      "sha256": "86d492c8015a41dada6523aa99ca931ba16f6d7bd254ec7a7bdbc9d36ffcf277"
+    },
+    {
+      "type": 6,
+      "entrypoint": "reference",
+      "bytes": 704,
+      "sha256": "aaf3803bfd76147f2a9e23d0cc94af0475d99742fbb23add1b1b28d00e705919"
+    },
+    {
+      "type": 7,
+      "entrypoint": "production",
+      "bytes": 768,
+      "sha256": "3feb3035b9dc45c6e0f149e085a9b0bdfbf70b43cc46a9f6efc2a2a38d6e379b"
+    },
+    {
+      "type": 7,
+      "entrypoint": "reference",
+      "bytes": 768,
+      "sha256": "513ebc2bb6ce0969e7e4d7658a72192e8e450c64a316783fc5add1193c0f700c"
+    },
+    {
+      "type": 8,
+      "entrypoint": "production",
+      "bytes": 1088,
+      "sha256": "7775d7f3695c3d131bbb2373913b6dd8904938d486d858f60ca6b84285175e82"
+    },
+    {
+      "type": 8,
+      "entrypoint": "reference",
+      "bytes": 1088,
+      "sha256": "7775d7f3695c3d131bbb2373913b6dd8904938d486d858f60ca6b84285175e82"
+    },
+    {
+      "type": 10,
+      "entrypoint": "production",
+      "bytes": 336,
+      "sha256": "2d51781e18a4df026cd7ffd116530a0c2de72b50326ea1942b829c48e2c52782"
+    },
+    {
+      "type": 10,
+      "entrypoint": "reference",
+      "bytes": 336,
+      "sha256": "cf97a0d26de4a2d829cc943f5aa8c27040716da79282b0a48c5f953d5caa4a02"
+    },
+    {
+      "type": 11,
+      "entrypoint": "production",
+      "bytes": 440,
+      "sha256": "d7d2b29be6b8ce58fe666d22578fdfa336e66f2df6de6de555ce55da3db71dc5"
+    },
+    {
+      "type": 11,
+      "entrypoint": "reference",
+      "bytes": 440,
+      "sha256": "fd2c8fd946ae6fe770b3db238c01bbaac043295d5402b9001f9fbb0467547fbf"
+    },
+    {
+      "type": 12,
+      "entrypoint": "production",
+      "bytes": 576,
+      "sha256": "57bcd77f37f082d64d897f04128beaf0d79d266464c0a9e21883f0380fe9300c"
+    },
+    {
+      "type": 12,
+      "entrypoint": "reference",
+      "bytes": 576,
+      "sha256": "c1af0992e8b3e5c81a654790f3c5341c3adb107b37e9bea8946aa1e433a6689d"
+    },
+    {
+      "type": 13,
+      "entrypoint": "production",
+      "bytes": 704,
+      "sha256": "e3772a2684bd07e01872534c607338287acf166e5903bf88dffeac273477374e"
+    },
+    {
+      "type": 13,
+      "entrypoint": "reference",
+      "bytes": 704,
+      "sha256": "75bd519a06eaeb49ced66480c15e465e433c9cc14b19b4ef39931e249a85d02a"
+    },
+    {
+      "type": 14,
+      "entrypoint": "production",
+      "bytes": 840,
+      "sha256": "b280e280d1d68769f6676e2cf4f78453ee6d8b2fb75ec0cc11c6abe5752a28f9"
+    },
+    {
+      "type": 14,
+      "entrypoint": "reference",
+      "bytes": 840,
+      "sha256": "f062acc2609f42fc158bc86ca4ac56397b301a219b16eba080b92192f48eb97a"
+    },
+    {
+      "type": 16,
+      "entrypoint": "production",
+      "bytes": 264,
+      "sha256": "8ffb1dda2c86320cefbdae6a171fb2288dfa58a2453ef4b89b1518a53c4db4f4"
+    },
+    {
+      "type": 17,
+      "entrypoint": "production",
+      "bytes": 296,
+      "sha256": "0ce184f14bac335803bf8b61aed4a3c0ac76405938b04d51e7150abdd76053d5"
+    },
+    {
+      "type": 18,
+      "entrypoint": "production",
+      "bytes": 392,
+      "sha256": "221dd3da8c9a65e067f9eba173d52c954c9b8986cb365ded1e567cd370407cf9"
+    },
+    {
+      "type": 19,
+      "entrypoint": "production",
+      "bytes": 200,
+      "sha256": "11202991c0274c18e3d015a1d695855a80694ec83d50e3ce753fc3fab8a6bea4"
+    },
+    {
+      "type": 20,
+      "entrypoint": "production",
+      "bytes": 576,
+      "sha256": "747b7d1cd59e93a217d40d5d532bf77beacf8576fc906339d250e225f6e95836"
+    },
+    {
+      "type": 20,
+      "entrypoint": "reference",
+      "bytes": 576,
+      "sha256": "d10415794f4cf88db332eb405391d4d59602c0bafe3994736938cf91520a0982"
+    },
+    {
+      "type": 21,
+      "entrypoint": "production",
+      "bytes": 440,
+      "sha256": "d1c65bf9e123042b8affd82ad52d9d36059b2fdbbc86038642fcddf459d03f7b"
+    },
+    {
+      "type": 22,
+      "entrypoint": "production",
+      "bytes": 328,
+      "sha256": "1b68e58e91f35fe33215b61bc41776d505581359f45124a5a2a3a2b8c7317af0"
+    },
+    {
+      "type": 23,
+      "entrypoint": "production",
+      "bytes": 544,
+      "sha256": "c23cafde15b78f29bafffdaebe630464e8180b65f3fa6f923b7c03fe17d33222"
+    },
+    {
+      "type": 29,
+      "entrypoint": "production",
+      "bytes": 224,
+      "sha256": "b180bd8405ec81dd734eab529a7f38f79c833e256e07c4a92698885938c19e14"
+    }
+  ],
+  "oracle": "Native C (-O2 -fno-fast-math -ffp-contract=off) and WASM outputs agreed for all listed entry points; source revision is pinned in third_party/gguf-lineage/build.json.",
+  "input": "4 rows x 256 binary32 values: i%17==0 ? 0 : (i%127-63)/64+(i%11)/32768; column importance 1+(i%7)/8."
+}

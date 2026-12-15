@@ -31,6 +31,81 @@ TensorFlow MobileNet V2 INT8 and ONNX Model Zoo MNIST-8: Apache-2.0
 shibatch TinyMQA 1M Q4_0 and NanoFable-1M FP16: MIT
 Apple MNISTClassifier: MIT license reference embedded in model metadata
 
+## GGUF conversion encoders
+
+The portable scalar encoder contains llama.cpp quantization code pinned at
+`7bd8282c37fcd9c4d7236106d664761a23318f18`, compiled with contraction disabled.
+Upstream source, original MIT license and reproducible build inputs are retained
+in `third_party/gguf-lineage`. The bridge limits the exposed operations and memory.
+
+MIT License
+
+Copyright (c) 2023-2026 The ggml authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+## INC source-matched arithmetic
+
+The ONNX profiles describe Intel Neural Compressor 1.9 arithmetic at commit
+`768c49e249c61b9f1287f113996b033ee17d9fd9` (Apache-2.0). The independent JavaScript
+implementation makes invalid INT32 conversions explicit and records their numerical
+consequences. Reproduction does not endorse the overflow behavior.
+
+## GGUF WebAssembly runtime
+
+The encoder also links WASI libc and LLVM compiler-rt. The build manifest records
+archive digests. WASI glue is CC0-1.0 (2018-2020 Dan Gohman and wasi-libc
+contributors; https://creativecommons.org/publicdomain/zero/1.0/).
+
+musl portions: Copyright (c) 2005-2019 Rich Felker and other contributors.
+qsort: Copyright (c) 2011 Valentin Ochs.
+These portions use the MIT license reproduced above for the encoder.
+
+cloudlibc portions: Copyright (c) 2015-2017 Nuxi (https://nuxi.nl/) and contributors.
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice,
+   this list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDER AND CONTRIBUTORS "AS IS"
+AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE
+LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+POSSIBILITY OF SUCH DAMAGE.
+
+LLVM compiler-rt: Copyright (c) 2003-2017 University of Illinois at
+Urbana-Champaign and contributors. Licensed under Apache-2.0 with LLVM
+exceptions. The Apache-2.0 license is reproduced below. The object-code
+exception permits redistribution of embedded compiled portions without
+conditions 4(a), 4(b), and 4(d); this notice is retained for attribution.
+Upstream: https://github.com/llvm/llvm-project/tree/llvmorg-18.1.3/compiler-rt
+
 <!-- BEGIN GENERATED BOM DISTRIBUTION NOTICES -->
 BOM standards and generated validators
 

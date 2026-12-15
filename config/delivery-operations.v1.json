@@ -1,8 +1,77 @@
 {
   "schema": "deepbom.delivery_operations.v1",
-  "recorded_at": "2026-12-09T11:23:52.075889+00:00",
+  "recorded_at": "2026-12-15T04:42:08.735933+00:00",
   "scope": "Public installation channels and private web delivery",
   "observations": [
+    {
+      "kind": "release_contract_channel_equivalence",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --release-contract --artifacts .local-validation/release-2.9.0/channels",
+      "elapsed_seconds": 281.048,
+      "observed_at": "2026-12-15T04:42:08.735933+00:00",
+      "source_commit": "b30da3313ce4a928a0abf4307a1e0c02102e2b5a",
+      "version": "2.9.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "2.9.0 release verification. Installed GGUF encoder payload, mutation and policy executions are included. Hosted platform jobs separately verify Windows, Linux and macOS release artifacts."
+    },
+    {
+      "kind": "platform_channel_smoke",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --platform-smoke --artifacts .local-validation/release-2.9.0/channels",
+      "elapsed_seconds": 78.415,
+      "observed_at": "2026-12-15T04:42:08.735933+00:00",
+      "source_commit": "b30da3313ce4a928a0abf4307a1e0c02102e2b5a",
+      "version": "2.9.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "2.9.0 release verification. Installed GGUF encoder payload, mutation and policy executions are included. Hosted platform jobs separately verify Windows, Linux and macOS release artifacts."
+    },
+    {
+      "kind": "local_channel_build",
+      "command": "uv run --offline --with build --with setuptools --with wheel -- node scripts/build-channel-artifacts.mjs --output .local-validation/release-2.9.0/channels",
+      "elapsed_seconds": 14.138,
+      "observed_at": "2026-12-15T04:42:08.735933+00:00",
+      "source_commit": "b30da3313ce4a928a0abf4307a1e0c02102e2b5a",
+      "version": "2.9.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "2.9.0 release verification. Installed GGUF encoder payload, mutation and policy executions are included. Hosted platform jobs separately verify Windows, Linux and macOS release artifacts."
+    },
+    {
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 504.067,
+      "observed_at": "2026-12-15T04:42:08.735933+00:00",
+      "source_commit": "b30da3313ce4a928a0abf4307a1e0c02102e2b5a",
+      "version": "2.9.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "qualification": "2.9.0 release verification. Installed GGUF encoder payload, mutation and policy executions are included. Hosted platform jobs separately verify Windows, Linux and macOS release artifacts.",
+      "check_count": 117
+    },
+    {
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 504.78,
+      "observed_at": "2026-12-15T03:40:34.005768+00:00",
+      "source_commit": "31f3c931a47f8891b293699744aad2005c5ed73a",
+      "version": "2.8.3",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 117,
+      "qualification": "Local uncommitted product integration. Includes named ONNX/GGUF/FP8 procedures, semantic receipt admission, policy/BOM round trips and MCP contracts. Browser and cached-model validations are separate. No production deployment or platform-host approval is implied."
+    },
+    {
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 462.178,
+      "observed_at": "2026-12-15T02:17:33.948090+00:00",
+      "source_commit": "31f3c931a47f8891b293699744aad2005c5ed73a",
+      "version": "2.8.3",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 114,
+      "qualification": "Local uncommitted product review; analyzer SHA-256 730db7c005150a5490605c52b029988f6d658aa76149e3e98800327450dca7e1. Includes ONNX contract/transform and receipt-admission regressions. Browser matrices and cached-model replay are separate observations; no production deployment or packaged OS certification is implied."
+    },
     {
       "command": "node scripts/check-deploy.mjs --establish-observation",
       "elapsed_seconds": 401.249,
@@ -3784,7 +3853,7 @@
   "budgets": {
     "installation_release_critical_path_seconds": 720,
     "failed_registry_job_retry_seconds": 120,
-    "private_web_preflight_seconds": 480,
+    "private_web_preflight_seconds": 540,
     "local_channel_build_seconds": 300,
     "platform_channel_smoke_seconds": 300,
     "public_pr_channel_equivalence_seconds": 90,

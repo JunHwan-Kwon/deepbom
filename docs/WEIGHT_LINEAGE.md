@@ -23,6 +23,19 @@ The receipt checks complete paired numeric values under a conversion hypothesis.
 
 Lineage returns 0/consistent, 2/mismatch or 3/incomplete. Ordinary diff remains descriptive; an explicit enforced change policy returns 2/block or 3/pending. Audit does not create an implicit release gate.
 
+Read a result on three separate axes:
+
+| Axis | Meaning |
+| --- | --- |
+| Calculation | Agreement with the selected arithmetic procedure, with differing tensors retained. |
+| Numerical conditions | Clipping, half-step residuals, nonfinite values and schema cautions. A matching code can still need numerical review. |
+| Inspection scope | Assessed candidate values over candidate-record values, plus unmatched references, excluded controls and other scopes. Values read for an observational method are not counted as assessed. |
+
+CLI summaries and Search use the same projection of the receipt. Exit 0 describes conversion consistency under that procedure; it is not release approval. For example, `nearest_even_fp32` can reproduce a clipped code while reporting a clipping exception. The receipt retains that observation for a separately specified acceptance policy. Changing procedures creates a different comparison; no procedure is selected automatically to obtain a match.
+
+Search preserves a completed receipt when an export is cancelled. Because cancellation discards the worker's retained model analysis, rerun the comparison before exporting another BOM. Receipts and Extended BOMs retain the same evidence; Standard BOMs intentionally omit the custom receipt.
+
+
 Local MCP deepbom_lineage, ONNX deepbom_diff and deepbom_export_bom use the same core. The BOM tool accepts lineage_baseline, lineage_method and fold_batchnorm and returns a downloadable resource. Allowed-root checks still apply.
 
 ## Validation
@@ -124,3 +137,54 @@ BN bias parameters are counted as bias, separately from normalization scale and 
 
 
 To recreate the independent public X-ray fixture, install the versions recorded in its reproduction receipt, then run `python scripts/reproduce-xray-lineage.py --work-dir NEW_DIRECTORY`. It verifies the original public weight digest before loading a restricted list of known architecture classes. Export and synthetic calibration execute the model; they are fixture preparation, not an accuracy or clinical evaluation. The generated files are not claimed to be identical to a separately supplied external review artifact.
+
+
+## Conversion profiles and release policies
+
+The next source release shares these profiles across Search, CLI, Node/Python
+APIs, local MCP and the remote `deepbom_open_lineage` panel. Remote panels require
+explicit local file selection; opening a panel does not complete a comparison.
+
+| Profile | Inputs and checked scope |
+| --- | --- |
+| `inc_v1_9_symmetric_128`, `inc_v1_9_symmetric_254` | Paired ONNX, source-matched INT8 arithmetic and explicit INT32 casts. Pre-cast range exceedances and saturation contradictions remain separate observations. |
+| `gguf_scalar_reference` | Paired GGUF, pinned scalar reference encoders for legacy, K-quant and IQ4_NL. Full block bytes, including scales, are compared. |
+| `gguf_scalar_production` | Paired GGUF, pinned production entrypoints; optional legacy llama.cpp importance matrix bound by SHA-256. Supported I-quant entrypoints require their numerical inputs. |
+| `fp8_e4m3fn_channel_*` | BF16 reference and E4M3FN candidate, BF16 channel scales. Explicit FP32/BF16 division or reciprocal-multiplication order. Serialized scale selection is not inferred. |
+| `fp8_e4m3fn_block128_reciprocal` | BF16 reference, E4M3FN codes and BF16 128×128 block scales. Recomputes the unrounded scale from block maxima using a binary32 reciprocal constant. |
+
+GGUF profiles disable floating-point contraction. They do not claim to reproduce
+all compiler-sensitive publisher builds. FP8 profiles do not cover FNUZ, E5M2,
+GPTQ/AWQ or optimized calibration recipes. A missing or incompatible input yields
+an explicit unassessed record, not a successful conversion.
+
+```sh
+deepbom lineage reference.onnx candidate.onnx --fold-batchnorm   --lineage-method inc_v1_9_symmetric_254 --lineage-policy saturation_review
+deepbom lineage reference.gguf candidate.gguf   --lineage-method gguf_scalar_production --lineage-importance importance.imatrix
+deepbom lineage reference.safetensors candidate.safetensors   --lineage-method fp8_e4m3fn_channel_bf16_divide
+```
+
+`--lineage-policy` is optional. Without it, 0/2/3 describes arithmetic consistency,
+contradiction or incomplete coverage. With it, 0/2/3 means ACCEPT/REJECT/HOLD under
+the named policy. JSON becomes `deepbom.lineage_assessment.v1`, containing the
+unchanged receipt and a separately hashed policy result. Extended BOMs retain both;
+standard BOMs omit the extension.
+
+- `candidate_parameters`: complete nonempty candidate comparison; numerical exceptions require review.
+- `no_clipping`: additionally rejects observed clipping.
+- `saturation_review`: rejects a stored code inconsistent with saturation; other clipping remains HOLD until an acceptance bound is supplied.
+- `full_reference`: also requires complete reference coverage.
+
+Receipt validation precedes policy evaluation. Confirmed contradictions take
+precedence over missing evidence. Current GGUF policy evaluation returns HOLD
+where an encoding-specific numerical acceptance bound has not been evaluated;
+a byte match alone does not establish that bound. These policies do not establish
+behavioral safety or historical ancestry.
+
+In Node use `lineagePolicy` and `lineageImportance`; Python uses `lineage_policy`
+and `lineage_importance`. Local MCP uses the same snake-case names and restricts
+sidecars to configured allowed roots. Model files are never sent to the remote
+DEEPBOM service. The browser shows hashing and comparison progress, cancellation,
+and explicit receipt/BOM downloads; chat sharing requires a separate click.
+
+For ChatGPT or Claude remote MCP, use `deepbom_open_lineage` to open the panel, then select both files. Opening the tool alone does not run a comparison or read chat attachments. The browser limit is 512 MiB per file; local MCP and CLI support larger artifacts.

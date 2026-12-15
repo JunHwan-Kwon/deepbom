@@ -37,6 +37,8 @@
     "web/lib/on-device-llm-contract.js",
     "web/lib/onnx-contract-conflict.js",
     "web/lib/onnx-input-domain.js",
+    "web/lib/onnx-lineage-contracts.js",
+    "web/lib/onnx-lineage-transforms.js",
     "web/lib/onnx-quantization-merge.js",
     "web/lib/onnx-runtime-shape-binding.js",
     "web/lib/ort-compatibility-evidence.js",

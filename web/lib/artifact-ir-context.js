@@ -156,7 +156,7 @@ export function buildPrimaryScopeAnalysisView(analysis, artifactIr, modelIr = bu
     }))
     : nativeTensors;
   const view = {};
-  const canonicalKeys = new Set(["ops", "tensors", "artifact_ir", "model_ir", "model_summary", "model_hierarchy", "artifact_ir_consumer_view", "artifact_ir_primary_scope_ref", "artifact_ir_nested_scope_count"]);
+  const canonicalKeys = new Set(["ops", "tensors", "operator_count", "tensor_count", "artifact_ir", "model_ir", "model_summary", "model_hierarchy", "artifact_ir_consumer_view", "artifact_ir_primary_scope_ref", "artifact_ir_nested_scope_count"]);
   const passthroughKeys = new Set([
     ...Object.keys(analysis),
     "_markdown",
@@ -180,6 +180,8 @@ export function buildPrimaryScopeAnalysisView(analysis, artifactIr, modelIr = bu
   Object.assign(view, {
     ops,
     tensors,
+    operator_count: graphSerialized ? ops.length : analysis.operator_count,
+    tensor_count: graphSerialized ? tensors.length : analysis.tensor_count,
     artifact_ir: artifactIr,
     model_ir: modelIr,
     model_summary: modelSummary,

@@ -22,7 +22,7 @@ asset verification, and equivalence checks are documented in
 
 | Command | Artifact inputs | Declared outputs |
 | --- | ---: | --- |
-| `lineage` | 2 | `deepbom.weight_lineage.v1`<br>`summary`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1` |
+| `lineage` | 2 | `deepbom.weight_lineage.v1`<br>`deepbom.lineage_assessment.v1`<br>`summary`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1` |
 | `evidence-workflow` | 1 | `deepbom.evidence_workflow_result.v1`<br>`deepbom.evidence_workflow_query.v1`<br>`html`<br>`pdf`<br>`deepbom.evidence_standard_projection.v1` |
 | `optimization-report` | 1 | `deepbom.optimization_report_query.v1`<br>`deepbom.optimization_report_query.v2`<br>`deepbom.optimization_report.v1`<br>`deepbom.optimization_diff.v1`<br>`html`<br>`pdf` |
 | `audit` | 1 | `summary`<br>`envelope`<br>`json`<br>`json-compact`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1`<br>`sarif` |
@@ -61,10 +61,10 @@ commit, a Google Cloud Storage object generation, or an HTTPS SHA-256.
 ## Executable help
 
 The following block is the normalized stdout of `deepbom --help` for version
-`2.8.3`:
+`2.9.0`:
 
 ```console
-DEEPBOM 2.8.3
+DEEPBOM 2.9.0
 
 Usage:
   deepbom audit <artifact-or-package> [options]
@@ -120,7 +120,9 @@ Options:
   --weight-analysis     Weight IR plus channels, similarity, SVD, sparsity and quantization; JSON output
   --lineage-baseline <onnx> Add exhaustive conversion-consistency evidence to audit/BOM
   --lineage-bias-method <method> Override bias quotient: nearest_even or nearest_even_fp32
-  --lineage-method <method> nearest_even (default), nearest_even_fp32, symmetric_int8_range, qat, adaround, unspecified, fine_tune, distillation
+  --lineage-importance <file>  Bound legacy llama.cpp importance matrix
+  --lineage-policy <name> candidate_parameters, no_clipping, saturation_review, full_reference
+  --lineage-method <method> nearest_even, nearest_even_fp32, symmetric_int8_range, inc_v1_9_symmetric_128, inc_v1_9_symmetric_254, fp8_e4m3fn_channel_fp32_divide, fp8_e4m3fn_channel_bf16_divide, fp8_e4m3fn_channel_fp32_reciprocal, fp8_e4m3fn_channel_bf16_reciprocal, fp8_e4m3fn_block128_reciprocal, gguf_scalar_reference, gguf_scalar_production, qat, adaround, unspecified, fine_tune, distillation (default: nearest_even)
   --lineage-controls <json> Compare per-tensor cosine with labelled control receipts
   --lineage-declaration <json> Bind a retained parent declaration to both pinned files
   --lineage-mapping <json> Explicit [{baseline: name, candidate: name}] tensor pairs

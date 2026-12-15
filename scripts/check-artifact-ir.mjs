@@ -8,6 +8,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 
 import { analyzeExecuTorchModel } from "../web/executorch.js";
 import { analyzeOnnxModel } from "../web/onnx.js";
+import { readCoreMlModelFile } from "../web/lib/coreml-metadata-adapter.js";
 import { buildGraphDiffSnapshot } from "../web/lib/artifact-diff.js";
 import { validateArtifactEvidenceIr } from "../web/lib/artifact-ir.js";
 import {createEvidenceContext} from "../web/lib/evidence-context.js";
@@ -116,6 +117,24 @@ assert(tflite.overlays.static.some((row) => row.kind === "static_placement"), "T
 const coreml = outputs.get("coreml").artifact_ir;
 assert(coreml.storage_topology.objects.length > 0, "Core ML serialized parameters must be represented as storage objects");
 assert(coreml.storage_topology.objects.length < coreml.graph.values.length, "Core ML logical graph values must not be reclassified wholesale as serialized payload objects");
+
+// Core ML embeds parameters separately from its named graph values. The
+// presentation projection must count both without mutating native parser facts.
+const coremlBytes = await readFile("web/samples/MNISTClassifier.mlmodel");
+const coremlNative = (await readCoreMlModelFile(new File([coremlBytes], "MNISTClassifier.mlmodel"))).analysis;
+const coremlIdentity = { filename: "MNISTClassifier.mlmodel", format: "coreml", sha256: createHash("sha256").update(coremlBytes).digest("hex"), size: coremlBytes.length };
+coremlNative.model_sha256 = coremlIdentity.sha256;
+const coremlContext = getArtifactIrContext(coremlNative, coremlIdentity);
+assert.equal(coremlNative.tensor_count, 16, "Projection must preserve native Core ML value count");
+assert.equal(coremlNative.tensors.length, 16, "Projection must not append parameters to native analysis");
+assert.equal(coremlContext.primary_view.tensor_count, 26, "Core ML consumer count includes embedded parameter operands");
+assert.equal(coremlContext.primary_view.tensor_count, coremlContext.primary_view.tensors.length);
+assert.equal(coremlContext.primary_view.operator_count, coremlContext.primary_view.ops.length);
+const coremlReport = buildEngineeringEvidenceDocument(coremlContext.primary_view, {
+  reportContext: { identity: coremlIdentity, artifactIrContext: coremlContext },
+  rawEvidenceContext: { identity: coremlIdentity, artifactIrContext: coremlContext },
+});
+assert.equal(coremlReport.evidence.conformance_report.status, "pass", "Real Core ML model must export a conformant engineering report");
 
 for (const format of ["gguf", "safetensors"]) {
   const analysis = {

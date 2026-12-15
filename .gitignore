@@ -72,5 +72,11 @@ protected/target_inversion_wasm/
 !corpus/external-review/fixtures/*.tflite
 !web/samples/*.onnx
 
+# Local manuscript and correspondence are not product source.
+/safeose-2027-paper/
+/docs/outreach/
+
+!pkg/gguf_lineage.wasm
+
 # The clean public export commits its generated, source-bound build identity.
 !web/lib/build-metadata.js

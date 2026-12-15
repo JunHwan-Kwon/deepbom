@@ -22,6 +22,11 @@ let wasmRecord = null;
 let wasmSource = null;
 let selfTestRecord = null;
 let selfTestSource = null;
+const sharedAssets = [
+  {input: "gguf_lineage_wasm", key: "gguf_wasm", name: `gguf_lineage-${expectedVersion}.wasm`},
+  {input: "license", key: "license", name: "LICENSE"},
+  {input: "notices", key: "notices", name: "THIRD_PARTY_NOTICES.md"},
+];
 for (const manifestPath of manifests) {
   const manifest = JSON.parse(await readFile(manifestPath, "utf8"));
   assert.equal(manifest.schema, "deepbom.packaged_engine.v1");
@@ -39,6 +44,17 @@ for (const manifestPath of manifests) {
   await verifyRecord(executableSource, manifest.executable);
   await verifyRecord(currentWasmSource, manifest.tflite_wasm);
   await verifyRecord(currentSelfTestSource, manifest.self_test);
+
+  for (const asset of sharedAssets) {
+    const record = manifest[asset.input];
+    assert(record?.path, `${identity}: missing ${asset.input}`);
+    const source = path.join(directory, record.path);
+    await verifyRecord(source, record);
+    if (asset.record) {
+      assert.equal(record.sha256, asset.record.sha256, `${identity}: ${asset.input} digest drift`);
+      assert.equal(record.byte_length, asset.record.byte_length, `${identity}: ${asset.input} size drift`);
+    } else { asset.record = record; asset.source = source; }
+  }
 
   const executableName = `deepbom-core-${identity}${identity.startsWith("windows-") ? ".exe" : ""}`;
   await copyFile(executableSource, path.join(output, executableName));
@@ -71,12 +87,18 @@ const wasmName = `tflite_wasm_audit_bg-${expectedVersion}.wasm`;
 await copyFile(wasmSource, path.join(output, wasmName));
 const selfTestName = `deepbom-self-test-${expectedVersion}.onnx`;
 await copyFile(selfTestSource, path.join(output, selfTestName));
+const additional = {};
+for (const asset of sharedAssets) {
+  await copyFile(asset.source, path.join(output, asset.name));
+  additional[asset.key] = await fileRecord(path.join(output, asset.name), asset.name);
+}
 const matrix = {
   schema: "deepbom.engine_matrix.v1",
   version: expectedVersion,
   source: { git_commit: sourceIdentity.git_commit, git_state: sourceIdentity.git_state, tag: expectedTag },
   wasm: await fileRecord(path.join(output, wasmName), wasmName),
   self_test: await fileRecord(path.join(output, selfTestName), selfTestName),
+  ...additional,
   targets,
 };
 await writeFile(path.join(output, "engine-matrix.v1.json"), `${JSON.stringify(matrix, null, 2)}\n`);
@@ -90,7 +112,7 @@ for (const name of assetNames) {
 await writeFile(path.join(output, "SHA256SUMS"), `${checksums.join("\n")}\n`);
 
 const finalNames = (await readdir(output)).sort();
-assert.equal(finalNames.length, 10, "Cargo engine release must contain six engines, one WASM, one self-test probe, one matrix, and SHA256SUMS.");
+assert.equal(finalNames.length, 13, "Cargo engine release must contain six engines, two WASMs, one self-test probe, two license documents, one matrix, and SHA256SUMS.");
 console.log(`Built ${expectedVersion} Cargo engine release (${targets.length} targets) at ${output}`);
 
 function argument(name) {

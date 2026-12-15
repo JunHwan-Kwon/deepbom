@@ -1,5 +1,5 @@
 import os from "node:os";
-import { readFile, writeFile } from "node:fs/promises";
+import { chmod, readFile, writeFile } from "node:fs/promises";
 import { runCommand } from "./run-utils.mjs";
 import { hardenWasmFile } from "./wasm-binary-hardening.mjs";
 
@@ -18,7 +18,16 @@ process.env.RUSTFLAGS = [process.env.RUSTFLAGS, remap].filter(Boolean).join(" ")
 const target = process.argv[2] || "main";
 if (target === "main") {
   await normalizeGeneratedRepository("pkg/package.json");
-  await runCommand("wasm-pack", ["build", "--target", "web", "--release"]);
+  // wasm-pack optimizes every .wasm in its output directory. This separately
+  // compiled encoder has a pinned byte identity and must not be rewritten.
+  const ggufPath = "pkg/gguf_lineage.wasm";
+  const ggufBytes = await readFile(ggufPath);
+  try {
+    await runCommand("wasm-pack", ["build", "--target", "web", "--release"]);
+  } finally {
+    await writeFile(ggufPath, ggufBytes);
+    await chmod(ggufPath, 0o644);
+  }
   await ensureTrailingNewline("pkg/package.json");
   reportHardening("pkg/tflite_wasm_audit_bg.wasm");
 } else if (target === "deepbom") {

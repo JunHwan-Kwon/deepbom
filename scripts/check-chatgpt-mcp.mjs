@@ -42,6 +42,7 @@ assert.deepEqual(tools.map((tool) => tool.name), [
   "deepbom_query_file",
   "deepbom_publish_query",
   "deepbom_workflow_guide",
+  "deepbom_open_lineage",
   "deepbom_export_bom",
 ]);
 const analyze = tools[0];
@@ -60,7 +61,11 @@ assert.equal(tools[3]._meta.ui.visibility[0], "app");
 assert.equal(tools[3]._meta["openai/visibility"], "private");
 
 const { resources } = await rpc("resources/list");
-assert.equal(resources.length, 1);
+assert.equal(resources.length, 2);
+assert.equal(resources[1].uri,"ui://deepbom/lineage-v1.html");
+const lineagePanel=await rpc("tools/call",{name:"deepbom_open_lineage",arguments:{method:"inc_v1_9_symmetric_254",policy:"no_clipping"}});
+assert.equal(lineagePanel.structuredContent.status,"awaiting_user_file_selection");
+assert.match((await rpc("resources/read",{uri:resources[1].uri})).contents[0].text,/mcp-lineage\/panel\.js/);
 assert.equal(resources[0].uri, CHATGPT_MCP_CONTRACT.widgetUri);
 const read = await rpc("resources/read", { uri: CHATGPT_MCP_CONTRACT.widgetUri });
 assert.equal(read.contents[0].mimeType, "text/html;profile=mcp-app");

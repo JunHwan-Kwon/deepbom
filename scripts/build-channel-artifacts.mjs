@@ -65,6 +65,7 @@ const npmBuildResult = await build({
 });
 assertPublicBundleInputs(npmBuildResult.metafile, "npm");
 await copyFile(wasmSource, path.join(npmRoot, "pkg", "tflite_wasm_audit_bg.wasm"));
+await copyFile(path.join(root,"pkg","gguf_lineage.wasm"),path.join(npmRoot,"pkg","gguf_lineage.wasm"));
 await copyFile(selfTestSource, path.join(npmRoot, "bin", "deepbom-self-test.onnx"));
 await copyFile(path.join(root, "scripts", "capture-activation-evidence.py"), path.join(npmRoot, "bin", "capture-activation-evidence.py"));
 await copyFile(path.join(root, "channels", "npm", "README.md"), path.join(npmRoot, "README.md"));
@@ -73,9 +74,9 @@ await copyFile(path.join(root, "THIRD_PARTY_NOTICES.md"), path.join(npmRoot, "TH
 await cp(path.join(root, "skills", "deepbom"), path.join(npmRoot, "skills", "deepbom"), { recursive: true });
 await cp(path.join(root, "skills", "deepbom-aibom"), path.join(npmRoot, "skills", "deepbom-aibom"), { recursive: true });
 await mkdir(path.join(npmRoot, "sdk"));
-for (const file of ["index.mjs", "index.d.mts"]) {
-  await copyFile(path.join(root, "sdk", file), path.join(npmRoot, "sdk", file));
-}
+await copyFile(path.join(root,"sdk","index.d.mts"),path.join(npmRoot,"sdk","index.d.mts"));
+const sdkBuildResult=await build({entryPoints:[path.join(root,"sdk","index.mjs")],outfile:path.join(npmRoot,"sdk","index.mjs"),bundle:true,platform:"node",format:"esm",target:"node20",minify:true,metafile:true,legalComments:"none"});
+assertPublicBundleInputs(sdkBuildResult.metafile,"npm SDK");
 await writeFile(path.join(npmRoot, "package.json"), `${JSON.stringify({
   name: "deepbom",
   version: packageDocument.version,
@@ -103,6 +104,7 @@ await writeFile(path.join(npmRoot, "pkg", "release-manifest.json"), `${JSON.stri
   runtime: {
     node: ">=20",
     tflite_wasm_sha256: wasmSha256,
+    gguf_lineage_wasm_sha256: createHash("sha256").update(await readFile(path.join(root,"pkg","gguf_lineage.wasm"))).digest("hex"),
     self_test: { file: "bin/deepbom-self-test.onnx", sha256: selfTestSha256 },
   },
   license: { spdx: "Apache-2.0", file: "LICENSE" },
@@ -119,6 +121,8 @@ const mcpb = await buildMcpbBundle({
 
 const engineRoot = path.join(output, "engine", `${process.platform}-${process.arch}`);
 await mkdir(path.join(engineRoot, "pkg"), { recursive: true });
+await copyFile(publicLicense, path.join(engineRoot, "LICENSE"));
+await copyFile(path.join(root, "THIRD_PARTY_NOTICES.md"), path.join(engineRoot, "THIRD_PARTY_NOTICES.md"));
 const cjsBundle = path.join(engineRoot, "deepbom.cjs");
 const engineBuildResult = await build({
   entryPoints: [path.join(root, "bin", "deepbom.mjs")],
@@ -143,6 +147,7 @@ const engineBuildResult = await build({
 assertPublicBundleInputs(engineBuildResult.metafile, "standalone engine");
 restoreBuildMetadata();
 await copyFile(wasmSource, path.join(engineRoot, "pkg", "tflite_wasm_audit_bg.wasm"));
+await copyFile(path.join(root,"pkg","gguf_lineage.wasm"),path.join(engineRoot,"pkg","gguf_lineage.wasm"));
 const engineSelfTestPath = path.join(engineRoot, "deepbom-self-test.onnx");
 await copyFile(selfTestSource, engineSelfTestPath);
 
@@ -190,6 +195,9 @@ const engineManifest = {
   platform: process.platform,
   arch: process.arch,
   executable: { filename: executableName, ...(await fileRecord(engineRoot, executable)) },
+  license: await fileRecord(engineRoot, path.join(engineRoot, "LICENSE")),
+  notices: await fileRecord(engineRoot, path.join(engineRoot, "THIRD_PARTY_NOTICES.md")),
+  gguf_lineage_wasm: await fileRecord(engineRoot,path.join(engineRoot,"pkg","gguf_lineage.wasm")),
   tflite_wasm: await fileRecord(engineRoot, path.join(engineRoot, "pkg", "tflite_wasm_audit_bg.wasm")),
   self_test: await fileRecord(engineRoot, engineSelfTestPath),
   source: { git_commit: gitCommit, git_state: gitState },
@@ -208,6 +216,7 @@ await mkdir(path.join(pythonEngineRoot, "pkg"), { recursive: true });
 await copyFile(executable, path.join(pythonEngineRoot, executableName));
 if (process.platform !== "win32") await chmod(path.join(pythonEngineRoot, executableName), 0o755);
 await copyFile(path.join(engineRoot, "pkg", "tflite_wasm_audit_bg.wasm"), path.join(pythonEngineRoot, "pkg", "tflite_wasm_audit_bg.wasm"));
+await copyFile(path.join(engineRoot,"pkg","gguf_lineage.wasm"),path.join(pythonEngineRoot,"pkg","gguf_lineage.wasm"));
 await copyFile(engineSelfTestPath, path.join(pythonEngineRoot, "deepbom-self-test.onnx"));
 await copyFile(path.join(engineRoot, "manifest.json"), path.join(pythonEngineRoot, "manifest.json"));
 const pythonDist = path.join(output, "python-dist");
@@ -259,6 +268,7 @@ const manifest = {
   },
   artifacts: {
     npm_bundle: await fileRecord(output, path.join(npmRoot, "bin", "deepbom.mjs")),
+    gguf_lineage_wasm: await fileRecord(output,path.join(engineRoot,"pkg","gguf_lineage.wasm")),
     tflite_wasm: await fileRecord(output, path.join(engineRoot, "pkg", "tflite_wasm_audit_bg.wasm")),
     standalone_engine: await fileRecord(output, executable),
     mcpb: await fileRecord(output, mcpb.bundlePath),

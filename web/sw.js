@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v623";
+const CACHE_NAME = "tflite-wasm-static-audit-v626";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./service-workspace.css",
@@ -7,6 +7,18 @@ const APP_ASSETS = [
   "./lib/search-presentation.js",
   "./lib/model-relationships.js",
   "./lib/weight-lineage.js",
+  "./lib/lineage-profiles.js",
+  "./lib/lineage-profile-validation.js",
+  "./lib/lineage-policy.js",
+  "./lib/onnx-producer-arithmetic.js",
+  "./lib/fp8-lineage.js",
+  "./lib/gguf-lineage.js",
+  "./lib/gguf-lineage-build.generated.js",
+  "./lib/lineage-payload.js",
+  "./lineage/mcp-panel.js",
+  "./lib/weight-lineage-summary.js",
+  "./lib/onnx-lineage-contracts.js",
+  "./lib/onnx-lineage-transforms.js",
   "./lib/weight-lineage-bom.js",
   "./lib/change-policy.js",
   "./lib/onnx-quantization-merge.js",
@@ -470,6 +482,7 @@ const APP_ASSETS = [
   "./lib/zip.js",
   "./admin.js",
   "./manifest.webmanifest",
+  "../pkg/gguf_lineage.wasm",
   "../pkg/tflite_wasm_audit.js",
   "../pkg/tflite_wasm_audit_bg.wasm",
 ];

@@ -13,27 +13,40 @@ const context=await browser.newContext({viewport:{width:1440,height:1000},extraH
 page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>requests.push({method:r.method(),url:r.url(),body:r.postData()}));
 const fixture=name=>({name:'PRIVATE-'+name+'.onnx',mimeType:'application/octet-stream',buffer:null});
 async function file(id,name){const f=fixture(name);f.buffer=await readFile('.local-validation/weight-lineage/'+name+'.onnx');await page.locator('#'+id).setInputFiles(f);}
-async function run(){await page.locator('#lineageRun').click();await page.waitForFunction(()=>!document.getElementById('lineageRun').disabled,{timeout:90000});const error=await page.locator('#lineageStatus').getAttribute('data-error');assert.notEqual(error,'true',await page.locator('#lineageStatus').textContent());}
+async function run(){await page.locator('#lineageRun').click();await page.waitForFunction(()=>!document.getElementById('lineageRun').disabled,null,{timeout:90000});const error=await page.locator('#lineageStatus').getAttribute('data-error');assert.notEqual(error,'true',await page.locator('#lineageStatus').textContent());}
 async function download(id){const pending=page.waitForEvent('download');await page.locator('#'+id).click();return JSON.parse(await readFile(await(await pending).path()));}
 try{
- await page.goto(base+'/search/#lineage');await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),{timeout:90000});
+ await page.goto(base+'/search/#lineage');await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),null,{timeout:90000});
  await file('lineageBaseline','fp32');await file('lineageCandidate','int8');await run();
- assert((await page.locator('#lineageConclusion').textContent()).includes('121 match'));
+ assert((await page.locator('#lineageCounts').textContent()).includes('121 match'));
  assert.equal(await page.locator('#lineageRows tr').count(),100);await page.locator('#lineageNext').click();assert.equal(await page.locator('#lineageRows tr').count(),21);
+ assert.equal(await page.locator('#lineageValueCoverage').textContent(),'1936 / 1936 candidate values assessed');
+ await page.locator('#lineageTensorSearch').fill('layer63');
+ assert.equal(await page.locator('#lineageRows tr').count(),1);
+ assert.equal(await page.evaluate(()=>document.activeElement.id),'lineageTensorSearch');
+ await page.locator('#lineageTensorSearch').fill('unknown-layer');assert(await page.locator('#lineageEmpty').isVisible());
+ await page.locator('#lineageTensorSearch').fill('');
  const receipt=validateWeightLineage(await download('lineageReceipt'));assert.equal(receipt.coverage.compared_values,'1936');
  for(const [format,standard] of [['cyclonedx','cyclonedx-1.7'],['spdx','spdx-2.3'],['spdx-3.0.1','spdx-3.0.1']]){
   await page.locator('#lineageBomFormat').selectOption(format);const bom=await download('lineageBom');validateStandardBom(bom,standard);
   const evidence=await decodeEvidenceBlock(embeddedEvidence(bom).blocks[0]);assert.equal(evidence.analysis.weight_lineage.receipt_sha256,receipt.receipt_sha256);
   await page.waitForFunction(()=>!document.getElementById('lineageBom').disabled);
  }
- await page.locator('#lineageSearch').click();await page.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='PRIVATE-int8.onnx'&&!document.getElementById('localFiles').disabled,{timeout:90000});
+ await page.locator('#lineageSearch').click();await page.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='PRIVATE-int8.onnx'&&!document.getElementById('localFiles').disabled,null,{timeout:90000});
  const profile=await download('exportQuery');assert.equal(profile.scope.weight_lineage.receipt_sha256,receipt.receipt_sha256);assert.equal(profile.identity.artifact_sha256,receipt.candidate.sha256);
- await file('lineageCandidate','tampered');await run();assert((await page.locator('#lineageConclusion').textContent()).includes('1 out of bound'));
+ // Cancelling destroys the worker's retained analysis; keep receipt download,
+ // but require a new comparison before another BOM export.
+ await page.locator('#lineageBom').click();await page.locator('#lineageCancel').click();
+ await page.waitForFunction(()=>!document.getElementById('lineageReceipt').disabled);
+ assert(await page.locator('#lineageBom').isDisabled());assert(await page.locator('#lineageReceipt').isEnabled());
+ await run();assert(await page.locator('#lineageBom').isEnabled());
+ await file('lineageCandidate','tampered');await run();assert((await page.locator('#lineageCounts').textContent()).includes('1 out of bound'));
  await page.locator('#lineageFilter').selectOption('out_of_bound');assert.equal(await page.locator('#lineageRows tr').count(),1);assert((await page.locator('#lineageRows').textContent()).includes('layer63'));
- await page.locator('#lineageMethod').selectOption('qat');await run();assert((await page.locator('#lineageConclusion').textContent()).includes('121 not assessed'));
+ await page.locator('#lineageMethod').selectOption('qat');await run();assert((await page.locator('#lineageCounts').textContent()).includes('121 not assessed'));assert.equal(await page.locator('#lineageValueCoverage').textContent(),'0 / 1936 candidate values assessed');
  if(process.env.DEEPBOM_LINEAGE_SCREENSHOT)await page.screenshot({path:process.env.DEEPBOM_LINEAGE_SCREENSHOT,fullPage:true});await page.setViewportSize({width:390,height:844});await page.evaluate(async()=>{scrollTo(0,0);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),JSON.stringify(await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,inner:innerWidth,x:scrollX,body:document.body.getBoundingClientRect().toJSON(),sizes:[...document.querySelectorAll('main,main>section,#lineageResult,#lineageGraph,.lineage-inputs')].map(e=>({id:e.id,client:e.clientWidth,scroll:e.scrollWidth,style:getComputedStyle(e).overflow})),overflow:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-wrap,.relationship-graph')).map(e=>({tag:e.tagName,id:e.id,class:e.className,right:e.getBoundingClientRect().right,parent:e.parentElement?.id})).slice(0,15)}))));
+ await page.emulateMedia({colorScheme:'dark'});assert.equal(await page.locator('#lineageConclusion').isVisible(),true);
  await page.locator('#lineageCandidate').setInputFiles({name:'bad.onnx',mimeType:'application/octet-stream',buffer:Buffer.from('not onnx')});await page.locator('#lineageRun').click();await page.waitForFunction(()=>document.getElementById('lineageStatus').dataset.error==='true');assert(await page.locator('#lineageRun').isEnabled());
- await file('lineageCandidate','int8');await page.locator('#lineageMethod').selectOption('nearest_even');await run();assert((await page.locator('#lineageConclusion').textContent()).includes('121 match'));
+ await file('lineageCandidate','int8');await page.locator('#lineageMethod').selectOption('nearest_even');await run();assert((await page.locator('#lineageCounts').textContent()).includes('121 match'));
  // The same browser workflow reads actual values from other supported formats.
  const tf=await readFile('corpus/external-review/fixtures/quant-scale-risk.tflite');
  for(const id of ['lineageBaseline','lineageCandidate'])await page.locator('#'+id).setInputFiles({name:'PRIVATE-local.tflite',mimeType:'application/octet-stream',buffer:tf});
@@ -44,4 +57,4 @@ try{
  await run();assert.equal(validateWeightLineage(await download('lineageReceipt')).coverage.compared_values,'4');
  assert.deepEqual(errors,[]);assert(!requests.some(r=>r.method!=='GET'));assert(!requests.some(r=>r.url.includes('PRIVATE-')||r.body?.includes('PRIVATE-')));
  console.log(JSON.stringify({status:'passed',base,completeComparison:true,oneValueMutation:true,qatBoundary:true,bomSchemas:3,searchReceiptBinding:true,pagination:true,mobile:true,errorRecovery:true,noUpload:true,pageErrors:errors}));
-}catch(e){console.error({status:await page.locator('#lineageStatus').textContent(),errors,recent:requests.slice(-6)});throw e;}finally{await browser.close();if(server)await new Promise(r=>server.close(r));}
+}catch(e){console.error({searchStatus:await page.locator('#status').textContent(),status:await page.locator('#lineageStatus').textContent(),errors,recent:requests.slice(-6)});throw e;}finally{await browser.close();if(server)await new Promise(r=>server.close(r));}
