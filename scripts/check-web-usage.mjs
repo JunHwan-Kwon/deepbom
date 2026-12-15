@@ -69,6 +69,8 @@ try {
   assert.match(await page.locator(".workflow-continuation").innerText(), /Verify the artifact SHA-256/);
   assert.equal(requests.length, 0, "No usage request before consent, even for a complete analysis");
   assert.equal(await page.evaluate(() => localStorage.getItem("deepbom.web.usage.v1")), null);
+  await page.locator('[data-workflow-step="input"]').click();
+  await page.locator("#evidenceContextDisclosure > summary").click();
   const controls = page.locator("#webUsageControls");
   await controls.locator("summary").click();
   await controls.locator('[data-action="usage-test"]').check();
@@ -101,6 +103,7 @@ try {
   assert.equal(spdx30["@graph"].find(row => row.type === "software_Package").verifiedUsing[0].hashValue, publicSampleModel("gguf-tinymqa-q4").sha256);
   await page.evaluate(async () => { window.delayedUsageExport = (await import("/web/lib/web-usage.js")).webUsage.observeExport("svg"); });
   await page.locator('[data-workflow-step="input"]').click();
+  await page.locator("#artifactInputDisclosure").evaluate(el => { el.open = true; });
   await page.locator("#runAudit").click();
   await waitForAudit();
   await waitFor(() => events().filter(e => e.event === "analysis_completed").length === 2);
@@ -112,11 +115,13 @@ try {
   assert.equal(events().find(e => e.detail === "spdx").token, "test-session-1");
   assert.doesNotMatch(JSON.stringify(requests), /gguf-tinymqa|filename|sha256|model_bytes|download_url|email/);
   for (const event of events()) assert.deepEqual(Object.keys(event).sort(), ["detail", "event", "format", "token"]);
+  await page.locator("#evidenceContextDisclosure").evaluate(el => { el.open = true; });
   await controls.locator('[data-action="usage-forget"]').click();
   await page.waitForFunction(() => localStorage.getItem("deepbom.web.usage.v1") === null);
   assert(requests.some(r => r.path.endsWith("/forget")));
   outage = true;
   await controls.locator('[data-action="usage-consent"]').check();
+  await page.locator("#artifactInputDisclosure").evaluate(el => { el.open = true; });
   await page.locator("#runAudit").click();
   await waitForAudit();
   await page.waitForFunction(() => /Analysis is unaffected/.test(document.querySelector("#webUsageControls [role=status]")?.textContent || ""));

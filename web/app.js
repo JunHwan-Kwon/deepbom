@@ -1075,7 +1075,7 @@ workflowController = createWorkflowController({
   syncSelection: syncTabSelection,
   updatePerformanceVisibility: () => performanceVisualController.updateVisibility(),
 });
-const workflowContinuation = installWorkflowContinuation({ host: dropzone, getAnalysis: () => current, navigate: navigateToWorkspace, selectAuditTab: setActiveAuditTab });
+const workflowContinuation = installWorkflowContinuation({ host: document.getElementById("sessionAnchor"), getAnalysis: () => current, navigate: navigateToWorkspace, selectAuditTab: setActiveAuditTab });
 createAnalysisDepthMode();
 const offlineDeviceController = createOfflineDeviceController({
   registryList: deviceRegistryList,

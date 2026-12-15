@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { build } from "esbuild";
 import { spawnSync } from "node:child_process";
 import { mkdir, mkdtemp, readFile, rm, writeFile, copyFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -61,7 +62,8 @@ try {
   // Exercise the real process/read boundary with malformed engine responses.
   const fake = path.join(temp, "malformed-engine");
   await mkdir(path.join(fake, "sdk"), { recursive: true }); await mkdir(path.join(fake, "bin"));
-  await copyFile(path.join(packageRoot, "sdk/index.mjs"), path.join(fake, "sdk/index.mjs"));
+  await build({ entryPoints: [path.join(packageRoot, "sdk/index.mjs")], outfile: path.join(fake, "sdk/index.mjs"),
+    bundle: true, platform: "node", format: "esm", target: "node20", legalComments: "none" });
   const boundary = await import(pathToFileURL(path.join(fake, "sdk/index.mjs")));
   for (const bytes of [Buffer.from('{"value":1e999}'), Buffer.from([123,34,118,34,58,34,255,34,125]), Buffer.from('[]')]) {
     await writeFile(path.join(fake, "bin/deepbom.mjs"), `import { writeFileSync } from 'node:fs'; writeFileSync(process.argv[process.argv.indexOf('--output')+1], Buffer.from('${bytes.toString("base64")}', 'base64'));`);

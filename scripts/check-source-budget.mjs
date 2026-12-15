@@ -78,7 +78,8 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Immutable 0.58.33 crosswalk and map guide: +256 KiB.
 // Retain immutable 0.58.34 with ONNX contract and transform owners: +144 KiB docs.
 // Append the 145 KiB immutable 0.58.37 snapshot; runtime and per-file caps are unchanged.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14260);
+// Retain the 0.58.38–0.58.40 compatibility snapshots and 2.9.0 profile docs; measured 14.10 MiB.
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14516);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.

@@ -99,6 +99,10 @@ await updateRegex("web/get-started/index.html", /(Latest fixes · CLI and local 
   (_m, before) => `${before}${contract.displayVersion}`);
 await updateRegex("web/get-started/index.html", /tflite_wasm_audit_bg-\d+\.\d+\.\d+\.wasm/g,
   `tflite_wasm_audit_bg-${published.cargo}.wasm`);
+await updateRegex("web/get-started/index.html", /gguf_lineage-\d+\.\d+\.\d+\.wasm/g,
+  `gguf_lineage-${published.cargo}.wasm`);
+await updateRegex("web/get-started/index.html", /<time data-published-date datetime="[^"]+">[^<]+<\/time>/,
+  `<time data-published-date datetime="${published.verified_at}">${new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(`${published.verified_at}T00:00:00Z`))}</time>`);
 await updateRegex("web/get-started/index.html", /(deepbom-desktop\/releases\/(?:tag|download)\/v)\d+\.\d+\.\d+/g,
   (_m, before) => `${before}${published.desktop}`);
 await updateRegex("web/get-started/index.html", /(DEEPBOM-Desktop-)\d+\.\d+\.\d+/g,
