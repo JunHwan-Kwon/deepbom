@@ -7,6 +7,7 @@ import process from "node:process";
 import { chromium } from "playwright";
 import { canonicalJson } from "../web/lib/report-utils.js";
 import { sha256TextHex } from "../web/lib/sha256-sync.js";
+import { ANALYZER_SEMANTIC_VERSION } from "../web/lib/app-config.js";
 
 const serveRoot = argument("--root") ? path.resolve(argument("--root")) : "";
 const server = serveRoot ? createStaticServer(serveRoot) : null;
@@ -81,9 +82,27 @@ try {
   assert.match(summary.heading, /artifact defect/i);
   assert.deepEqual(summary.countLabels, ["Artifact defects", "Cautions", "Evidence needed"]);
   assert.match(summary.coverage, /Evidence capabilities:/);
-  assert.match(summary.reproduction, /^npx -y deepbom@\d+\.\d+\.\d+ audit "<artifact-path>" .*--expected-sha256 [a-f0-9]{64} --summary$/);
+  const reproduction = summary.reproduction.match(/^npx -y (\S+) audit "<artifact-path>" .*--expected-sha256 [a-f0-9]{64} --summary$/);
+  assert(reproduction, "Reproduction command must retain the artifact digest and target.");
+  assert([
+    `deepbom@${ANALYZER_SEMANTIC_VERSION}`,
+    `https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v${ANALYZER_SEMANTIC_VERSION}/deepbom-${ANALYZER_SEMANTIC_VERSION}.tgz`,
+  ].includes(reproduction[1]), "Reproduction command must pin the current published analyzer.");
   assert.equal(summary.workflowState, "audited");
-  await page.waitForSelector("#auditProgress:not([hidden])", { timeout: 30_000 });
+  for (const width of [320, 360, 390, 480, 520, 620, 820, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    const tabs = await page.locator("#workflowRail .workflow-step").evaluateAll(nodes => nodes.map(node => {
+      const box = node.getBoundingClientRect(), range = document.createRange();
+      range.selectNodeContents(node.querySelector("strong"));
+      const label = range.getBoundingClientRect();
+      return {name: node.querySelector("strong").textContent, height: box.height,
+        fits: label.left >= box.left + 2 && label.right <= box.right - 2};
+    }));
+    assert.equal(tabs.length, 5);
+    assert(tabs.every(tab => tab.fits && tab.height >= 44), `${width}px workflow tabs: ${JSON.stringify(tabs)}`);
+  }
+
+  await page.waitForSelector("#auditProgress", { state: "attached", timeout: 30_000 });
   try {
     await page.waitForFunction(() => {
       const progress = document.querySelector("#auditProgressLabel")?.textContent || "";
@@ -103,15 +122,18 @@ try {
   assert.deepEqual(browserErrors, [], `Browser errors: ${browserErrors.join(" | ")}`);
   assert.deepEqual(unexpectedResponses, [], `Unexpected HTTP responses: ${JSON.stringify(unexpectedResponses)}`);
 
+  await clickAfterScroll(page, "#evidenceContextDisclosure > summary");
   assert.match(await page.locator("[data-capability-summary]").innerText(), /TFLite:/);
+  await clickAfterScroll(page, "#evidenceContextDisclosure > summary");
   assert.equal(await page.locator("html").getAttribute("data-analysis-depth"), "deep");
   await clickAfterScroll(page, '[data-workflow-step="graph"]');
-  await clickAfterScroll(page, '[data-explorer-tab="node"]');
+  await page.locator("#graphViewChoice").selectOption("node");
   assert((await page.locator("#nodeViewPanel [data-op-index], #nodeViewPanel .node-view-node").count()) > 0);
-  await clickAfterScroll(page, '[data-explorer-tab="kernels"]');
+  await page.locator("#graphViewChoice").selectOption("kernels");
   assert.equal(await page.locator("#runtimeEvidenceClosure").isVisible(), true);
 
   await clickAfterScroll(page, '[data-workflow-step="output"]');
+  await clickAfterScroll(page, '[data-module-tab="engineering_report"]');
   await clickAfterScroll(page, ".individual-export-menu > summary");
   const verificationButton = page.locator("#downloadPublicVerificationManifest");
   assert.equal(
@@ -145,7 +167,7 @@ try {
   await mobilePage.selectOption("#sampleModelSelect", { index: 0 });
   await mobilePage.click("#trySampleModel");
   await mobilePage.waitForFunction(() => /\.tflite$/i.test(document.querySelector("#selectedModelName")?.textContent?.trim() || ""), null, { timeout: 60_000 });
-  await mobilePage.waitForSelector("#auditProgress:not([hidden])", { timeout: 30_000 });
+  await mobilePage.waitForSelector("#auditProgress", { state: "attached", timeout: 30_000 });
   await mobilePage.waitForFunction(() => {
     const progress = document.querySelector("#auditProgressLabel")?.textContent || "";
     const status = document.querySelector("#status")?.textContent || "";

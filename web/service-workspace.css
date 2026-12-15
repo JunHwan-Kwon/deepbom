@@ -68,6 +68,7 @@ body[data-workflow-state=idle] #runAudit{display:none}
 .artifact-intro a{display:inline-flex;align-items:center}.model-plan{margin:12px 0}
 .insight-grid{align-items:start}.perf-visual-grid{align-items:start}.perf-panel{min-width:0}
 @media(max-width:820px){#workflowConsole{padding:12px}#workflowRail{gap:4px}#workflowRail .workflow-step{padding:8px 4px}#workflowRail .workflow-step strong{font-size:12px}#summaryDecisions .explorer-question-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review-summary-panel{padding:14px}.review-summary-head{flex-wrap:wrap}}
+@media(max-width:520px){#workflowRail{grid-template-columns:repeat(6,minmax(0,1fr))}#workflowRail .workflow-step{grid-column:span 2}#workflowRail .workflow-step:nth-child(n+4){grid-column:span 3}#workflowRail .workflow-step strong{font-size:13px}}
 @media(max-width:480px){#summaryDecisions .explorer-question-grid{grid-template-columns:1fr}.review-summary-actions button{flex:1 1 150px}.flame-strip .flame-segment{gap:6px;grid-template-columns:55px minmax(0,1fr) 50px}}
 @media(prefers-color-scheme:dark){:root{--evidence-observed:#8cb6dc;--evidence-predicted:#d6b077;--evidence-unassessed:#a6b0ba;--evidence-risk:#f09da4;--chart-ink:#8194a8}}
 
