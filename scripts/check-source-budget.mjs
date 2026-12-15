@@ -113,7 +113,8 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // 2.8.3 retains five measured delivery observations (+4 KiB tooling records).
 // Receipt-derived index coverage and dtype metadata: +4 KiB tooling.
 // Shared GGUF release assets and license verification add bounded build tooling (+8 KiB).
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2728);
+// Includes reconstruction checks for toolchain-specific reference manifests.
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2732);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1504);

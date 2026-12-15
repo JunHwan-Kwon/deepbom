@@ -8,7 +8,7 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.9.0",
-      "buildCommit": "bc360df394880ed9b0e927edba3465377666d60f",
+      "buildCommit": "575487c15ec808a05a84944887598d429858c67a",
       "buildSourceState": "clean",
       "buildContentSha256": "925760aba3a57045988ecebf7490159da4023347ee8bcd962db0610b3b4cd749",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
@@ -394,18 +394,24 @@
         "regulatoryBundle": "deepbom.regulatory_bundle.v1.50"
       }
     },
-    "wasm_sha256": "e8e81d9be0a80c876721864b0ad0f8d65d375b36600e8dece4a46cc906287abb"
+    "wasm_sha256": "e8e81d9be0a80c876721864b0ad0f8d65d375b36600e8dece4a46cc906287abb",
+    "metadata_toolchain": {
+      "node": "v24.12.0",
+      "npm": "11.6.2",
+      "rustc": "rustc 1.85.0 (4d91de4e4 2025-02-17)",
+      "wasm_pack": "not_available"
+    }
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "5856fb2bc780f8b2a1872e9727520e46a976bb1a53c2b513ab400d79c33847f0",
-    "deepbom_artifact_evidence_envelope.json": "3e9a321f5c1fd8fcca1d235c309dfbb68e342a5cb5d4bda50734eaeaf2788ae5",
+    "deepbom_cyclonedx_evidence.cdx.json": "145565e7b9893eb6f47b810eb49249fdf310aefaa02e83757b5a8ddcdf90f8c7",
+    "deepbom_artifact_evidence_envelope.json": "75d667b24e098d0de2bb3c0c7bd12e3d02dfc3723b2a2cb7dbdb54bee2900141",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "26e3314e09994068bdbf882212278b118befc0391e01aa700c056951dcbcdd83",
-    "deepbom_observed_formulation.cdx.json": "c2d136ff413b22742a71cd937819566764ad886e78c50126f884a719886f6126",
-    "deepbom_runtime_requirements.json": "2b0b21d7535b7ccf13fceaca8bc32ff6ed36535f301f3742f2b5c4bb09153581",
-    "deepbom_missing_provenance_fields.json": "78f9745f3181b82a91d515e2db3cb56a3770fc7492457f3b3b801bf862b5a8dc"
+    "deepbom_interface_contracts.json": "8677b984ee2d2630dc10a39a9aae3fdbb4d9a1bad3b68a51c21ca93a2bf80043",
+    "deepbom_observed_formulation.cdx.json": "9b1e647972e0ea1ce95d356e3c5e1d1360f4410f59762107be97331317bcd6ec",
+    "deepbom_runtime_requirements.json": "5c4e3d036a457fc1a4f521a5b0b5ffcbd47ba9e595b95e73f07b7c5678584c8c",
+    "deepbom_missing_provenance_fields.json": "04a0f64f3595cc333840b03710a4031afa2e4e3f5929eca9b974041e44921234"
   },
-  "directory": "mobilenet-v2-quant-5be7b192594f3fd483305bc7419255f3e6084e2524a93d8c40387c8e2bc76ab1",
-  "manifest_sha256": "d5e39c14f98e5a1746466139831a9b3182a52206fbea75d80cee494cb954ece9"
+  "directory": "mobilenet-v2-quant-5b6a6c5e84f8f0fcc5b09d534fb63c51b5761ca8d6d0f6dc27ff6caf1eab1399",
+  "manifest_sha256": "5ff0142fdeee116e82b1c7568f9f584293ea9db26e4b9a89471f0ba909fdef8b"
 }

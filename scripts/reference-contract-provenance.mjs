@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ANALYZER_METADATA } from "../web/lib/report-metadata.js";
+import { ANALYZER_BUNDLE_CONTENT_MANIFEST } from "../web/lib/build-metadata.js";
 import { canonicalJson } from "../web/lib/report-utils.js";
 export const REFERENCE_CONTRACT_ANALYZER_METADATA = ANALYZER_METADATA;
 export const REFERENCE_GENERATED_AT = "2026-10-20T00:00:00.000Z";
@@ -13,17 +14,33 @@ const index = new URL("current-reference.json", root);
 const hash = value => createHash("sha256").update(value).digest("hex");
 export const REFERENCE_DOCUMENT_KEYS = Object.freeze({cyclonedx:"cyclonedx_evidence",artifactEnvelope:"artifact_evidence_envelope",artifactIr:"artifact_ir",modelIr:"model_ir",interfaceContracts:"interface_contract_ledger",formulation:"observed_formulation",runtime:"runtime_requirement_manifest",missingFields:"missing_provenance_field_specification"});
 function producer() {
-  return {analyzer:ANALYZER_METADATA,wasm_sha256:hash(readFileSync(new URL("../pkg/tflite_wasm_audit_bg.wasm",import.meta.url)))};
+  return {analyzer:ANALYZER_METADATA,wasm_sha256:hash(readFileSync(new URL("../pkg/tflite_wasm_audit_bg.wasm",import.meta.url))),metadata_toolchain:ANALYZER_BUNDLE_CONTENT_MANIFEST.generator.toolchain};
 }
 export function validateReferenceProducer(record, expected=producer(), {allowBuildContext=false}={}) {
   assert.equal(record.schema,"deepbom.export_reference_set.v1");
   // A commit containing generated references necessarily changes Git context.
-  // Reuse is permitted only for byte-identical code/rulepack/WASM; no version,
-  // source-content hash or other producer field is ignored.
+  // Metadata generator versions can also differ between local and CI hosts.
+  // Reconstruct both manifests to prove that ONLY that toolchain field differs;
+  // source bytes, generator code, selection, release inputs and WASM stay bound.
+  const compareToolchains = allowBuildContext && (record.producer.metadata_toolchain || expected.metadata_toolchain);
+  if (compareToolchains) {
+    for (const value of [record.producer, expected]) {
+      assert.ok(value.metadata_toolchain, "Reference metadata toolchain missing; regenerate the example.");
+      const manifest = structuredClone(ANALYZER_BUNDLE_CONTENT_MANIFEST);
+      manifest.generator.toolchain = value.metadata_toolchain;
+      assert.equal(hash(canonicalJson(manifest)), value.analyzer.buildContentManifestSha256,
+        "Reference manifest differs beyond metadata toolchain versions.");
+    }
+  }
   const identity = value => {
     if (!allowBuildContext) return value;
     const {buildCommit,buildSourceState,...analyzer}=value.analyzer;
-    return {...value,analyzer};
+    if (!compareToolchains) return {...value,analyzer};
+    const {metadata_toolchain,...rest}=value;
+    const {buildContentManifestSha256,...stableAnalyzer}=analyzer;
+    stableAnalyzer.buildContentHashBasis = analyzer.buildContentHashBasis.map(row =>
+      row.replace(buildContentManifestSha256, "<verified-toolchain-specific-manifest>"));
+    return {...rest,analyzer:stableAnalyzer};
   };
   assert.equal(canonicalJson(identity(record.producer)),canonicalJson(identity(expected)),"Reference producer changed: regenerate the documents and producer together with npm run generate:cyclonedx-example; do not relabel archived evidence.");
   assert.equal(record.status,record.producer.analyzer.buildSourceState==="clean"?"clean_source_reference":"development_reference_not_released");

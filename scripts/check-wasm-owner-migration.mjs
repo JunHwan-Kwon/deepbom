@@ -8,6 +8,8 @@ import {seal,checkDigest,exactKeys,decimalCount} from "../web/lib/numerical-ir/c
 import {canonicalJson} from "../web/lib/report-utils.js";
 import {makeOnnxTensorType as tensor,makeOnnxSequenceType as sequence,makeOnnxMapType as map,makeOnnxOptionalType as optional,unionOnnxTypeProtos as union,unifyOnnxTypeProtos as unify} from "../web/lib/onnx-type-proto.js";
 import {validateReferenceProducer} from "./reference-contract-provenance.mjs";
+import {ANALYZER_METADATA} from "../web/lib/report-metadata.js";
+import {ANALYZER_BUNDLE_CONTENT_MANIFEST as manifest} from "../web/lib/build-metadata.js";
 const sha=v=>createHash("sha256").update(v).digest("hex");
 for(const bytes of [Buffer.alloc(0),Buffer.from("abc"),Buffer.from(Array.from({length:65537},(_,i)=>i%256))]) assert.equal(numericalWasm().evidence_sha256(bytes),sha(bytes));
 for(const value of [{"😀":1,"\ue000":2},[5e-324,1e21,-0,1e-7],{a:null,b:false}]) {
@@ -41,4 +43,26 @@ validateReferenceProducer(record,otherCommit,{allowBuildContext:true});
 assert.throws(()=>validateReferenceProducer(record,{...otherCommit,wasm_sha256:"e".repeat(64)},{allowBuildContext:true}));
 assert.throws(()=>validateReferenceProducer({...record,status:"clean_source_reference"},expected));
 assert.throws(()=>validateReferenceProducer({...record,producer:{...expected,wasm_sha256:"d".repeat(64)}},expected));
+const actualProducer={analyzer:ANALYZER_METADATA,wasm_sha256:expected.wasm_sha256,metadata_toolchain:manifest.generator.toolchain};
+const otherManifest=structuredClone(manifest);
+otherManifest.generator.toolchain.node="v24.22.3-other-host";
+const otherHash=sha(canonicalJson(otherManifest));
+const otherHost={...actualProducer,metadata_toolchain:otherManifest.generator.toolchain,analyzer:{...ANALYZER_METADATA,
+ buildContentManifestSha256:otherHash,buildContentHashBasis:ANALYZER_METADATA.buildContentHashBasis.map(row=>row.replace(ANALYZER_METADATA.buildContentManifestSha256,otherHash))}};
+const hostRecord={...record,status:ANALYZER_METADATA.buildSourceState==="clean"?"clean_source_reference":"development_reference_not_released",producer:otherHost};
+const retained=canonicalJson(hostRecord);
+assert.throws(()=>validateReferenceProducer(hostRecord,actualProducer));
+validateReferenceProducer(hostRecord,actualProducer,{allowBuildContext:true});
+assert.equal(canonicalJson(hostRecord),retained,"Golden producer evidence must not be rewritten.");
+for(const field of ["files","selection","release_inputs","generator"]){
+ const changed=structuredClone(otherManifest);changed[field]={changed:true};
+ const bad=structuredClone(hostRecord);bad.producer.analyzer.buildContentManifestSha256=sha(canonicalJson(changed));
+ assert.throws(()=>validateReferenceProducer(bad,actualProducer,{allowBuildContext:true}),field);
+}
+for(const field of ["buildContentSha256","rulepackSha256","semanticVersion"]){
+ const bad=structuredClone(hostRecord);bad.producer.analyzer[field]="changed";
+ assert.throws(()=>validateReferenceProducer(bad,actualProducer,{allowBuildContext:true}),field);
+}
+const missing=structuredClone(hostRecord);delete missing.producer.metadata_toolchain;
+assert.throws(()=>validateReferenceProducer(missing,actualProducer,{allowBuildContext:true}));
 console.log("WASM owner migration: native identity, exact counts, JCS/SHA, ONNX nested joins and producer mismatch guards passed.");
