@@ -3,7 +3,12 @@ export { arraysEqual as sameShape } from "./array-contract.js";
 import { ExactMoments, exactRegressionGain } from "./numerical-ir/exact-moments.js";
 
 export function formatSignedCount(value) {
-  const number = Number(value || 0);
+  if (typeof value === "bigint" || typeof value === "string" && /^-?\d+$/.test(value.trim())) {
+    const integer = BigInt(value);
+    return `${integer >= 0n ? "+" : ""}${formatNumber(integer)}`;
+  }
+  const number = finiteDisplayValue(value);
+  if (number === null) return "Not assessed";
   return `${number >= 0 ? "+" : ""}${formatNumber(number)}`;
 }
 
@@ -125,19 +130,16 @@ export function humanizeStageKey(value) {
 export function formatBytes(value) {
   const bytes = finiteDisplayValue(value);
   if (bytes === null) return "Not assessed";
-  if (bytes >= 1024 * 1024) {
-    return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(bytes / (1024 * 1024))} MiB`;
-  }
-  if (bytes >= 1024) {
-    return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(bytes / 1024)} KiB`;
-  }
+  const units = ["B", "KiB", "MiB", "GiB", "TiB", "PiB", "EiB"];
+  let scaled = bytes, unit = 0;
+  while (Math.abs(scaled) >= 1024 && unit < units.length - 1) { scaled /= 1024; unit += 1; }
+  if (unit) return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(scaled)} ${units[unit]}`;
   return `${formatNumber(bytes)} B`;
 }
 
 export function formatUs(value) {
-  if (value == null || value === "") return "Not assessed";
-  const number = Number(value);
-  if (!Number.isFinite(number) || number < 0) return "Not assessed";
+  const number = finiteDisplayValue(value);
+  if (number === null || number < 0) return "Not assessed";
   if (number >= 1000) return `${(number / 1000).toFixed(2)} ms`;
   if (number >= 10) return `${number.toFixed(1)} us`;
   return `${number.toFixed(2)} us`;

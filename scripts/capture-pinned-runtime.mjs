@@ -1,3 +1,4 @@
+import { parseCaptureInput } from "../web/lib/runtime-capture-arguments.js";
 import { access, mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
@@ -18,7 +19,7 @@ const outputDir = requiredPath("--output-dir");
 const targetProfileId = required("--target-profile-id");
 const targetProfileSha256 = required("--target-profile-sha256").toLowerCase();
 if (!/^[a-f0-9]{64}$/.test(targetProfileSha256)) throw new Error("--target-profile-sha256 must be 64 lowercase hex characters");
-const inputs = argumentsAll("--input").map(parseInput);
+const inputs = argumentsAll("--input").map(parseCaptureInput);
 if (!inputs.length) throw new Error("At least one --input <tensor-index:name:dimxdim...> is required to bind the capture invocation");
 inputs.sort((left, right) => left.tensor_index - right.tensor_index);
 if (new Set(inputs.map((input) => input.tensor_index)).size !== inputs.length) throw new Error("--input tensor indices must be unique");
@@ -112,14 +113,6 @@ await writeFile(configPath, stableJson(config));
 const result = await runNativeCapture(configPath, { outputDir });
 await verifyNativeCapturePackage(result.outputDir);
 console.log(`Verified pinned host capture package: ${result.outputDir}`);
-
-function parseInput(value) {
-  const match = String(value).match(/^(\d+):([^:]+):(\d+(?:x\d+)*)$/);
-  if (!match) throw new Error(`Invalid --input ${value}; expected tensor-index:name:dimxdim...`);
-  const shape = match[3].split("x").map(Number);
-  if (shape.some((dimension) => !Number.isSafeInteger(dimension) || dimension < 1)) throw new Error(`Invalid positive shape in --input ${value}`);
-  return { tensor_index: Number(match[1]), name: match[2], shape };
-}
 
 function parseCpuSet(value) {
   const ids = new Set();

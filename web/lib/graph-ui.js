@@ -1,3 +1,4 @@
+import { formatBytes } from "./format.js";
 import { artifactIrOperators } from "./artifact-ir-selectors.js";
 import {
   alignmentLabel,
@@ -689,15 +690,6 @@ function graphMapEdgeElements(edge, positions, {
     label.textContent = `T${edge.tensorId}${bytes}`;
   }
   return [path, label];
-}
-
-function formatBytes(b) {
-  if (b >= 1048576) return `${(b / 1048576).toFixed(1)} MiB`;
-  if (b >= 1024) {
-    const kib = b / 1024;
-    return `${kib.toFixed(kib >= 100 ? 0 : 1)} KiB`;
-  }
-  return `${b} B`;
 }
 
 // Stage background colors (CSS class targets: stage-0 … stage-7)

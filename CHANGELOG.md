@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.1 — Consistent review and capture boundaries
+
+- Preserve missing values and exact integer deltas in reports; share byte units and high-priority review headlines across Web, CLI and MCP.
+- Keep native input names unchanged in runtime collection plans, including delimiters, whitespace and Unicode. Quote POSIX command arguments without expansion and parse the same names in capture tools.
+- Keep user-selected themes consistent with evidence colors, system preference changes, blocked browser storage and other tabs.
+- Include explainable model search, shared-feature comparison and graph viewport improvements in installation packages.
+
 ## Web update — cross-format structure search
 
 - Normalize ONNX and TFLite convolution geometry for compute-skeleton retrieval; preserve asymmetric padding, stride, dilation, grouping and unknown dimensions. Strict operator correspondence remains separate.

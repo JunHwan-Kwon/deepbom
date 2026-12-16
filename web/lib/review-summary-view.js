@@ -1,4 +1,5 @@
-import {formatMacEvidence} from "./review-summary.js";
+import { formatBytes } from "./format.js";
+import {formatMacEvidence, reviewSummaryHeadline} from "./review-summary.js";
 const COUNT_FIELDS = Object.freeze([
   ["artifact_defect_count", "Artifact defects", "defect"],
   ["caution_count", "Cautions", "caution"],
@@ -20,9 +21,7 @@ export function renderReviewSummary(root, summary) {
   const eyebrow = doc.createElement("span");
   eyebrow.textContent = "Static review result";
   const title = doc.createElement("h2");
-  const high = Object.values(summary.findings || {}).flat().filter(row => ["high", "critical"].includes(row.severity)).length;
-  const defects = summary.verdict.artifact_defect_count;
-  title.textContent = `${defects} artifact defect${defects === 1 ? "" : "s"}${high ? ` · ${high} high-priority finding${high === 1 ? "" : "s"} to review` : summary.verdict.caution_count || summary.verdict.evidence_needed_count ? " · review findings and evidence gaps" : " observed in the applicable checks"}`;
+  title.textContent = reviewSummaryHeadline(summary);
   const scope = doc.createElement("p");
   scope.textContent = summary.verdict.scope;
   titleWrap.append(eyebrow, title, scope);
@@ -150,14 +149,6 @@ function storageCopy(summary) {
     ? `${formatBytes(storage.declared_tensor_bytes)} known subtotal; ${storage.unknown_byte_length_tensor_count} tensor byte length(s) unknown`
     : formatBytes(storage.declared_tensor_bytes);
   return `Serialized storage: ${storage.tensor_count} tensors, ${bytes}, ${encoded}; integrity ${storage.numerical_integrity_status}.`;
-}
-
-function formatBytes(value) {
-  const bytes = Number(value);
-  if (!Number.isFinite(bytes)) return "unknown size";
-  if (bytes < 1024) return `${bytes} B`;
-  if (bytes < 1024 ** 2) return `${(bytes / 1024).toFixed(1)} KiB`;
-  return `${(bytes / 1024 ** 2).toFixed(1)} MiB`;
 }
 
 function shortDigest(value) {

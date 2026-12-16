@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { formatBytes, formatNumber as formatInteger } from "../web/lib/format.js";
 import {LINEAGE_METHODS} from '../web/lib/lineage-profiles.js';
 import {LINEAGE_POLICIES,assessLineagePolicy,lineageAssessment} from '../web/lib/lineage-policy.js';
 import {summarizeWeightLineage} from '../web/lib/weight-lineage-summary.js';
@@ -47,7 +48,7 @@ import { buildPublicCycloneDx17ArtifactContract } from "../web/lib/public-cyclon
 import { reconcileCycloneDx17Artifact } from "../web/lib/bom-artifact-reconciliation.js";
 import { ANALYZER_METADATA } from "../web/lib/report-metadata.js";
 import { buildArtifactEvidenceEnvelope, validateArtifactEvidenceEnvelope } from "../web/lib/artifact-evidence-envelope.js";
-import { buildReviewSummary, formatMacEvidence } from "../web/lib/review-summary.js";
+import { buildReviewSummary, formatMacEvidence, reviewSummaryHeadline } from "../web/lib/review-summary.js";
 import { explainRule, listRuleExplanations } from "../web/lib/rule-explanations.js";
 import { buildTensorRtStaticPreflight } from "../web/lib/tensorrt-static-preflight.js";
 import { buildOnDeviceLlmContract } from "../web/lib/on-device-llm-contract.js";
@@ -125,7 +126,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.9.0";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.9.1";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -1857,6 +1858,7 @@ function buildHumanSummary(summary) {
   const verdict = summary.verdict;
   const lines = [
     `DEEPBOM ${VERSION} deployment-artifact audit`,
+    reviewSummaryHeadline(summary),
     `Artifact: ${artifact.filename} (${String(artifact.format || "unknown").toUpperCase()}, ${formatBytes(artifact.byte_length)})`,
     `Identity: sha256:${artifact.sha256}`,
     `Artifact IR: sha256:${artifact.artifact_ir_sha256}`,
@@ -1904,6 +1906,8 @@ function buildAuditMarkdown(summary) {
   ];
   return [
     "# DEEPBOM artifact audit",
+    "",
+    reviewSummaryHeadline(summary),
     "",
     `- Artifact: \`${markdownEscape(summary.artifact.filename)}\``,
     `- Format: ${String(summary.artifact.format || "unknown").toUpperCase()}`,
@@ -2670,33 +2674,6 @@ function exactDecimal(value) {
   if (typeof value === "bigint") return value >= 0n ? value.toString() : null;
   if (typeof value === "string" && /^\d+$/.test(value)) return value;
   return nonNegativeInteger(value);
-}
-
-function formatInteger(value) {
-  if (typeof value === "string") return value.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 }).format(value);
-}
-
-function formatPercent(value) {
-  const number = Number(value);
-  if (!Number.isFinite(number)) return "not assessable";
-  const percent = Math.abs(number) <= 1 ? number * 100 : number;
-  return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 }).format(percent)}%`;
-}
-
-function formatBytes(value) {
-  const bytes = Number(value);
-  if (!Number.isFinite(bytes) || bytes < 0) return "not assessable";
-  if (bytes < 1024) return `${formatInteger(Math.round(bytes))} B`;
-  const units = ["KiB", "MiB", "GiB", "TiB"];
-  let scaled = bytes;
-  let unit = "B";
-  for (const candidate of units) {
-    scaled /= 1024;
-    unit = candidate;
-    if (scaled < 1024) break;
-  }
-  return `${new Intl.NumberFormat("en-US", { maximumFractionDigits: scaled < 10 ? 2 : 1 }).format(scaled)} ${unit}`;
 }
 
 function parseArguments(argv) {

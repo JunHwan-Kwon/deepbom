@@ -60,7 +60,7 @@ substitute for MCP registration, review, or approval.
 3. Confirm all four local MCP tools, execute the Claude indirect cases, and
    confirm that an outside-root path is rejected.
 4. Record real observations in a separate copy of the shared run template and
-   compare one MCP audit with the 2.9.0 CLI.
+   compare one MCP audit with the 2.9.1 CLI.
 5. Review the current Anthropic directory requirements and submit the MCPB
    manually if the publisher account is eligible.
 

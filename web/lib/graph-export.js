@@ -1,3 +1,4 @@
+import { formatBytes } from "./format.js";
 import { canonicalJson } from "./report-utils.js";
 import { sha256TextHex } from "./sha256-sync.js";
 import { buildHierarchicalGraphProjection } from "./graph-hierarchy.js";
@@ -163,7 +164,6 @@ function nodeTone(node, view) {
 
 function clip(value, maximum) { const text = String(value || ""); return text.length <= maximum ? text : `${text.slice(0, maximum - 1)}…`; }
 function formatInteger(value) { return String(value).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
-function formatBytes(value) { let n=Number(value),i=0;const u=["B","KiB","MiB","GiB","TiB"];while(n>=1024&&i<u.length-1){n/=1024;i+=1}return `${n.toFixed(i?1:0)} ${u[i]}`; }
 function xml(value) { return String(value ?? "").replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&apos;" })[char]); }
 function html(value) { return xml(value); }
 function mermaid(value) { return String(value || "").replace(/["\n\r]/g, " "); }

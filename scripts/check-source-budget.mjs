@@ -1,3 +1,4 @@
+// 2.9.1 retains the immutable 0.58.41 compatibility catalog (+160 KiB docs only).
 // Conversion profiles, policy/MCP delivery and regression coverage: measured runtime 15,135,214 bytes; preserve per-file caps.
 // 2.8.3 retains two immutable compatibility snapshots and their review (+320 KiB docs); runtime and per-file caps unchanged.
 // 2.8.2 retains two source-pinned compatibility snapshots and arithmetic/reproduction documentation (+400 KiB docs).
@@ -81,7 +82,7 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Retain immutable 0.58.34 with ONNX contract and transform owners: +144 KiB docs.
 // Append the 145 KiB immutable 0.58.37 snapshot; runtime and per-file caps are unchanged.
 // Retain the 0.58.38–0.58.40 compatibility snapshots and 2.9.0 profile docs; measured 14.10 MiB.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14516);
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14676);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.

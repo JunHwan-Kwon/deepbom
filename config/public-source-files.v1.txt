@@ -407,6 +407,7 @@ docs/evidence-ir/compatibility/0.58.38.json
 docs/evidence-ir/compatibility/0.58.39.json
 docs/evidence-ir/compatibility/0.58.4.json
 docs/evidence-ir/compatibility/0.58.40.json
+docs/evidence-ir/compatibility/0.58.41.json
 docs/evidence-ir/compatibility/0.58.5.json
 docs/evidence-ir/compatibility/0.58.6.json
 docs/evidence-ir/compatibility/0.58.7.json
@@ -4666,6 +4667,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c456750ed996f73ebb0c28795090
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c456750ed996f73ebb0c287950903cf4d5e3f2268585bc95fda30ca0939ba904/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c456750ed996f73ebb0c287950903cf4d5e3f2268585bc95fda30ca0939ba904/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c456750ed996f73ebb0c287950903cf4d5e3f2268585bc95fda30ca0939ba904/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5876fd8fa8ff4fdff660288d1a79ea52b2dddae2e53ea00de7ba30dc8bf4bd5/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5b2e4856fea646730e221bcdc73c4675cc6ecbefa957196f0111e38f7832397/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5b2e4856fea646730e221bcdc73c4675cc6ecbefa957196f0111e38f7832397/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c5b2e4856fea646730e221bcdc73c4675cc6ecbefa957196f0111e38f7832397/deepbom_cyclonedx_evidence.cdx.json
@@ -5380,6 +5390,7 @@ scripts/check-tflite-runtime-info-viewer.mjs
 scripts/check-tflite-sparse-storage.mjs
 scripts/check-tflite-subgraph-inventory.mjs
 scripts/check-tflite-worker-rpc.mjs
+scripts/check-theme-browser.mjs
 scripts/check-tier.mjs
 scripts/check-torch-source-artifacts.py
 scripts/check-torchlens-prototype.py
@@ -6301,6 +6312,7 @@ web/lib/rounding-equivalence-worker.js
 web/lib/rounding-equivalence.js
 web/lib/rule-explanations.js
 web/lib/runtime-backend-evidence-ledger.js
+web/lib/runtime-capture-arguments.js
 web/lib/runtime-data-movement-evidence.js
 web/lib/runtime-evidence-closure.js
 web/lib/runtime-evidence-controller.js
@@ -6328,6 +6340,7 @@ web/lib/service-worker.js
 web/lib/service-workspace.js
 web/lib/session-evidence.js
 web/lib/sha256-sync.js
+web/lib/shell-command.js
 web/lib/signing-key-trust.js
 web/lib/snapshot-ir.js
 web/lib/spdx-30-artifact-export.js

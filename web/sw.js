@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v635";
+const CACHE_NAME = "tflite-wasm-static-audit-v636";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/search-feature-view.js",
@@ -463,6 +463,7 @@ const APP_ASSETS = [
   "./lib/runtime.js",
   "./lib/runtime-module-loader.js",
   "./lib/runtime-evidence-closure.js",
+  "./lib/shell-command.js",
   "./lib/runtime-evidence-sidecar.js",
   "./lib/runtime-evidence-controller.js",
   "./lib/runtime-profile-adapter.js",

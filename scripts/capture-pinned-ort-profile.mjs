@@ -1,3 +1,4 @@
+import { parseCaptureShape } from "../web/lib/runtime-capture-arguments.js";
 import os from "node:os";
 import path from "node:path";
 import process from "node:process";
@@ -32,9 +33,9 @@ function parseArguments(values) {
     else if (rawName === "runtime-module") result.runtimeModulePath = String(readValue() || "");
     else if (rawName === "build-attestation") result.buildAttestationPath = String(readValue() || "");
     else if (rawName === "shape") {
-      const [name, dims] = String(readValue() || "").split(/=(.*)/s, 2);
-      if (!name || !dims) throw new Error("--shape requires input_name=d0,d1,...");
-      result.inputShapes.set(name, dims.split(",").map(Number));
+      const { name, shape } = parseCaptureShape(readValue());
+      if (result.inputShapes.has(name)) throw new Error(`Duplicate --shape input ${name}`);
+      result.inputShapes.set(name, shape);
     } else throw new Error(`Unknown ORT capture option --${rawName}.`);
   }
   [result.artifactPath, result.outputDir] = positional;

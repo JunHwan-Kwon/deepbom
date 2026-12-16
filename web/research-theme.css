@@ -7,6 +7,11 @@
 
 :root {
   color-scheme: light;
+  --evidence-observed: #315e8b;
+  --evidence-predicted: #8a632c;
+  --evidence-unassessed: #68737c;
+  --evidence-risk: #ac333d;
+  --chart-ink: #657789;
   --bg: #e9eeeb;
   --ink: #131b18;
   --ink-soft: #34423d;
@@ -65,6 +70,11 @@
 
 :root[data-theme="dark"] {
   color-scheme: dark;
+  --evidence-observed: #8cb6dc;
+  --evidence-predicted: #d6b077;
+  --evidence-unassessed: #a6b0ba;
+  --evidence-risk: #f09da4;
+  --chart-ink: #8194a8;
   --bg: #0c100f;
   --ink: #ece9df;
   --ink-soft: #c2cbc5;

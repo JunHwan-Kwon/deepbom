@@ -1,5 +1,6 @@
 import { auditTabApplicability } from "./evidence-applicability.js";
 import { deriveMacConfidence, exactMacTotalDecimal } from "./analysis-summary-contract.js";
+import { shellToken } from "./shell-command.js";
 import { ANALYZER_SEMANTIC_VERSION } from "./app-config.js";
 
 export const REVIEW_SUMMARY_SCHEMA = "deepbom.review_summary.v1";
@@ -136,14 +137,8 @@ function buildReproductionCommand(envelope, analysis) {
     artifact_filename: filename,
     expected_sha256: envelope.identity?.sha256 || null,
     shell_command: ["npx", ...argv].map(shellToken).join(" "),
-    boundary: "Run from a directory containing the named artifact, or replace the artifact argument with its local path. The expected SHA-256 prevents analyzing different bytes under the same filename.",
+    boundary: "POSIX shell example: replace <artifact-path> with the quoted local path. Programmatic callers should pass argv directly. The expected SHA-256 prevents analyzing different bytes under the same filename.",
   };
-}
-
-function shellToken(value) {
-  const text = String(value);
-  if (/^[A-Za-z0-9_@./:=+-]+$/.test(text)) return text;
-  return `"${text.replaceAll("\\", "\\\\").replaceAll('"', '\\"')}"`;
 }
 
 function buildStorageSummary(analysis, format) {
@@ -210,4 +205,11 @@ export function formatMacEvidence(graph={}) {
     return `${BigInt(scenario.projected_total_macs_decimal).toLocaleString("en-US")} MACs under input-shape assumptions; inputs ${JSON.stringify(scenario.input_shapes)} (ASSUMPTION_BOUND)`;
   }
   return `MACs require shape/operation evidence${scenario?.reason?`: ${scenario.reason}`:""}`;
+}
+
+// One headline across browser, CLI and MCP human summaries.
+export function reviewSummaryHeadline(summary) {
+  const high = Object.values(summary.findings || {}).flat().filter(row => ["high", "critical"].includes(row.severity)).length;
+  const defects = summary.verdict.artifact_defect_count;
+  return `${defects} artifact defect${defects === 1 ? "" : "s"}${high ? ` · ${high} high-priority finding${high === 1 ? "" : "s"} to review` : summary.verdict.caution_count || summary.verdict.evidence_needed_count ? " · review findings and evidence gaps" : " observed in the applicable checks"}`;
 }

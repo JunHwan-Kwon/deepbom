@@ -1,5 +1,4 @@
 /* Product navigation and evidence semantics; calculations stay in the ledger. */
-:root{--evidence-observed:#315e8b;--evidence-predicted:#8a632c;--evidence-unassessed:#68737c;--evidence-risk:#ac333d;--chart-ink:#657789}
 .session-anchor{position:static!important;top:auto!important;max-height:none!important;overflow:visible!important}
 .workspace-disclosure{min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;background:var(--surface)}
 .workspace-disclosure>summary{min-height:32px;display:list-item;cursor:pointer;font-size:14px;font-weight:600;line-height:1.7}
@@ -70,7 +69,7 @@ body[data-workflow-state=idle] #runAudit{display:none}
 @media(max-width:820px){#workflowConsole{padding:12px}#workflowRail{gap:4px}#workflowRail .workflow-step{padding:8px 4px}#workflowRail .workflow-step strong{font-size:12px}#summaryDecisions .explorer-question-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.review-summary-panel{padding:14px}.review-summary-head{flex-wrap:wrap}}
 @media(max-width:520px){#workflowRail{grid-template-columns:repeat(6,minmax(0,1fr))}#workflowRail .workflow-step{grid-column:span 2}#workflowRail .workflow-step:nth-child(n+4){grid-column:span 3}#workflowRail .workflow-step strong{font-size:13px}}
 @media(max-width:480px){#summaryDecisions .explorer-question-grid{grid-template-columns:1fr}.review-summary-actions button{flex:1 1 150px}.flame-strip .flame-segment{gap:6px;grid-template-columns:55px minmax(0,1fr) 50px}}
-@media(prefers-color-scheme:dark){:root{--evidence-observed:#8cb6dc;--evidence-predicted:#d6b077;--evidence-unassessed:#a6b0ba;--evidence-risk:#f09da4;--chart-ink:#8194a8}}
+
 
 .panel-disclosure:has(> [hidden]){display:none!important}.perf-visual-grid>.panel-disclosure{margin:0;min-width:0}.perf-visual-grid>.panel-disclosure.wide{grid-column:1/-1}.panel-disclosure>.perf-panel{border:0;margin-top:12px;padding:0}.panel-disclosure>.perf-panel>.mini-panel-head>h3{display:none}
 .glance-component.component-compute,.component-compute>i{background:#687a8c!important}.glance-component.component-memory,.component-memory>i{background:#96a3af!important}.glance-component.component-mixed,.component-mixed>i{background:#b4bfc8!important}.glance-component.component-fallback,.component-fallback>i{background:#465768!important}.glance-component.component-other,.component-other>i{background:#cbd2d9!important}

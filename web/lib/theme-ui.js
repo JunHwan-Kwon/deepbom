@@ -61,8 +61,8 @@
     window.dispatchEvent(new CustomEvent("deepbom:themechange", { detail: { theme, source } }));
   }
 
-  const initialSavedTheme = savedTheme();
-  applyTheme(initialSavedTheme || systemTheme(), initialSavedTheme ? "user" : "system");
+  let userTheme = savedTheme();
+  applyTheme(userTheme || systemTheme(), userTheme ? "user" : "system");
 
   document.addEventListener("DOMContentLoaded", () => {
     if (!document.getElementById("themeToggle")) {
@@ -75,6 +75,7 @@
     updateControl(root.dataset.theme || systemTheme());
     document.getElementById("themeToggle")?.addEventListener("click", () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";
+      userTheme = next;
       try {
         localStorage.setItem(STORAGE_KEY, next);
       } catch {
@@ -84,8 +85,14 @@
     });
   }, { once: true });
 
+  window.addEventListener("storage", event => {
+    if (event.storageArea !== localStorage || event.key !== STORAGE_KEY && event.key !== null) return;
+    userTheme = savedTheme();
+    applyTheme(userTheme || systemTheme(), userTheme ? "user" : "system");
+  });
+
   const followSystemTheme = () => {
-    if (!savedTheme()) applyTheme(systemTheme(), "system");
+    if (!userTheme) applyTheme(systemTheme(), "system");
   };
   if (typeof systemPreference.addEventListener === "function") {
     systemPreference.addEventListener("change", followSystemTheme);

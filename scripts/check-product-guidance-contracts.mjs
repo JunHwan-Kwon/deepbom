@@ -1,3 +1,7 @@
+import { spawnSync } from "node:child_process";
+import { shellToken } from "../web/lib/shell-command.js";
+import { parseCaptureInput, parseCaptureShape } from "../web/lib/runtime-capture-arguments.js";
+import { buildReviewSummary, reviewSummaryHeadline } from "../web/lib/review-summary.js";
 import assert from "node:assert/strict";
 
 import { deriveCurrentArtifactCapabilityRow, FORMAT_CAPABILITY_MATRIX } from "../web/lib/format-capability-view.js";
@@ -114,7 +118,7 @@ function checkRuntimeCapturePlans() {
     inputs: [{ index: 3, name: "serving_default_image:0", dtype: "UINT8", shape: [1, 224, 224, 3] }],
   });
   assert.match(tflite.command, /capture:pinned-runtime/);
-  assert.match(tflite.command, /--input 3:serving_default_image-0:1x224x224x3/);
+  assert.match(tflite.command, /--input 3:serving_default_image:0:1x224x224x3/);
   assert.equal(tflite.target_profile.sha256, TARGET_SHA);
   assertSelfHash(tflite, "plan_sha256");
 
@@ -192,3 +196,31 @@ function assertSelfHash(value, field) {
   delete body[field];
   assert.equal(digest, sha256TextHex(canonicalJson(body)));
 }
+
+// Shell round trips must preserve names, including delimiters and metacharacters.
+for (const name of ["serving_default/image:0", "a=b:0", "image with spaces", "quote'and\"double", "$(printf altered)", "`printf altered`", "$HOME", "line\nbreak", "입력"] ) {
+  for (const format of ["onnx", "tflite"]) {
+    const plan = buildRuntimeCapturePlan({ format, model_sha256: SHA, target_profile: {id: "test", profile_sha256: TARGET_SHA}, inputs:[{index:3, name, dtype:"FLOAT32", shape:[1,2,3]}] });
+    const argument = format === "onnx" ? `${name}=1,2,3` : `3:${name}:1x2x3`;
+    assert(plan.command.includes(shellToken(argument)));
+    assert.deepEqual(format === "onnx" ? parseCaptureShape(argument) : parseCaptureInput(argument), format === "onnx" ? {name,shape:[1,2,3]} : {tensor_index:3,name,shape:[1,2,3]});
+    if (process.platform !== "win32") {
+      const run = spawnSync("sh", ["-c", `printf '%s' ${shellToken(argument)}`], {encoding:"utf8"});
+      assert.equal(run.status,0,run.stderr); assert.equal(run.stdout, argument);
+    }
+  }
+}
+for (const invalid of ["3::1x2", "9007199254740993:x:1", "3:x:0", "3:x:1.5", "3:x:9007199254740993"]) assert.throws(()=>parseCaptureInput(invalid));
+for (const invalid of ["x=0", "x=-1,2", "x=1.5", "x=", "=1", "x=9007199254740993"]) assert.throws(()=>parseCaptureShape(invalid));
+assert.throws(()=>shellToken("a\0b"));
+const summary=buildReviewSummary({analysis:{artifact_ir:{artifact_ir_sha256:SHA},target_profile:{id:"profile$(printf altered)"}},envelope:{schema:"deepbom.artifact_evidence_envelope.v1",identity:{format:"onnx",sha256:SHA},graph:{mac_confidence:"partial"},findings:[{finding_kind:"caution",severity:"high",title:"Review",id:"test"}]}});
+assert.equal(reviewSummaryHeadline(summary),"0 artifact defects · 1 high-priority finding to review");
+if (process.platform !== "win32") {
+  const result=spawnSync("sh",["-c",`printf '%s\\0' ${summary.reproduction.shell_command.slice(4)}`],{encoding:"utf8"});
+  assert.equal(result.status,0,result.stderr);assert.deepEqual(result.stdout.split("\0").slice(0,-1),summary.reproduction.argv);
+}
+
+for (const input of [{shape:[1,2]},{name:"x",shape:[true,2]},{name:"x",shape:["1",2]}]) {
+  assert.equal(runtimeCapturePlanAvailability({format:"onnx",model_sha256:SHA,inputs:[input]}).available,false);
+}
+assert.equal(runtimeCapturePlanAvailability({format:"tflite",model_sha256:SHA,target_profile:{id:"test",profile_sha256:TARGET_SHA},inputs:[{index:null,name:"x",shape:[1]}]}).available,false);

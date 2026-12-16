@@ -167,6 +167,7 @@ const CHECKS = [
   "scripts/check-conversion-receipt.mjs",
   "scripts/check-export-contract-viewer.mjs",
   "scripts/check-html-entrypoints.mjs",
+  "scripts/check-theme-browser.mjs",
   "scripts/check-entry-discovery.mjs",
   "scripts/check-discovery-metadata.mjs",
   "scripts/check-importmap-runtime-cache.mjs",

@@ -4,7 +4,7 @@ import { statisticsOf, validateStatistics } from '../web/lib/numerical-ir/statis
 import { tileProjection, spectrumAnalysis, matrixView, sparsityAnalysis, cosine } from '../web/lib/numerical-ir/weight-math.js';
 import { dequantize } from '../web/lib/numerical-ir/weight-contracts.js';
 import { roundTiesAway } from '../web/lib/quantization-math.js';
-import { formatExactInteger, formatPercent, formatPercentRange, formatNumber, formatBytes, formatDrift, formatPercent1, formatScientific, score100 } from '../web/lib/format.js';
+import { formatSignedCount, formatUs, formatExactInteger, formatPercent, formatPercentRange, formatNumber, formatBytes, formatDrift, formatPercent1, formatScientific, score100 } from '../web/lib/format.js';
 import { summarizeProjectedHessians, computeHessian2D, subtractCenter, aggregateGrids, computeRadialProfileSEM, requantRatio, computePatternInputStats } from '../web/lib/research.js';
 import { macDistributionData } from '../web/lib/analysis.js';
 import { countRatio, zeroLabel } from '../web/lib/weight-visuals.js';
@@ -44,11 +44,15 @@ for values in cases:
                     rms=sqrt(square/n), l2_norm=sqrt(square), cosine=cos))
 print(json.dumps(out, allow_nan=False))
 `], { encoding: 'utf8', maxBuffer: 8*1024*1024 });
-for(const absent of [null,undefined,'',false]) {
+for(const absent of [null,undefined,'',' ',false,true,[],{}]) {
   assert.equal(formatExactInteger(null,absent),'Not assessed');
   assert.equal(formatPercentRange(absent,0.5),'Not assessed');
-  for(const format of [formatNumber,formatBytes,formatDrift,formatPercent,formatPercent1,formatScientific,score100]) assert.equal(format(absent),'Not assessed');
+  for(const format of [formatSignedCount,formatUs,formatNumber,formatBytes,formatDrift,formatPercent,formatPercent1,formatScientific,score100]) assert.equal(format(absent),'Not assessed');
 }
+assert.equal(formatSignedCount('9007199254740993'),'+9,007,199,254,740,993');
+assert.equal(formatSignedCount(-9007199254740993n),'-9,007,199,254,740,993');
+assert.equal(formatSignedCount(0),'+0');
+assert.equal(formatUs(0),'0.00 us');
 assert.equal(formatNumber('9007199254740993'),'9,007,199,254,740,993');assert.equal(formatNumber(0),'0');
 assert.equal(formatPercentRange(0,1e-13),'0% to 1.00e-11%');
 assert.equal(formatExactInteger(null,0),'0');assert.equal(formatExactInteger('9007199254740993'),'9,007,199,254,740,993');
@@ -184,3 +188,7 @@ for(const [i,row] of lineageCases.entries()){
  }
 }
 console.log('Lineage distances: 85 cases × 4 metrics × batch/stream matched the independent 750-digit oracle.');
+
+assert.equal(formatBytes(0),'0 B');
+assert.equal(formatBytes(1024**3),'1 GiB');
+assert.equal(formatBytes(1024**4),'1 TiB');

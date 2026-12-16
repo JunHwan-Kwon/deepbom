@@ -1,3 +1,4 @@
+import { shellToken } from "./shell-command.js";
 import { artifactIrOperators } from "./artifact-ir-selectors.js";
 import { canonicalJson } from "./report-utils.js";
 import { sha256TextHex } from "./sha256-sync.js";
@@ -18,16 +19,21 @@ export function buildRuntimeCapturePlan(analysis) {
   }
   const artifactSha256 = validSha(analysis.model_sha256, "artifact SHA-256");
   const inputs = ["gguf", "coreml"].includes(analysis.format) ? [] : (analysis.inputs || []).map((input, index) => ({
-    index: Number.isSafeInteger(Number(input.index)) ? Number(input.index) : index,
-    name: String(input.name || `input_${index}`),
+    index: Number.isSafeInteger(input.index) && input.index >= 0 ? input.index : index,
+    name: typeof input.name === "string" ? input.name : "",
     shape: staticShape(input.shape_signature || input.shape),
     dtype: String(input.dtype || "UNKNOWN"),
   }));
   if (!["gguf", "coreml"].includes(analysis.format) && (!inputs.length || inputs.some((input) => !input.shape.length))) {
     throw new Error("A capture plan requires at least one statically bound input shape.");
   }
+  if (inputs.some(input => !input.name || input.name.includes("\0"))) throw new Error("A capture plan requires the original input names.");
+  if (analysis.format === "tflite" && analysis.inputs.some(input => !Number.isSafeInteger(input.index) || input.index < 0)) throw new Error("A TFLite capture plan requires original tensor indices.");
   const target = analysis.target_profile || null;
-  if (analysis.format === "tflite") validSha(target?.profile_sha256, "target-profile SHA-256");
+  if (analysis.format === "tflite") {
+    validSha(target?.profile_sha256, "target-profile SHA-256");
+    if (typeof target.id !== "string" || !target.id) throw new Error("A TFLite capture plan requires a target-profile ID.");
+  }
   const command = analysis.format === "tflite"
     ? [
       "npm run capture:pinned-runtime --",
@@ -35,7 +41,7 @@ export function buildRuntimeCapturePlan(analysis) {
       "--output-dir \"CAPTURE_OUTPUT_DIR\"",
       `--target-profile-id ${shellToken(target.id)}`,
       `--target-profile-sha256 ${target.profile_sha256}`,
-      ...inputs.map((input) => `--input ${input.index}:${shellToken(input.name)}:${input.shape.join("x")}`),
+      ...inputs.map((input) => `--input ${shellToken(`${input.index}:${input.name}:${input.shape.join("x")}`)}`),
     ].join(" ")
     : analysis.format === "onnx" ? [
       "npm run prepare:pinned-ort -- --output \"ORT_BUILD_ATTESTATION.json\"",
@@ -43,7 +49,7 @@ export function buildRuntimeCapturePlan(analysis) {
         "npm run capture:pinned-ort -- \"MODEL_PATH\" \"CAPTURE_OUTPUT_DIR\" --providers=cpu",
         "--runtime-module \"ORT_SOURCE/js/node/dist/index.js\"",
         "--build-attestation \"ORT_BUILD_ATTESTATION.json\"",
-        ...inputs.map((input) => `--shape=${shellToken(input.name)}=${input.shape.join(",")}`),
+        ...inputs.map((input) => `--shape=${shellToken(`${input.name}=${input.shape.join(",")}`)}`),
       ].join(" "),
     ].join("\n") : analysis.format === "gguf" ? [
       "npm run prepare:gguf-runtime -- --output \"LLAMA_BUILD_ATTESTATION.json\"",
@@ -92,7 +98,7 @@ export function buildRuntimeCapturePlan(analysis) {
             ? ["artifact_content_set_hash_mismatch", "pinned_source_or_build_script_hash_mismatch", "build_attestation_mismatch", "selected_binary_inventory_mismatch", "profile_hash_mismatch", "graph_mapping_ambiguity"]
             : ["artifact_hash_mismatch", "target_profile_hash_mismatch", "graph_mapping_ambiguity", "runtime_binary_hash_missing"],
     },
-    boundary: "The plan is a reproducible collection requirement, not an observed result. Device latency and executed placement exist only after a verified capture is imported.",
+    boundary: "The POSIX shell plan is a reproducible collection requirement, not an observed result. Device latency and executed placement exist only after a verified capture is imported.",
   };
   return { ...body, plan_sha256: sha256TextHex(canonicalJson(body)) };
 }
@@ -223,12 +229,5 @@ function validSha(value, label) {
 
 function staticShape(shape) {
   if (!Array.isArray(shape)) return [];
-  const dimensions = shape.map(Number);
-  return dimensions.every((dimension) => Number.isSafeInteger(dimension) && dimension > 0) ? dimensions : [];
-}
-
-function shellToken(value) {
-  const token = String(value || "").replaceAll(/[^A-Za-z0-9_.-]+/g, "-");
-  if (!token) throw new Error("Runtime capture plan contains an empty shell token.");
-  return token;
+  return shape.every((dimension) => Number.isSafeInteger(dimension) && dimension > 0) ? [...shape] : [];
 }
