@@ -81,7 +81,7 @@ For export pipelines, experiment tracking and release checks, see the new
 [Node/TypeScript and Python SDK contract](docs/SDK_CONTRACT.md) and
 [three executable integration examples](examples/integrations/README.md).
 The supported SDK begins with DEEPBOM 2.1.0; earlier npm 2.0.0 packages do not
-include this entry point. Install it with `npm install deepbom@2.9.0`.
+include this entry point. Install it with `npm install deepbom@2.9.1`.
 
 Run the published CLI without cloning the repository (Node.js 20 or newer):
 
@@ -99,10 +99,10 @@ is documented separately below.
 Install the repository-local Agent Skill after previewing the managed files:
 
 ```bash
-npx -y deepbom@2.9.0 integrate codex
-npx -y deepbom@2.9.0 integrate codex --apply
-npx -y deepbom@2.9.0 integrate claude-code
-npx -y deepbom@2.9.0 integrate claude-code --apply
+npx -y deepbom@2.9.1 integrate codex
+npx -y deepbom@2.9.1 integrate codex --apply
+npx -y deepbom@2.9.1 integrate claude-code
+npx -y deepbom@2.9.1 integrate claude-code --apply
 ```
 
 The Skill lets a local agent select a contract-compatible analyzer for a
@@ -122,7 +122,7 @@ For persistent tool-call access, run the same local analyzer as an MCP server
 over stdio:
 
 ```bash
-npx -y deepbom@2.9.0 mcp
+npx -y deepbom@2.9.1 mcp
 ```
 
 It exposes `deepbom_capabilities`, `deepbom_audit`, `deepbom_diff`, and
@@ -171,8 +171,8 @@ The published npm, Python, and Cargo channels share the same analysis implementa
 Native engines and Python wheels cover Windows, macOS, and Linux on x64 and ARM64.
 
 ```bash
-npx deepbom@2.9.0 audit model.onnx --format cyclonedx
-npx deepbom@2.9.0 audit model.onnx --format sarif --output deepbom.sarif --gate defects
+npx deepbom@2.9.1 audit model.onnx --format cyclonedx
+npx deepbom@2.9.1 audit model.onnx --format sarif --output deepbom.sarif --gate defects
 deepbom capabilities --compact
 deepbom self-test
 deepbom audit model.onnx --list-sections --compact
