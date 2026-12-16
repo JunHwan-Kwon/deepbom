@@ -4,6 +4,20 @@
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
+      "source_commit": "07f4b368807de84bf97f6627462562a30e5abba7",
+      "exit_code": 0,
+      "elapsed_seconds": 489.313,
+      "log_sha256": "f46eb7217273d18d20d87ce875ad3e89c493071154d54708db949a48062b1d46",
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "observed_at": "2026-12-16T13:56:48.051073+00:00",
+      "version": "2.9.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 118,
+      "qualification": "Cross-format compute-neighborhood v3 geometry, zero versus unassessed ranking, strict alignment separation and versioned-family typo recovery. Current recorded catalogs only; no model collection. Browser and CLI parity checked separately."
+    },
+    {
       "source_commit": "77495135a801ce69f56735839a57732928dddbeb",
       "command": "node scripts/check-deploy.mjs --establish-observation",
       "observed_at": "2026-12-16T01:10:48.007629+00:00",

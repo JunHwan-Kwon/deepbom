@@ -33,3 +33,10 @@ assert.equal(receiptOutcome(completeWithGap),'Paired values agree · 70 referenc
 assert.match(receiptOutcome({parameter_coverage:{},status:'not_assessed'}),/Comparison incomplete.*coverage not recorded/);
 assert.match(receiptOutcome(map.edges.flatMap(e=>e.receipts).find(p=>p.status==='mismatch')),/disagree/);
 assert(!receiptOutcome(completeWithGap).includes('CLI'));
+
+const top=models.filter(m=>m.artifact_sha256&&m.id!==child.id).slice(0,6);
+const ranked=new Map([[child.id,{value:100}],...top.map((m,i)=>[m.id,{value:90-i}])]);
+const neighbors=relationshipData({models,query,ranked,scoreOf:r=>({...r,label:'Structure',comparable:'graph'})});
+assert.equal(neighbors.edges.filter(e=>e.kind==='structure').length,5,'Identical artifact does not consume a neighbor slot');
+assert(!neighbors.edges.some(e=>e.kind==='structure'&&e.from===e.to));
+assert.equal(relationshipData({models,query,ranked:new Map(top.map(m=>[m.id,{value:0}])),scoreOf:r=>r}).edges.filter(e=>e.kind==='structure').length,0);

@@ -29,12 +29,13 @@ export function mountWorkspaceDiscovery(root,analysis){
    const digest=profile.identity.artifact_sha256;
    const identical=/^[a-f0-9]{64}$/.test(digest||'')?catalog.models.filter(model=>model.artifact_sha256===digest):[];
    const identicalIds=new Set(identical.map(model=>model.id));
-   const rows=ranked.filter(row=>!identicalIds.has(row.id)).map(row=>({...row,score:searchScore(row.comparison)})).filter(row=>row.score.value!=null).sort((a,b)=>Number(b.score.comparable==='graph')-Number(a.score.comparable==='graph')||b.score.value-a.score.value).slice(0,5);
+   const candidates=ranked.filter(row=>!identicalIds.has(row.id)).map(row=>({...row,score:searchScore(row.comparison)}));
+   const rows=candidates.filter(row=>row.score.value>0).sort((a,b)=>Number(b.score.comparable==='graph')-Number(a.score.comparable==='graph')||b.score.value-a.score.value).slice(0,5);
    results.replaceChildren();message.textContent=`${catalog.models.length} public artifacts · ${catalog.catalog.snapshot}. Similarity compares structure; weight conversion is checked separately.`;
    if(identical.length){const same=el('section');same.className='identical-artifact';same.append(el('h4','Identical file in the catalog'),el('p','SHA-256 matches this file. Listed separately from similar structures.'));for(const model of identical){const open=el('a',model.repository);open.href=`/search/#model=${encodeURIComponent(model.id)}`;same.append(open);}results.append(same);}
    const coverageText=value=>Number.isFinite(value)?`${value.toFixed(2)}%`:'Not assessed';
    for(const row of rows){const model=models.get(row.id),card=el('article'),title=el('strong',model.repository),score=el('p',`${row.score.value.toFixed(2)}% · ${row.score.label}`),coverage=el('p',`Your structure covered: ${coverageText(row.score.metric.query_coverage)} · public candidate covered: ${coverageText(row.score.metric.candidate_coverage)}`),open=el('a','Inspect public model');open.href=`/search/#model=${encodeURIComponent(row.id)}`;card.dataset.similarModel=model.id;card.append(title,score,coverage,open);results.append(card);}
-   if(!rows.length&&!identical.length)results.append(el('p','No comparable structure was available in this inspection. Use Search with a supported file or exported Artifact IR.'));
+   if(!rows.length)results.append(el('p',candidates.some(row=>row.score.value!=null)?'No shared structural features were found among the other catalog files.':'No comparable structure was available in this inspection. Use Search with a supported file or exported Artifact IR.'));
   }catch(error){message.textContent=error.message==='Comparison cancelled.'?'Comparison cancelled. You can try again.':'Could not compare this structure. Try again or use the full Search page.';results.replaceChildren();}
   finally{terminate();button.disabled=false;button.textContent='Similar public models';}
  }

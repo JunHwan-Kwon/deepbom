@@ -4,7 +4,7 @@ export function searchScore(comparison, basis = 'family') {
   const choices = {
     family: [graph?.operator_family_graph, 'Format-normalized graph', true],
     raw: [graph, 'Strict serialized neighborhoods', true],
-    skeleton: [graph?.width_independent, 'Width-independent compute neighborhoods', true],
+    skeleton: [graph?.width_independent, 'Width-independent compute skeleton', true],
     tensor: [comparison?.structure, 'Tensor names + shapes', false],
   };
   let [metric, label, weighted] = choices[basis] || choices.family;
@@ -39,3 +39,11 @@ export const HYPOTHESIS_LABELS = Object.freeze({
   nearest_even_fp32: 'FP32 arithmetic · nearest even',
   symmetric_int8_range: 'Reference-range scale · symmetric INT8',
 });
+
+// Do not present alphabetically tied zero scores as a similarity ranking.
+export function comparisonListState(comparisons, basis) {
+  const scores=comparisons.map(c=>searchScore(c,basis).value);
+  const assessed=scores.filter(v=>v!=null).length;
+  return {state:!scores.length?'empty':!assessed?'not_assessed':scores.some(v=>v>0)?'ranked':'no_overlap',
+    assessed,not_assessed:scores.length-assessed};
+}

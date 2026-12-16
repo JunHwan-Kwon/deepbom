@@ -2057,7 +2057,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "6bfd765c587994cb2d1c99debc3d9e86aea7b0f0c38b8c5d52b5215dbb0ba17b",
+      "sha256": "98c60f213d016f23c9794bcffc5996721bf60e6a0ca23661b44fe09ff4565af0",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -3393,26 +3393,26 @@
     },
     {
       "file": "web/lib/model-query.js",
-      "sha256": "cdb4159ce9c7ceb388c5dc1d6a7fc9f02cda2857a3eca0b0a43b176265a95ae6",
+      "sha256": "8e146315ed2d2066df81d49bbeb0f41da03a030188d3876a501eaa63469b712a",
       "language": "js",
       "role": "runtime",
-      "functions": 13,
+      "functions": 14,
       "calculation_candidates": 0
     },
     {
       "file": "web/lib/model-relationships.js",
-      "sha256": "69a6e5f6b6f57c202492be46fd34c2beb344561e72ed39615e2bd548ea5db433",
+      "sha256": "716fdceea4a7f694c16ed64ff79504bc57a7a68580aaa49af70ae1f44ed92fbb",
       "language": "js",
       "role": "runtime",
-      "functions": 52,
+      "functions": 53,
       "calculation_candidates": 0
     },
     {
       "file": "web/lib/model-search-graph.js",
-      "sha256": "ecb261c60e5adac3d3a9948122f846dac78d78d43843e693622d1dcff0e89144",
+      "sha256": "24ae55783f91c8bce589f9151cbf359ecc8e63c9e7235e869db633f8afba82c5",
       "language": "js",
       "role": "runtime",
-      "functions": 117,
+      "functions": 122,
       "calculation_candidates": 3
     },
     {
@@ -5121,10 +5121,10 @@
     },
     {
       "file": "web/lib/search-presentation.js",
-      "sha256": "9fb1186b6aed7f1313f98dc26e8b186b82c40e93869195c6446eb38fca9f31db",
+      "sha256": "37c73ac32a0d9cd1cb380d0b8eb2eeb557d5304a8292361d21125cabedb36e5f",
       "language": "js",
       "role": "runtime",
-      "functions": 2,
+      "functions": 6,
       "calculation_candidates": 0
     },
     {
@@ -5657,10 +5657,10 @@
     },
     {
       "file": "web/lib/workspace-discovery.js",
-      "sha256": "ee38f30d2eac088db46b08b041f9e456aefcfee7c6a2861dc1901d126f8f010c",
+      "sha256": "45150ba8b692c2bb1f2c2fba0a660be143fd203dfe5590e31b6000dfb7b377e0",
       "language": "js",
       "role": "runtime",
-      "functions": 18,
+      "functions": 19,
       "calculation_candidates": 0
     },
     {
@@ -5745,15 +5745,15 @@
     },
     {
       "file": "web/search/search.js",
-      "sha256": "2be9598e08f68d8edb2ce6f4a3a3ff08fdbc8cb48eba44ba7548b0c2d5a21943",
+      "sha256": "075d25b8f30055de14a3b8706f333be25229e8bfd7c5e58ed069f691378becfd",
       "language": "js",
       "role": "runtime",
-      "functions": 72,
+      "functions": 73,
       "calculation_candidates": 0
     },
     {
       "file": "web/sw.js",
-      "sha256": "34625674be1da742aa53f6e31751c3dd15fd69959036907801e5dcd22af78324",
+      "sha256": "f27a8c98488ddca4398ca3e27e860dec9138a37534fbb40fc2d799b903558eb0",
       "language": "js",
       "role": "runtime",
       "functions": 18,

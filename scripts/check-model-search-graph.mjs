@@ -56,7 +56,7 @@ console.log(JSON.stringify({cross_format_depthwise:'passed',mobilenet:crossMobil
 // Retrieval must survive real conversion changes without weakening lineage alignment.
 for(const [left,right]of [[mobile,mobileQuant],[resnet,resnetQuant]]){
  const result=compareGraphSummaries(left,right).width_independent;
- assert(result.similarity>85);assert.equal(result.method,'deepbom.compute_neighborhoods.v2');
+ assert(result.similarity>85);assert.equal(result.method,'deepbom.compute_neighborhoods.v3');
  assert.equal(compareGraphSummaries(left,left).width_independent.similarity,100);
  const legacy={...right};delete legacy.width_independent_method;
  assert.equal(compareGraphSummaries(left,legacy).width_independent.status,'not_assessed');
@@ -74,3 +74,26 @@ console.log('Compute retrieval: real conversions, stride sensitivity, name/attri
 const custom=structuredClone(dw);custom.nodes[0].domain='vendor.custom';
 const customGroup=structuredClone(custom);customGroup.nodes[0].attributes.find(a=>a.name==='group').int_value=4;
 assert(compareGraphSummaries(graphSummary(custom),graphSummary(customGroup)).width_independent.similarity<100);
+
+// Standards-based padding equivalence, distinct spatial semantics, and real
+// cross-format retrieval must coexist; strict graph alignment is unchanged.
+const isolated=(g,n)=>({...g,nodes:[structuredClone(n)],inputs:n.inputs.filter(t=>!t.initializer).map(t=>t.tensor),outputs:n.outputs.map(t=>t.tensor)});
+const onnxConv=isolated(publicGraph('mobilenetv2-12'),publicGraph('mobilenetv2-12').nodes[0]);
+const liteConv=isolated(tfliteMobile.graph,tfliteMobile.graph.nodes[0]);
+const metric=(a,b)=>compareGraphSummaries(graphSummary(a),graphSummary(b)).width_independent.similarity;
+const explicit=structuredClone(onnxConv);explicit.nodes[0].attributes.find(a=>a.name==='pads').int_values=[0,0,1,1];
+assert.equal(metric(explicit,liteConv),100,'TFLite SAME_UPPER resolves to asymmetric ONNX pads');
+assert.equal(metric(onnxConv,liteConv),0,'Real [1,1,1,1] padding differs from SAME for stride 2');
+const auto=structuredClone(explicit);auto.nodes[0].attributes=auto.nodes[0].attributes.filter(a=>a.name!=='pads');auto.nodes[0].attributes.push({name:'auto_pad',string_value:'SAME_UPPER'});
+assert.equal(metric(auto,liteConv),100);
+const lower=structuredClone(auto);lower.nodes[0].attributes.find(a=>a.name==='auto_pad').string_value='SAME_LOWER';assert.equal(metric(lower,liteConv),0);
+const unknown=structuredClone(liteConv);unknown.nodes[0].inputs[0].shape[1]=null;assert.equal(metric(explicit,unknown),0,'Unknown spatial size must not invent padding');
+const resized=structuredClone(liteConv);resized.nodes[0].inputs[0].shape[3]=12;resized.nodes[0].inputs[1].shape[0]=16;resized.nodes[0].inputs[1].shape[3]=12;resized.nodes[0].outputs[0].shape[3]=16;assert.equal(metric(liteConv,resized),100,'Channel width omitted');
+const dilated=structuredClone(liteConv);dilated.nodes[0].attributes.spatial.dilations=[2,2];assert(metric(liteConv,dilated)<100);
+const crossCompute=compareGraphSummaries(graphSummary(tfliteMobile.graph),mobile).width_independent;
+assert(crossCompute.similarity>25,'Real cross-format MobileNet retains shared geometry');
+assert(crossCompute.similarity<100,'Different classifier and padding are retained');
+assert(!compareGraphs(tfliteMobile.graph,publicGraph('mobilenetv2-12')).correspondence.exact_serialized_main_graph);
+console.log(JSON.stringify({cross_format_compute:crossCompute.similarity,padding_equivalence:true,padding_difference_preserved:true}));
+
+const conflicting=structuredClone(auto);conflicting.nodes[0].attributes.push({name:'pads',int_values:[1,1,1,1]});assert(metric(conflicting,liteConv)<100,'Invalid conflicting padding is not normalized away');

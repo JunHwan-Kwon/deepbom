@@ -1,6 +1,6 @@
 import {matchesModelQuery} from '/web/lib/model-query.js';
 import {mountRelationshipMap} from '/web/lib/model-relationships.js';
-import {searchScore, pairReceipts} from '/web/lib/search-presentation.js';
+import {searchScore, pairReceipts, comparisonListState} from '/web/lib/search-presentation.js';
 const $=id=>document.getElementById(id),fmt=value=>Number(value).toLocaleString('en-US'),pct=value=>value==null?'Not assessed':`${value.toFixed(2)}%`;
 const text=(tag,value,className)=>{const node=document.createElement(tag);if(value!=null)node.textContent=String(value);if(className)node.className=className;return node;};
 const link=(label,url)=>{const node=text('a',label);node.href=url;return node;};
@@ -30,9 +30,11 @@ function renderCatalog(){
  const term=$('filter').value.trim().toLowerCase(),publisher=$('publisher').value,order=$('sort').value;
  let rows=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)&&matchesModelQuery(`${m.repository} ${m.task||''} ${m.summary.declared_architecture.join(' ')}`,term));
  rows.sort((a,b)=>order==='similarity'?Number(currentScore(ranked.get(b.id)).comparable==='graph')-Number(currentScore(ranked.get(a.id)).comparable==='graph')||similarityOf(ranked.get(b.id))-similarityOf(ranked.get(a.id))||a.repository.localeCompare(b.repository):order==='downloads'?(b.hub.downloads??-1)-(a.hub.downloads??-1)||a.repository.localeCompare(b.repository):order==='name'?a.repository.localeCompare(b.repository):(b.impact.score??-1)-(a.impact.score??-1)||a.repository.localeCompare(b.repository));
- if(modelOffset>=rows.length)modelOffset=0;$('resultCount').textContent=`${fmt(rows.length)} matching public models${queryId?' · query model omitted':''} · ${catalog.snapshot}`;
+ const listState=order==='similarity'?comparisonListState(rows.map(m=>ranked.get(m.id)),$('scoreBasis').value):null;
+ const noRanking=listState&&['no_overlap','not_assessed'].includes(listState.state);
+ if(modelOffset>=rows.length)modelOffset=0;$('resultCount').textContent=`${fmt(rows.length)} public models in this filter${queryId?' · query model omitted':''} · ${catalog.snapshot}`;
  $('scoreHeading').textContent=order==='similarity'?'Structure similarity':order==='downloads'?'Hub downloads':order==='spread'?'Structure spread':'Evidence scope';
- $('modelRows').replaceChildren(...rows.slice(modelOffset,modelOffset+12).map(model=>{
+ $('modelRows').replaceChildren(...(noRanking?[]:rows.slice(modelOffset,modelOffset+12)).map(model=>{
   const tr=text('tr'),name=text('td'),score=text('td'),inventory=text('td'),action=text('td');
   const button=text('button',model.repository,'model-name');button.type='button';button.dataset.modelAction='query';button.disabled=busy;button.onclick=()=>chooseQuery({id:model.id});
   name.append(button,text('small',`${model.revision.slice(0,12)} · ${model.license}`));
@@ -47,8 +49,15 @@ function renderCatalog(){
   inventory.append(text('span',`${fmt(model.summary.tensor_count)} tensors`),text('small',`${fmt(model.summary.payload_hash_count)} payload digests`),text('small',`${model.summary.dtypes.slice(0,4).join(', ')}${model.summary.dtypes.length>4?'…':''}`));
   const select=text('button',query?'Compare':'Use as query',query?'primary':'');select.type='button';select.disabled=busy;select.dataset.modelAction=query?'compare':'query';select.setAttribute('aria-label',`${query?'Compare with':'Use as query'} ${model.repository}`);select.onclick=()=>query?chooseCandidate(model.id):chooseQuery({id:model.id});action.append(select);tr.append(name,score,inventory,action);return tr;
  }));
+ if(noRanking){
+  const tr=text('tr'),td=text('td');td.colSpan=4;
+  const strict=$('scoreBasis').value==='raw';
+  td.append(text('strong',listState.state==='not_assessed'?'This metric cannot be assessed for the filtered models.':strict?'No shared strict serialized neighborhoods in the filtered catalog.':'No shared features under this metric in the filtered catalog.'));
+  td.append(text('p',`${fmt(listState.assessed)} comparisons assessed; ${fmt(listState.not_assessed)} not assessed. Try a broader comparison metric or browse by name.`));
+  const change=text('button',$('scoreBasis').value==='family'?'Browse models by name':'Use Format-normalized graph');change.type='button';change.onclick=()=>{if($('scoreBasis').value==='family')$('sort').value='name';else $('scoreBasis').value='family';$('scoreBasis').dispatchEvent(new Event('change'));};td.append(change);tr.append(td);$('modelRows').append(tr);
+ }
  if(!rows.length){const tr=text('tr'),td=text('td','No models match these filters. Try a broader name or another publisher.');td.colSpan=4;tr.append(td);$('modelRows').append(tr);}
- $('modelPage').textContent=rows.length?`${modelOffset+1}–${Math.min(modelOffset+12,rows.length)} of ${rows.length}`:'0 results';$('previousModels').disabled=modelOffset===0;$('nextModels').disabled=modelOffset+12>=rows.length;
+ $('modelPage').textContent=noRanking?'No ranked matches':rows.length?`${modelOffset+1}–${Math.min(modelOffset+12,rows.length)} of ${rows.length}`:'0 results';$('previousModels').disabled=!!noRanking||modelOffset===0;$('nextModels').disabled=!!noRanking||modelOffset+12>=rows.length;
 }
 async function chooseQuery(payload){
  if(busy)return;setBusy(true);status(payload.files?'Inspecting the selected files locally…':'Loading the model profile and ranking public structures…');
@@ -87,13 +96,15 @@ async function chooseCandidate(id){
 function renderGraphComparison(){
  const graph=comparison?.graph?.[$('graphView').value];$('graphComparison').hidden=!graph;
  if(!graph)return;
- const c=graph.correspondence,g=graph.similarity;
- $('graphCoverage').textContent=`Graph neighborhood similarity ${pct(g.similarity)} · width-independent ${pct(g.width_independent.similarity)} · operator-family neighborhood overlap ${pct(g.operator_family_graph?.similarity)} (radii 0–2; coarse view omits activations and constant ports, attributes, dtype and dimensions). Unique node correspondence ${c.paired_nodes}: query ${pct(c.query_coverage)}, candidate ${pct(c.candidate_coverage)}. Matching edges ${c.matched_edges} / ${c.query_edges} query / ${c.candidate_edges} candidate. Rarity-weighted raw overlap ${pct(g.rarity_weighted_similarity)} in ${g.corpus?.snapshot||'this pair only'}. Exact serialized main graph: ${c.exact_serialized_main_graph?'yes':'not established'}.`;
+ const c=graph.correspondence;
+ $('graphCoverage').textContent=`Strict node correspondence: ${c.paired_nodes} uniquely paired operators; query ${pct(c.query_coverage)}, candidate ${pct(c.candidate_coverage)}. Matching edges ${c.matched_edges} / ${c.query_edges} query / ${c.candidate_edges} candidate. Exact serialized main graph: ${c.exact_serialized_main_graph?'yes':'not established'}. The retrieval score is shown above.`;
  $('graphBoundary').textContent=graph.boundary;
  $('graphRegions').replaceChildren(...graph.regions.map(r=>{const tr=text('tr');tr.append(text('td',`${r.query_start+1}–${r.query_end+1}`),text('td',`${r.candidate_start+1}–${r.candidate_end+1}`),text('td',r.relation.replaceAll('_',' ')));return tr;}));
 }
 $('graphView').onchange=renderGraphComparison;
-$('scoreBasis').onchange=()=>{modelOffset=0;renderCatalog();renderComparisonScore();renderRelationships();};
+$('scoreBasis').onchange=()=>{
+ $('scoreHelp').textContent={family:'Format-normalized graph compares broad operator families across formats, omitting spatial settings and activations.',skeleton:'Width-independent compute skeleton compares topology and spatial settings across ONNX and TFLite. Channel widths and storage types are omitted; real padding differences remain.',raw:'Strict serialized neighborhoods compares identical operator descriptors within two hops. Conversion and changed attributes can leave no shared neighborhoods.',tensor:'Tensor names and shapes compares normalized tensor names and exact shapes. Renamed tensors can remain unpaired.'}[$('scoreBasis').value]+' The selected metric controls the list and comparison heading; it does not compare weights.';
+ modelOffset=0;renderCatalog();renderComparisonScore();renderRelationships();};
 function renderComparisonScore(){
  if(!comparison)return;
  const score=currentScore(comparison),m=score.metric;
@@ -127,7 +138,7 @@ function renderRelationships(){
  $('relationshipPanel').hidden=false;relationshipView?.destroy();
  relationshipView=mountRelationshipMap($('relationshipGraph'),{models,query,queryId,ranked,scoreOf:currentScore,scope:$('relationshipScope').value,onSelectModel:id=>{if(!busy)chooseQuery({id});}});
  $('relationshipScope').disabled=Boolean(query);
- $('relationshipDetails').textContent=query?'Showing this query’s recorded comparisons, publisher declarations and five closest structural candidates.':'Select an edge to inspect its evidence. Select a model to add structural neighbors.';
+ $('relationshipDetails').textContent=query?'Showing this query’s recorded comparisons, publisher declarations and up to five candidates with shared structural features.':'Select an edge to inspect its evidence. Select a model to add structural neighbors.';
 }
 $('relationshipScope').onchange=renderRelationships;
 async function download(kind){if(busy)return;setBusy(true);try{const blob=await request('export',{kind}),url=URL.createObjectURL(blob),anchor=link('Download',url);anchor.download=kind==='query'?'deepbom-search-profile.json':'deepbom-search-comparison.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(error){status(error.message,true);}finally{setBusy(false);}}
@@ -193,6 +204,3 @@ if(transferNonce){
   window.addEventListener('message',receive);source.postMessage({type:'deepbom-comparison-ready',nonce:transferNonce},location.origin);
  }
 }
-
-const metricHelp={family:'Format-normalized graph groups equivalent operator families across formats. It does not compare weights.',skeleton:'Exact two-hop neighborhoods with dimensions omitted; operator versions, activation settings, tensor ranks and ports must still match. Zero means no matching neighborhoods under these rules.',raw:'Exact two-hop neighborhoods including stored operators, versions, attributes, shapes and dtypes. Zero means none match, not that the model families are unrelated.',tensor:'Matches normalized tensor names and shapes. Different naming conventions can produce zero matches even for related structures. Missing inventories are not assessed.'};
-$('scoreBasis').addEventListener('change',()=>{$('scoreHelp').textContent=metricHelp[$('scoreBasis').value];});

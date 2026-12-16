@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {searchScore,pairReceipts} from '../web/lib/search-presentation.js';
+import {searchScore,pairReceipts,comparisonListState} from '../web/lib/search-presentation.js';
 import {findingDisplayGroup} from '../web/lib/findings-viewer.js';
 const comparison={structure:{similarity:2.19},graph_similarity:{similarity:0,rarity_weighted_similarity:0,operator_family_graph:{similarity:97,rarity_weighted_similarity:96.2},width_independent:{similarity:45}}};
 assert.equal(searchScore(comparison).value,96.2);assert.equal(searchScore(comparison,'raw').value,0);assert.equal(searchScore(comparison,'skeleton').value,45);assert.equal(searchScore(comparison,'tensor').value,2.19);
@@ -45,3 +45,15 @@ const suggestions=suggestModelQueries([{title:'Qwen/Qwen3.5-0.8B'},{title:'Qwen/
 assert.equal(suggestions.length,2);assert(suggestions.every(s=>s.startsWith('Qwen/')));
 assert.deepEqual(suggestModelQueries([{title:'Qwen/Qwen3.5-0.8B'}],'8b'),[]);
 assert(!matchesModelQuery('Qwen/Qwen3.5-0.8B','Qwen3 8B'));
+
+assert.equal(comparisonListState([comparison], 'raw').state,'no_overlap');
+assert.equal(comparisonListState([null], 'raw').state,'not_assessed');
+assert.equal(comparisonListState([comparison,null], 'raw').assessed,1);
+assert.equal(comparisonListState([comparison], 'family').state,'ranked');
+assert.equal(comparisonListState([], 'raw').state,'empty');
+const variants=['mobilenet','mobilenetv2-12','mobilenetv2-12-int8','tflite-mobilenet-v2-int8'].map(title=>({title}));
+assert.equal(suggestModelQueries(variants,'mobilnet',10).length,4);
+assert.equal(suggestModelQueries(variants,'mobilnet').length,3);
+assert.deepEqual(suggestModelQueries([{title:'EfficientNet-Lite0'}],'mobilnet'),[]);
+assert.equal(searchScore(comparison,'skeleton').label,'Width-independent compute skeleton');
+console.log('Empty similarity ranking and typo suggestions cover all four MobileNet names.');

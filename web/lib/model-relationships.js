@@ -24,7 +24,7 @@ export function receiptOutcome(pair) {
 
 // Stages describe comparison roles, never inferred chronology or ancestry.
 export function relationshipData({models,query=null,queryId=null,ranked=new Map(),scoreOf=()=>({value:null}),scope='recorded'}={}) {
-  const byHash=new Map(models.filter(m=>hashOf(m)).map(m=>[hashOf(m),m])),byRepo=new Map(models.map(m=>[m.repository,m]));
+  const byHash=new Map(models.filter(m=>hashOf(m)).map(m=>[hashOf(m),m])),byRepo=new Map(models.map(m=>[m.repository,m])),byId=new Map(models.map(m=>[m.id,m]));
   const nodes=new Map(),edges=new Map(),receipts=new Map();
   for(const model of models)for(const pair of model.pair_evidence||[])receipts.set(pair.receipt_sha256,pair);
   const queryModel=models.find(m=>m.id===queryId),local=Boolean(query?.identity?.local),queryHash=hashOf(query?.identity),anchor=queryModel||query?.identity;
@@ -56,9 +56,12 @@ export function relationshipData({models,query=null,queryId=null,ranked=new Map(
   if(anchor){
     const a=addNode({...anchor,repository:queryModel?.repository||anchor.repository,label:anchor.label},local?'local':'reference');
     if(local){nodes.get(a).stage='local';nodes.get(a).label=anchor.label||'Your file';nodes.get(a).modelId=null;nodes.get(a).publisher='Local file';}
-    const neighbors=[...ranked].filter(([,r])=>scoreOf(r).value>0).sort((a,b)=>scoreOf(b[1]).value-scoreOf(a[1]).value).slice(0,5);
-    for(const[id,comparison]of neighbors){const m=models.find(x=>x.id===id);if(!m)continue;const b=addNode(m,'neighbors');if(a===b)continue;
-      const score=scoreOf(comparison),key=`structure:${a}:${b}`;edges.set(key,{key,kind:'structure',from:a,to:b,score:score.value,metric:score.label,queryCoverage:score.metric?.query_coverage,candidateCoverage:score.metric?.candidate_coverage});}
+    const neighbors=[...ranked].map(([id,comparison])=>({id,score:scoreOf(comparison)}))
+      .filter(({id,score})=>score.value>0&&id!==queryId&&byId.has(id)&&!(queryHash&&hashOf(byId.get(id))===queryHash))
+      .sort((a,b)=>Number(b.score.comparable==='graph')-Number(a.score.comparable==='graph')||b.score.value-a.score.value||byId.get(a.id).repository.localeCompare(byId.get(b.id).repository)).slice(0,5);
+    for(const {id,score}of neighbors){const b=addNode(byId.get(id),'neighbors');if(a===b)continue;
+      const key=`structure:${a}:${b}`;edges.set(key,{key,kind:'structure',from:a,to:b,score:score.value,metric:score.label,queryCoverage:score.metric?.query_coverage,candidateCoverage:score.metric?.candidate_coverage});}
+
   }
   for(const e of edges.values())if(e.kind==='arithmetic'){
     const outcomes=new Set(e.receipts.map(r=>r.status));e.mixed=outcomes.size>1;

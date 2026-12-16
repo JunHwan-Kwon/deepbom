@@ -17,6 +17,7 @@ try {
  assert(await page.evaluate(()=>document.querySelector('.product-about').getBoundingClientRect().top-document.querySelector('.start-paths').getBoundingClientRect().bottom<120),'Idle page must not reserve the result toolbar space');
  await page.locator('#modelNameSearch').fill('Qwen3 8B');await page.locator('.entry-suggestions button').first().waitFor();assert.equal(await page.locator('#homeSearchResults article').count(),0);
  await page.locator('.entry-suggestions button').first().click();await page.locator('#homeSearchResults article').first().waitFor();
+ await page.locator('#modelNameSearch').fill('mobilnet');await page.waitForFunction(()=>document.querySelectorAll('.entry-suggestions button').length===3);
  await page.locator('#modelNameSearch').fill('mobilenet');await page.locator('#homeSearchResults article').first().waitFor();
  assert(!requests.some(u=>new URL(u).pathname==='/web/app.js'),'Model name search is independent of analyzer loading');
  assert(!requests.some(u=>u.includes('mobilenet')),'Search text stays local');

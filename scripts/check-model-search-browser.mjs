@@ -41,7 +41,8 @@ try{
  await page.locator('#filter').fill('google/tflite-mobilenet-v2-int8');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden);
  await page.locator('#filter').fill('google/tflite-efficientnet-lite0-int8');
  assert(parseFloat(await page.locator('#modelRows .score').first().textContent())>80);
- for(const basis of ['raw','tensor']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').first().textContent(),'0.00%');assert.match(await page.locator('#modelRows').textContent(),/No shared/);}
+ for(const basis of ['raw','tensor']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').count(),0);assert.match(await page.locator('#modelRows').textContent(),/No shared/);assert(await page.locator('#nextModels').isDisabled());}
+ await page.getByRole('button',{name:'Use Format-normalized graph',exact:true}).click();assert.equal(await page.locator('#scoreBasis').inputValue(),'family');
  await page.locator('#scoreBasis').selectOption('skeleton');assert(parseFloat(await page.locator('#modelRows .score').first().textContent())>35);
  await page.locator('#scoreBasis').selectOption('family');
 
@@ -60,7 +61,17 @@ try{
  assert.match(await page.locator('.relationship-detail').textContent(),/different outcomes/);
  assert.match(await page.locator('.relationship-detail').textContent(),/unmatched reference tensors/);
 assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);assert(!(await page.locator('#tensorDetailsSummary').textContent()).includes('NaN'));
- for(const metric of ['raw','skeleton','tensor','family']){await page.locator('#scoreBasis').selectOption(metric);assert.equal(await page.locator('#comparisonStats strong').first().textContent(),await page.locator('#modelRows .score').first().textContent());}
+ for(const metric of ['raw','skeleton','tensor','family']){
+  await page.locator('#scoreBasis').selectOption(metric);
+  if(await page.locator('#modelRows .score').count())assert.equal(await page.locator('#comparisonStats strong').first().textContent(),await page.locator('#modelRows .score').first().textContent());
+  else{assert.equal(await page.locator('#comparisonStats strong').first().textContent(),'0.00%');assert.match(await page.locator('#modelRows').textContent(),/No shared/);}
+ }
+ await page.locator('#filter').fill('google/tflite-mobilenet-v2-int8');await page.locator('#scoreBasis').selectOption('skeleton');
+ assert(parseFloat(await page.locator('#modelRows .score').first().textContent())>25);
+ assert.match(await page.locator('#scoreHelp').textContent(),/across ONNX and TFLite/);
+ await page.locator('#modelRows [data-model-action=compare]').click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
+ assert.match(await page.locator('#comparisonStats').textContent(),/Width-independent compute skeleton/);
+ assert.equal(await page.locator('#comparisonStats strong').first().textContent(),await page.locator('#modelRows .score').first().textContent());
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Graph comparison must fit viewport '+width);}
  const graphDownload=page.waitForEvent('download');await page.locator('#exportComparison').click();const graphReport=JSON.parse(await readFile(await(await graphDownload).path()));assert(graphReport.graph.raw);assert(graphReport.graph.compute_skeleton);assert(graphReport.graph_similarity.corpus.documents>=30);
  await page.goto(tensorSharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
@@ -71,8 +82,9 @@ assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);ass
  const privateName='PRIVATE-DO-NOT-UPLOAD.safetensors';await page.locator('#localFiles').setInputFiles({name:privateName,mimeType:'application/octet-stream',buffer:Buffer.concat([prefix,header,Buffer.alloc(24)])});
  await page.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='PRIVATE-DO-NOT-UPLOAD.safetensors'&&!document.getElementById('localFiles').disabled,{timeout:90000});assert.equal(new URL(page.url()).hash,'');
  assert((await page.locator('#queryFacts').textContent()).includes('0 supplied payload digests'));
- for(const basis of ['raw','skeleton']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').first().textContent(),'Not assessed');}await page.locator('#scoreBasis').selectOption('family');
+ for(const basis of ['raw','skeleton']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').count(),0);assert.match(await page.locator('#modelRows').textContent(),/cannot be assessed/);}await page.locator('#scoreBasis').selectOption('family');
  const profileDownload=page.waitForEvent('download');await page.locator('#exportQuery').click();const local=JSON.parse(await readFile(await(await profileDownload).path()));assert.equal(local.summary.tensor_count,1);assert.equal(local.scope.payload_status,'not_scanned');assert.equal(local.identity.local,true);assert.equal(await page.locator('.relationship-stage[data-stage=local]').count(),1);
+ await page.getByRole('button',{name:'Browse models by name',exact:true}).click();
  await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});assert((await page.locator('#payloadSummary').textContent()).includes('not compared'));
  assert(!requests.some(r=>r.url.includes(privateName)||r.body?.includes(privateName)));assert(!requests.some(r=>r.method!=='GET'));assert(!requests.some(r=>r.url.includes('/api/')));
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>scrollTo(0,0));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile page overflow');

@@ -1,5 +1,11 @@
 # Changelog
 
+## Web update — cross-format structure search
+
+- Normalize ONNX and TFLite convolution geometry for compute-skeleton retrieval; preserve asymmetric padding, stride, dilation, grouping and unknown dimensions. Strict operator correspondence remains separate.
+- Replace all-zero or unassessed similarity rankings with an explanation and recovery action. Align metric labels and remove obsolete duplicate help text.
+- Suggest versioned model families for misspelled names while retaining exact parameter-size matching in search results.
+
 ## 2.9.0 — Shared weight verification and release policies
 
 - Add named ONNX producer arithmetic, GGUF scalar encoders, and E4M3FN FP8 comparison profiles across the browser, CLI, SDKs, and MCP.

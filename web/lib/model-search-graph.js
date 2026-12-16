@@ -150,7 +150,7 @@ function familyFeatures(graph){
 // Retrieval has a separate contract from the strict alignment used by lineage.
 // Preserve spatial design and port topology, but omit width/storage annotations
 // and activation representation that conversion can fuse into an operator.
-export const SKELETON_METHOD='deepbom.compute_neighborhoods.v2';
+export const SKELETON_METHOD='deepbom.compute_neighborhoods.v3';
 function skeletonFeatures(skeleton,family){
   const aliases=new Map(),omitted=[...skeleton.transformations.map(n=>({node:n.node,op:n.op,reason:n.rewrite||'storage adapter omitted for retrieval',parameter_ports:n.parameter_inputs?.length||0})),...family.omitted];
   const adapters=new Set(['QuantizeLinear','DequantizeLinear','Identity','QUANTIZE','DEQUANTIZE']);
@@ -166,25 +166,39 @@ function skeletonFeatures(skeleton,family){
     const source=original.get(n.id),a=n.attributes;
     const contrib=n.domain==='com.microsoft'&&n.opset===1&&['QLinearAdd','QLinearMul','QLinearAveragePool','QLinearGlobalAveragePool'].includes(source?.op);
     const known=standard(n)||contrib,op=known?(families[n.op]||n.op):n.op;
-    let design;
-    if(Array.isArray(a)){
-      design=Object.fromEntries(a.filter(x=>!(known&&['Conv','DepthwiseConv'].includes(op)&&x.name==='group')).map(x=>[x.name,
-        x.int_value??x.float_value??x.string_value??(x.int_values?.length?x.int_values:x.float_values?.length?x.float_values:x.string_values?.length?x.string_values:x.tensor_attribute_digest??null)]).sort(([a],[b])=>a.localeCompare(b)));
-      const group=a.find(x=>x.name==='group')?.int_value??1;
-      if(known&&['Conv','DepthwiseConv'].includes(op)){
-        const kernel=design.kernel_shape??source?.inputs[1]?.shape?.slice(2)??null,rank=kernel?.length;
-        design={...design,auto_pad:design.auto_pad??'NOTSET',kernel_shape:kernel,
-          strides:design.strides??(rank?Array(rank).fill(1):null),dilations:design.dilations??(rank?Array(rank).fill(1):null),
-          pads:design.pads??(rank?Array(rank*2).fill(0):null),grouping:op==='DepthwiseConv'?'depthwise':group===1?'dense':'grouped'};
+    let design=Array.isArray(a)?Object.fromEntries(a.map(x=>[x.name,
+      x.int_value??x.float_value??x.string_value??(x.int_values?.length?x.int_values:x.float_values?.length?x.float_values:x.string_values?.length?x.string_values:x.tensor_attribute_digest??null)]).sort(([a],[b])=>a.localeCompare(b))):a;
+    const tflite=skeleton.format==='tflite';
+    if(known&&['Conv','DepthwiseConv'].includes(op)){
+      const weight=source?.inputs[1]?.shape;
+      const kernel=tflite?(weight?.length===4?weight.slice(1,3):null):(design.kernel_shape??weight?.slice(2)??null);
+      const rank=kernel?.length,ones=rank?Array(rank).fill(1):null;
+      const strides=tflite?(a?.spatial?.strides??null):(design.strides??ones);
+      const dilations=tflite?(a?.spatial?.dilations??null):(design.dilations??ones);
+      const mode=tflite?({same:'SAME_UPPER',valid:'VALID'}[a?.spatial?.padding]??'UNKNOWN'):(design.auto_pad??'NOTSET');
+      const shape=source?.inputs[0]?.shape,spatial=tflite?shape?.slice(1,-1):shape?.slice(2);
+      let padding=mode==='NOTSET'?(design.pads??(rank?Array(rank*2).fill(0):null)):mode==='VALID'?(rank?Array(rank*2).fill(0):null):{mode};
+      // ONNX and TFLite SAME use ceil(input / stride). Resolve only with
+      // concrete spatial sizes; retain asymmetry and unknowns. SAME_LOWER is
+      // distinct when the extra cell is on the leading edge.
+      if(['SAME_UPPER','SAME_LOWER'].includes(mode)&&rank&&spatial?.length===rank&&[spatial,kernel,strides,dilations].every(xs=>xs?.length===rank&&xs.every(v=>Number.isSafeInteger(v)&&v>0))){
+        const total=kernel.map((k,i)=>Math.max(0,(Math.ceil(spatial[i]/strides[i])-1)*strides[i]+(k-1)*dilations[i]+1-spatial[i]));
+        if(total.every(Number.isSafeInteger)){
+          const begin=total.map(t=>mode==='SAME_LOWER'?Math.ceil(t/2):Math.floor(t/2));
+          padding=[...begin,...total.map((t,i)=>t-begin[i])];
+        }
       }
-    }else{
-      // TFLite option versions and fused activations are storage annotations in
-      // this retrieval view. Unknown/custom operators retain all attributes.
-      design=known?{spatial:a?.spatial??null,axis:a?.axis??null}:a;
-      if(known&&['Conv','DepthwiseConv'].includes(op)){
-        const shape=source?.inputs[1]?.shape;
-        design={...design,kernel:shape?.length===4?shape.slice(1,3):null,grouping:op==='DepthwiseConv'?'depthwise':'dense'};
-      }
+      const group=Array.isArray(a)?design.group??1:1;
+      const consumed=tflite?['spatial','fused_activation','axis','version']:['auto_pad','kernel_shape','strides','dilations','pads','group'];
+      const extra=Object.fromEntries(Object.entries(design||{}).filter(([k])=>!consumed.includes(k)));
+      if(!tflite&&mode!=='NOTSET'&&design.pads!=null)extra.conflicting_explicit_pads=design.pads;
+      design={...extra,kernel_shape:kernel,strides,dilations,padding,grouping:op==='DepthwiseConv'?'depthwise':group===1?'dense':'grouped'};
+      omitted.push({node:n.id,op:source.op,reason:'convolution geometry normalized to spatial-axis order; concrete SAME padding resolved',padding});
+    }else if(known&&tflite){
+      // Partial TFLite options cannot certify full operator equivalence. Keep
+      // reported axes/spatial settings, omit only empty annotations and the
+      // activation/version metadata already outside this retrieval contract.
+      design=Object.fromEntries(Object.entries(a||{}).filter(([k,v])=>!['fused_activation','version'].includes(k)&&v!=null));
     }
     return hash([SKELETON_METHOD,op,known?'compute':n.domain,known?null:n.opset,design,n.inputs.length,n.outputs.length]);
   };
