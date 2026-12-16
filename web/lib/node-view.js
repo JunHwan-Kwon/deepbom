@@ -1,3 +1,4 @@
+import {findingsForReview,findingReferences} from './findings-viewer.js';
 import { artifactIrOperators, artifactIrValues } from "./artifact-ir-selectors.js";
 import {
   buildGraphIndex,
@@ -211,6 +212,19 @@ function contractShape(contracts = []) {
     : "shape unavailable";
 }
 
+const graphReviewCache=new WeakMap();
+function graphReviews(analysis){
+ if(graphReviewCache.has(analysis))return graphReviewCache.get(analysis);
+ const ops=new Map();let unlocalized=0;
+ for(const finding of findingsForReview(analysis).filter(f=>f.severity==='high')){
+  const refs=findingReferences(finding,analysis).opIndices;
+  if(!refs.length)unlocalized++;
+  for(const id of refs){if(!ops.has(id))ops.set(id,[]);ops.get(id).push(finding.title);}
+ }
+ const result={ops,unlocalized};graphReviewCache.set(analysis,result);return result;
+}
+const modeledUs=value=>Number.isFinite(value)?`~${formatUs(Number(value.toPrecision(2)))}`:'Not assessed';
+
 function nodeTone(analysis, op, overlay, projection, projectionIndex) {
   if (overlay === "redesign") {
     const row = projectionRow(projection, op.index, projectionIndex);
@@ -226,7 +240,7 @@ function nodeTone(analysis, op, overlay, projection, projectionIndex) {
     return op.xnnpack_chain_id >= 0 ? "nv-node-delegated" : "nv-node-muted";
   }
   if (overlay === "quant") {
-    if (op.quant_hole || op.quant_risk === "risk") return "nv-node-risk";
+    if (op.quant_hole || op.quant_risk === "risk" || graphReviews(analysis).ops.has(op.index)) return "nv-node-risk";
     return /int8|uint8/i.test(quantLabel(op)) ? "nv-node-quant" : "nv-node-muted";
   }
   if (overlay === "latency") {
@@ -508,15 +522,17 @@ function renderDetail(root, analysis, graph, selectedIndex, actions, projection,
     ["L1 logical", `${projected.source_l1_ratio == null ? "N/A" : `${Number(projected.source_l1_ratio).toFixed(2)}x`} -> ${projected.projected_l1_ratio == null ? "N/A" : `${Number(projected.projected_l1_ratio).toFixed(2)}x`}`],
   ] : [
     ...sourceContextRows,
-    ["Steady estimate", formatUs(opSteadyStateUs(op))],
-    ["Cold estimate", formatUs(op.bottleneck_total_us ?? null)],
+    ["Modeled steady time", modeledUs(opSteadyStateUs(op))],
+    ["Modeled cold time", modeledUs(op.bottleneck_total_us ?? null)],
     ["MACs", formatExactInteger(op.macs_decimal, op.macs)],
     ["Quant state", quantLabel(op)],
-    ["L1 logical ratio", op.row_working_set_ratio == null ? "Not assessed" : `${Number(op.row_working_set_ratio).toFixed(2)}x`],
+    ["Logical working set / L1", op.row_working_set_ratio == null ? "Not assessed" : `~${Number(op.row_working_set_ratio).toPrecision(2)}×`],
   ];
   for (const [label, value] of rows) {
     const item = element("div");
     item.append(element("span", "", label), element("strong", "", value));
+    if(label.startsWith("Modeled")){item.dataset.evidence="predicted";item.title="Static cost model under the selected CPU profile, not a measured duration.";}
+    if(label==="Logical working set / L1")item.title="Logical row working-set bytes divided by the selected CPU profile’s L1 capacity. This does not measure cache hits.";
     metrics.append(item);
   }
   const actionsRow = element("div", "nv-detail-actions");
@@ -913,6 +929,9 @@ function renderSvg(root, analysis, graph, layout, state, actions) {
       ? `${String(projected.change_class || "unchanged").replaceAll("_", " ")} / ${formatUs(projected.projected_steady_us ?? null)}`.slice(0, 42)
       : nodeEvidenceLabel(analysis, op, state.overlay).slice(0, 42);
     group.append(indexText, nameText, metaText, evidenceText);
+    const reviews=graphReviews(analysis).ops.get(op.index);
+    if(reviews?.length){const marker=svgElement('circle',{cx:NODE_WIDTH-14,cy:16,r:6,class:'nv-review-marker'}),title=svgElement('title');title.textContent=reviews.join('; ');marker.append(title);group.append(marker);group.dataset.highReview=String(reviews.length);group.setAttribute('aria-label',`Operator ${op.index} ${op.name}; ${reviews.length} high-priority findings to review`);}
+
     if (contractState) {
       const statusText = svgElement("text", {
         x: NODE_WIDTH - 10,
@@ -1492,7 +1511,7 @@ export function createNodeViewController({
     if (!artifactIrOperators(analysis)?.some((op) => op.index === state.selectedOpIndex)) {
       state.selectedOpIndex = artifactIrOperators(analysis)?.[0]?.index ?? 0;
     }
-    if (state.hierarchy && !state.scrollable) fit();
+    if (!state.scrollable) fit();
     else applyViewScope();
     render();
   }
@@ -1575,7 +1594,7 @@ export function createNodeViewController({
       state.selectedOpIndex = artifactIrOperators(analysis)?.[0]?.index ?? 0;
     }
     if (graphChanged || (mode === "redesign" && state.viewScope !== "full")) {
-      if (state.hierarchy && mode !== "redesign") fit();
+      if (mode !== "redesign") fit();
       else applyViewScope();
     } else if (selectionChanged) {
       ensureSelectedVisible();
@@ -1816,6 +1835,7 @@ export function createNodeViewController({
     );
     count.setAttribute("aria-live", "polite");
     heading.append(title, count);
+    if(mode!=='redesign'){const review=graphReviews(state.analysis);heading.append(element('p','nv-review-legend',`Red dots: ${review.ops.size} operators linked to HIGH findings. ${review.unlocalized} artifact-level HIGH findings have no specific graph location.`));}
 
     const layout = element("div", "nv-layout");
     const viewport = element("div", "nv-viewport");

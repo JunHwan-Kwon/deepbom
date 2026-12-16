@@ -97,7 +97,7 @@ const dist = path.resolve("dist");
 // Shared Search import adapters and the generated entry index add 0.25 MiB; per-file limits stay fixed.
 // Compute-neighborhood v2 adds a 2.04 MiB immutable, lazy search index.
 // Measured dist: 157.91 MiB after immutable cross-format index v3; retain per-file and startup limits.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 158.5);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 161);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

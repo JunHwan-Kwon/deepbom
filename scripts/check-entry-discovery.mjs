@@ -15,6 +15,11 @@ try {
  assert.equal(await page.locator('#huggingFacePicker').isVisible(),false,'Advanced sources start collapsed');
  assert.equal(await page.locator('.artifact-picker').isVisible(),true);
  assert(await page.evaluate(()=>document.querySelector('.product-about').getBoundingClientRect().top-document.querySelector('.start-paths').getBoundingClientRect().bottom<120),'Idle page must not reserve the result toolbar space');
+ await page.locator('#modelNameSearch').fill('int8 <5mb depthwise');await page.locator('#homeSearchResults article').first().waitFor();assert.match(await page.locator('#homeSearchResults').textContent(),/tflite-mobilenet/);
+ await page.locator('#modelNameSearch').fill('int8 nnapi');await page.waitForFunction(()=>document.querySelector('#homeSearchResults').textContent.includes('lack evidence'));assert.equal(await page.locator('#homeSearchResults article').count(),0);
+ const entries=JSON.parse(readFileSync('web/data/discovery.json')).entries,record=entries.find(e=>e.artifact_sha256&&e.title.includes('mobilenet'));
+ await page.locator('#modelNameSearch').fill(record.artifact_sha256);await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent.includes('exact file'));assert.match(await page.locator('#homeSearchResults').textContent(),/mobilenet/);
+ await page.locator('#modelNameSearch').fill('https://huggingface.co/onnxmodelzoo/mobilenetv2-12');await page.getByRole('button',{name:'Choose files from this Hugging Face repository'}).waitFor();
  await page.locator('#modelNameSearch').fill('Qwen3 8B');await page.locator('.entry-suggestions button').first().waitFor();assert.equal(await page.locator('#homeSearchResults article').count(),0);
  await page.locator('.entry-suggestions button').first().click();await page.locator('#homeSearchResults article').first().waitFor();
  await page.locator('#modelNameSearch').fill('mobilnet');await page.waitForFunction(()=>document.querySelectorAll('.entry-suggestions button').length===3);

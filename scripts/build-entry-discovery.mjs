@@ -1,3 +1,4 @@
+import {PUBLIC_SAMPLE_MODELS} from '../web/lib/sample-models.js';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {DOCUMENTATION_PAGES} from '../web/guides/docs-catalog.js';
@@ -11,6 +12,23 @@ const downloads=new Map(variants.models.map(m=>[key(m),m.downloads.standard['cyc
 const raw='https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/';
 const evidence=m=>`/evaluate/models/?q=${encodeURIComponent(m.repository)}&revision=${encodeURIComponent(m.revision)}`;
 const models=index.models.map(m=>({id:m.id,title:m.repository,revision:m.revision,format:m.format||'weights',kind:'model',description:m.task||'Public model artifact',structure:`/search/#model=${encodeURIComponent(m.id)}`,bom:m.format&&m.evidence.bom_directory?`${raw}${m.evidence.bom_directory}/cyclonedx-1.7.standard.json`:downloads.get(key(m))||null,evidence: m.evidence.observation_path?raw+m.evidence.observation_path:inspection.models.some(row=>key(row)===key(m))?evidence(m):`/search/#model=${encodeURIComponent(m.id)}`}));
+// Build compact answer facts from the same pinned profiles, without reading weights.
+for(const [position,m]of index.models.entries()){
+ const row=models[position],profile=JSON.parse(gunzipSync(await readFile('web/search/data/'+m.profile.file))),graph=profile.graph;
+ const dtypes=m.summary.dtypes,storage=[...new Set(dtypes.flatMap(t=>({FLOAT32:['fp32'],F32:['fp32'],FLOAT16:['fp16'],F16:['fp16'],BF16:['bf16'],BFLOAT16:['bf16'],INT8:['int8'],UINT8:['int8','uint8'],I8:['int8'],U8:['int8','uint8'],F8_E4M3:['fp8'],F8_E5M2:['fp8'],FLOAT8E4M3FN:['fp8'],FLOAT8E5M2:['fp8']}[t]||[t.toLowerCase()])))];
+ const ports=graph?.nodes.flatMap(n=>n.inputs)||[],inputs=(graph?.inputs||[]).map(id=>ports.find(t=>t.tensor===id)).filter(Boolean).map(t=>({shape:t.shape,dtype:t.dtype}));
+ const operators=graph?Object.entries(graph.nodes.reduce((o,n)=>(o[n.op]=(o[n.op]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]):null;
+ const patterns=graph?[]:null;
+ if(graph){
+  if(graph.nodes.some(n=>/DEPTHWISE|Depthwise/.test(n.op)||n.op==='Conv'&&n.attributes?.some?.(a=>a.name==='group'&&a.int_value>1&&a.int_value===n.inputs[0]?.shape?.[1]&&n.inputs[1]?.shape?.[1]===1)))patterns.push('depthwise');
+  if(graph.nodes.some(n=>n.op==='QuantizeLinear')&&graph.nodes.some(n=>n.op==='DequantizeLinear'))patterns.push('qdq');
+  if(graph.nodes.some(n=>n.op==='CUSTOM'||n.domain&&!['ai.onnx','','com.microsoft'].includes(n.domain)))patterns.push('custom-op');
+ }
+ const formats=[...new Set((profile.scope.selected_files||[]).map(file=>file.split('.').at(-1)).filter(f=>['gguf','safetensors','onnx','tflite'].includes(f)))];if(!m.format&&formats.length===1)row.format=formats[0];
+ row.artifact_sha256=m.artifact_sha256||profile.identity.artifact_sha256||null;row.license=m.license;row.source=m.source_url;
+ row.facts={file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:PUBLIC_SAMPLE_MODELS.find(s=>s.sha256===row.artifact_sha256)?.byteLength??null,declared_architecture:m.summary.declared_architecture};
+ if(row.evidence===row.structure)row.evidence=null;
+}
 const seen=new Set(index.models.map(key));
 for(const m of inspection.models)if(!seen.has(key(m)))models.push({id:key(m),title:m.repository,revision:m.revision,kind:'model',format:'weights',description:'Recorded model inspection',structure:null,bom:downloads.get(key(m))||null,evidence:evidence(m)});
 const document={schema:'deepbom.entry_discovery.v1',search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
@@ -43,3 +61,8 @@ for(const directory of [...new Set(inspection.models.map(m=>m.bom_directory).fil
 }
 const sizesPath='web/data/bom-sizes.json',sizes=JSON.stringify({schema:'deepbom.bom_download_sizes.v1',standards,contents,directories})+'\n';
 if(process.argv.includes('--check')){if(await readFile(sizesPath,'utf8')!==sizes)throw Error('Recorded BOM byte sizes are stale.');}else await writeFile(sizesPath,sizes);
+
+const example=models.find(m=>m.title==='google/tflite-mobilenet-v2-int8'),homePath='web/index.html',home=await readFile(homePath,'utf8');
+const preview=`<strong>Recorded example: MobileNet V2 UINT8</strong><p>${example.facts.operator_count} serialized operators · ${(example.facts.bytes/1048576).toFixed(2)} MiB · input ${example.facts.inputs.map(t=>t.shape.join(' × ')).join(', ')} · declared ${example.license}</p><a href="${esc(example.structure)}">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p>`;
+const nextHome=home.replace(/(<div id="entryPreview">)[\s\S]*?<\/div>/,(_m,open)=>open+preview+'</div>');
+if(process.argv.includes('--check')){if(home!==nextHome)throw Error('Home example preview is stale.');}else await writeFile(homePath,nextHome);

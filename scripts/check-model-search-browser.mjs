@@ -50,12 +50,16 @@ try{
  await page.locator('#filter').fill('onnxmodelzoo/mobilenetv2-12');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden,{timeout:90000});
  assert((await page.locator('#queryLinks').textContent()).includes('Paired-weight receipt'));
  await page.locator('#filter').fill('onnxmodelzoo/resnet50-v1-12');await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
- assert(await page.locator('#graphComparison').isVisible());await page.locator('#graphView').selectOption('compute_skeleton');assert((await page.locator('#graphCoverage').textContent()).includes('Matching edges'));
+ assert(await page.locator('#graphComparison').isVisible());assert.equal(await page.locator('#graphComparison').getAttribute('open'),null);await page.locator('#graphComparison > summary').click();await page.locator('#graphView').selectOption('compute_skeleton');assert((await page.locator('#graphCoverage').textContent()).includes('Matching edges'));
  assert.equal(await page.locator('#pairEvidence .pair-evidence-card').count(),0,'Unrelated file pair must not inherit model-level receipts');
  await page.locator('#filter').fill('onnxmodelzoo/mobilenetv2-12-int8');
  const retrievalScore=await page.locator('#modelRows .score').first().textContent();
  await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  assert.equal(await page.locator('#comparisonStats strong').first().textContent(),retrievalScore);
+ await page.waitForFunction(()=>document.querySelector('#searchFeatureEvidence')?.dataset.basis==='family');
+ const explained=Number(await page.locator('#searchFeatureEvidence').getAttribute('data-similarity'));assert(Math.abs(explained-parseFloat(retrievalScore))<0.011);
+ await page.locator('.feature-op[data-shared=true]').first().click();assert((await page.locator('.feature-op[aria-pressed=true]').count())>=2);assert.match(await page.locator('.feature-selection').textContent(),/not uniquely paired/);
+
  await page.locator('#pairEvidence button').click();
  assert((await page.locator('.relationship-receipts tbody tr').count())>=2);
  assert.match(await page.locator('.relationship-detail').textContent(),/different outcomes/);
@@ -81,7 +85,7 @@ assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);ass
  const header=Buffer.from(JSON.stringify({'model.layers.0.self_attn.q_proj.weight':{dtype:'F32',shape:[2,3],data_offsets:[0,24]}})),prefix=Buffer.alloc(8);prefix.writeBigUInt64LE(BigInt(header.length));
  const privateName='PRIVATE-DO-NOT-UPLOAD.safetensors';await page.locator('#localFiles').setInputFiles({name:privateName,mimeType:'application/octet-stream',buffer:Buffer.concat([prefix,header,Buffer.alloc(24)])});
  await page.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='PRIVATE-DO-NOT-UPLOAD.safetensors'&&!document.getElementById('localFiles').disabled,{timeout:90000});assert.equal(new URL(page.url()).hash,'');
- assert((await page.locator('#queryFacts').textContent()).includes('0 supplied payload digests'));
+ assert.match(await page.locator('#queryFacts').textContent(),/1 named tensors/);assert.match(await page.locator('#queryScope').textContent(),/Local input; no model bytes/);
  for(const basis of ['raw','skeleton']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').count(),0);assert.match(await page.locator('#modelRows').textContent(),/cannot be assessed/);}await page.locator('#scoreBasis').selectOption('family');
  const profileDownload=page.waitForEvent('download');await page.locator('#exportQuery').click();const local=JSON.parse(await readFile(await(await profileDownload).path()));assert.equal(local.summary.tensor_count,1);assert.equal(local.scope.payload_status,'not_scanned');assert.equal(local.identity.local,true);assert.equal(await page.locator('.relationship-stage[data-stage=local]').count(),1);
  await page.getByRole('button',{name:'Browse models by name',exact:true}).click();
@@ -96,4 +100,4 @@ assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);ass
  assert.deepEqual(errors,[]);
  const nojs=await browser.newContext({javaScriptEnabled:false});const staticPage=await nojs.newPage();await staticPage.goto(base+'/search/');assert(await staticPage.locator('#method').isVisible());assert(await staticPage.locator('noscript a').first().isVisible());await nojs.close();
  console.log(JSON.stringify({status:'passed',base,publicQuery:true,filters:true,sharedComparison:true,modules:true,allRowsDownload:true,localSafeTensors:true,noUpload:true,noPrivateNamesInURLs:true,unknownHashes:true,mobile:true,dark:true,noJavaScriptMethod:true,inputErrorRecovery:true,pageErrors:errors}));
-}catch(error){console.error(JSON.stringify({statusText:await page.locator('#status').textContent(),pageErrors:errors,recentRequests:requests.slice(-8).map(r=>r.url)}));throw error;}finally{await browser.close();if(server)await new Promise(r=>server.close(r));}
+}catch(error){if(out)await page.screenshot({path:out+'/failure.png',fullPage:true});console.error(JSON.stringify({overflow:await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,elements:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,24).map(e=>({tag:e.tagName,id:e.id,class:String(e.className),right:e.getBoundingClientRect().right}))})),statusText:await page.locator('#status').textContent(),pageErrors:errors,recentRequests:requests.slice(-8).map(r=>r.url)}));throw error;}finally{await browser.close();if(server)await new Promise(r=>server.close(r));}

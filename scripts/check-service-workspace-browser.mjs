@@ -94,6 +94,12 @@ try{
  result.graph_focus=await page.locator(`#nodeViewPanel [data-op-index="${selected}"]`).first().evaluate(el=>{const a=el.getBoundingClientRect(),v=el.closest('.nv-viewport')?.getBoundingClientRect();return {selected:el.dataset.opIndex,visible:!!v&&a.bottom>v.top&&a.top<v.bottom&&a.right>v.left&&a.left<v.right};});
  assert(result.graph_focus.visible,'Selected operation must be revealed in graph viewport');
  await page.locator('#returnToReview').click();assert.equal(await page.locator('body').getAttribute('data-workspace'),'audit');await page.waitForTimeout(500);assert(Math.abs(await page.evaluate(()=>scrollY)-previousY)<200,'Return restores reading position');
+ await tab('graph').click();
+ await page.getByRole('button',{name:'Overview',exact:true}).click();
+ const extent=()=>page.locator('#nodeViewPanel .nv-viewport').evaluate(v=>{const r=v.getBoundingClientRect(),nodes=[...v.querySelectorAll('.nv-node')];return {height:r.height,total:nodes.length,visible:nodes.filter(n=>{const a=n.getBoundingClientRect();return a.top>=r.top-1&&a.bottom<=r.bottom+1&&a.left>=r.left-1&&a.right<=r.right+1}).length};});
+ const overview=await extent();assert(overview.height<950,'Fit must not expand the SVG container');assert.equal(overview.visible,overview.total);
+ for(let i=0;i<4;i++)await page.getByRole('button',{name:'Zoom out',exact:true}).first().click();const zoomedOut=await extent();assert.equal(zoomedOut.visible,zoomedOut.total,'Zooming out must retain graph bounds');
+ result.graph_extent={overview,zoomed_out:zoomedOut};
  await tab('output').click();await page.locator('[data-module-tab=engineering_report]').click();const pending=page.waitForEvent('download');await page.locator('#downloadEvidenceJson').click();const d=await pending;const evidence=JSON.parse(await readFile(await d.path()));
  assert.deepEqual(ids.sort(),evidence.findings.map(f=>f.id).sort());result.artifact_sha256=evidence.identity.sha256;
  const priority=evidence.findings.filter(f=>['high','critical'].includes(f.severity)).length;assert(reviewHeadline.includes(`${priority} high-priority findings`),'Headline count comes from the exported evidence');

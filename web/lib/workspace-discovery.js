@@ -3,14 +3,20 @@ import {searchScore} from './search-presentation.js';
 const el=(tag,value)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;return n;};
 let stop=()=>{};
 export function mountWorkspaceDiscovery(root,analysis){
- stop();root.querySelector('[data-review-summary-action=similar]')?.remove();root.querySelector('#workspaceSimilarModels')?.remove();let worker=null,sequence=0,pending=new Map(),timer=null;
+ stop();root.querySelector('[data-review-summary-action=similar]')?.remove();root.querySelector('#workspaceSimilarModels')?.remove();root.querySelector('.workspace-identity-answer')?.remove();let disposed=false;let worker=null,sequence=0,pending=new Map(),timer=null;
  const button=el('button','Similar public models');button.type='button';button.className='secondary-action';button.dataset.reviewSummaryAction='similar';button.setAttribute('aria-expanded','false');
  const panel=el('section');panel.id='workspaceSimilarModels';panel.className='workspace-similar';panel.hidden=true;
  const heading=el('h3','Similar public structures'),message=el('p'),results=el('div');heading.tabIndex=-1;button.setAttribute('aria-controls',panel.id);message.setAttribute('role','status');panel.append(heading,message,results);
  root.querySelector('.review-summary-actions')?.prepend(button);root.append(panel);
  function reveal(){panel.hidden=false;heading.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
  function terminate(){worker?.terminate();worker=null;clearTimeout(timer);for(const p of pending.values())p.reject(Error('Comparison cancelled.'));pending.clear();}
- stop=terminate;
+ stop=()=>{disposed=true;terminate();};
+ const identity=el('section');identity.className='workspace-identity-answer';identity.setAttribute('aria-label','File identity in the public catalog');identity.append(el('strong','File identity'),el('p','Checking the recorded catalog for this file hash…'));root.querySelector('.review-summary-actions')?.before(identity);
+ if(!/^[a-f0-9]{64}$/i.test(analysis.model_sha256||''))identity.replaceChildren(el('strong','File identity not checked'),el('p','This inspection does not contain a complete-file SHA-256. Structural comparison remains available.'));
+ else fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)}).then(async response=>{if(!response.ok)throw Error();const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error();if(disposed)return;const matches=data.entries.filter(m=>analysis.model_sha256&&m.artifact_sha256===analysis.model_sha256);identity.replaceChildren(el('strong',matches.length?'Exact file identity found':'No exact file hash in this catalog'));
+ for(const model of matches){const a=el('a',model.title);a.href=model.structure;identity.append(a,el('p',`Revision ${model.revision.slice(0,12)} · declared license ${model.license}. SHA-256 matches the selected file.`));}
+ if(!matches.length)identity.append(el('p','Inspect the local findings or compare similar public structures below. A missing catalog entry does not determine the file’s origin.'));
+ }).catch(()=>{if(!disposed)identity.replaceChildren(el('strong','Catalog identity not checked'),el('p','The public index is unavailable. Local inspection remains available.'));});
  const request=(operation,payload={})=>new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});worker.postMessage({id,operation,payload});});
  async function compare(){
   reveal();button.setAttribute('aria-expanded','true');button.disabled=true;message.textContent='Comparing this inspection with the public structure catalog…';results.replaceChildren();

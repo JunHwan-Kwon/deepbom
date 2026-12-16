@@ -417,26 +417,27 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p>Search a model name or drop a file to inspect it.</p></div>
+            <div class="entry-heading"><h2>DEEPBOM</h2><p>Drop your model, paste a SHA-256 or Hugging Face link, or search by name and properties.</p></div>
             <form id="modelSearchForm" role="search" aria-label="Find public models and documentation">
-              <label for="modelNameSearch" class="visually-hidden">Model name or topic</label>
-              <div class="entry-input"><input id="modelNameSearch" type="search" placeholder="Search models or documentation" autocomplete="off" maxlength="160"><button type="submit">Search</button></div>
+              <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
+              <div class="entry-input"><input id="modelNameSearch" type="search" placeholder="Name, SHA-256, HF link, or int8 depthwise" autocomplete="off" maxlength="160"><button type="submit" aria-label="Search catalog">Search</button><label class="file-button file-button-formats artifact-picker">
+              <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
+              <span>Analyze my model</span>
+
+            </label></div>
             </form>
-            <p class="start-boundary">Your file and search terms stay on this device. No account required.</p>
+            <p class="start-boundary">Get file identity, similar public structures, deployment findings and a downloadable BOM. Local files stay on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Try:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
             <p id="artifactContextCopy">Drop a supported file into this panel, or select it below.</p>
-            <label class="file-button file-button-formats artifact-picker">
-              <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
-              <span>Select model file</span>
-              <small>ONNX, TFLite, GGUF, SafeTensors and more</small>
-            </label>
+
           </div>
+          <details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/search/#model=google--tflite-mobilenet-v2-int8-f08d447c-f08d447cde49">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
           <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite"></p>
           <div class="upload-controls">
             <select id="targetSelect" hidden aria-hidden="true"></select>
 
             <button class="run-audit-button" id="runAudit" type="button" disabled>Run Static Audit</button>
-            <div class="sample-model-control">
+            <details class="sample-model-control"><summary>More examples</summary>
               <label for="sampleModelSelect">Verified example</label>
               <select id="sampleModelSelect" aria-label="Public verified example model">
                 <option value="tflite-mobilenet-v2-int8">TFLite - MobileNet V2 UINT8 (3.4 MiB)</option>
@@ -450,7 +451,7 @@
               </select>
               <button class="secondary-action" id="trySampleModel" type="button">Run verified example</button>
               <small id="sampleModelFocus" aria-live="polite"></small>
-            </div>
+            </details>
             <details class="advanced-artifact-inputs">
               <summary>More input options</summary>
             <details class="hf-model-input" id="huggingFacePicker">

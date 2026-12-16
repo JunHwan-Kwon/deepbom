@@ -272,9 +272,9 @@ export function summaryMetricCards(analysis) {
   const quantResearch = format === "tflite" ? analysis?.quant_research_coverage || buildQuantResearchCoverage(analysis) : null;
   const metrics = [
     ...(!quantResearch ? [] : [[
-      "Artifact class / Quant research",
-      quantResearch.artifact_class_label,
-      `${formatNumber(quantResearch.class_supported_lab_count)}/${formatNumber(quantResearch.lab_count)} labs supported by class; ${formatNumber(quantResearch.artifact_applicable_lab_count)} artifact-applicable; ${formatNumber(quantResearch.assessed_lab_count)} assessed / ${formatNumber(quantResearch.partial_lab_count)} partial / ${formatNumber(quantResearch.not_assessed_lab_count)} not assessed. ${quantResearch.artifact_class_reason_code}`,
+      "Additional numerical checks",
+      `${formatNumber(quantResearch.assessed_lab_count)} assessed`,
+      `${formatNumber(quantResearch.class_supported_lab_count)}/${formatNumber(quantResearch.lab_count)} labs supported by class; ${formatNumber(quantResearch.artifact_applicable_lab_count)} artifact-applicable; ${formatNumber(quantResearch.assessed_lab_count)} assessed / ${formatNumber(quantResearch.partial_lab_count)} partial / ${formatNumber(quantResearch.not_assessed_lab_count)} not assessed.`,
       "metric-wide metric-artifact-class",
     ]]),
     ["Model", analysis.filename, identityDetail, "metric-wide metric-artifact-name"],

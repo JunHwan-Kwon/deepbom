@@ -1,3 +1,4 @@
+import {explainGraphSearch,compareGraphSummaries} from '/web/lib/model-search-graph.js';
 import {rankSearch,compareSearchProfiles,validateSearchProfile,SEARCH_METHOD} from '/web/lib/model-search.js';
 import {fetchSearchAsset,profileFromSearchFiles} from '/web/lib/model-search-io.js';
 let index=null,query=null,comparison=null,queryId=null;
@@ -23,7 +24,9 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
    if(catalog.schema!=='deepbom.model_search_catalog.v1'||catalog.method!==SEARCH_METHOD)throw Error('Unsupported search catalog.');
    status('Checking the public index digest…');index=await fetchSearchAsset(base,catalog.index);
    if(index.schema!=='deepbom.model_search_index.v1'||index.method!==SEARCH_METHOD||index.snapshot!==catalog.snapshot)throw Error('Index method or snapshot mismatch.');
-   result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary};
+   const left=index.models.find(m=>m.repository==='onnxmodelzoo/mobilenetv2-12');
+   const examples=left?['onnxmodelzoo/mobilenetv2-12-int8','onnxmodelzoo/resnet50-v1-12','google/tflite-mobilenet-v2-int8'].map(repository=>index.models.find(m=>m.repository===repository)).filter(Boolean).map(right=>({query:left.repository,candidate:right.repository,comparison:{graph_similarity:compareGraphSummaries(left.summary.graph,right.summary.graph,index.graph_corpus)}})):[];
+   result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary,examples};
   }else{
    if(!index)throw Error('Load the catalog first.');
    if(operation==='query'){
@@ -34,6 +37,10 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
    }else if(operation==='compare'){
     if(!query)throw Error('Choose a query model first.');const candidate=await profile(payload.id);comparison=compareSearchProfiles(query,candidate,{corpus:index.graph_corpus});
     result={...comparison,rows:undefined,candidate:present(candidate),row_count:comparison.rows.length};
+   }else if(operation==='features'){
+    if(!query||!comparison)throw Error('Choose a comparison first.');
+    const candidate=await profile(payload.id);result=explainGraphSearch(query.graph,candidate.graph,{basis:payload.basis,corpus:index.graph_corpus});
+    comparison.feature_explanation=result;
    }else if(operation==='rows'){
     if(!comparison)throw Error('Choose a comparison first.');const offset=Number.isSafeInteger(payload.offset)&&payload.offset>=0?payload.offset:0;
     const term=String(payload.term||'').slice(0,4096).toLowerCase(),rows=comparison.rows.filter(r=>(!payload.module||r.module===payload.module)&&(!term||`${r.query?.name||''} ${r.candidate?.name||''}`.toLowerCase().includes(term)));

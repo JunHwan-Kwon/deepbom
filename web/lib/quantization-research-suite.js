@@ -139,7 +139,7 @@ function renderCommonEmpty({ root, status, summary, body, runButton, downloadBut
     detail.textContent = `${coverage.reason} See Quant Research Coverage for the shared denominator and excluded-lab list.`;
     const code = document.createElement("code");
     code.textContent = coverage.reason_code;
-    message.append(title, detail, code);
+    const disclosure=document.createElement("details"),toggle=document.createElement("summary");toggle.textContent="Rule identifier";disclosure.append(toggle,code);message.append(title, detail, disclosure);
     body.replaceChildren(message);
   }
   if (runButton) runButton.disabled = true;

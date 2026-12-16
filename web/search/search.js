@@ -1,10 +1,11 @@
-import {matchesModelQuery} from '/web/lib/model-query.js';
+import {renderSearchFeatures} from '/web/lib/search-feature-view.js';
+import {parseModelQuery,matchModelEntry} from '/web/lib/model-query.js';
 import {mountRelationshipMap} from '/web/lib/model-relationships.js';
 import {searchScore, pairReceipts, comparisonListState} from '/web/lib/search-presentation.js';
 const $=id=>document.getElementById(id),fmt=value=>Number(value).toLocaleString('en-US'),pct=value=>value==null?'Not assessed':`${value.toFixed(2)}%`;
 const text=(tag,value,className)=>{const node=document.createElement(tag);if(value!=null)node.textContent=String(value);if(className)node.className=className;return node;};
 const link=(label,url)=>{const node=text('a',label);node.href=url;return node;};
-let relationshipView;
+let relationshipView,answerFacts=new Map(),scoreExamples=[];
 let worker,sequence=0,pending=new Map(),models=[],modelMap=new Map(),catalog,query=null,queryId=null,ranked=new Map(),comparison=null,candidateId=null,modelOffset=0,tensorOffset=0,busy=false;
 function status(message,error=false){$('status').textContent=message;$('status').dataset.error=String(error);if($('comparisonTransfer')?.dataset.state==='inspecting')$('transferDetail').textContent=message;}
 function createWorker(){
@@ -28,7 +29,7 @@ function publicLinks(target,model){target.replaceChildren();if(!model)return;
 }
 function renderCatalog(){
  const term=$('filter').value.trim().toLowerCase(),publisher=$('publisher').value,order=$('sort').value;
- let rows=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)&&matchesModelQuery(`${m.repository} ${m.task||''} ${m.summary.declared_architecture.join(' ')}`,term));
+ let rows=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)&&matchModelEntry(answerFacts.get(m.id)||{title:m.repository,description:m.task,format:m.format,license:m.license,kind:'model',artifact_sha256:m.artifact_sha256},parseModelQuery(term))==='match');
  rows.sort((a,b)=>order==='similarity'?Number(currentScore(ranked.get(b.id)).comparable==='graph')-Number(currentScore(ranked.get(a.id)).comparable==='graph')||similarityOf(ranked.get(b.id))-similarityOf(ranked.get(a.id))||a.repository.localeCompare(b.repository):order==='downloads'?(b.hub.downloads??-1)-(a.hub.downloads??-1)||a.repository.localeCompare(b.repository):order==='name'?a.repository.localeCompare(b.repository):(b.impact.score??-1)-(a.impact.score??-1)||a.repository.localeCompare(b.repository));
  const listState=order==='similarity'?comparisonListState(rows.map(m=>ranked.get(m.id)),$('scoreBasis').value):null;
  const noRanking=listState&&['no_overlap','not_assessed'].includes(listState.state);
@@ -59,16 +60,17 @@ function renderCatalog(){
  if(!rows.length){const tr=text('tr'),td=text('td','No models match these filters. Try a broader name or another publisher.');td.colSpan=4;tr.append(td);$('modelRows').append(tr);}
  $('modelPage').textContent=noRanking?'No ranked matches':rows.length?`${modelOffset+1}–${Math.min(modelOffset+12,rows.length)} of ${rows.length}`:'0 results';$('previousModels').disabled=!!noRanking||modelOffset===0;$('nextModels').disabled=!!noRanking||modelOffset+12>=rows.length;
 }
-async function chooseQuery(payload){
+async function chooseQuery(payload,{reveal=true}={}){
  if(busy)return;setBusy(true);status(payload.files?'Inspecting the selected files locally…':'Loading the model profile and ranking public structures…');
  try{
   const result=await request('query',payload);query=result.query;queryId=result.queryId;ranked=new Map(result.ranked.map(r=>[r.id,r.comparison]));comparison=null;candidateId=null;
   $('queryPanel').hidden=false;$('comparisonPanel').hidden=true;$('selectedTitle').textContent=query.identity.label||query.identity.repository;
-  $('queryFacts').textContent=`${fmt(query.summary.tensor_count)} named tensors · ${fmt(query.summary.elements)} serialized elements · ${fmt(query.summary.payload_hash_count)} supplied payload digests`;
-  $('queryScope').textContent=`${query.scope.structure}. ${query.summary.excluded_tensor_count?`${fmt(query.summary.excluded_tensor_count)} tensors excluded for missing names or nonconcrete shapes. `:''}${query.identity.local?'Local input; no model bytes, names or search terms are sent to a server. Imported JSON assertions are not authenticated.':`Revision ${query.identity.revision}. Payload scan: ${query.scope.completed_payload_files??0}/${query.scope.planned_payload_files??0} selected files complete.`}`;
+  $('queryFacts').textContent=`${fmt(query.summary.tensor_count)} named tensors · ${fmt(query.summary.elements)} serialized elements · ${query.summary.dtypes.join(' / ')}${query.summary.graph?' · '+fmt(query.summary.graph.node_count)+' operators':''}`;
+  $('queryScope').textContent=`${query.scope.structure}. ${query.summary.excluded_tensor_count?`${fmt(query.summary.excluded_tensor_count)} tensors excluded for missing names or nonconcrete shapes. `:''}${query.identity.local?'Local input; no model bytes, names or search terms are sent to a server. Imported JSON assertions are not authenticated.':`Revision ${query.identity.revision}. ${query.identity.artifact_sha256?'File identity is bound by SHA-256. ':''}${query.summary.payload_hash_count?'Per-tensor digests are available for '+fmt(query.summary.payload_hash_count)+' tensors.':'Graph/header inspection; weight values are checked separately below.'}`}`;
   if(query.scope.weight_lineage)$('queryScope').textContent+=' Weight-lineage receipt '+query.scope.weight_lineage.receipt_sha256+': '+query.scope.weight_lineage.status+' against reference '+query.scope.weight_lineage.baseline_sha256+'. Historical derivation not established.';
+  const facts=answerFacts.get(queryId)?.facts;if(facts?.inputs?.length)$('queryFacts').textContent+=' · Input '+facts.inputs.map(t=>'['+t.shape.map(d=>d??'?').join(' × ')+']').join(', ');
   publicLinks($('queryLinks'),modelMap.get(queryId));$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
-  history.replaceState(null,'',`${location.pathname}${queryId?`#model=${encodeURIComponent(queryId)}`:''}`);renderRelationships();status('Comparison ready. Choose a public model below to inspect matching blocks.');return true;
+  history.replaceState(null,'',`${location.pathname}${queryId?`#model=${encodeURIComponent(queryId)}`:''}`);renderRelationships();status('Comparison ready. Choose a public model to inspect shared graph features.');if(reveal){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);renderCatalog();}
 }
 async function chooseCandidate(id){
@@ -105,10 +107,23 @@ $('graphView').onchange=renderGraphComparison;
 $('scoreBasis').onchange=()=>{
  $('scoreHelp').textContent={family:'Format-normalized graph compares broad operator families across formats, omitting spatial settings and activations.',skeleton:'Width-independent compute skeleton compares topology and spatial settings across ONNX and TFLite. Channel widths and storage types are omitted; real padding differences remain.',raw:'Strict serialized neighborhoods compares identical operator descriptors within two hops. Conversion and changed attributes can leave no shared neighborhoods.',tensor:'Tensor names and shapes compares normalized tensor names and exact shapes. Renamed tensors can remain unpaired.'}[$('scoreBasis').value]+' The selected metric controls the list and comparison heading; it does not compare weights.';
  modelOffset=0;renderCatalog();renderComparisonScore();renderRelationships();};
+let featureRequest=0;
+async function showFeatures(){
+ const generation=++featureRequest,id=candidateId,basis=$('scoreBasis').value;
+ if(!comparison||!id)return;
+ delete $('searchFeatureEvidence').dataset.basis;delete $('searchFeatureEvidence').dataset.similarity;
+ $('searchFeatureEvidence').textContent='Locating the features used by this score…';
+ try{const data=await request('features',{id,basis});if(generation===featureRequest&&id===candidateId)renderSearchFeatures($('searchFeatureEvidence'),data);}catch(e){if(generation===featureRequest)$('searchFeatureEvidence').textContent='Could not load score details. '+e.message;}
+}
 function renderComparisonScore(){
  if(!comparison)return;
  const score=currentScore(comparison),m=score.metric;
  metrics($('comparisonStats'),[[pct(score.value),score.label+(score.weighted?' · rarity weighted':'')],[pct(m?.query_coverage),'Query coverage in this metric'],[pct(m?.candidate_coverage),'Candidate coverage in this metric']]);
+ void showFeatures();
+ const context=$('scoreExamples');context.replaceChildren(text('summary','Compare with named catalog examples'));
+ context.append(text('p','These use the same metric and snapshot. They are examples, not thresholds for ancestry, architecture identity or license inheritance.','note'));
+ for(const example of scoreExamples){const value=currentScore(example.comparison).value;if(value!=null)context.append(text('p',`${pct(value)} · ${example.query.split('/').at(-1)} ↔ ${example.candidate}`));}
+ context.hidden=$('scoreBasis').value==='tensor';
  $('comparisonMetricNote').textContent=`${score.reason} Same metric as the catalog. Structural similarity retrieves candidates; it does not establish equal weights or historical derivation.`;
 }
 function renderPairEvidence(){
@@ -144,7 +159,7 @@ $('relationshipScope').onchange=renderRelationships;
 async function download(kind){if(busy)return;setBusy(true);try{const blob=await request('export',{kind}),url=URL.createObjectURL(blob),anchor=link('Download',url);anchor.download=kind==='query'?'deepbom-search-profile.json':'deepbom-search-comparison.json';anchor.click();setTimeout(()=>URL.revokeObjectURL(url),60000);}catch(error){status(error.message,true);}finally{setBusy(false);}}
 async function init(){
  setBusy(true);$('retry').hidden=true;status('Loading and checking the public catalog…');createWorker();
- try{const result=await request('init');catalog=result.catalog;query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;models=result.models;modelMap=new Map(models.map(m=>[m.id,m]));
+ try{const result=await request('init');catalog=result.catalog;scoreExamples=result.examples||[];try{const response=await fetch('/web/data/discovery.json',{credentials:'omit'}),answers=await response.json();if(answers.schema==='deepbom.entry_discovery.v1'&&answers.search_snapshot===catalog.snapshot)answerFacts=new Map(answers.entries.map(e=>[e.id,e]));}catch{}query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;models=result.models;modelMap=new Map(models.map(m=>[m.id,m]));
   metrics($('catalogStats'),[[fmt(models.length),'Indexed public artifacts'],[fmt(catalog.scope.indexed_publishers),'Publisher namespaces'],[fmt(models.reduce((n,m)=>n+m.summary.tensor_count,0)),'Recorded tensors'],[catalog.snapshot,'Pinned catalog snapshot']]);
   $('publisher').replaceChildren(new Option('All publishers',''),...[...new Set(models.map(m=>m.repository.split('/')[0]))].sort().map(p=>new Option(p,p)));
   for(const id of ['filter','publisher','sort'])$(id).disabled=false;status('Catalog ready. Select a public model or choose your own local file.');
@@ -197,7 +212,7 @@ if(transferNonce){
    if(document.readyState==='complete')focusReference();
    else window.addEventListener('load',focusReference,{once:true});
    await initialized;
-   const ok=catalog?await chooseQuery({files:[file]}):false;
+   const ok=catalog?await chooseQuery({files:[file]},{reveal:false}):false;
    progress.dataset.state=ok?'ready':'error';progress.setAttribute('aria-busy','false');
    detail.textContent=ok?'Candidate prepared. Choose the reference file and a conversion hypothesis, then compare the weights.':'The candidate is selected. Structure matching could not finish; you can still choose a reference and run the separate weight comparison.';
   };

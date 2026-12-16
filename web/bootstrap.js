@@ -153,3 +153,14 @@ modelSearchInput?.addEventListener("focus", entrySearch);
 modelSearchInput?.addEventListener("input", entrySearch);
 if(modelSearchInput&&(document.activeElement===modelSearchInput||modelSearchInput.value))entrySearch();
 document.getElementById("modelSearchForm")?.addEventListener("submit", event => { event.preventDefault(); entrySearch(); });
+
+// Reuse the same staging and sample verification paths for the unified entry.
+document.addEventListener('click',async event=>{
+ const sample=event.target.closest?.('[data-entry-sample]');if(!sample)return;
+ await loadApp();const select=document.getElementById('sampleModelSelect');select.value=sample.dataset.entrySample;select.dispatchEvent(new Event('change',{bubbles:true}));document.getElementById('trySampleModel').click();
+});
+for(const name of ['dragover','drop'])document.addEventListener(name,async event=>{
+ if(!event.dataTransfer?.types.includes('Files')||event.target.closest?.('#dropzone'))return;
+ event.preventDefault();if(name!=='drop')return;
+ const dataTransfer=event.dataTransfer;await loadApp();document.getElementById('dropzone').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer}));
+});

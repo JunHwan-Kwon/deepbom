@@ -119,7 +119,7 @@ function overlap(left,right,frequencies,documents) {
   return {matched_nodes:common,query_nodes:left.length,candidate_nodes:right.length,similarity:pct(2*common,left.length+right.length),query_coverage:pct(common,left.length),candidate_coverage:pct(common,right.length),rarity_weighted_similarity:pct(2*weightedCommon,wa+wb)};
 }
 const FAMILY_METHOD='deepbom.operator_family_neighborhoods.v3';
-function familyFeatures(graph){
+function familyFeatures(graph,trace=false){
   const aliases=new Map(),omitted=[],constantOutputs=new Set(graph.nodes.filter(n=>standard(n)&&n.op==='Constant').flatMap(n=>n.outputs.map(t=>t.tensor)));
   const activations=new Set(['Relu','Relu6','Clip','Sigmoid','Tanh','LeakyRelu','Elu','HardSigmoid','HardSwish','RELU','RELU6','LOGISTIC','TANH','LEAKY_RELU','HARD_SWISH']);
   const resolve=t=>{const seen=new Set();while(aliases.has(t)&&!seen.has(t)){seen.add(t);t=aliases.get(t);}return t;};
@@ -139,19 +139,19 @@ function familyFeatures(graph){
     n.inputs=n.inputs.filter(t=>t&&!t.initializer&&!constantOutputs.has(t.tensor));if(n.op==='Gemm')n.op='MatMul';return n;
   });
   graph={...graph,nodes};
-  const topo=topology(graph);let labels=new Map(graph.nodes.map(n=>[n.id,signature(n,{shape:false,family:true,coarse:true})]));const values=[];
+  const topo=topology(graph);let labels=new Map(graph.nodes.map(n=>[n.id,signature(n,{shape:false,family:true,coarse:true})]));const values=[],records=[];
   for(let radius=0;radius<=2;radius++){
-    for(const label of labels.values())values.push(hash([FAMILY_METHOD,radius,label]));
+    for(const [node,label] of labels){const key=hash([FAMILY_METHOD,radius,label]);values.push(key);if(trace)records.push({key,node,radius});}
     if(radius===2)break;
     const before=labels;labels=new Map(graph.nodes.map(n=>[n.id,hash([before.get(n.id),topo.incoming.get(n.id).map(e=>[e.input,e.output,before.get(e.from)]).sort(),topo.outgoing.get(n.id).map(e=>[e.output,e.input,before.get(e.to)]).sort()])]));
   }
-  return {values,omitted,graph};
+  return {values,omitted,graph,records};
 }
 // Retrieval has a separate contract from the strict alignment used by lineage.
 // Preserve spatial design and port topology, but omit width/storage annotations
 // and activation representation that conversion can fuse into an operator.
 export const SKELETON_METHOD='deepbom.compute_neighborhoods.v3';
-function skeletonFeatures(skeleton,family){
+function skeletonFeatures(skeleton,family,trace=false){
   const aliases=new Map(),omitted=[...skeleton.transformations.map(n=>({node:n.node,op:n.op,reason:n.rewrite||'storage adapter omitted for retrieval',parameter_ports:n.parameter_inputs?.length||0})),...family.omitted];
   const adapters=new Set(['QuantizeLinear','DequantizeLinear','Identity','QUANTIZE','DEQUANTIZE']);
   const removed=new Set();
@@ -202,15 +202,15 @@ function skeletonFeatures(skeleton,family){
     }
     return hash([SKELETON_METHOD,op,known?'compute':n.domain,known?null:n.opset,design,n.inputs.length,n.outputs.length]);
   };
-  const graph={...family.graph,nodes},topo=topology(graph);let labels=new Map(nodes.map(n=>[n.id,descriptor(n)]));const values=[];
+  const graph={...family.graph,nodes},topo=topology(graph);let labels=new Map(nodes.map(n=>[n.id,descriptor(n)]));const values=[],records=[];
   for(let radius=0;radius<=2;radius++){
-    for(const label of labels.values())values.push(hash([SKELETON_METHOD,radius,label]));
+    for(const [node,label] of labels){const key=hash([SKELETON_METHOD,radius,label]);values.push(key);if(trace)records.push({key,node,radius});}
     if(radius===2)break;
     const before=labels;labels=new Map(nodes.map(n=>[n.id,hash([before.get(n.id),
       topo.incoming.get(n.id).map(e=>[e.input,e.output,before.get(e.from)]).sort(),
       topo.outgoing.get(n.id).map(e=>[e.output,e.input,before.get(e.to)]).sort()])]));
   }
-  return {values,omitted};
+  return {values,omitted,graph,records};
 }
 export function graphSummary(graph) {
   if(!graph)return null;
@@ -282,4 +282,41 @@ export function compareGraphs(a,b,{view='raw',corpus=null}={}) {
     changes:{dimensions:pairs.filter(p=>!p.shape_equal).length,unpaired_query_nodes:unpairedA,unpaired_candidate_nodes:unpairedB,unmatched_query_edges:fa.topo.edges.length-matchedEdges.length,unmatched_candidate_edges:fb.topo.edges.length-matchedEdges.length},pairs,regions,
     normalization:{query:left.transformations,candidate:right.transformations},
     boundary:'Unique structural correspondences only. Repeated or changed neighborhoods may remain ambiguous. Node regions use serialized positions, not inferred backbone/head labels. Unpaired nodes are not automatically additions or retraining. '+left.interpretation};
+}
+
+// Explain the same multiset and IDF weights used by retrieval. A repeated
+// neighborhood has multiple possible locations; it is never a unique alignment.
+export function explainGraphSearch(a,b,{basis='family',corpus=null}={}) {
+  if(!a||!b||!['family','skeleton','raw'].includes(basis))return null;
+  const trace=graph=>{
+    if(basis==='raw'){const raw=graphView(graph,'raw');return {graph:raw,records:[...features(raw).labels].map(([node,key])=>({key,node,radius:2}))};}
+    const skeleton=graphView(graph,'compute_skeleton'),family=familyFeatures(skeleton,true);
+    return basis==='family'?family:skeletonFeatures(skeleton,family,true);
+  };
+  const left=trace(a),right=trace(b),frequencies=basis==='family'?(corpus?.family_graph_method===FAMILY_METHOD?corpus.family_frequencies:null):basis==='skeleton'?(corpus?.width_independent_method===SKELETON_METHOD?corpus.width_frequencies:null):corpus?.frequencies;
+  const weight=k=>frequencies&&corpus?.documents?1+Math.log((corpus.documents+1)/((frequencies[k]||0)+1)):1;
+  const groups=new Map();
+  for(const [side,source]of [['query',left],['candidate',right]])for(const record of source.records){
+    if(!groups.has(record.key))groups.set(record.key,{key:record.key,radius:record.radius,query:[],candidate:[],weight:weight(record.key)});
+    groups.get(record.key)[side].push(record.node);
+  }
+  for(const source of [left,right]){source.topo=topology(source.graph);source.byId=new Map(source.graph.nodes.map(n=>[n.id,n]));source.byNode=new Map();for(const r of source.records){if(!source.byNode.has(r.node))source.byNode.set(r.node,[]);source.byNode.get(r.node).push(r.key);}}
+  const describe=(source,id,radius)=>{
+    const {topo,byId}=source,n=byId.get(id);
+    const op=n=>basis==='raw'?n.op:(families[n.op]||n.op);
+    if(radius===0)return op(n);
+    return [...new Set(topo.incoming.get(id).map(e=>op(byId.get(e.from))))].join(' + ')+' → '+op(n)+' → '+[...new Set(topo.outgoing.get(id).map(e=>op(byId.get(e.to))))].join(' + ');
+  };
+  let denominator=0,numerator=0;
+  const rows=[...groups.values()].map(row=>{
+    row.matched=Math.min(row.query.length,row.candidate.length);row.contribution=2*row.matched*row.weight;
+    denominator+=(row.query.length+row.candidate.length)*row.weight;numerator+=row.contribution;
+    row.label=describe(row.query.length?left:right,(row.query.length?row.query:row.candidate)[0],row.radius);return row;
+  });
+  for(const row of rows)row.score_points=denominator?100*row.contribution/denominator:0;
+  rows.sort((a,b)=>b.score_points-a.score_points||b.radius-a.radius||a.key.localeCompare(b.key));
+  const strip=source=>source.graph.nodes.map(n=>({id:n.id,op:basis==='raw'?n.op:(families[n.op]||n.op),features:source.byNode.get(n.id)||[]}));
+  return {basis,similarity:denominator?100*numerator/denominator:0,query:strip(left),candidate:strip(right),rows,
+    matched_features:rows.reduce((n,r)=>n+r.matched,0),query_features:left.records.length,candidate_features:right.records.length,
+    snapshot:corpus?.snapshot||null};
 }

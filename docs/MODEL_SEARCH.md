@@ -2,12 +2,20 @@
 
 DEEPBOM connects three separate observations: serialized graph similarity, full-value weight comparison, and an explicitly pinned publisher declaration. [Open Search](https://deepbom.org/search/). Model files selected in the browser stay local.
 
+## Search inputs and answers
+
+The Workspace entry accepts a model name, a 64-digit SHA-256, a public Hugging Face URL, or explicit filters such as `int8 <5mb depthwise`, `tflite 224x224`, and `onnx fp32 apache-2.0`. The `int8` filter includes signed INT8 and unsigned UINT8 storage; `uint8` selects unsigned storage. Storage filters match recorded tensor types and do not assert an entirely integer compute path. A local file uses the same input surface. Hub URLs open a file picker; they do not automatically download a repository.
+
+Filters require recorded evidence. Storage filters mean that a dtype is present, not that every layer executes in that dtype. Dimensions match recorded input axes. Size bounds use exact sizes bound to sample hashes; unknown sizes are excluded and counted as unassessed. Device delegation and scale granularity are not indexed. License labels report the publisher's declaration, not an inferred obligation from a similar model. Multi-file profiles explicitly report combined inventories.
+
+Detailed comparisons show the same neighborhood features and rarity weights used by the selected search score. Segment selection highlights occurrences in both graphs; repeated features are counted with multiset minima and are not uniquely aligned operators. The contribution table and downloadable feature records account for the score. Strict operator alignment remains available in a separate disclosure.
+
 ## What is compared
 
 | Evidence | Measurement | Boundary |
 | --- | --- | --- |
 | Raw graph | Two-hop operator neighborhoods, input/output ports, attributes, dimensions and dtype | Neighborhood overlap is not graph isomorphism. Nested graphs and local function bodies are not expanded. |
-| Width-independent compute neighborhoods | Versioned radius 0–2 neighborhoods retaining ports and spatial design; widths, storage types, rank annotations, parameter ports and activation wrappers omitted; Conv defaults normalized | Retrieval only. Method versions must match. Separate from strict graph alignment and numerical lineage verification. |
+| Width-independent compute skeleton | Versioned radius 0–2 neighborhoods retaining ports and spatial design; widths, storage types, rank annotations, parameter ports and activation wrappers omitted; Conv defaults normalized | Retrieval only. Method versions must match. Separate from strict graph alignment and numerical lineage verification. |
 | Operator-family graph | Explicit ONNX/TFLite operator aliases and port-labelled neighborhoods at radii 0, 1 and 2; dimensions, ranks, dtype and attributes omitted | Coarse candidate retrieval, labelled separately from exact descriptors. |
 | Tensor inventory | Name-template and exact-shape multiset Dice; directional coverage | Available for SafeTensors and GGUF files without an executable graph. |
 | Weight values | Every supported paired value; cosine, relative L2, RMSE, maximum error and equality counts | Zero norms and nonfinite values have explicit unavailable/partial status. No ancestry threshold. |

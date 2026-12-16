@@ -287,6 +287,7 @@ export function findingReferences(finding, analysis) {
   const opIndices = new Set();
   const tensorIndices = new Set();
   const addIndex = (target, valid, value) => {
+    if (value == null || value === "") return;
     const index = Number(value);
     if (Number.isSafeInteger(index) && index >= 0 && valid.has(index)) target.add(index);
   };

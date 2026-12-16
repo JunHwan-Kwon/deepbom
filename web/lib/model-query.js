@@ -27,3 +27,44 @@ export function suggestModelQueries(entries, query, limit=3) {
   }
   return [...best.values()].sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title)).slice(0,limit).map(row=>row.title);
 }
+
+// Small explicit grammar: unsupported requirements stay visible, never disappear.
+export function parseModelQuery(value){
+ const input=String(value||'').trim(),digest=input.replace(/^sha-?256\s*:\s*/i,'');
+ if(/^[a-f0-9]{64}$/i.test(digest))return {kind:'identity',digest:digest.toLowerCase(),terms:[],filters:[]};
+ if(/^https?:\/\//i.test(input)){
+  try{const url=new URL(input);if(url.protocol!=='https:'||url.hostname!=='huggingface.co'||url.username||url.password)throw Error();const parts=url.pathname.split('/').filter(Boolean);if(parts.length<2)throw Error();return {kind:'hub',repository:parts.slice(0,2).join('/'),url:url.href,terms:[],filters:[]};}catch{return {kind:'unsupported',reason:'Use a public https://huggingface.co/owner/model URL, a SHA-256 digest, or search terms.',terms:[],filters:[]};}
+ }
+ const filters=[],terms=[];
+ const tokens=input.toLowerCase().replace(/([<>]=?)\s+(\d)/g,'$1$2').replace(/(\d)\s+(mib|mb|gib|gb|kib|kb)\b/g,'$1$2').split(/\s+/).filter(Boolean);
+ for(const token of tokens){
+  const size=token.match(/^(<=|>=|<|>)(\d+(?:\.\d+)?)(kb|mb|gb|kib|mib|gib)$/);
+  if(size){filters.push({key:'bytes',op:size[1],value:Number(size[2])*({kb:1e3,mb:1e6,gb:1e9,kib:1024,mib:1048576,gib:1073741824}[size[3]]),label:token});continue;}
+  if(/^(onnx|tflite|gguf|safetensors)$/.test(token)){filters.push({key:'format',value:token,label:token});continue;}
+  if(/^(u?int[248]|fp(8|16|32)|bf16)$/.test(token)){filters.push({key:'storage',value:token,label:token==='int8'?'8-bit integer storage present (INT8 or UINT8)':`${token} storage present`});continue;}
+  if(/^(apache-2\.0|mit|bsd-[23]-clause)$/.test(token)){filters.push({key:'license',value:token,label:`declared ${token}`});continue;}
+  if(/^(depthwise|qdq|custom-op)$/.test(token)){filters.push({key:'patterns',value:token,label:`${token} pattern present`});continue;}
+  if(/^(?:\d+[x×]){1,3}\d+$/.test(token)){filters.push({key:'inputs',value:token.split(/[x×]/).map(Number),label:`input dimensions include ${token}`});continue;}
+  if(/^(nnapi|xnnpack|per-channel|per-axis|gqa|swiglu)$/.test(token)){filters.push({key:'unsupported',value:token,label:token});continue;}
+  terms.push(token);
+ }
+ return {kind:filters.length?'properties':'text',terms,filters};
+}
+export function matchModelEntry(entry,query){
+ if(query.kind==='unsupported')return 'no';
+ if(query.kind==='identity')return entry.artifact_sha256===query.digest?'match':'no';
+ if(query.kind==='hub')return entry.title.toLowerCase()===query.repository.toLowerCase()?'match':'no';
+ if(!matchesModelQuery(`${entry.title} ${entry.description||''} ${entry.keywords||''}`,query.terms.join(' ')))return 'no';
+ let unknown=false;
+ for(const f of query.filters){
+  if(entry.kind==='guide')return 'no';
+  if(f.key==='unsupported'){unknown=true;continue;}
+  const value=f.key==='format'?entry.format:f.key==='license'?entry.license:entry.facts?.[f.key];
+  if(value==null){unknown=true;continue;}
+  if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>t.shape?.some(d=>d==null)))unknown=true;else return 'no';}}
+  else if(f.key==='bytes'){if(!({'<':value<f.value,'<=':value<=f.value,'>':value>f.value,'>=':value>=f.value}[f.op]))return 'no';}
+  else if(Array.isArray(value)){if(!value.includes(f.value))return 'no';}
+  else if(String(value).toLowerCase()!==f.value)return 'no';
+ }
+ return unknown?'unknown':'match';
+}
