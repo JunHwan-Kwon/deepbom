@@ -868,6 +868,7 @@ let pendingArtifactBundleFiles = [];
 let pendingInputMethod = "local_file";
 let analyzedArtifactBundleFiles = [];
 let analyzedModelFile = null;
+let auditInProgress = false;
 let pendingArtifactBundleName = "";
 let sampleLibraryController = null;
 let currentExternalDataFiles = [];
@@ -1624,6 +1625,7 @@ for (const name of ["dragleave", "drop"]) {
 }
 
 dropzone.addEventListener("drop", async (event) => {
+  if (artifactInputBusy()) return;
   huggingFacePicker?.cancel();
   const files = [...(event.dataTransfer?.files || [])];
   if (!files.length) return;
@@ -3824,6 +3826,8 @@ function syncFormatWorkflowVisibility(analysis = current) {
 }
 
 async function analyzeFile(file) {
+  if (auditInProgress) return;
+  auditInProgress = true;
   webUsage.start(pendingModelInspection?.formatId || detectModelFormat(file.name), pendingInputMethod);
   const auditStarted = performance.now();
   try {
@@ -3973,13 +3977,17 @@ async function analyzeFile(file) {
     if (redesignPanel) redesignPanel.hidden = true;
     diagramSection.hidden = true;
     tables.hidden = true;
+  } finally {
+    auditInProgress = false;
   }
 }
 
 async function stageArtifactBundle(files) {
+  if (artifactInputBusy()) return;
   try {
     setStatus("Inspecting package");
     const bundleInspection = await inspectArtifactBundle(files);
+    if (artifactInputBusy()) return;
     await stageModelFile(bundleInspection.rootFile, { bundleFiles: files, bundleName: bundleInspection.displayName, bundleFormat: bundleInspection.format });
     selectedModelName.textContent = bundleInspection.displayName;
     selectedModelName.title = bundleInspection.displayName;
@@ -4001,7 +4009,14 @@ async function stageArtifactBundle(files) {
   }
 }
 
+function artifactInputBusy() {
+  if (!auditInProgress) return false;
+  setStatus("Analysis is running. Choose another file after it finishes.");
+  return true;
+}
+
 async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleFormat = "", publicSample = null, publicSampleCompanions = null } = {}) {
+  if (artifactInputBusy()) return;
   if (pendingRuntimeProfile) runtimeProfileModal.close();
   reportVerification = null;
   pendingModelFile = file;
@@ -4111,6 +4126,7 @@ function syncExternalDataControl(format) {
 }
 
 async function stageExternalDataSelection(files) {
+  if (artifactInputBusy()) return;
   if (!pendingModelFile) return;
   const format = detectModelFormat(pendingModelFile.name);
   if (!["onnx", "executorch"].includes(format) || format === "executorch" && !/\.pte$/i.test(pendingModelFile.name)) return;

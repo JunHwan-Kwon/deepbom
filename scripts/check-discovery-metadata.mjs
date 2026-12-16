@@ -17,6 +17,7 @@ const guidePaths = [
 ];
 const guidePages = guidePaths.map((file) => readFileSync(file, "utf8"));
 const packageVersion = JSON.parse(readFileSync("package.json", "utf8")).version;
+const setupPage=readFileSync("web/get-started/index.html","utf8");
 const published = JSON.parse(readFileSync("release/published-channels.json", "utf8"));
 const errors = [];
 
@@ -108,6 +109,7 @@ for (const [condition, message] of [
     "agent guide separates optional browser measurement from static analysis"],
   [agentPage.includes("integrate codex") && agentPage.includes("integrate claude-code") && agentPage.includes("--apply"),
     "agent guide documents preview-before-apply installation"],
+  [setupPage.includes(`channels-v${published.npm}/deepbom-${published.npm}.tgz`) && setupPage.includes(`Latest fixes · CLI and local MCP ${published.npm}`), "setup archive links must use published releases"],
   [agentPage.includes(`deepbom@${published.npm}`) && !agentPage.includes("verified-version"),
     "agent guide pins every zero-install command to the verified release"],
   [agentPage.includes(`deepbom-${published.mcpb}.mcpb`) && agentPage.includes(`channels-v${published.mcpb}`),

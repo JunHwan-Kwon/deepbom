@@ -1,3 +1,4 @@
+import {featureRuns} from '../web/lib/search-feature-view.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
@@ -7,8 +8,22 @@ import {explainGraphSearch,compareGraphSummaries,graphSummary} from '../web/lib/
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 assert.deepEqual(findingReferences({op_index:null,tensor_index:null},{operators:[{index:0}],tensors:[{index:0}]}),{opIndices:[],tensorIndices:[]});
 assert.equal(parseModelQuery('int8').filters[0].label,'8-bit integer storage present (INT8 or UINT8)');
-const entries=(await read('web/data/discovery.json')).entries;
+const discovery=await read('web/data/discovery.json'),entries=discovery.entries;
+for(const entry of entries)if(entry.facts?.bytes!=null){assert(Number.isSafeInteger(entry.facts.bytes));assert(discovery.size_sources[entry.facts.bytes_source]);}
+for(const [title,bytes] of [['BAAI/bge-small-en-v1.5',133466304],['sentence-transformers/all-MiniLM-L6-v2',90868376],['Qwen/Qwen2.5-0.5B-Instruct-GGUF',5372532320]])assert.equal(entries.find(e=>e.title===title).facts.bytes,bytes,'Partial metadata must not replace a complete file inventory');
 const matches=q=>entries.filter(e=>matchModelEntry(e,parseModelQuery(q))==='match');
+assert.deepEqual(matches('apache int8'),matches('apache-2.0 int8'));
+assert.deepEqual(matches('license:mit'),matches('mit'));
+assert.deepEqual(matches('license: MIT'),matches('mit'));
+assert.deepEqual(matches('under 10 MB'),matches('<10mb'));
+assert.deepEqual(matches('at most 10 MiB'),matches('<=10mib'));
+assert.equal(parseModelQuery('under 10 MB').filters[0].value,10000000);
+assert.equal(parseModelQuery('under 10 MiB').filters[0].value,10485760);
+assert(matches('int8 <5mb').some(e=>e.title==='onnxmodelzoo/mobilenetv2-12-int8'));
+assert.equal(matchModelEntry({kind:'model',title:'x',license:''},parseModelQuery('license:mit')),'unknown');
+assert.equal(matchModelEntry({kind:'model',title:'x',facts:{bytes:10000000}},parseModelQuery('under 10 MB')),'no');
+assert.equal(matchModelEntry({kind:'model',title:'x',facts:{bytes:10000000}},parseModelQuery('at most 10 MB')),'match');
+assert.deepEqual(parseModelQuery('apache int8 mobilenet').terms,['mobilenet']);
 assert(matches('int8 depthwise').length>0);assert(matches('tflite int8 224x224').some(e=>e.title.includes('mobilenet')));assert.equal(matches('tflite 999x999').length,0);
 assert(matches('mobilenet onnx fp32 apache-2.0').some(e=>e.title==='onnxmodelzoo/mobilenetv2-12'));
 assert.equal(matches('int8 nnapi').length,0,'Unindexed runtime proof must not pass');
@@ -28,6 +43,7 @@ for(let i=0;i<profiles.length;i++)for(let j=i;j<profiles.length;j++){
  const a=profiles[i],b=profiles[j],score=compareGraphSummaries(a.summary.graph,b.summary.graph,index.graph_corpus);
  for(const basis of ['family','skeleton','raw']){
   const result=explainGraphSearch(a.graph,b.graph,{basis,corpus:index.graph_corpus}),metric=basis==='family'?score.operator_family_graph:basis==='skeleton'?score.width_independent:score;
+  for(const side of ['query','candidate'])assert.deepEqual(featureRuns(result[side]).flat(),result[side],'Presentation must conserve every operator ID');
   assert(Math.abs(result.similarity-metric.rarity_weighted_similarity)<1e-9,`${basis} explanation score drift`);
   assert.equal(result.matched_features,metric.matched_nodes);assert.equal(result.query_features,metric.query_nodes);assert.equal(result.candidate_features,metric.candidate_nodes);
   assert(Math.abs(result.rows.reduce((n,r)=>n+r.score_points,0)-result.similarity)<1e-9);

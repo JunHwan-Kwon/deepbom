@@ -1,5 +1,6 @@
 import {PUBLIC_SAMPLE_MODELS} from '../web/lib/sample-models.js';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
+import {createHash} from 'node:crypto';
 import {gunzipSync} from 'node:zlib';
 import {DOCUMENTATION_PAGES} from '../web/guides/docs-catalog.js';
 const json=async p=>JSON.parse(await readFile(p,'utf8'));
@@ -11,6 +12,32 @@ const key=m=>`${m.repository}@${m.revision}`;
 const downloads=new Map(variants.models.map(m=>[key(m),m.downloads.standard['cyclonedx-1.7'].url]));
 const raw='https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/';
 const evidence=m=>`/evaluate/models/?q=${encodeURIComponent(m.repository)}&revision=${encodeURIComponent(m.revision)}`;
+// File bytes are sourced from immutable manifests, never tensor payload sums.
+const sizesByHash=new Map(),inventories=new Map(),sizeSources=[];
+const sourceId=source=>{let id=sizeSources.indexOf(source);if(id<0){id=sizeSources.length;sizeSources.push(source);}return id;};
+function recordInventory(model,files,source){const id=key(model),rows=inventories.get(id)||[];rows.push({files,source});inventories.set(id,rows);}
+function recordSize(file,source){const hash=file.sha256||file.upstream_sha256,bytes=file.size_bytes;if(!/^[a-f0-9]{64}$/.test(hash||'')||!Number.isSafeInteger(bytes)||bytes<0)return;if(sizesByHash.has(hash)&&sizesByHash.get(hash).bytes!==bytes)throw Error('Conflicting file size for '+hash);sizesByHash.set(hash,{bytes,source});}
+for(const source of ['corpus/major-model-evidence-2026-12-08.manifest.json','corpus/major-model-graphs-2026-12-08.manifest.json','corpus/public-multiformat-corpus.v1.json','corpus/public-tflite-corpus.v1.json']){
+ const manifest=await json(source);
+ for(const item of manifest.models||manifest.artifacts||[]){const files=item.files||[item.file||item];for(const file of files)recordSize(file,source);if(item.repository&&item.revision)recordInventory(item,files,source);}
+}
+for(const model of index.models){
+ const digest=model.hub?.source_sha256;if(!/^[a-f0-9]{64}$/.test(digest||''))continue;
+ const source=`evidence/search/incremental/observations/${digest}.json`;let raw;try{raw=await readFile(source);}catch(e){if(e.code==='ENOENT')continue;throw e;}
+ if(createHash('sha256').update(raw).digest('hex')!==digest)throw Error('Hub observation digest mismatch');
+ const doc=JSON.parse(raw);if(doc.id!==model.repository||doc.sha!==model.revision)continue;
+ const files=(doc.siblings||[]).map(f=>({path:f.rfilename,size_bytes:f.size,sha256:f.lfs?.sha256}));for(const file of files)recordSize(file,source);recordInventory(model,files,source);
+}
+for(const sample of PUBLIC_SAMPLE_MODELS)recordSize({sha256:sample.sha256,size_bytes:sample.byteLength},'web/lib/sample-models.js');
+function selectedFileSize(model,profile){
+ const direct=sizesByHash.get(model.artifact_sha256||profile.identity.artifact_sha256);if(direct&&profile.scope.selected_files?.length===1)return direct;
+ const selected=profile.scope.selected_files||[];if(!selected.length||new Set(selected).size!==selected.length)return null;
+ for(const inventory of inventories.get(key(model))||[]){
+  const files=selected.map(path=>inventory.files.find(f=>f.path===path));if(files.some(f=>!f||!Number.isSafeInteger(f.size_bytes)||f.size_bytes<0))continue;
+  const bytes=files.reduce((sum,f)=>sum+f.size_bytes,0);if(Number.isSafeInteger(bytes))return {bytes,source:inventory.source};
+ }
+ return null;
+}
 const models=index.models.map(m=>({id:m.id,title:m.repository,revision:m.revision,format:m.format||'weights',kind:'model',description:m.task||'Public model artifact',structure:`/search/#model=${encodeURIComponent(m.id)}`,bom:m.format&&m.evidence.bom_directory?`${raw}${m.evidence.bom_directory}/cyclonedx-1.7.standard.json`:downloads.get(key(m))||null,evidence: m.evidence.observation_path?raw+m.evidence.observation_path:inspection.models.some(row=>key(row)===key(m))?evidence(m):`/search/#model=${encodeURIComponent(m.id)}`}));
 // Build compact answer facts from the same pinned profiles, without reading weights.
 for(const [position,m]of index.models.entries()){
@@ -26,12 +53,13 @@ for(const [position,m]of index.models.entries()){
  }
  const formats=[...new Set((profile.scope.selected_files||[]).map(file=>file.split('.').at(-1)).filter(f=>['gguf','safetensors','onnx','tflite'].includes(f)))];if(!m.format&&formats.length===1)row.format=formats[0];
  row.artifact_sha256=m.artifact_sha256||profile.identity.artifact_sha256||null;row.license=m.license;row.source=m.source_url;
- row.facts={file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:PUBLIC_SAMPLE_MODELS.find(s=>s.sha256===row.artifact_sha256)?.byteLength??null,declared_architecture:m.summary.declared_architecture};
+ const size=selectedFileSize(m,profile);
+ row.facts={file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:size?.bytes??null,bytes_source:size?sourceId(size.source):null,declared_architecture:m.summary.declared_architecture};
  if(row.evidence===row.structure)row.evidence=null;
 }
 const seen=new Set(index.models.map(key));
 for(const m of inspection.models)if(!seen.has(key(m)))models.push({id:key(m),title:m.repository,revision:m.revision,kind:'model',format:'weights',description:'Recorded model inspection',structure:null,bom:downloads.get(key(m))||null,evidence:evidence(m)});
-const document={schema:'deepbom.entry_discovery.v1',search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
+const document={schema:'deepbom.entry_discovery.v1',size_sources:sizeSources,search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
 await mkdir('web/data',{recursive:true});
 const output='web/data/discovery.json',bytes=JSON.stringify(document)+'\n';
 if(process.argv.includes('--check')){if(await readFile(output,'utf8')!==bytes)throw Error('Run node scripts/build-entry-discovery.mjs to refresh the public entry index.');}

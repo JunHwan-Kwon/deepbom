@@ -2,7 +2,7 @@
   "name": "tflite_wasm_audit",
   "type": "module",
   "description": "Browser-side TFLite static audit WebAssembly module.",
-  "version": "2.9.1",
+  "version": "2.9.2",
   "license": "Apache-2.0",
   "repository": {
     "type": "git",

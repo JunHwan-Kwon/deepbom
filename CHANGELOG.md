@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.2
+
+- Show graph overviews as readable operator cards with persistent HIGH markers and direct navigation to tensor connections.
+- Explain search scores with differing neighborhood counts first; group repeated operator runs and preserve their IR identifiers.
+- Recognize declared-license queries and natural size bounds. Bind file sizes to existing manifests and distinguish MB from MiB.
+- Render operator composition in proportion to counts, keep the header consistent during analysis, and show one running action.
+
 ## 2.9.1 — Consistent review and capture boundaries
 
 - Preserve missing values and exact integer deltas in reports; share byte units and high-priority review headlines across Web, CLI and MCP.

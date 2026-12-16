@@ -36,13 +36,15 @@ export function parseModelQuery(value){
   try{const url=new URL(input);if(url.protocol!=='https:'||url.hostname!=='huggingface.co'||url.username||url.password)throw Error();const parts=url.pathname.split('/').filter(Boolean);if(parts.length<2)throw Error();return {kind:'hub',repository:parts.slice(0,2).join('/'),url:url.href,terms:[],filters:[]};}catch{return {kind:'unsupported',reason:'Use a public https://huggingface.co/owner/model URL, a SHA-256 digest, or search terms.',terms:[],filters:[]};}
  }
  const filters=[],terms=[];
- const tokens=input.toLowerCase().replace(/([<>]=?)\s+(\d)/g,'$1$2').replace(/(\d)\s+(mib|mb|gib|gb|kib|kb)\b/g,'$1$2').split(/\s+/).filter(Boolean);
+ const normalized=input.toLowerCase().replace(/\b(under|below|less than|at most|up to|over|above|more than|at least)\s+(\d+(?:\.\d+)?)\s*(kib|mib|gib|kb|mb|gb)\b/g, (_, phrase, amount, unit) => ({under:'<',below:'<','less than':'<','at most':'<=','up to':'<=',over:'>',above:'>','more than':'>','at least':'>='}[phrase])+amount+unit).replace(/\blicen[cs]e\s*:\s*/g,'license:');
+ const tokens=normalized.replace(/([<>]=?)\s+(\d)/g,'$1$2').replace(/(\d)\s+(mib|mb|gib|gb|kib|kb)\b/g,'$1$2').split(/\s+/).filter(Boolean);
  for(const token of tokens){
   const size=token.match(/^(<=|>=|<|>)(\d+(?:\.\d+)?)(kb|mb|gb|kib|mib|gib)$/);
-  if(size){filters.push({key:'bytes',op:size[1],value:Number(size[2])*({kb:1e3,mb:1e6,gb:1e9,kib:1024,mib:1048576,gib:1073741824}[size[3]]),label:token});continue;}
+  if(size&&Number.isFinite(Number(size[2])*1e9)){filters.push({key:'bytes',op:size[1],value:Number(size[2])*({kb:1e3,mb:1e6,gb:1e9,kib:1024,mib:1048576,gib:1073741824}[size[3]]),label:token});continue;}
   if(/^(onnx|tflite|gguf|safetensors)$/.test(token)){filters.push({key:'format',value:token,label:token});continue;}
   if(/^(u?int[248]|fp(8|16|32)|bf16)$/.test(token)){filters.push({key:'storage',value:token,label:token==='int8'?'8-bit integer storage present (INT8 or UINT8)':`${token} storage present`});continue;}
-  if(/^(apache-2\.0|mit|bsd-[23]-clause)$/.test(token)){filters.push({key:'license',value:token,label:`declared ${token}`});continue;}
+  const license=token.replace(/^license:/,'');
+  if(token.startsWith('license:')||/^(apache|apache-2\.0|mit|bsd-[23]-clause)$/.test(token)){const id=license==='apache'?'apache-2.0':license;if(id)filters.push({key:'license',value:id,label:`declared license: ${id}`});else filters.push({key:'unsupported',value:token,label:'license: (supply an identifier)'});continue;}
   if(/^(depthwise|qdq|custom-op)$/.test(token)){filters.push({key:'patterns',value:token,label:`${token} pattern present`});continue;}
   if(/^(?:\d+[x×]){1,3}\d+$/.test(token)){filters.push({key:'inputs',value:token.split(/[x×]/).map(Number),label:`input dimensions include ${token}`});continue;}
   if(/^(nnapi|xnnpack|per-channel|per-axis|gqa|swiglu)$/.test(token)){filters.push({key:'unsupported',value:token,label:token});continue;}
@@ -60,7 +62,7 @@ export function matchModelEntry(entry,query){
   if(entry.kind==='guide')return 'no';
   if(f.key==='unsupported'){unknown=true;continue;}
   const value=f.key==='format'?entry.format:f.key==='license'?entry.license:entry.facts?.[f.key];
-  if(value==null){unknown=true;continue;}
+  if(value==null||value===''){unknown=true;continue;}
   if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>t.shape?.some(d=>d==null)))unknown=true;else return 'no';}}
   else if(f.key==='bytes'){if(!({'<':value<f.value,'<=':value<=f.value,'>':value>f.value,'>=':value>=f.value}[f.op]))return 'no';}
   else if(Array.isArray(value)){if(!value.includes(f.value))return 'no';}

@@ -1,3 +1,4 @@
+import { renderNodeOverview } from './node-overview.js';
 import {findingsForReview,findingReferences} from './findings-viewer.js';
 import { artifactIrOperators, artifactIrValues } from "./artifact-ir-selectors.js";
 import {
@@ -978,6 +979,8 @@ function renderSvg(root, analysis, graph, layout, state, actions) {
   }
 
   let minimap = null;
+  const sizeMarkers=()=>{const rect=svg.getBoundingClientRect(),scale=Math.min(rect.width/state.viewBox[2],rect.height/state.viewBox[3]);if(scale>0)for(const marker of svg.querySelectorAll('.nv-review-marker')){marker.setAttribute('r',6/scale);marker.style.strokeWidth=String(2/scale);}};
+  const observer=new ResizeObserver(sizeMarkers);observer.observe(root);
   const updateView = (nextViewBox) => {
     state.viewBox = clampViewBox(nextViewBox, layout);
     svg.setAttribute("viewBox", state.viewBox.join(" "));
@@ -986,6 +989,7 @@ function renderSvg(root, analysis, graph, layout, state, actions) {
     const readout = root.closest(".nv-shell")?.querySelector(".nv-zoom-level");
     if (readout) readout.textContent = `${percent}%`;
     minimap?.sync();
+    sizeMarkers();
   };
   minimap = createMinimap(graph, layout, state, updateView);
   root.append(svg, minimap.root);
@@ -1046,6 +1050,7 @@ function renderSvg(root, analysis, graph, layout, state, actions) {
       updateView([layout.bounds.x, layout.bounds.y, layout.bounds.width, layout.bounds.height]);
     }
   });
+  return ()=>observer.disconnect();
 }
 
 function buildNodeHierarchy(analysis, graph) {
@@ -1283,6 +1288,7 @@ export function createNodeViewController({
     viewScope: "full",
     search: "",
     viewBox: [0, 0, 1000, 600],
+    overview: mode !== "redesign",
     scrollable: mode === "redesign",
     graphScale: 1,
     scrollTarget: null,
@@ -1313,6 +1319,7 @@ export function createNodeViewController({
   }
 
   function frameTop() {
+    state.overview = false;
     const layout = activeLayout();
     if (!layout) return;
     if (state.scrollable) {
@@ -1362,6 +1369,7 @@ export function createNodeViewController({
   }
 
   function frameSelection() {
+    state.overview = false;
     if (!state.graph) return;
     const related = relatedOps(state.graph, Number(state.selectedOpIndex));
     focusIndices([state.selectedOpIndex, ...related.upstream, ...related.downstream]);
@@ -1454,6 +1462,7 @@ export function createNodeViewController({
   function openHierarchyGroup(group) {
     if (!group || !state.layout) return;
     state.lod = "operators";
+    state.overview = false;
     state.focusedIndices = new Set((group.member_op_indices || []).map(Number));
     const selected = state.focusedIndices.has(Number(state.selectedOpIndex))
       ? Number(state.selectedOpIndex)
@@ -1464,6 +1473,7 @@ export function createNodeViewController({
   }
 
   function showHierarchy() {
+    state.overview = false;
     if (!state.hierarchy) return;
     state.lod = "hierarchy";
     state.focusedIndices = null;
@@ -1475,6 +1485,7 @@ export function createNodeViewController({
     const numeric = Number(index);
     if (!artifactIrOperators(state.analysis).some((op) => op.index === numeric)) return false;
     state.selectedOpIndex = numeric;
+    if(state.overview)frameSelection();
     if (openInspector || window.matchMedia?.("(max-width: 680px)").matches) state.inspectorOpen = true;
     if (state.hierarchy) {
       const group = state.hierarchy.groupByOp.get(numeric);
@@ -1490,6 +1501,7 @@ export function createNodeViewController({
     const numeric = Number(index);
     if (!artifactIrOperators(state.analysis).some((op) => op.index === numeric)) return;
     state.selectedOpIndex = numeric;
+    if(state.overview)frameSelection();
     if (state.viewScope === "selection") applyViewScope("selection");
     else ensureSelectedVisible();
     if (openInspector || (notify && window.matchMedia?.("(max-width: 680px)").matches)) state.inspectorOpen = true;
@@ -1503,6 +1515,7 @@ export function createNodeViewController({
       return;
     }
     state.analysis = analysis;
+    state.overview = mode !== "redesign";
     const graphIndex = buildGraphIndex(analysis);
     state.graph = collectFullGraph(analysis, graphIndex);
     state.layout = layoutFullGraph(state.graph.nodes, state.graph.edges, { minimumColumns: interfaceColumnCount(analysis) });
@@ -1534,6 +1547,7 @@ export function createNodeViewController({
     state.search = "";
     state.viewBox = [0, 0, 1000, 600];
     state.graphScale = 1;
+    state.overview = mode !== "redesign";
     state.scrollTarget = null;
     state.graph = null;
     state.layout = null;
@@ -1576,6 +1590,7 @@ export function createNodeViewController({
     let graphChanged = false;
     if (state.analysis !== analysis || !state.graph || !state.layout) {
       state.analysis = analysis;
+      state.overview = mode !== "redesign";
       const graphIndex = buildGraphIndex(analysis);
       state.graph = collectFullGraph(analysis, graphIndex);
       state.layout = layoutFullGraph(state.graph.nodes, state.graph.edges, { minimumColumns: interfaceColumnCount(analysis) });
@@ -1594,9 +1609,10 @@ export function createNodeViewController({
       state.selectedOpIndex = artifactIrOperators(analysis)?.[0]?.index ?? 0;
     }
     if (graphChanged || (mode === "redesign" && state.viewScope !== "full")) {
-      if (mode !== "redesign") fit();
+      if (mode !== "redesign") {fit();if(selectionChanged&&numeric!==artifactIrOperators(analysis)?.[0]?.index)frameSelection();}
       else applyViewScope();
     } else if (selectionChanged) {
+      if(state.overview)frameSelection();
       ensureSelectedVisible();
     }
     render();
@@ -1627,7 +1643,7 @@ export function createNodeViewController({
     disposeViewport?.();
     disposeViewport = null;
     if (!mountedRoot || !state.analysis || !state.graph || !state.layout) return;
-    const shell = element("div", `nv-shell${state.inspectorOpen ? "" : " inspector-collapsed"}${state.expanded ? " expanded" : ""}`);
+    const shell = element("div", `nv-shell${state.overview ? " nv-overview-shell" : ""}${state.inspectorOpen ? "" : " inspector-collapsed"}${state.expanded ? " expanded" : ""}`);
     const toolbar = element("div", "nv-toolbar");
     const search = document.createElement("input");
     search.type = "search";
@@ -1721,9 +1737,10 @@ export function createNodeViewController({
         render();
       });
       const fitButton = button("Overview", "secondary-action");
-      fitButton.title = "Fit the complete graph in the viewport";
+      fitButton.title = "Show every operator as a readable card";
+      fitButton.setAttribute("aria-pressed", String(state.overview));
       fitButton.addEventListener("click", () => {
-        fit();
+        state.overview = true;
         render();
       });
       const selectedButton = button("Selected", "secondary-action");
@@ -1739,7 +1756,8 @@ export function createNodeViewController({
       viewControls.append(topButton, fitButton, selectedButton);
     }
     const inspectorButton = button("Inspector", state.inspectorOpen ? "active" : "");
-    inspectorButton.title = "Show or hide the operator evidence inspector";
+    inspectorButton.title = state.overview ? "Select an operator to open its inspector" : "Show or hide the operator evidence inspector";
+    inspectorButton.disabled = state.overview;
     inspectorButton.setAttribute("aria-pressed", String(state.inspectorOpen));
     inspectorButton.addEventListener("click", () => {
       state.inspectorOpen = !state.inspectorOpen;
@@ -1755,6 +1773,7 @@ export function createNodeViewController({
     for (const [label, title, factor] of [["-", "Zoom out", 1.2]]) {
       const control = button(label, "nv-zoom-button");
       control.title = title;
+      control.disabled = state.overview;
       control.setAttribute("aria-label", title);
       control.addEventListener("click", () => {
         zoom(factor);
@@ -1762,10 +1781,11 @@ export function createNodeViewController({
       });
       viewControls.append(control);
     }
-    viewControls.append(element("output", "nv-zoom-level", `${state.scrollable ? Math.round(state.graphScale * 100) : zoomPercent(state.viewBox, activeLayout())}%`));
+    viewControls.append(element("output", "nv-zoom-level", state.overview ? "Overview" : `${state.scrollable ? Math.round(state.graphScale * 100) : zoomPercent(state.viewBox, activeLayout())}%`));
     for (const [label, title, factor] of [["+", "Zoom in", 0.8]]) {
       const control = button(label, "nv-zoom-button");
       control.title = title;
+      control.disabled = state.overview;
       control.setAttribute("aria-label", title);
       control.addEventListener("click", () => {
         zoom(factor);
@@ -1835,7 +1855,7 @@ export function createNodeViewController({
     );
     count.setAttribute("aria-live", "polite");
     heading.append(title, count);
-    if(mode!=='redesign'){const review=graphReviews(state.analysis);heading.append(element('p','nv-review-legend',`Red dots: ${review.ops.size} operators linked to HIGH findings. ${review.unlocalized} artifact-level HIGH findings have no specific graph location.`));}
+    if(mode!=='redesign'){const review=graphReviews(state.analysis);heading.append(element('p','nv-review-legend',`HIGH ${state.overview ? "badges" : "markers"}: ${review.ops.size} operators linked to HIGH findings. ${review.unlocalized} artifact-level HIGH findings have no specific graph location.`));}
 
     const layout = element("div", "nv-layout");
     const viewport = element("div", "nv-viewport");
@@ -1848,7 +1868,11 @@ export function createNodeViewController({
       editNode: onEditNode,
       returnToGraph: () => viewport.scrollIntoView({ behavior: "smooth", block: "start" }),
     };
-    if (state.lod === "hierarchy" && state.hierarchy) {
+    if(state.overview){
+      renderNodeOverview(viewport,state.graph,graphReviews(state.analysis),state.selectedOpIndex,
+        op=>{if(state.overlay==='structure')return outputShape(op);if(state.overlay==='latency'){const time=opSteadyStateUs(op);return time!=null&&Number.isFinite(time)?`Modeled ~${formatUs(time)}`:'Time not assessed';}return nodeEvidenceLabel(state.analysis,op,state.overlay);},
+        index=>selectOp(index,{notify:true,openInspector:true}));
+    } else if (state.lod === "hierarchy" && state.hierarchy) {
       actions.openGroup = openHierarchyGroup;
       disposeViewport = renderHierarchySvg(viewport, state.hierarchy, state, actions);
       renderHierarchyDetail(detail, state.hierarchy, state.selectedOpIndex, openHierarchyGroup);

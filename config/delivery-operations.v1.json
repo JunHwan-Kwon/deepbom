@@ -1,8 +1,58 @@
 {
   "schema": "deepbom.delivery_operations.v1",
-  "recorded_at": "2026-12-16T17:39:12.162786+00:00",
+  "recorded_at": "2026-12-16T18:48:30.598174+00:00",
   "scope": "Public installation channels and private web delivery",
   "observations": [
+    {
+      "kind": "local_channel_build",
+      "source_commit": "970d027bfbc37f47cf90256e412d27484d40b2f3",
+      "command": "node scripts/build-channel-artifacts.mjs --output .local-validation/ux-2.9.2/channels",
+      "version": "2.9.2",
+      "platform": "linux-x64",
+      "exit_code": 0,
+      "elapsed_seconds": 15.036,
+      "conclusion": "success",
+      "observed_at": "2026-12-16T18:36:35.868Z",
+      "log_sha256": "967ecc52c0041d42da7de5d0b1ce4084984c69a988c5ec494b9bc4de80fd82e1"
+    },
+    {
+      "kind": "platform_channel_smoke",
+      "source_commit": "970d027bfbc37f47cf90256e412d27484d40b2f3",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --platform-smoke --artifacts .local-validation/ux-2.9.2/channels",
+      "version": "2.9.2",
+      "platform": "linux-x64",
+      "exit_code": 0,
+      "elapsed_seconds": 77.519,
+      "conclusion": "success",
+      "observed_at": "2026-12-16T18:37:53.394Z",
+      "log_sha256": "dd6e6c9cd4efa754e4d838011f770154f13b7412bdbd8afbdc4c8c64c90288e8"
+    },
+    {
+      "kind": "release_contract_channel_equivalence",
+      "source_commit": "970d027bfbc37f47cf90256e412d27484d40b2f3",
+      "command": "node scripts/check-channel-equivalence.mjs --no-build --release-contract --artifacts .local-validation/ux-2.9.2/channels",
+      "version": "2.9.2",
+      "platform": "linux-x64",
+      "exit_code": 0,
+      "elapsed_seconds": 281.305,
+      "conclusion": "success",
+      "observed_at": "2026-12-16T18:42:34.700Z",
+      "log_sha256": "178753694f637b0ae9ce41e0ad53b1f069f9c6a8148e0b3231f462eedd78bd93"
+    },
+    {
+      "source_commit": "db20dddd3d40cb44cde6827572504ed07cd28965",
+      "exit_code": 0,
+      "elapsed_seconds": 508.109,
+      "log_sha256": "362454bb8ed17d200fb2b6790a34a9b2ed40176126c15f4179b9a3e1cd63d769",
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "observed_at": "2026-12-16T18:48:30.598174+00:00",
+      "version": "2.9.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 119,
+      "qualification": "119 checks passed on the recorded source basis. The subsequent active-audit input guard was checked separately against the real MobileNet example, including a drop during analysis. Separate 595-pair/three-metric, responsive/theme, CLI, SDK, MCP and packaged-channel checks passed; no model collection."
+    },
     {
       "kind": "release_contract_channel_equivalence",
       "source_commit": "42ca4da3a0839a2040de3beb768cb9630f935902",

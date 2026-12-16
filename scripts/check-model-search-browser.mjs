@@ -58,6 +58,7 @@ try{
  assert.equal(await page.locator('#comparisonStats strong').first().textContent(),retrievalScore);
  await page.waitForFunction(()=>document.querySelector('#searchFeatureEvidence')?.dataset.basis==='family');
  const explained=Number(await page.locator('#searchFeatureEvidence').getAttribute('data-similarity'));assert(Math.abs(explained-parseFloat(retrievalScore))<0.011);
+ await page.locator('.feature-occurrences summary').click();
  await page.locator('.feature-op[data-shared=true]').first().click();assert((await page.locator('.feature-op[aria-pressed=true]').count())>=2);assert.match(await page.locator('.feature-selection').textContent(),/not uniquely paired/);
 
  await page.locator('#pairEvidence button').click();

@@ -243,6 +243,7 @@ try {
     if (format === "coreml") {
       await page.locator('[data-workflow-step="graph"]').click();
       await page.locator("#nodeViewPanel .nv-node").first().waitFor({ timeout: 20_000 });
+      await page.locator("#nodeViewPanel").getByRole("button",{name:"Start",exact:true}).click();
       const graph = await page.locator("#nodeViewPanel").evaluate((root) => ({
         nodes: root.querySelectorAll(".nv-node").length,
         edges: root.querySelectorAll(".nv-edge").length,

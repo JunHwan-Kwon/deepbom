@@ -629,6 +629,7 @@ try {
 
   await page.locator('[data-explorer-tab="node"]').click();
   await page.locator("#nodeViewPanel .nv-node").first().waitFor();
+  await page.locator("#nodeViewPanel").getByRole("button",{name:"Start",exact:true}).click();
   const nodeView = await page.locator("#nodeViewPanel").evaluate((panel) => ({
     nodes: panel.querySelectorAll(".nv-node").length,
     edges: panel.querySelectorAll(".nv-edge, .nv-edge-risk").length,
@@ -699,14 +700,12 @@ try {
     throw new Error(`Top-down graph button zoom contract failed: ${JSON.stringify({ zoomedInViewBox, buttonZoomedOutViewBox, buttonZoomedInViewBox })}`);
   }
   await page.locator("#nodeViewPanel .nv-view-controls button", { hasText: "Overview" }).click();
-  const overviewState = await page.locator("#nodeViewPanel").evaluate((panel) => ({
-    overviewScale: panel.querySelector(".nv-graph")?.classList.contains("overview-scale"),
-    minimapWindowWidth: Number(panel.querySelector(".nv-minimap-window")?.getAttribute("width") || 0),
-    labelsVisible: [...panel.querySelectorAll(".nv-edge-label")].some((label) => getComputedStyle(label).display !== "none"),
+  const overviewState = await page.locator("#nodeViewPanel").evaluate(panel=>({
+    cards:panel.querySelectorAll('.nv-overview-op').length,
+    readable:[...panel.querySelectorAll('.nv-overview-op')].every(e=>e.getBoundingClientRect().width>=100&&parseFloat(getComputedStyle(e.querySelector('strong')).fontSize)>=12),
+    minimap:panel.querySelectorAll('.nv-minimap').length,
   }));
-  if (!overviewState.overviewScale || overviewState.minimapWindowWidth <= 0 || overviewState.labelsVisible) {
-    throw new Error(`Graph overview did not simplify labels or synchronize the minimap: ${JSON.stringify(overviewState)}`);
-  }
+  if(overviewState.cards!==65||!overviewState.readable||overviewState.minimap)throw Error(`Unreadable operator overview: ${JSON.stringify(overviewState)}`);
   await page.locator("#nodeViewPanel .nv-view-controls button", { hasText: "Start" }).click();
   await page.locator("#nodeViewPanel .nv-view-controls button", { hasText: "Inspector" }).click();
   const collapsedInspector = await page.locator("#nodeViewPanel").evaluate((panel) => ({

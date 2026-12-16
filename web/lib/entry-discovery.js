@@ -16,13 +16,15 @@ async function render(){
  if(!term){root.replaceChildren();return;}
  status.textContent=loaded?'':'Loading public model names…';
  try{await load();if(value!==input.value.trim())return;
-  const intent=parseModelQuery(value),unknown=entries.filter(m=>matchModelEntry(m,intent)==='unknown');
-  const rows=entries.filter(m=>matchModelEntry(m,intent)==='match');
+  const intent=parseModelQuery(value),unknown=[],rows=[];
+  for(const entry of entries){const result=matchModelEntry(entry,intent);if(result==='match')rows.push(entry);else if(result==='unknown')unknown.push(entry);}
   rows.sort((a,b)=>Number(b.title.toLocaleLowerCase()===term)-Number(a.title.toLocaleLowerCase()===term)||Number(a.kind==='guide')-Number(b.kind==='guide')||a.title.localeCompare(b.title));
-  const heading=node('h3',intent.kind==='identity'?`${rows.length} exact file identities`:intent.kind==='properties'?`${rows.length} records satisfy the indexed conditions`:`${rows.length} results`);root.replaceChildren(heading);
+  const heading=node('h3',intent.kind==='identity'?`${rows.length} exact file ${rows.length===1?'identity':'identities'}`:intent.kind==='properties'?`${rows.length} ${rows.length===1?'record satisfies':'records satisfy'} the indexed conditions`:`${rows.length} ${rows.length===1?'result':'results'}`);root.replaceChildren(heading);
   if(intent.kind==='unsupported')root.append(node('p',intent.reason));
   if(intent.filters.length)root.append(node('p','Conditions: '+intent.filters.map(f=>f.label).join(' · ')));
-  if(unknown.length)root.append(node('p',`${unknown.length} other records lack evidence for one or more conditions. They are excluded from matches. Device delegation and scale granularity are not indexed; exact file sizes are available only for hash-bound examples.`));
+  if(intent.terms.length&&intent.filters.length)root.append(node('p','Name or description: '+intent.terms.join(' ')));
+  if(unknown.length)root.append(node('p',`${unknown.length} other ${unknown.length===1?'record lacks':'records lack'} evidence for one or more conditions. They are excluded from matches. Device delegation and scale granularity are not indexed; size conditions use the total size of the recorded selected files, from pinned source manifests; missing sizes never pass.`));
+  if(unknown.some(e=>!e.facts))root.append(node('p',`${unknown.filter(e=>!e.facts).length} of these are inspection-only entries without a searchable property profile.`));
   if(intent.kind==='hub'){const action=node('button','Choose files from this Hugging Face repository');action.type='button';action.onclick=()=>{const field=document.getElementById('huggingFaceUrl');for(const d of document.querySelectorAll('.advanced-artifact-inputs,#huggingFacePicker'))d.open=true;field.value=intent.url;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();field.scrollIntoView({block:'center'});};root.append(action,node('p','Opening the file picker does not download model weights. Select a file and review its size before downloading.'));}
   for(const row of rows.slice(0,12)){
    const item=node('article'),title=node('h4',row.title),details=node('p',row.kind==='guide'?row.description:`${row.format} · revision ${row.revision.slice(0,12)} · ${row.description}`),actions=node('nav');actions.setAttribute('aria-label',`${row.title} actions`);
@@ -44,7 +46,12 @@ async function render(){
    if(row.href)actions.append(link('Read guide',row.href));
    item.append(title,details);
    if(row.facts){const f=row.facts;item.append(node('p',[f.file_count>1?`${f.file_count} recorded files (combined inventory)`:null,f.bytes==null?null:`${(f.bytes/1048576).toFixed(2)} MiB`,f.dtypes.join(' / '),f.operator_count==null?`${f.tensor_count.toLocaleString()} recorded tensors`:`${f.operator_count} operators`,f.inputs.length?'Input '+f.inputs.map(t=>'['+t.shape.map(v=>v??'?').join(' × ')+']').join(', '):null,row.license?`Declared license: ${row.license}`:null].filter(Boolean).join(' · ')));
-    if(f.operators){const strip=node('div');strip.className='entry-operator-glyph';strip.setAttribute('aria-label','Recorded operator mix');for(const [op,count]of f.operators.slice(0,6)){const segment=node('span',`${op} ×${count}`);segment.style.flexGrow=count;segment.title=`${op}: ${count} serialized operators`;strip.append(segment);}item.append(strip);}
+    if(f.operators?.length){
+     const total=f.operators.reduce((n,[,count])=>n+count,0),parts=f.operators.slice(0,5),rest=f.operators.slice(5).reduce((n,[,count])=>n+count,0);if(rest)parts.push(['Other',rest]);
+     const strip=node('div'),legend=node('p');strip.className='entry-operator-glyph';strip.setAttribute('role','img');strip.setAttribute('aria-label','Recorded operator counts: '+parts.map(([op,count])=>`${op} ${count} of ${total}`).join(', '));
+     parts.forEach(([op,count],i)=>{const segment=node('span');segment.style.width=`${100*count/total}%`;segment.style.setProperty('--mix-tone',String(i));segment.title=`${op}: ${count} of ${total} (${(100*count/total).toFixed(1)}%)`;strip.append(segment);});
+     legend.className='entry-operator-legend';legend.textContent=parts.map(([op,count])=>`${op} ×${count}`).join(' · ');item.append(strip,legend);
+    }
    }
    item.append(actions);root.append(item);
   }
@@ -54,7 +61,7 @@ async function render(){
     for(const title of suggestions){const choice=node('button',title);choice.type='button';choice.onclick=()=>{input.value=title;input.focus();render();};nearby.append(choice);}root.append(nearby);
    }
   }
-  status.textContent=unknown.length?`${unknown.length} records remain unassessed for the requested conditions.`:intent.kind==='identity'&&!rows.length?'No exact file hash is indexed. This catalog is finite; select the file to inspect its structure.':rows.length>12?'Showing the first 12 results. Refine the name to narrow the list.':rows.length?`${rows.length} results. Search stays in this browser. BOM links refer to the displayed revision.`:'No matching public record. Try a broader name or select your local model file.';
+  status.textContent=unknown.length?`${unknown.length} ${unknown.length===1?'record remains':'records remain'} unassessed for the requested conditions.`:intent.kind==='identity'&&!rows.length?'No exact file hash is indexed. This catalog is finite; select the file to inspect its structure.':rows.length>12?'Showing the first 12 results. Refine the name to narrow the list.':rows.length?`${rows.length} ${rows.length===1?'result':'results'}. Search stays in this browser. BOM links refer to the displayed revision.`:'No matching public record. Try a broader name or select your local model file.';
  }catch{if(value!==input.value.trim())return;status.textContent='Could not load the public catalog. Try again, or open Search from the navigation.';}
 }
 input?.addEventListener('input',render);form?.addEventListener('submit',event=>{event.preventDefault();render();});

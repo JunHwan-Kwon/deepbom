@@ -95,9 +95,9 @@ await updateRegex("web/get-started/index.html", /deepbom\/releases\/tag\/channel
   `deepbom/releases/tag/channels-v${published.npm}`);
 await updateRegex("web/get-started/index.html", /deepbom-\d+\.\d+\.\d+\.mcpb/g, `deepbom-${published.mcpb}.mcpb`);
 await updateRegex("web/get-started/index.html", /channels-v\d+\.\d+\.\d+\/deepbom-\d+\.\d+\.\d+\.tgz/g,
-  `channels-v${contract.displayVersion}/deepbom-${contract.displayVersion}.tgz`);
+  `channels-v${published.npm}/deepbom-${published.npm}.tgz`);
 await updateRegex("web/get-started/index.html", /(Latest fixes · CLI and local MCP )\d+\.\d+\.\d+/g,
-  (_m, before) => `${before}${contract.displayVersion}`);
+  (_m, before) => `${before}${published.npm}`);
 await updateRegex("web/get-started/index.html", /tflite_wasm_audit_bg-\d+\.\d+\.\d+\.wasm/g,
   `tflite_wasm_audit_bg-${published.cargo}.wasm`);
 await updateRegex("web/get-started/index.html", /gguf_lineage-\d+\.\d+\.\d+\.wasm/g,
