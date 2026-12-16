@@ -32,3 +32,6 @@ button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .cont
 .search-file-picker input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .search-file-picker:focus-within{outline:2px solid var(--accent,#2d7563);outline-offset:3px}
 .search-file-picker:has(input:disabled){opacity:.55;cursor:wait}
+
+/* Graph comparison controls and artifact names must fit narrow viewports. */
+#comparisonPanel .section-title>div{min-width:0;max-width:100%}#comparisonTitle{overflow-wrap:anywhere}#graphComparison label{min-width:0;max-width:100%}#graphView{min-width:0;max-width:100%;box-sizing:border-box}
