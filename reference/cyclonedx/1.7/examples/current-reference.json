@@ -8,22 +8,22 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.9.0",
-      "buildCommit": "183825b1d0b480b541ce731b022b4d5399c4ab7d",
+      "buildCommit": "c718de81d1839bb0aa033c5c8eb722cf38af26ae",
       "buildSourceState": "clean",
-      "buildContentSha256": "c2cf8b73f8293ac269a335c9842ff44f9615a2ab99405b4b86d2b5ff072da347",
+      "buildContentSha256": "9904290bd1bfa8ef503c1e063b59570930eca97a41485840e97928f341428080",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
       "buildContentHashBasis": [
-        "913 files",
+        "914 files",
         "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 c0c88b2b096f8ccd73cef9e23b45506fc6b5e3b69e2d9d44fe7a9ee8ac844aff",
+        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 3c8341189bf0d8f973000d42075ea688f507a04fa012de1a3782bd92234de0ee",
         "roots: web, pkg/gguf_lineage.wasm, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
         "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
         "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
         "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
       ],
-      "buildContentManifestSha256": "c0c88b2b096f8ccd73cef9e23b45506fc6b5e3b69e2d9d44fe7a9ee8ac844aff",
+      "buildContentManifestSha256": "3c8341189bf0d8f973000d42075ea688f507a04fa012de1a3782bd92234de0ee",
       "rulepackVersion": "deepbom.rulepack.2026-07-24.63",
-      "rulepackSha256": "81d0e5605d7294f53abe66fc6690acf6b2a083bc5da0be0bf2d8ef06caa2fd8a",
+      "rulepackSha256": "12a188a4c4b3984068d9db8573c18324f3128f6a9d5732afb99fddfaed68743e",
       "rulepackHashBasis": [
         "web/lib/weight-similarity.js (graph search and complete-value lineage methods)",
         "web/lib/weight-permutation.js (graph search and complete-value lineage methods)",
@@ -403,15 +403,15 @@
     }
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "ae6a4118de1cc72d7b7b2eecb174ad3ca6c365a272cc7e125c4f6ff062bdfd3e",
-    "deepbom_artifact_evidence_envelope.json": "d2ae04fb6e8b2802d12be44cb2612c640fecfa649374bd38e9795cd18bd819d1",
+    "deepbom_cyclonedx_evidence.cdx.json": "a4d5566fc8866f7c32207cd9905a236bbbc0bfe2573f8616e1e9e2a16c1df87b",
+    "deepbom_artifact_evidence_envelope.json": "ff5d29d19381fcc9a5c9afc60090827199c84f995bd46a7efc941c90054597b6",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "58118cce2551e8a268aa0b1c69aa022a3a8d36a8daf9c5380e10c9fbd8455754",
-    "deepbom_observed_formulation.cdx.json": "4c2337e9864e7d69ac7b688664f8bb2111c06c4dedc885fb6119cceba84e8df5",
-    "deepbom_runtime_requirements.json": "2a3fcc7396226a02c0c6264070d70d02fb3dfd3b7f2974e93d799be8e8b0cab2",
-    "deepbom_missing_provenance_fields.json": "674101615b1aea1b6da9e08476ab8f9c62d44b933c5933fd8cb1b3bd340d741b"
+    "deepbom_interface_contracts.json": "5027009d7b4dfdfed8d8dd4b4c9a66dcd943e67234f50c5b859381561cf1d2ed",
+    "deepbom_observed_formulation.cdx.json": "318231591cd43ce40098dd84d5b27b6f86f2f93bf0f57f485a366a6da49ea4d8",
+    "deepbom_runtime_requirements.json": "bf5f3b31a331e832bb0015c93f8067a0eedc2cdf469499eab80ecb84f35e8165",
+    "deepbom_missing_provenance_fields.json": "96ec2897d1f7351d6da86c2dd6a8fe7250153023272b5958c943e30e4bd24686"
   },
-  "directory": "mobilenet-v2-quant-8705ee0c3a465bb05c22ee80c7e048d39b96e8098f12d40aae6d33a2950a3ceb",
-  "manifest_sha256": "6bf6d3f341cb740335f30c1c61744ba1f5c390f2fc646db569de27583c7814d2"
+  "directory": "mobilenet-v2-quant-40e019d537fdbfdd0071db2798a74b0d8bd326375a6dea5439741009d729e077",
+  "manifest_sha256": "64655422cf1b7c1ec3675ce8c4836a96fec64894a389c6b493f7fc6d8fc29586"
 }

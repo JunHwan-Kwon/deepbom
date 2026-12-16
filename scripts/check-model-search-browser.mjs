@@ -41,7 +41,8 @@ try{
  await page.locator('#filter').fill('google/tflite-mobilenet-v2-int8');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden);
  await page.locator('#filter').fill('google/tflite-efficientnet-lite0-int8');
  assert(parseFloat(await page.locator('#modelRows .score').first().textContent())>80);
- for(const basis of ['skeleton','raw','tensor']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').first().textContent(),'0.00%');assert.match(await page.locator('#modelRows').textContent(),/No shared/);}
+ for(const basis of ['raw','tensor']){await page.locator('#scoreBasis').selectOption(basis);assert.equal(await page.locator('#modelRows .score').first().textContent(),'0.00%');assert.match(await page.locator('#modelRows').textContent(),/No shared/);}
+ await page.locator('#scoreBasis').selectOption('skeleton');assert(parseFloat(await page.locator('#modelRows .score').first().textContent())>35);
  await page.locator('#scoreBasis').selectOption('family');
 
  await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);

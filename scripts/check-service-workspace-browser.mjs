@@ -34,7 +34,10 @@ try{
  const reviewHeadline=await page.locator('#reviewSummaryPanel h2').textContent();assert.match(reviewHeadline,/0 artifact defects.*high-priority findings to review/);
  await page.locator('[data-review-summary-action=similar]').click();
  await page.waitForFunction(()=>document.querySelectorAll('#workspaceSimilarModels article').length>0,null,{timeout:60000});
- assert.match(await page.locator('#workspaceSimilarModels article').first().textContent(),/tflite-mobilenet-v2-int8.*100.00%/s);
+ assert.match(await page.locator('#workspaceSimilarModels .identical-artifact').textContent(),/tflite-mobilenet-v2-int8/);
+ assert(!(await page.locator('#workspaceSimilarModels article').allTextContents()).some(t=>t.includes('tflite-mobilenet-v2-int8')));
+ assert.equal(await page.locator('[data-review-summary-action=similar]').textContent(),'Similar public models');
+ assert(await page.locator('#workspaceSimilarModels h3').evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.top<innerHeight}));
  result.inline_structure_comparison=true;
 
  assert.equal(await page.locator('body').getAttribute('data-workspace'),'input');
@@ -73,8 +76,8 @@ try{
  assert(await page.getByRole('button',{name:'Retry opening comparison'}).isVisible());
  assert.equal(await page.locator('#comparisonTransferNotice a').getAttribute('href'),'/search/#lineage');
  await page.evaluate(()=>{window.open=window.originalOpen;delete window.originalOpen;});
- const popupPromise=context.waitForEvent('page');await lineage.getByRole('button',{name:'Compare with a reference'}).click();const search=await popupPromise;
- await search.waitForFunction(()=>document.getElementById('lineageCandidate').files.length===1,null,{timeout:120000});
+ const popupPromise=context.waitForEvent('page');await lineage.getByRole('button',{name:'Compare with a reference'}).click();const search=await popupPromise;await search.waitForLoadState('domcontentloaded');
+ await search.waitForFunction(()=>document.getElementById('lineageCandidate')?.files?.length===1,null,{timeout:120000});
  assert.equal(await search.locator('#lineageCandidate').evaluate(e=>e.files[0].name),'mobilenet_v2_1.0_224_quant.tflite');
  assert(await search.locator('#comparisonTransfer').isVisible());
  await search.waitForFunction(()=>document.activeElement===document.getElementById('lineageBaseline'),null,{timeout:30000}).catch(async error=>{console.error('Reference focus:',await search.evaluate(()=>({active:document.activeElement.outerHTML.slice(0,200),baseline:document.getElementById('lineageBaseline').outerHTML,ready:document.readyState,transfer:document.getElementById('transferDetail').textContent})));throw error;});

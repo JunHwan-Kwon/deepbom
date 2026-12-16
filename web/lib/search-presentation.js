@@ -3,8 +3,8 @@ export function searchScore(comparison, basis = 'family') {
   const graph = comparison?.graph_similarity;
   const choices = {
     family: [graph?.operator_family_graph, 'Format-normalized graph', true],
-    raw: [graph, 'Serialized graph', true],
-    skeleton: [graph?.width_independent, 'Width-independent compute skeleton', false],
+    raw: [graph, 'Strict serialized neighborhoods', true],
+    skeleton: [graph?.width_independent, 'Width-independent compute neighborhoods', true],
     tensor: [comparison?.structure, 'Tensor names + shapes', false],
   };
   let [metric, label, weighted] = choices[basis] || choices.family;
@@ -16,7 +16,7 @@ export function searchScore(comparison, basis = 'family') {
   const value = !missing && Number.isFinite(measured) ? measured : null;
   const tensor = basis === 'tensor' || (basis === 'family' && !graph);
   const matched = tensor ? metric?.matched_tensors : metric?.matched_nodes;
-  const reason = value == null ? (tensor ? 'Not assessed: a comparable tensor inventory is unavailable.' : 'Not assessed: graph features for this comparison are unavailable.')
+  const reason = metric?.reason === 'compute_neighborhood_method_mismatch' ? 'Not assessed: compute fingerprint versions differ; reload the current catalog.' : value == null ? (tensor ? 'Not assessed: a comparable tensor inventory is unavailable.' : 'Not assessed: graph features for this comparison are unavailable.')
     : value === 0 ? (tensor ? 'No shared tensor names and shapes.' : 'No shared exact neighborhoods under this metric.')
     : Number.isFinite(matched) ? `${matched} matching ${tensor ? 'tensor name/shape records' : 'graph features'}.` : 'Assessed using the stated comparison features.';
   return {value, metric, label, weighted, reason,

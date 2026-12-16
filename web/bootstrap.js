@@ -148,5 +148,8 @@ const entrySearch = () => import("./lib/entry-discovery.js").then(module => modu
   const status = document.getElementById("homeSearchStatus");
   if (status) status.textContent = "Search could not load. Retry or open Search from the navigation.";
 });
-document.getElementById("modelNameSearch")?.addEventListener("focus", entrySearch);
+const modelSearchInput=document.getElementById("modelNameSearch");
+modelSearchInput?.addEventListener("focus", entrySearch);
+modelSearchInput?.addEventListener("input", entrySearch);
+if(modelSearchInput&&(document.activeElement===modelSearchInput||modelSearchInput.value))entrySearch();
 document.getElementById("modelSearchForm")?.addEventListener("submit", event => { event.preventDefault(); entrySearch(); });

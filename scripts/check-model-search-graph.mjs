@@ -52,3 +52,25 @@ const crossMobile=compareGraphSummaries(graphSummary(tfliteMobile.graph),mobile)
 const crossResnet=compareGraphSummaries(graphSummary(tfliteMobile.graph),resnet).operator_family_graph;
 assert(crossMobile.similarity>crossResnet.similarity);assert(crossMobile.similarity<100);
 console.log(JSON.stringify({cross_format_depthwise:'passed',mobilenet:crossMobile.similarity,resnet:crossResnet.similarity,strict_graph_unchanged:true}));
+
+// Retrieval must survive real conversion changes without weakening lineage alignment.
+for(const [left,right]of [[mobile,mobileQuant],[resnet,resnetQuant]]){
+ const result=compareGraphSummaries(left,right).width_independent;
+ assert(result.similarity>85);assert.equal(result.method,'deepbom.compute_neighborhoods.v2');
+ assert.equal(compareGraphSummaries(left,left).width_independent.similarity,100);
+ const legacy={...right};delete legacy.width_independent_method;
+ assert.equal(compareGraphSummaries(left,legacy).width_independent.status,'not_assessed');
+}
+assert(compareGraphSummaries(mobile,mobileQuant).width_independent.similarity>compareGraphSummaries(mobile,resnet).width_independent.similarity);
+const alteredStride=structuredClone(publicGraph('mobilenetv2-12'));
+for(const n of alteredStride.nodes)if(n.op==='Conv')for(const a of n.attributes)if(a.name==='strides')a.int_values=[3,3];
+assert(compareGraphSummaries(mobile,graphSummary(alteredStride)).width_independent.similarity<80);
+const permuted=structuredClone(publicGraph('mobilenetv2-12'));
+for(const n of permuted.nodes){n.name='renamed_'+n.id;n.attributes.reverse();for(const t of [...n.inputs,...n.outputs])t.tensor='alias_'+t.tensor;}
+permuted.inputs=permuted.inputs.map(x=>'alias_'+x);permuted.outputs=permuted.outputs.map(x=>'alias_'+x);
+assert.equal(compareGraphSummaries(mobile,graphSummary(permuted)).width_independent.similarity,100);
+console.log('Compute retrieval: real conversions, stride sensitivity, name/attribute-order invariance and mixed-version rejection passed.');
+
+const custom=structuredClone(dw);custom.nodes[0].domain='vendor.custom';
+const customGroup=structuredClone(custom);customGroup.nodes[0].attributes.find(a=>a.name==='group').int_value=4;
+assert(compareGraphSummaries(graphSummary(custom),graphSummary(customGroup)).width_independent.similarity<100);

@@ -67,9 +67,9 @@ function graphView(graph,view) {
     }
   }
   if(view==='compute_skeleton'){
-    const topo=topology({...graph,nodes});
+    const topo=topology({...graph,nodes}),byId=new Map(nodes.map(n=>[n.id,n]));
     for(const n of nodes)if(standard(n)&&n.op==='BatchNormalization'&&n.outputs.length===1&&!graph.outputs.includes(n.inputs[0]?.tensor)){
-      const previous=topo.producer.get(n.inputs[0]?.tensor),conv=nodes.find(x=>x.id===previous?.node);
+      const previous=topo.producer.get(n.inputs[0]?.tensor),conv=byId.get(previous?.node);
       const training=Array.isArray(n.attributes)?n.attributes.find(a=>a.name==='training_mode')?.int_value:1;
       if(conv?.op==='Conv'&&standard(conv)&&(training??0)===0&&topo.consumers.get(n.inputs[0].tensor)?.length===1){
         aliases.set(n.outputs[0].tensor,n.inputs[0].tensor);removed.push({node:n.id,op:n.op,attributes:n.attributes,parameter_inputs:n.inputs.slice(1),rewrite:'inference Conv-BN retrieval collapse; numeric fold requires separate value verification'});
@@ -145,26 +145,78 @@ function familyFeatures(graph){
     if(radius===2)break;
     const before=labels;labels=new Map(graph.nodes.map(n=>[n.id,hash([before.get(n.id),topo.incoming.get(n.id).map(e=>[e.input,e.output,before.get(e.from)]).sort(),topo.outgoing.get(n.id).map(e=>[e.output,e.input,before.get(e.to)]).sort()])]));
   }
+  return {values,omitted,graph};
+}
+// Retrieval has a separate contract from the strict alignment used by lineage.
+// Preserve spatial design and port topology, but omit width/storage annotations
+// and activation representation that conversion can fuse into an operator.
+export const SKELETON_METHOD='deepbom.compute_neighborhoods.v2';
+function skeletonFeatures(skeleton,family){
+  const aliases=new Map(),omitted=[...skeleton.transformations.map(n=>({node:n.node,op:n.op,reason:n.rewrite||'storage adapter omitted for retrieval',parameter_ports:n.parameter_inputs?.length||0})),...family.omitted];
+  const adapters=new Set(['QuantizeLinear','DequantizeLinear','Identity','QUANTIZE','DEQUANTIZE']);
+  const removed=new Set();
+  for(const n of family.graph.nodes)if(standard(n)&&adapters.has(n.op)&&n.inputs[0]?.tensor&&n.outputs.length===1){
+    aliases.set(n.outputs[0].tensor,n.inputs[0].tensor);removed.add(n.id);
+    omitted.push({node:n.id,op:n.op,reason:'storage adapter omitted, including graph boundaries; retrieval only'});
+  }
+  const resolve=t=>{const seen=new Set();while(aliases.has(t)&&!seen.has(t)){seen.add(t);t=aliases.get(t);}return t;};
+  const nodes=family.graph.nodes.filter(n=>!removed.has(n.id)).map(n=>({...n,inputs:n.inputs.map(t=>({...t,tensor:resolve(t.tensor)}))}));
+  const original=new Map(skeleton.nodes.map(n=>[n.id,n]));
+  const descriptor=n=>{
+    const source=original.get(n.id),a=n.attributes;
+    const contrib=n.domain==='com.microsoft'&&n.opset===1&&['QLinearAdd','QLinearMul','QLinearAveragePool','QLinearGlobalAveragePool'].includes(source?.op);
+    const known=standard(n)||contrib,op=known?(families[n.op]||n.op):n.op;
+    let design;
+    if(Array.isArray(a)){
+      design=Object.fromEntries(a.filter(x=>!(known&&['Conv','DepthwiseConv'].includes(op)&&x.name==='group')).map(x=>[x.name,
+        x.int_value??x.float_value??x.string_value??(x.int_values?.length?x.int_values:x.float_values?.length?x.float_values:x.string_values?.length?x.string_values:x.tensor_attribute_digest??null)]).sort(([a],[b])=>a.localeCompare(b)));
+      const group=a.find(x=>x.name==='group')?.int_value??1;
+      if(known&&['Conv','DepthwiseConv'].includes(op)){
+        const kernel=design.kernel_shape??source?.inputs[1]?.shape?.slice(2)??null,rank=kernel?.length;
+        design={...design,auto_pad:design.auto_pad??'NOTSET',kernel_shape:kernel,
+          strides:design.strides??(rank?Array(rank).fill(1):null),dilations:design.dilations??(rank?Array(rank).fill(1):null),
+          pads:design.pads??(rank?Array(rank*2).fill(0):null),grouping:op==='DepthwiseConv'?'depthwise':group===1?'dense':'grouped'};
+      }
+    }else{
+      // TFLite option versions and fused activations are storage annotations in
+      // this retrieval view. Unknown/custom operators retain all attributes.
+      design=known?{spatial:a?.spatial??null,axis:a?.axis??null}:a;
+      if(known&&['Conv','DepthwiseConv'].includes(op)){
+        const shape=source?.inputs[1]?.shape;
+        design={...design,kernel:shape?.length===4?shape.slice(1,3):null,grouping:op==='DepthwiseConv'?'depthwise':'dense'};
+      }
+    }
+    return hash([SKELETON_METHOD,op,known?'compute':n.domain,known?null:n.opset,design,n.inputs.length,n.outputs.length]);
+  };
+  const graph={...family.graph,nodes},topo=topology(graph);let labels=new Map(nodes.map(n=>[n.id,descriptor(n)]));const values=[];
+  for(let radius=0;radius<=2;radius++){
+    for(const label of labels.values())values.push(hash([SKELETON_METHOD,radius,label]));
+    if(radius===2)break;
+    const before=labels;labels=new Map(nodes.map(n=>[n.id,hash([before.get(n.id),
+      topo.incoming.get(n.id).map(e=>[e.input,e.output,before.get(e.from)]).sort(),
+      topo.outgoing.get(n.id).map(e=>[e.output,e.input,before.get(e.to)]).sort()])]));
+  }
   return {values,omitted};
 }
 export function graphSummary(graph) {
   if(!graph)return null;
-  const raw=graphView(graph,'raw'),skeleton=graphView(graph,'compute_skeleton'),family=familyFeatures(skeleton);
+  const raw=graphView(graph,'raw'),skeleton=graphView(graph,'compute_skeleton'),family=familyFeatures(skeleton),compute=skeletonFeatures(skeleton,family);
   return {method:GRAPH_METHOD,node_count:raw.nodes.length,edge_count:topology(raw).edges.length,
-    raw:[...features(raw).labels.values()],width_independent:[...features(skeleton,{shape:false}).labels.values()],
+    raw:[...features(raw).labels.values()],width_independent:compute.values,width_independent_method:SKELETON_METHOD,width_independent_normalization:compute.omitted,
     family_graph:family.values,family_graph_method:FAMILY_METHOD,family_normalization:family.omitted,
     operators:raw.nodes.map(n=>`${n.domain}:${n.op}`),nested_scopes:graph.nested_scopes?.length||0};
 }
 export function graphCorpusStatistics(models,snapshot) {
-  const frequencies={},family_frequencies={},graphs=models.map(m=>m.summary?.graph).filter(Boolean);
+  const frequencies={},family_frequencies={},width_frequencies={},graphs=models.map(m=>m.summary?.graph).filter(Boolean);
   for(const g of graphs)for(const key of new Set(g.raw))frequencies[key]=(frequencies[key]||0)+1;
   for(const g of graphs)for(const key of new Set(g.family_graph||[]))family_frequencies[key]=(family_frequencies[key]||0)+1;
-  return {method:GRAPH_METHOD,family_graph_method:FAMILY_METHOD,snapshot,documents:graphs.length,frequencies,family_frequencies};
+  for(const g of graphs)if(g.width_independent_method===SKELETON_METHOD)for(const key of new Set(g.width_independent))width_frequencies[key]=(width_frequencies[key]||0)+1;
+  return {method:GRAPH_METHOD,family_graph_method:FAMILY_METHOD,width_independent_method:SKELETON_METHOD,snapshot,documents:graphs.length,frequencies,family_frequencies,width_frequencies};
 }
 export function compareGraphSummaries(a,b,corpus=null) {
   if(!a||!b)return {status:'not_assessed',reason:'serialized_graph_missing',similarity:null};
   return {status:'assessed',method:GRAPH_METHOD,...overlap(a.raw,b.raw,corpus?.frequencies,corpus?.documents),
-    width_independent:overlap(a.width_independent,b.width_independent),operator_inventory:overlap(a.operators,b.operators),
+    width_independent:a.width_independent_method===SKELETON_METHOD&&b.width_independent_method===SKELETON_METHOD?{...overlap(a.width_independent,b.width_independent,corpus?.width_independent_method===SKELETON_METHOD?corpus.width_frequencies:null,corpus?.width_independent_method===SKELETON_METHOD?corpus.documents:null),method:SKELETON_METHOD,feature_unit:'compute neighborhoods at radii 0, 1 and 2; counts are features, not unique operators'}:{status:'not_assessed',reason:'compute_neighborhood_method_mismatch',similarity:null},operator_inventory:overlap(a.operators,b.operators),
     operator_family_graph:a.family_graph&&b.family_graph&&a.family_graph_method===b.family_graph_method?{...overlap(a.family_graph,b.family_graph,corpus?.family_graph_method===a.family_graph_method?corpus?.family_frequencies:null,corpus?.family_graph_method===a.family_graph_method?corpus?.documents:null),method:a.family_graph_method||'deepbom.operator_family_neighborhoods.v1',feature_unit:a.family_graph_method===FAMILY_METHOD?'operator neighborhoods at radii 0, 1 and 2; counts describe features, not unique nodes':'two-hop neighborhoods'}:null,
     corpus:corpus?{snapshot:corpus.snapshot,documents:corpus.documents}:null,
     boundary:'Two-hop port-labelled graph neighborhood overlap; not a graph-isomorphism or ancestry proof.'};

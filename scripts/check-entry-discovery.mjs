@@ -14,6 +14,9 @@ try {
  for(const id of ['modelPlan','runAudit','reviewSummaryPanel'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
  assert.equal(await page.locator('#huggingFacePicker').isVisible(),false,'Advanced sources start collapsed');
  assert.equal(await page.locator('.artifact-picker').isVisible(),true);
+ assert(await page.evaluate(()=>document.querySelector('.product-about').getBoundingClientRect().top-document.querySelector('.start-paths').getBoundingClientRect().bottom<120),'Idle page must not reserve the result toolbar space');
+ await page.locator('#modelNameSearch').fill('Qwen3 8B');await page.locator('.entry-suggestions button').first().waitFor();assert.equal(await page.locator('#homeSearchResults article').count(),0);
+ await page.locator('.entry-suggestions button').first().click();await page.locator('#homeSearchResults article').first().waitFor();
  await page.locator('#modelNameSearch').fill('mobilenet');await page.locator('#homeSearchResults article').first().waitFor();
  assert(!requests.some(u=>new URL(u).pathname==='/web/app.js'),'Model name search is independent of analyzer loading');
  assert(!requests.some(u=>u.includes('mobilenet')),'Search text stays local');
@@ -45,6 +48,10 @@ try {
   await page.locator('#bomVariant').selectOption('standard');assert.match(await button.textContent(),/KB/);
  }
  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),staticPage=await nojs.newPage();await staticPage.goto(origin+'/evaluate/models/');assert.equal(await staticPage.locator('#modelRows tr').count(),6);assert.match(await staticPage.locator('#inspectionSnapshot').textContent(),/2026-12-09/);await nojs.close();
+ const early=await context.newPage();let resume;const gate=new Promise(r=>resume=r);
+ await early.route('**/bootstrap.js',async route=>{await gate;return route.continue();});
+ await early.goto(origin+'/web/',{waitUntil:'commit'});await early.locator('#modelNameSearch').fill('qwen');resume();
+ await early.locator('#homeSearchResults article').first().waitFor();await early.close();
  const data=JSON.parse(readFileSync('web/data/discovery.json'));
  for(const row of data.entries)if(row.bom){assert(row.revision&&row.revision.length===40);const local=row.bom.split('/deepbom/main/')[1];assert(local&&existsSync(local),'BOM file exists: '+row.id);}
  assert.deepEqual(errors,[]);console.log('Entry discovery passed: private name search, model-bound downloads, mobile layout, consistent navigation/theme, and no-JavaScript evidence rows.');

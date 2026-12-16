@@ -1,4 +1,4 @@
-import {matchesModelQuery} from './model-query.js';
+import {matchesModelQuery,suggestModelQueries} from './model-query.js';
 let mounted = false;
 export function mountEntryDiscovery() {
 if (mounted || typeof document === "undefined") return;
@@ -38,6 +38,12 @@ async function render(){
    if(row.evidence)actions.append(link('Inspection evidence',row.evidence));
    if(row.href)actions.append(link('Read guide',row.href));
    item.append(title,details,actions);root.append(item);
+  }
+  if(!rows.length){
+   const suggestions=suggestModelQueries(entries,value);
+   if(suggestions.length){const nearby=node('div');nearby.className='entry-suggestions';nearby.append(node('p','Nearby catalog names — versions or sizes may differ:'));
+    for(const title of suggestions){const choice=node('button',title);choice.type='button';choice.onclick=()=>{input.value=title;input.focus();render();};nearby.append(choice);}root.append(nearby);
+   }
   }
   status.textContent=rows.length>12?'Showing the first 12 results. Refine the name to narrow the list.':rows.length?`${rows.length} results. Search stays in this browser. BOM links refer to the displayed revision.`:'No matching public record. Try a broader name or select your local model file.';
  }catch{if(value!==input.value.trim())return;status.textContent='Could not load the public catalog. Try again, or open Search from the navigation.';}

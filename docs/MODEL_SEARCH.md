@@ -1,18 +1,20 @@
 # Model Search
 
-DEEPBOM 2.8.0 connects three separate observations: serialized graph similarity, full-value weight comparison, and an explicitly pinned publisher declaration. [Open Search](https://deepbom.org/search/). Model files selected in the browser stay local.
+DEEPBOM connects three separate observations: serialized graph similarity, full-value weight comparison, and an explicitly pinned publisher declaration. [Open Search](https://deepbom.org/search/). Model files selected in the browser stay local.
 
 ## What is compared
 
 | Evidence | Measurement | Boundary |
 | --- | --- | --- |
 | Raw graph | Two-hop operator neighborhoods, input/output ports, attributes, dimensions and dtype | Neighborhood overlap is not graph isomorphism. Nested graphs and local function bodies are not expanded. |
-| Width-independent graph | Same neighborhood calculation with tensor ranks instead of dimensions | Does not claim a common training history or equal computation. |
+| Width-independent compute neighborhoods | Versioned radius 0–2 neighborhoods retaining ports and spatial design; widths, storage types, rank annotations, parameter ports and activation wrappers omitted; Conv defaults normalized | Retrieval only. Method versions must match. Separate from strict graph alignment and numerical lineage verification. |
 | Operator-family graph | Explicit ONNX/TFLite operator aliases and port-labelled neighborhoods at radii 0, 1 and 2; dimensions, ranks, dtype and attributes omitted | Coarse candidate retrieval, labelled separately from exact descriptors. |
 | Tensor inventory | Name-template and exact-shape multiset Dice; directional coverage | Available for SafeTensors and GGUF files without an executable graph. |
 | Weight values | Every supported paired value; cosine, relative L2, RMSE, maximum error and equality counts | Zero norms and nonfinite values have explicit unavailable/partial status. No ancestry threshold. |
 | Conversion | Exact affine nearest-even/half-step checks, FP16/BF16 rounding and optional ONNX Conv-BN folding | Converter hypothesis and coverage are part of the receipt. QAT, AdaRound, fine-tuning and distillation are not tested as ordinary affine derivation. |
 | Declaration | Retained source bytes/hash, relation, exact parent/child revisions, paths and artifact SHA-256 | A self digest does not authenticate a publisher. Numerical agreement does not uniquely establish the historical parent. |
+
+The strict serialized score requires exact descriptors within two hops and can be zero for a valid quantization conversion. Compute retrieval removes boundary adapters and activation wrappers that converters can fuse, and normalizes supported QOperator forms. A normalization ledger records omissions. Kernel, stride, dilation and grouping differences remain visible; missing metadata does not establish equivalent functions.
 
 Graph correspondence starts from unique neighborhoods and extends through matching ports. It never pairs zero-valued weights by nearest value. Repeated unresolved branches remain unpaired. Regions identify serialized operator positions; the UI does not invent backbone/head names or say that equal weights were frozen during training.
 

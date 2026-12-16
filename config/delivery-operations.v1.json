@@ -1,8 +1,22 @@
 {
   "schema": "deepbom.delivery_operations.v1",
-  "recorded_at": "2026-12-15T04:42:08.735933+00:00",
+  "recorded_at": "2026-12-16T01:10:48.007629+00:00",
   "scope": "Public installation channels and private web delivery",
   "observations": [
+    {
+      "source_commit": "77495135a801ce69f56735839a57732928dddbeb",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "observed_at": "2026-12-16T01:10:48.007629+00:00",
+      "elapsed_seconds": 504.067,
+      "exit_code": 0,
+      "log_sha256": "9489036d5dde726f7d58462d963391542d208622e542d5f09a7c8fe18d067d4e",
+      "kind": "private_web_preflight_basis",
+      "version": "2.9.0",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 118,
+      "qualification": "Compute-neighborhood v2 retrieval, current-catalog compatibility, exact-file separation, result focus and explicit query suggestions. Existing catalog records only; no model collection. Browser and CLI parity are checked separately."
+    },
     {
       "kind": "private_web_preflight_basis",
       "command": "node scripts/check-deploy.mjs --establish-observation",

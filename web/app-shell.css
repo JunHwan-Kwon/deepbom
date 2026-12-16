@@ -781,7 +781,7 @@ h2 {
     padding-top: 12px;
   }
 
-  body:not(.workspace-input) .layout { padding-bottom: 184px; }
+  body:not(.workspace-input):not([data-workflow-state="idle"]) .layout { padding-bottom: 184px; }
 
   .session-anchor {
     gap: 6px;
