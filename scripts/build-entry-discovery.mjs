@@ -10,6 +10,7 @@ import {DOCUMENTATION_PAGES} from '../web/guides/docs-catalog.js';
 const json=async p=>JSON.parse(await readFile(p,'utf8'));
 const catalog=await json('web/search/data/catalog.json');
 const index=JSON.parse(gunzipSync(await readFile(`web/search/data/${catalog.index.file}`)));
+const taskClarifications=await json('corpus/model-task-clarifications.json');
 const inspection=await json('web/evaluate/models/inspection-progress.json');
 const variants=await json('evidence/models/variants/2026-12-08-full-analysis/catalog.json');
 const key=m=>`${m.repository}@${m.revision}`;
@@ -37,6 +38,7 @@ for(const model of index.models){
  const files=(doc.siblings||[]).map(f=>({path:f.rfilename,size_bytes:f.size,sha256:f.lfs?.sha256}));for(const file of files)recordSize(file,source);recordInventory(model,files,source);
 }
 for(const sample of PUBLIC_SAMPLE_MODELS)recordSize({sha256:sample.sha256,size_bytes:sample.byteLength},'web/lib/sample-models.js');
+for(const d of taskClarifications.declarations){if(!taskEvidence.has(d.id))throw Error('Unknown task identity: '+d.id);taskEvidence.set(d.id,[{task:d.task,field:d.field,source:d.source}]);}
 function selectedFileSize(model,profile){
  const direct=sizesByHash.get(model.artifact_sha256||profile.identity.artifact_sha256);if(direct&&profile.scope.selected_files?.length===1)return direct;
  const selected=profile.scope.selected_files||[];if(!selected.length||new Set(selected).size!==selected.length)return null;

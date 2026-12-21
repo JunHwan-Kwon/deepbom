@@ -1,3 +1,4 @@
+import {entrySearchState} from './entry-search-state.js';
 import {matchingTasks} from './model-task.js';
 import {appendModelFacts} from './entry-model-card.js';
 import {parseModelQuery,matchModelEntry,suggestModelQueries} from './model-query.js';
@@ -8,12 +9,14 @@ const input=document.getElementById('modelNameSearch'),form=document.getElementB
 if (!input || !form || !root || !status) return;
 mounted = true;
 let entries=[],loaded=false,loading=null,declaredOnly=false;
+const state=entrySearchState(input,{render,setDeclared:value=>{declaredOnly=value;},getDeclared:()=>declaredOnly});
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const link=(label,url)=>{const a=node('a',label);a.href=url;return a;};
 async function load(){
  if(loaded)return;loading??=fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)}).then(async response=>{if(!response.ok)throw Error('Public catalog unavailable.');const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error('Unsupported catalog.');entries=data.entries;loaded=true;}).catch(error=>{loading=null;throw error;});return loading;
 }
 async function render(){
+ state.write();
  const value=input.value.trim(),term=value.toLocaleLowerCase();root.hidden=!term;status.textContent='';
  if(!term){root.replaceChildren();return;}
  status.textContent=loaded?'':'Loading the public model catalog…';
@@ -66,10 +69,10 @@ async function render(){
     for(const title of suggestions){const choice=node('button',title);choice.type='button';choice.onclick=()=>{input.value=title;input.focus();render();};nearby.append(choice);}root.append(nearby);
    }
   }
-  status.textContent=unknown.length?`${unknown.length} ${unknown.length===1?'record remains':'records remain'} unassessed for the requested conditions.`:intent.kind==='identity'&&!rows.length?'No exact file hash is indexed. This catalog is finite; select the file to inspect its structure.':rows.length>12?'Showing the first 12 results. Refine the name to narrow the list.':rows.length?`${rows.length} ${rows.length===1?'result':'results'}. Search stays in this browser. BOM links refer to the displayed revision.`:'No matching public record. Try a broader name or select your local model file.';
+  status.textContent=heading.textContent+'. '+(unknown.length?`${unknown.length} ${unknown.length===1?'record remains':'records remain'} unassessed for the requested conditions.`:intent.kind==='identity'&&!rows.length?'No exact file hash is indexed. This catalog is finite; select the file to inspect its structure.':rows.length>12?'Showing the first 12 results. Refine the name to narrow the list.':rows.length?'Search runs locally; its URL can be shared. BOM links refer to the displayed revision.':'No matching public record. Try a broader name or select your local model file.');
  }catch{if(value!==input.value.trim())return;status.textContent='Could not load the public catalog. Try again, or open Search from the navigation.';}
 }
 input?.addEventListener('input',render);form?.addEventListener('submit',event=>{event.preventDefault();render();});
-render();
+if(new URL(location.href).searchParams.has('q'))state.restore();else render();
 
 }

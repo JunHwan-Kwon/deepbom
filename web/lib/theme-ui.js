@@ -72,6 +72,7 @@
         const label = document.createElement('span'); label.id = 'themeToggleLabel'; button.append(label); nav.append(button);
       }
     }
+    import('./site-navigation.js').then(m=>m.mountSiteNavigation()).catch(()=>{});
     updateControl(root.dataset.theme || systemTheme());
     document.getElementById("themeToggle")?.addEventListener("click", () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";

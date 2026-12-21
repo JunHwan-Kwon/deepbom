@@ -1,4 +1,4 @@
-import {observedGraphDifferences,neighborhoodVariants} from './search-graph-observations.js';
+import {observedGraphDifferences,neighborhoodVariants,summarizeOutputRanges} from './search-graph-observations.js';
 import {groupFeatureRows, featureDifferenceSummary} from './search-feature-groups.js';
 const el=(tag,copy,cls)=>{const n=document.createElement(tag);if(copy!=null)n.textContent=copy;if(cls)n.className=cls;return n;};
 export function renderSearchFeatures(root,data){
@@ -33,7 +33,16 @@ export function renderSearchFeatures(root,data){
   const ranges=observed.filter(r=>r.field==='output code range');
   if(ranges.length){const detail=el('details',null,'feature-quantization-ranges');detail.append(el('summary','Compare output quantization ranges'));
    detail.append(el('p','Dequantized code endpoints: scale × (code − zero_point). These finite storage ranges may constrain outputs, but a range near [0, 6] alone does not prove ReLU6 equivalence or the converter’s intent.','note'));
-   for(const row of ranges)detail.append(el('p',`${row.op} — Query: ${inventoryText(row.query)}. Candidate: ${inventoryText(row.candidate)}.`));
+   for(const row of ranges){
+    const group=el('section');group.append(el('h5',row.op));
+    for(const side of ['query','candidate']){
+     const {counts:c,ranges:list}=summarizeOutputRanges(data[side],row.op),label=side==='query'?'Query':'Candidate';
+     group.append(el('p',`${label}: zero lower bound ${c.zero} · signed (crosses zero) ${c.signed} · other ${c.other}${c.missing?' · no usable range '+c.missing:''}.`));
+     if(list.length){const raw=el('details');raw.append(el('summary',`${label}: show ${list.length} recorded output ranges`));const ul=el('ul');
+      for(const p of list)ul.append(el('li',`Operator #${p.operator}: ${p.value} · ${p.source}`));raw.append(ul);group.append(raw);}
+    }
+    detail.append(group);
+   }
    root.append(detail);
   }
   const resolutions=observed.filter(r=>r.field==='output resolution');

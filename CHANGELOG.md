@@ -1,5 +1,13 @@
 # Changelog
 
+## Web update — recoverable inputs and shareable search
+
+- Distinguish unreadable files from retryable analysis failures, with file replacement and collapsed diagnostics.
+- Preserve home search queries, task filters and return positions; announce result counts to assistive technology.
+- Collapse mobile navigation and keep the primary file action stable. Summary opens BOM downloads directly.
+- Summarize output quantization ranges by sign, retaining exact operator details without inferring activations.
+- Match compound model-family names, preserve publisher task wording, and restore graph comparison after weight-only inputs.
+
 ## Web update — stable file-to-analysis workflow
 
 - Keep file selection, preparation, analysis and progress in one card with one primary action in a fixed position.

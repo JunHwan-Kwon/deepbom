@@ -2,6 +2,8 @@ const CACHE_NAME = "tflite-wasm-static-audit-v649";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/artifact-entry.js",
+  "./lib/artifact-error.js",
+  "./lib/entry-search-state.js",
   "./lib/search-feature-view.js",
   "./lib/model-query.js",
   "./lib/model-task.js",
@@ -85,6 +87,8 @@ const APP_ASSETS = [
   "./weight-workspace.css",
   "./provenance.css",
   "./lib/theme-ui.js",
+  "./lib/site-navigation.js",
+  "./site-navigation.css",
   "./lib/node-scroll-viewport.js",
   "./NOTICE.txt",
   "./bootstrap.js",
@@ -512,6 +516,8 @@ const APP_ASSETS = [
 // is stored as each format, research view, or runtime is actually requested.
 const APP_SHELL_ASSETS = [
   "./lib/artifact-entry.js",
+  "./lib/artifact-error.js",
+  "./lib/entry-search-state.js",
   "./service-workspace.css",
   "./operator-family.css",
   "./",
@@ -530,6 +536,8 @@ const APP_SHELL_ASSETS = [
   "./weight-workspace.css",
   "./provenance.css",
   "./lib/theme-ui.js",
+  "./lib/site-navigation.js",
+  "./site-navigation.css",
   "./NOTICE.txt",
   "./bootstrap.js",
   "./manifest.webmanifest",

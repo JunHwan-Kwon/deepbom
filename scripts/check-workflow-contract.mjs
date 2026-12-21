@@ -1,3 +1,5 @@
+import assert from 'node:assert/strict';
+import {artifactFailure} from '../web/lib/artifact-error.js';
 import { existsSync, readFileSync } from "node:fs";
 import {
   DEFAULT_REPORT_WORKSPACES,
@@ -10,6 +12,8 @@ import {
 import { REGULATORY_BUNDLE_MODULE_SPECS } from "../web/lib/bundle.js";
 import { workflowActionCopyFor } from "../web/lib/workflow-copy.js";
 
+for(const message of ['ONNX: Malformed protobuf: field 7 wire 2 exceeds message bounds','ONNX: Unsupported protobuf wire type 6','invalid GGUF magic'])assert.equal(artifactFailure(new Error(message)).retry,false);
+for(const message of ['Network request failed','Missing external data'])assert.equal(artifactFailure(new Error(message)).retry,true);
 const errors = [];
 const appSource = readFileSync("web/app.js", "utf8");
 const primaryStyleSource = readFileSync("web/styles.css", "utf8");

@@ -24,11 +24,26 @@ try{
  await page.locator('#themeToggle').click();await page.screenshot({path:out+'/ready-dark.png'});await page.locator('#themeToggle').click();
  // Changing a file uses the native chooser and does not start analysis.
  const chooserPromise=page.waitForEvent('filechooser');await page.locator('#changeModelFile').click();const chooser=await chooserPromise;await chooser.setFiles({name:'broken.onnx',mimeType:'application/octet-stream',buffer:Buffer.from('not an ONNX artifact')});await phase('ready');
- await page.locator('#runAudit').click();await phase('error');assert(await page.locator('#runAudit').isEnabled());assert.match(await page.locator('#entryStateLabel').textContent(),/failed/i);assert(!await page.locator('#workflowConsole').isVisible());
+ await page.locator('#runAudit').click();await phase('unavailable');assert(!await page.locator('#runAudit').isVisible());assert.match(await page.locator('#entryStateLabel').textContent(),/file|model/i);assert(await page.locator('.artifact-picker span').isVisible());assert.equal(await page.locator('#artifactErrorDetails').getAttribute('open'),null);await page.locator('#artifactErrorDetails summary').click();assert.match(await page.locator('#artifactErrorDetails pre').textContent(),/ONNX|protobuf/);assert(!await page.locator('#workflowConsole').isVisible());
  await page.screenshot({path:out+'/error.png'});
+ for(const [name,buffer]of [['wrong.gguf',Buffer.from('this is not a model')],['notes.txt',Buffer.from('notes')]]){
+  await page.locator('#fileInput').setInputFiles({name,mimeType:'application/octet-stream',buffer});
+  await page.waitForFunction(()=>['ready','unavailable'].includes(document.getElementById('artifactEntry').dataset.phase));
+  if(await page.getAttribute('#artifactEntry','data-phase')==='ready')await page.locator('#runAudit').click();
+  await phase('unavailable');assert.equal(await page.getAttribute('body','data-workflow-state'),'error');
+  assert.doesNotMatch(await page.locator('#analysisPlanStatus').textContent(),/Ready to run|Artifact selected/);
+  if(name.endsWith('gguf'))assert.match(await page.locator('#entryStateLabel').textContent(),/valid GGUF header/);
+ }
+
  await page.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');await phase('ready');await page.locator('#runAudit').click();await phase('complete');
  assert.equal(await page.getAttribute('body','data-workflow-state'),'audited');assert(await page.locator('#workflowConsole').isVisible());assert(await page.locator('#changeModelFile').isEnabled());assert(!await page.locator('#fileInput').isDisabled());
  await page.locator('#artifactEntry').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/complete.png'});
+ await page.locator('[data-review-summary-action="bom"]').click();await page.locator('#downloadCycloneDxEvidence').waitFor();
+ assert(await page.locator('#bomExportVariant').isVisible(),'Summary opens BOM choices directly');
+ assert(await page.evaluate(()=>document.querySelector('.product-about').contains(document.querySelector('.start-paths'))),'Resource links stay out of export panels');
+ const download=page.waitForEvent('download');await page.locator('#downloadCycloneDxEvidence').click();const exported=await download;
+ const {readFile}=await import('node:fs/promises');const bom=JSON.parse(await readFile(await exported.path(),'utf8'));assert.equal(bom.bomFormat,'CycloneDX');assert.equal(bom.specVersion,'1.7');
+
  // Selecting the same file again must prepare a new run, not silently do nothing.
  await page.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');await phase('ready');assert(!await page.locator('#workflowConsole').isVisible());
  // Drop follows the same staged path and remains explicit about starting analysis.

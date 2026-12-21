@@ -218,6 +218,11 @@ export function workflowConfigForState(state, {
       action: "Review module result",
       detail: "The selected module result is ready. Use Output for final report preview, downloads, and evidence bundle.",
     },
+    error: {
+      mode: 'Analysis unavailable', active: 'input', activeIndex: 0, availableIndex: 0,
+      action: detail.retry===false?'Choose another file':'Review analysis error',
+      detail: detail.message||'Analysis did not complete. Review the input message for the next step.',
+    },
     locked: {
       mode: detail.title || "Runtime locked",
       active: "input",

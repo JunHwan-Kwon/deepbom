@@ -13,6 +13,7 @@ export function prepareServiceWorkspace(doc = document) {
   const input = fold('artifactInputDisclosure', 'Replace model or add evidence', [$('dropzone')], $('dropzone'));
   input.open = true;
   input.after($('workflowConsole'));
+  doc.querySelector('.product-about')?.append(doc.querySelector('.start-paths'));
   const target = fold('targetDeviceDisclosure', 'Change CPU cost profile or accelerator', [$('targetSwitcherBar'), $('acceleratorSwitcherBar')], $('reviewSummaryPanel'));
   const targetNote = doc.createElement('p'); targetNote.textContent = 'The CPU cost profile is a saved analysis assumption shared by ONNX and TFLite. It does not identify your device. Choose a profile that matches the intended deployment.';
   target.querySelector('summary').after(targetNote);

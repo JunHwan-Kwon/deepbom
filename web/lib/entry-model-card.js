@@ -13,7 +13,7 @@ export function appendModelFacts(item,row){
  if(!tasks.length){const note=node('p','Task not recorded');note.className='entry-inventory-note';item.append(note);}
  for(const task of tasks.filter((t,i,all)=>all.findIndex(x=>x.task===t.task&&x.basis===t.basis)===i)){
   const line=node('div'),badge=node('span',task.basis==='inferred'?'Inferred task':'Declared task');badge.className='entry-task-badge';badge.dataset.basis=task.basis;line.className='entry-task';
-  line.append(badge,document.createTextNode(' '+task.task));
+  line.append(badge,document.createTextNode(' '+(task.declared_task||task.task)));
   if(task.normalization)line.append(node('small',`${task.declared_task} + recorded image input`));
   if(task.basis==='inferred'){
    const details=node('details');details.append(node('summary','Why this estimate?'),node('p',`${task.inputs.map(shape).join(', ')} → ${task.outputs.map(shape).join(', ')}. ${task.reason}`));line.append(details);

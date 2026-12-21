@@ -1,3 +1,4 @@
+// Search history, mobile navigation, recoverable file errors and range summaries: +16 KiB runtime / +8 KiB regression checks; per-file limits unchanged.
 // Model-page generator adds a bounded 16 KiB build-tool allowance; generated HTML stays out of source.
 // Static model-page browser checks add a bounded 8 KiB verification allowance.
 // Shared model presentation and catalog styles add a bounded 8 KiB runtime allowance.
@@ -48,7 +49,7 @@ import {
 // Stable input states and layout: measured 15,248,347 runtime bytes; +8 KiB, per-file caps unchanged.
 // Recorded graph-attribute explanations and provenance-aware task search: +16 KiB.
 // Shared search cards and identity-bound inspection facts: +8 KiB runtime, +40 KiB generated, +8 KiB tooling, +4 KiB checks; per-file limits unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14928);
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14944);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -107,7 +108,7 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14836);
 // Entry search privacy, mobile layout and navigation regression coverage.
 // Resolution, exact-variant grouping, task and network-recovery regressions: +8 KiB verification.
 // Reserve 4 KiB for analyzed-control themes and cross-version worker regressions.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4908);
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4916);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.

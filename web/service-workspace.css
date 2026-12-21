@@ -167,3 +167,19 @@ body[data-workflow-state=idle] .layout{padding-bottom:24px}body[data-workflow-st
 @media(max-width:400px){.entry-model-facts{gap:10px 12px}}
 
 .advanced-artifact-inputs:not([open])>:not(summary){display:none}
+
+#artifactErrorDetails{grid-column:1/-1;min-width:0;font:13px/1.6 var(--ui-sans)}
+#artifactErrorDetails summary{cursor:pointer;padding:10px 0}
+#artifactErrorDetails pre{white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 var(--mono)}
+#artifactEntry[data-phase=unavailable] #modelPlan{display:none!important}
+@media(max-width:620px){
+ .topbar{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px 12px;padding:8px 12px}
+ .topbar>div:first-child{width:auto;flex:1}.topbar h1{font-size:22px;margin:0}
+ .topbar .topbar-meta{display:flex;flex-direction:row;width:auto;flex:0 1 auto;gap:6px;justify-content:flex-end}
+ .topbar-meta:has(nav[data-open=true]){flex-basis:100%}
+ .topbar .auth-widget,.topbar #authOpen{width:auto;min-width:0;min-height:44px}
+ .topbar #authOpen{padding:6px 8px;max-width:92px;white-space:normal;font-size:12px;line-height:1.2}
+ .entry-heading{margin:4px 0 14px}.entry-heading h2{display:none}.entry-heading p{font-size:14px!important;line-height:1.5}
+ .session-anchor #dropzone{margin-top:4px}.entry-search-fields{min-height:44px}
+ .entry-examples{gap:6px;margin:10px 0}.entry-examples button{min-height:44px}
+}

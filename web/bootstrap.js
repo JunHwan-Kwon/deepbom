@@ -158,7 +158,7 @@ const entrySearch = () => import("./lib/entry-discovery.js").then(module => modu
 const modelSearchInput=document.getElementById("modelNameSearch");
 modelSearchInput?.addEventListener("focus", entrySearch);
 modelSearchInput?.addEventListener("input", entrySearch);
-if(modelSearchInput&&(document.activeElement===modelSearchInput||modelSearchInput.value))entrySearch();
+if(modelSearchInput&&(document.activeElement===modelSearchInput||modelSearchInput.value||new URL(location.href).searchParams.has('q')))entrySearch();
 document.getElementById("modelSearchForm")?.addEventListener("submit", event => { event.preventDefault(); entrySearch(); });
 
 // Reuse the same staging and sample verification paths for the unified entry.

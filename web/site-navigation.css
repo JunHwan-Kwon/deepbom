@@ -1,0 +1,8 @@
+.site-menu-toggle{display:none}
+@media(max-width:620px){
+ .site-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
+ .site-menu-toggle:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+ nav[data-collapsible=true]:not([data-open=true]){display:none!important}
+ nav[data-collapsible=true][data-open=true]{display:flex;flex-wrap:wrap;width:100%;order:10;padding:8px 0;gap:8px 16px}
+ nav[data-collapsible=true] a{min-height:44px;display:inline-flex;align-items:center}
+}

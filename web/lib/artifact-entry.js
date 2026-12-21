@@ -6,13 +6,18 @@ const phases = {
   running: ['Running', 'Analyzing locally. Results will appear below.'],
   complete: ['Analyze again', 'Analysis complete. Review the results below.'],
   error: ['Try analysis again', 'Analysis stopped. Retry or choose a different file.'],
-  unavailable: ['Choose file', 'This file cannot be analyzed here. Choose another model file.'],
+  unavailable: ['Choose another file', 'This file cannot be analyzed here. Choose another model file.'],
 };
 
 export function setArtifactEntryPhase(phase, { file, message } = {}) {
   const entry = document.getElementById('artifactEntry');
   if (!entry || !Object.hasOwn(phases, phase)) return;
   const previous = entry.dataset.phase;
+  const details=document.getElementById('artifactErrorDetails');
+  if(details&&['preparing','ready','running','complete','empty'].includes(phase)){details.hidden=true;details.open=false;}
+  const label=entry.querySelector('.artifact-picker span');
+  if(label)label.textContent=phase==='unavailable'?'Choose another file':'Choose file';
+  if(phase==='unavailable')document.getElementById('analysisPlanStatus').textContent=message||phases[phase][1];
   entry.dataset.phase = phase;
   document.body.dataset.entryPhase = phase;
   const busy = phase === 'preparing' || phase === 'running';
@@ -52,8 +57,8 @@ function formatSize(bytes) {
 
 export function syncArtifactEntryWorkflow(state, detail = {}) {
   if (!["running", "audited", "error", "locked"].includes(state)) return;
-  setArtifactEntryPhase(({ audited: "complete", locked: "unavailable" })[state] || state, {
-    message: state === "error" ? document.getElementById('analysisPlanStatus').textContent : state === "locked" ? detail.detail : undefined,
+  setArtifactEntryPhase((state==='error'&&detail.retry===false?'unavailable':({ audited: "complete", locked: "unavailable" })[state]) || state, {
+    message: state === "error" ? detail.message||document.getElementById('analysisPlanStatus').textContent : state === "locked" ? detail.detail : undefined,
   });
 }
 

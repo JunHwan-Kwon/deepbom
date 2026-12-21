@@ -1,5 +1,5 @@
 import {canonicalTask,taskEvidenceForGraph,tasksForEntry} from '../web/lib/model-task.js';
-import {graphObservations,observedGraphDifferences,neighborhoodVariants} from '../web/lib/search-graph-observations.js';
+import {graphObservations,observedGraphDifferences,neighborhoodVariants,summarizeOutputRanges} from '../web/lib/search-graph-observations.js';
 import {groupFeatureRows,featureDifferenceSummary} from '../web/lib/search-feature-groups.js';
 import {overviewResolutionGroups} from '../web/lib/overview-resolution.js';
 import {operatorFamily} from '../web/lib/operator-family.js';
@@ -19,6 +19,10 @@ const discovery=await read('web/data/discovery.json'),entries=discovery.entries;
 for(const entry of entries)if(entry.facts?.bytes!=null){assert(Number.isSafeInteger(entry.facts.bytes));assert(discovery.size_sources[entry.facts.bytes_source]);}
 for(const [title,bytes] of [['BAAI/bge-small-en-v1.5',133466304],['sentence-transformers/all-MiniLM-L6-v2',90868376],['Qwen/Qwen2.5-0.5B-Instruct-GGUF',5372532320]])assert.equal(entries.find(e=>e.title===title).facts.bytes,bytes,'Partial metadata must not replace a complete file inventory');
 const matches=q=>entries.filter(e=>matchModelEntry(e,parseModelQuery(q))==='match');
+assert(matches('yolo').some(e=>e.title==='onnxmodelzoo/tinyyolov2-8'));
+assert(matches('yolo').some(e=>e.title==='onnxmodelzoo/yolov4'));
+assert(!matches('8b').some(e=>/0\.8b/i.test(e.title)));
+assert.equal(matches('face detection')[0].facts.tasks[0].declared_task,'face detection');
 // Every public result has either a bounded inventory or explicit missing facts.
 assert.equal(entries.filter(e=>e.kind==='model').length,118);
 for(const e of entries.filter(e=>e.kind==='model')){
@@ -97,6 +101,9 @@ const details=explainGraphSearch(mobile.graph,efficient.graph,{basis:'family',co
 const fused=observedGraphDifferences(details).find(r=>r.op==='Conv'&&r.field==='fused_activation field');assert.deepEqual(fused.query,[['NONE',36]]);
 const bounded=mobile.graph.nodes.filter(n=>['CONV_2D','DEPTHWISE_CONV_2D'].includes(n.op)&&n.outputs.some(t=>t.quantization?.zeroPoint===0&&t.quantization.scale===0.023528477177023888));assert.equal(bounded.length,35);
 const range=graphObservations(mobile.graph).get(0).properties.find(p=>p.field==='output code range');assert.equal(range.value,'≈ [0, 5.99976168]');assert(!range.value.includes('ReLU'));
+const observedOps=mobile.graph.nodes.map(n=>({...n,...graphObservations(mobile.graph).get(n.id)}));
+assert.deepEqual(summarizeOutputRanges(observedOps,'CONV_2D').counts,{zero:18,signed:18,other:0,missing:0});
+assert.deepEqual(summarizeOutputRanges([{op:'X',id:0,properties:[{field:'output code range',lower:-1e-12,upper:6}]},{op:'X',id:1}], 'X').counts,{zero:0,signed:1,other:0,missing:1});
 const withoutRanges=structuredClone(mobile.graph);for(const n of withoutRanges.nodes)for(const p of [...n.inputs,...n.outputs])delete p.quantization;assert.deepEqual(graphSummary(withoutRanges),graphSummary(mobile.graph),'Range annotations must not affect structural scores');
 for(const patch of [{scale:0},{scale:Infinity},{scale:Number.MAX_VALUE},{zeroPoint:256},{qmax:Infinity}]){const g=structuredClone(mobile.graph);Object.assign(g.nodes[0].outputs[0].quantization,patch);assert.throws(()=>validateGraph(g),/quantization/);}
 const kernel=observedGraphDifferences(details).find(r=>r.op==='DepthwiseConv'&&r.field==='kernel');

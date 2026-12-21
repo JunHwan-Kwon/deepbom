@@ -11,7 +11,7 @@ export function graphObservations(graph){
  const activationOps=new Set(['Relu','Relu6','Clip','Sigmoid','Tanh','LeakyRelu','HardSwish','RELU','RELU6','LOGISTIC','TANH','LEAKY_RELU','HARD_SWISH']);
  return new Map(graph.nodes.map(n=>{
   const a=attrs(n),properties=[],tflite=graph.format==='tflite',conv=['CONV_2D','DEPTHWISE_CONV_2D','Conv','QLinearConv'].includes(n.op)&&['','ai.onnx'].includes(n.domain||'');
-  const add=(field,value,source)=>{if(value!=null)properties.push({field,value:String(value),source});};
+  const add=(field,value,source,extra={})=>{if(value!=null)properties.push({field,value:String(value),source,...extra});};
   if(conv){
    const weight=n.inputs[n.op==='QLinearConv'?3:1]?.shape,kernel=tflite?weight?.slice(1,3):a.kernel_shape??weight?.slice(2),rank=kernel?.length;
    add('kernel',vector(kernel),tflite?'filter shape':a.kernel_shape?'kernel_shape':'filter shape');
@@ -23,7 +23,7 @@ export function graphObservations(graph){
   if(tflite)for(const output of n.outputs){
    const q=output.quantization;if(!q)continue;
    const lower=q.scale*(q.qmin-q.zeroPoint),upper=q.scale*(q.qmax-q.zeroPoint);
-   add('output code range',`≈ [${Number(lower.toPrecision(9))}, ${Number(upper.toPrecision(9))}]`,`${output.tensor}: scale=${q.scale}, zero_point=${q.zeroPoint}, codes=[${q.qmin}, ${q.qmax}]`);
+   add('output code range',`≈ [${Number(lower.toPrecision(9))}, ${Number(upper.toPrecision(9))}]`,`${output.tensor}: scale=${q.scale}, zero_point=${q.zeroPoint}, codes=[${q.qmin}, ${q.qmax}]`, {lower,upper});
   }
   // Separate activations are recorded as such. A Clip is not renamed ReLU6:
   // checking its bound values is outside the graph profile's observations.
@@ -65,4 +65,19 @@ export function neighborhoodVariants(group,data){
   }
  }
  return [...variants.values()].sort((a,b)=>Math.abs(b.query.length-b.candidate.length)-Math.abs(a.query.length-a.candidate.length)||a.description.localeCompare(b.description));
+}
+
+// Count output ranges, not inferred activations or architectural blocks.
+export function summarizeOutputRanges(operators,op){
+ const counts={zero:0,signed:0,other:0,missing:0},ranges=[];
+ for(const n of operators.filter(n=>n.op===op)){
+  const values=(n.properties||[]).filter(p=>p.field==='output code range');
+  if(!values.length)counts.missing++;
+  for(const p of values){
+   if(!Number.isFinite(p.lower)||!Number.isFinite(p.upper)||p.lower>=p.upper){counts.missing++;continue;}
+   counts[p.lower===0?'zero':p.lower<0&&p.upper>0?'signed':'other']++;
+   ranges.push({operator:n.id,...p});
+  }
+ }
+ return {counts,ranges};
 }

@@ -418,12 +418,12 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p>Drop your model, paste a SHA-256 or Hugging Face link, or search by name and properties.</p></div>
+            <div class="entry-heading"><h2>DEEPBOM</h2><p id="entrySearchHelp">Drop your model, paste a SHA-256 or Hugging Face link, or search by name and properties.</p></div>
             <form id="modelSearchForm" role="search" aria-label="Find public models and documentation">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
                 <div class="entry-search-fields">
-                  <input id="modelNameSearch" type="search" placeholder="Name, SHA-256, HF link, or int8 depthwise" autocomplete="off" maxlength="160">
+                  <input id="modelNameSearch" type="search" placeholder="Search models or properties" aria-describedby="entrySearchHelp" autocomplete="off" maxlength="160">
                   <button type="submit" aria-label="Search catalog">Search</button>
                 </div>
                 <div class="entry-file" aria-label="Selected model">
@@ -438,13 +438,14 @@
                   <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze model</button>
                 </div>
                 <div class="entry-feedback"><span id="entryStateLabel" role="status" aria-live="polite">Drop a model here or search the public catalog.</span><button id="changeModelFile" type="button">Change file</button></div>
+                <details id="artifactErrorDetails" hidden><summary>Technical details</summary><pre></pre></details>
                 <section class="model-plan" id="modelPlan" aria-label="Analysis status" hidden>
                   <div class="entry-estimate"><span>Estimated time</span><strong id="analysisEstimate">Not estimated</strong><p id="analysisEstimateNote">Estimate available after the file header is read.</p></div>
                   <div class="entry-progress"><strong id="analysisPlanStatus">Waiting for artifact</strong><div class="audit-progress" id="auditProgress" role="progressbar" aria-label="Static audit phase progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="audit-progress-track"><i id="auditProgressBar"></i></div><output id="auditProgressLabel">0%</output></div></div>
                 </section>
               </div>
             </form>
-            <p class="start-boundary">Get file identity, similar public structures, deployment findings and a downloadable BOM. Local files stay on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Try:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
+            <p class="start-boundary">Get file identity, similar public structures, deployment findings and a downloadable BOM. Local files stay on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Run an example:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
             <p id="artifactContextCopy">Drop a supported file into this panel, or select it below.</p>
 

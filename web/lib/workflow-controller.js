@@ -116,7 +116,7 @@ export function createWorkflowController({
   function syncWorkflowTabs(config = configFor()) {
     const primaryWorkspace = primaryOrder.includes(activeWorkspace) ? activeWorkspace : "audit";
     const activeIndex = Math.max(0, primaryOrder.indexOf(primaryWorkspace));
-    const availableIndex = ["idle", "selected", "locked", "running"].includes(state) ? 0 : primaryOrder.length - 1;
+    const availableIndex = ["idle", "selected", "locked", "running", "error"].includes(state) ? 0 : primaryOrder.length - 1;
     for (const step of primaryWorkflowSteps) {
       const index = primaryOrder.indexOf(step.dataset.workflowStep);
       step.dataset.workflowIndex = String(index);

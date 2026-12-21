@@ -1,7 +1,7 @@
 // Task declarations remain source facts. Normalization and shape estimates have
 // separate provenance and never become declarations in a BOM or model card.
 const aliases = {
-  classification:'classification', classifier:'classification', classifiers:'classification',
+  'face-detection':'face-detection', classification:'classification', classifier:'classification', classifiers:'classification',
   detection:'object-detection', detector:'object-detection', detectors:'object-detection',
   segmentation:'image-segmentation', segmenter:'image-segmentation',
   embedding:'feature-extraction', embeddings:'feature-extraction', asr:'automatic-speech-recognition',
@@ -48,5 +48,5 @@ export function tasksForEntry(entry) {
 }
 export function matchingTasks(entry,filter) {
   return tasksForEntry(entry).filter(t=>(filter.basis!=='declared'||t.basis==='declared')&&
-    (t.task===filter.value||(filter.value==='classification'&&t.task.endsWith('-classification'))));
+    (t.task===filter.value||(filter.value==='object-detection'&&t.task==='face-detection')||(filter.value==='classification'&&t.task.endsWith('-classification'))));
 }

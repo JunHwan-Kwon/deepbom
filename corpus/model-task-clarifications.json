@@ -1,0 +1,11 @@
+{
+  "schema": "deepbom.task_clarifications.v1",
+  "declarations": [
+    {
+      "id": "google--tflite-blazeface-short-fp16-b4578f35-b4578f35940b",
+      "task": "face detection",
+      "field": "publisher task description",
+      "source": "https://ai.google.dev/edge/mediapipe/solutions/vision/face_detector"
+    }
+  ]
+}

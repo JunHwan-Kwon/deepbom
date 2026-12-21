@@ -72,6 +72,7 @@ function renderCatalog(){
 }
 async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
  if(busy)return;setBusy(true);status(payload.files?'Inspecting the selected files locally…':'Loading the model profile and ranking public structures…');
+ const previousHadGraph=Boolean(query?.summary.graph?.node_count);
  query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();featureRequest++;tensorRequest++;
  for(const id of ['queryPanel','comparisonPanel','relationshipPanel'])$(id).hidden=true;delete $('queryPanel').dataset.queryId;
  $('searchFeatureEvidence').replaceChildren();delete $('searchFeatureEvidence').dataset.basis;delete $('searchFeatureEvidence').dataset.similarity;
@@ -86,6 +87,7 @@ async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
   publicLinks($('queryLinks'),modelMap.get(queryId));if(modelMap.has(queryId)){const page=text('a','Model evidence page');page.href=modelPagePath(modelMap.get(queryId).repository);$('queryLinks').append(page);}$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
   $('queryPanel').dataset.queryId=queryId||'';
   if(!query.summary.graph?.node_count){$('scoreBasis').value='tensor';$('scoreBasis').onchange();}
+  else if(!previousHadGraph&&$('scoreBasis').value==='tensor'){$('scoreBasis').value='family';$('scoreBasis').onchange();}
   if(pendingHash===null)history.replaceState(null,'',`${location.pathname}${navigationHash??(queryId?`#model=${encodeURIComponent(queryId)}`:'')}`);renderRelationships();status(query.summary.graph?.node_count?'Comparison ready. Choose a public model to inspect shared graph features.':'Comparison ready. Choose a public model to compare tensor names and shapes.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);renderCatalog();}
 }

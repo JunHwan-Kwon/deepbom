@@ -1,3 +1,4 @@
+import { showArtifactFailure } from './lib/artifact-error.js';
 import { setArtifactEntryPhase, syncArtifactEntryWorkflow, showExamplePreparation, renderArtifactPlan as renderModelPlan } from './lib/artifact-entry.js';
 import {renderReportHistoryList} from './lib/report-history-view.js';
 import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison, openArtifactInput} from './lib/service-workspace.js';
@@ -1497,10 +1498,9 @@ targetSelect.addEventListener("change", async () => {
       }
     } catch (error) {
       console.error("[targetChange]", error);
-      const errorMsg = error?.message || String(error) || "Unknown error";
-      updateWorkflowState("error");
-      auditProgressController.set(null, "Target analysis failed", "error");
-      setStatus(`Audit failed: ${errorMsg}`, "error");
+      updateWorkflowState("error", showArtifactFailure(error));
+      auditProgressController.set(null, "Target analysis stopped", "error");
+      setStatus("Target analysis stopped", "error");
       if (preserveReportWorkspace) {
         setActiveModule(preservedReportModule);
         setActiveWorkspace("output", { force: true });
@@ -1760,7 +1760,7 @@ const exportContractController = createExportContractController({
 bindReviewSummaryActions(reviewSummaryPanel, {
   replace: () => { navigateToWorkspace("input"); openArtifactInput(); },
   lineage: () => openLocalWeightComparison(analyzedModelFile || pendingModelFile),
-  bom: () => { navigateToWorkspace("output"); setActiveModule("export_contracts"); document.getElementById("bomExportVariant")?.focus({ preventScroll: true }); },
+  bom: () => { navigateToWorkspace("output"); setActiveModule("export_contracts"); document.querySelector(".bom-downloads")?.scrollIntoView({block:"start"}); document.getElementById("bomExportVariant")?.focus({ preventScroll: true }); },
   findings: () => navigateToWorkspace("findings"),
   report: () => navigateToWorkspace("output"),
   explain: () => evidenceWhyController.open({
@@ -3960,15 +3960,14 @@ async function analyzeFile(file) {
   } catch (error) {
     webUsage.fail();
     console.error("[analyzeFile]", error);
-    const errorMsg = error?.message || String(error) || "Unknown error";
-    runAudit.disabled = !pendingModelFile;
-    analysisPlanStatus.textContent = `Audit failed: ${errorMsg}`;
+    const failure = showArtifactFailure(error);
+    runAudit.disabled = !pendingModelFile || !failure.retry;
     auditProgressController.set(null, "Audit failed", "error");
     if (runtimeGuardCode !== null && runtimeGuardCode !== RUNTIME_OK) {
       return;
     }
-    updateWorkflowState("error");
-    setStatus(`Audit failed: ${errorMsg}`, "error");
+    updateWorkflowState("error", failure);
+    setStatus(failure.retry ? "Analysis stopped" : "Choose another file", "error");
     summary.innerHTML = "";
     actions.hidden = true;
     auditWorkbench.hidden = true;
@@ -4008,9 +4007,8 @@ async function stageArtifactBundle(files) {
     pendingArtifactBundleFiles = [];
     pendingArtifactBundleName = "";
     runAudit.disabled = true;
-    analysisPlanStatus.textContent = `Package rejected: ${error?.message || error}`;
-    setStatus("Package rejected", "error");
-    setArtifactEntryPhase("unavailable", { message: analysisPlanStatus.textContent });
+    updateWorkflowState("error", {...showArtifactFailure(error),retry:false});
+    setStatus("Choose a complete model package", "error");
   }
 }
 
@@ -4080,7 +4078,8 @@ async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleF
     if (pendingArtifactBundleName) selectedModelName.textContent = pendingArtifactBundleName;
     const adapter = modelFormatAdapter(pendingModelInspection.formatId);
     runAudit.disabled = adapter.load === "rejected" || adapter.analyzer === "not_implemented";
-    setArtifactEntryPhase(runAudit.disabled ? "unavailable" : "ready");
+    if(runAudit.disabled){updateWorkflowState('error',{retry:false,message:'This format cannot be analyzed here.'});setStatus('Unsupported file','error');}
+    else setArtifactEntryPhase('ready');
     prepareStagedTfliteTargets(file, pendingModelInspection);
   } catch (error) {
     if (pendingModelFile !== file) return;
@@ -4096,7 +4095,7 @@ async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleF
     renderStagedModel(file, pendingModelInspection);
     if (pendingArtifactBundleName) selectedModelName.textContent = pendingArtifactBundleName;
     runAudit.disabled = false;
-    setArtifactEntryPhase(runAudit.disabled ? "unavailable" : "ready");
+    setArtifactEntryPhase('ready');
     prepareStagedTfliteTargets(file, pendingModelInspection);
   }
 }

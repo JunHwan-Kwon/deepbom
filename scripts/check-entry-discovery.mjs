@@ -14,7 +14,10 @@ try {
  for(const id of ['modelPlan','runAudit','reviewSummaryPanel'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
  assert.equal(await page.locator('#huggingFacePicker').isVisible(),false,'Advanced sources start collapsed');
  assert.equal(await page.locator('.artifact-picker').isVisible(),true);
- assert(await page.evaluate(()=>document.querySelector('.product-about').getBoundingClientRect().top-document.querySelector('.start-paths').getBoundingClientRect().bottom<120),'Idle page must not reserve the result toolbar space');
+ assert(await page.evaluate(()=>document.querySelector('#homeSearchStatus').getAttribute('aria-live')==='polite'));
+ await page.locator('.site-menu-toggle').waitFor();assert(!await page.locator('header nav[aria-label="Main navigation"]').isVisible());assert((await page.locator('.topbar').boundingBox()).height<100,'Compact phone masthead');
+ await page.locator('.site-menu-toggle').click();assert(await page.locator('header nav[aria-label="Main navigation"]').isVisible());await page.keyboard.press('Escape');
+ assert(await page.evaluate(()=>document.querySelector('.entry-examples').getBoundingClientRect().bottom<innerHeight),'Entry and examples fit mobile first screen');
  // Recover from a failed catalog request; only the latest query may paint results.
  let catalogRequests=0;
  await context.route('**/web/data/discovery.json',async route=>{catalogRequests++;if(catalogRequests===1)return route.fulfill({status:503,body:'Unavailable'});await new Promise(r=>setTimeout(r,750));return route.continue();});
@@ -32,7 +35,16 @@ try {
  await page.locator('#modelNameSearch').fill('mobilnet');await page.waitForFunction(()=>document.querySelectorAll('.entry-suggestions button').length===3);
  await page.locator('#modelNameSearch').fill('mobilenet');await page.locator('#homeSearchResults article').first().waitFor();
  assert(!requests.some(u=>new URL(u).pathname==='/web/app.js'),'Model name search is independent of analyzer loading');
- assert(!requests.some(u=>u.includes('mobilenet')),'Search text stays local');
+ assert(!requests.some(u=>u.includes('mobilenet')),'Typing does not send search text');
+ assert.equal(new URL(page.url()).searchParams.get('q'),'mobilenet');
+ assert.match(await page.locator('#homeSearchStatus').textContent(),/\d+ results/);
+ await page.locator('#homeSearchResults article').nth(2).scrollIntoViewIfNeeded();
+ const position=await page.evaluate(()=>scrollY);
+ await page.locator('#homeSearchResults article').nth(2).locator('a').filter({hasText:'Compare structure'}).click();await page.goBack();
+ await page.waitForFunction(y=>Math.abs(scrollY-y)<12,position);
+ assert.equal(await page.locator('#modelNameSearch').inputValue(),'mobilenet');
+ await page.reload();await page.locator('#homeSearchResults article').first().waitFor();
+ assert.equal(await page.locator('#modelNameSearch').inputValue(),'mobilenet');
  // The same card layout works for graph artifacts, single weight files and combined inventories.
  const cards=['black-forest-labs/flux-3-image-klein','black-forest-labs/FLUX.2-klein-4b-fp8','mistralai/Mistral-Large-4-1T-A52B','mistralai/Mistral-Large-4-1T-A52B-NVFP4','onnx-community/mediapipe_selfie_segmentation_landscape','openai/whisper-large-v3-turbo'];
  for(const title of cards){
@@ -55,6 +67,16 @@ try {
  await page.getByRole('button',{name:'Browse models by name',exact:true}).click();
  await page.locator('[data-model-action=compare]').first().click();await page.locator('#comparisonPanel').waitFor();
  assert.match(await page.locator('#comparisonStats').textContent(),/Tensor names/);
+ // Real TFLite graphs exercise the worker and range disclosure at phone width.
+ const mobile=entries.find(e=>e.title==='google/tflite-mobilenet-v2-int8'),efficient=entries.find(e=>e.title==='google/tflite-efficientnet-lite0-int8');
+ await page.setViewportSize({width:390,height:844});
+ await page.goto(origin+'/search/#model='+encodeURIComponent(mobile.id)+'&compare='+encodeURIComponent(efficient.id));
+ await page.locator('.feature-quantization-ranges > summary').waitFor({timeout:90000});
+ await page.locator('.feature-quantization-ranges > summary').click();
+ assert.match(await page.locator('.feature-quantization-ranges').textContent(),/zero lower bound 18 · signed \(crosses zero\) 18/);
+ assert.equal(await page.locator('.feature-quantization-ranges details[open]').count(),0,'Raw ranges start collapsed');
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Phone comparison overflow');
+ await page.screenshot({path:'/tmp/deepbom-mobile-comparison.png'});
  await page.goto(origin+'/web/');
  await page.locator('#modelNameSearch').fill('Mistral-Large-4');await page.waitForFunction(()=>document.querySelectorAll('#homeSearchResults article').length===2);
  await page.screenshot({path:'/tmp/deepbom-entry-facts-dark.png',fullPage:true});
