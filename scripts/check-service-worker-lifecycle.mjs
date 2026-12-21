@@ -14,6 +14,7 @@ await existingControllerReplacementReloadsOnce();
 await initialControllerClaimDoesNotReload();
 await priorAppCacheMigrationNavigatesExistingWindows();
 await currentCacheActivationDoesNotNavigateWindows();
+await cachedRedirectNavigation();
 
 console.log("Service-worker lifecycle check passed (atomic controller replacement and first-install stability).");
 
@@ -177,4 +178,31 @@ function createHarness(initialController) {
 
 async function settle() {
   await new Promise((resolve) => setTimeout(resolve, 0));
+}
+
+async function cachedRedirectNavigation() {
+  for (const offline of [false, true]) {
+    let handler, networkCalls = 0;
+    const cached = new Response("cached shell", { headers: { "content-type": "text/html" } });
+    Object.defineProperty(cached, "redirected", { value: true });
+    const redirect = Response.redirect("https://deepbom.org/", 308);
+    const context = {
+      URL, Response, console,
+      self: { location: { origin: "https://deepbom.org" }, addEventListener(type, fn) { if (type === "fetch") handler = fn; } },
+      caches: { async open() { return { async match() { return cached; } }; } },
+      async fetch() { networkCalls++; if (offline) throw new TypeError("offline"); return redirect; },
+    };
+    vm.runInNewContext(workerSource, context);
+    let completion;
+    handler({ request: { url: "https://deepbom.org/web/", method: "GET", mode: "navigate" }, respondWith(p) { completion = p; } });
+    const response = await completion;
+    assert.equal(networkCalls, 1, "A followed cached redirect must not satisfy a manual navigation.");
+    if (offline) {
+      assert.equal(response.redirected, false);
+      assert.equal(response.headers.get("content-type"), "text/html");
+      assert.equal(await response.text(), "cached shell");
+    } else {
+      assert.equal(response, redirect, "Let the browser follow the current canonical redirect.");
+    }
+  }
 }

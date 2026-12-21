@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v647";
+const CACHE_NAME = "tflite-wasm-static-audit-v648";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/artifact-entry.js",
@@ -617,6 +617,12 @@ self.addEventListener("fetch", (event) => {
       // An outgoing worker can finish a request after activation deletes its
       // cache. Never let that late write supply modules to the new version.
       const cached = await cache.match(event.request);
+      if (cached?.redirected && event.request.mode === "navigate") {
+        // Prefetch follows redirects; navigation requests use manual redirects.
+        // Reusing that followed response causes a browser network error.
+        try { return await fetch(event.request); }
+        catch { return new Response(cached.body, { status: cached.status, headers: cached.headers }); }
+      }
       if (cached) return cached;
       const response = await fetch(event.request);
       if (response.ok) {
