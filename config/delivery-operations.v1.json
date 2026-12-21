@@ -4,6 +4,21 @@
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
+      "kind": "private_web_preflight_basis",
+      "version": "2.9.2",
+      "source_commit": "a994c62c9c93deb6c130f903c536b924fc7870c3",
+      "source_state": "generated_reference_and_public_allowlist_pending_commit",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 571.668,
+      "exit_code": 0,
+      "log_sha256": "2371db3a9640b00b78fffbb9935586df4259dea7ddd6264102cc1e42590abb13",
+      "observed_at": "2026-12-21T12:10:00.434943+00:00",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 123,
+      "qualification": "Includes full search-index reproduction and derived discovery checks before deployment. All 123 checks passed in 571.668 seconds; the bounded preflight allowance is 600 seconds. Search models, scores and inspection scopes are unchanged by the refreshed snapshot."
+    },
+    {
       "source_commit": "aa3716eedfb7a92e501c509f032b590fde23a2b6",
       "exit_code": 0,
       "elapsed_seconds": 509.556,
@@ -4043,7 +4058,7 @@
   "budgets": {
     "installation_release_critical_path_seconds": 720,
     "failed_registry_job_retry_seconds": 120,
-    "private_web_preflight_seconds": 540,
+    "private_web_preflight_seconds": 600,
     "local_channel_build_seconds": 300,
     "platform_channel_smoke_seconds": 300,
     "public_pr_channel_equivalence_seconds": 90,
