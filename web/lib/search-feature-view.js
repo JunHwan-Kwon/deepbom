@@ -17,7 +17,7 @@ export function renderSearchFeatures(root,data){
  if(observed.length){
   root.append(el('h4','Recorded design differences'));
   const table=el('table'),head=el('tr');for(const title of ['Operator / attribute','Query','Candidate'])head.append(el('th',title));const thead=el('thead');thead.append(head);table.append(thead);const body=el('tbody');
-  const geometry=observed.filter(r=>r.field!=='output resolution');
+  const geometry=observed.filter(r=>!['output resolution','output code range'].includes(r.field));
   // New attribute values explain more than an imbalance of otherwise equal operators.
   geometry.sort((a,b)=>Number(newValues(b))-Number(newValues(a)));
   const kernel=geometry.find(r=>r.field==='kernel'&&newValues(r));
@@ -27,6 +27,15 @@ export function renderSearchFeatures(root,data){
   }
   table.append(body);const wrap=el('div',null,'table-wrap feature-design-differences');wrap.append(table);root.append(wrap);
   root.append(el('p',data.basis==='family'?'These attributes come from the recorded graph. Format-normalized scoring compares operator neighborhoods; it does not use kernels or activations.':'These are recorded attributes; the selected retrieval metric may omit some of them.','note'));
+  if([...data.query,...data.candidate].some(n=>n.properties?.some(p=>p.field==='fused_activation field'))){
+   root.append(el('p','fused_activation is a serialized TFLite field. NONE means no fused activation is named in that field; it does not establish the absence of activation constraints.','note'));
+  }
+  const ranges=observed.filter(r=>r.field==='output code range');
+  if(ranges.length){const detail=el('details',null,'feature-quantization-ranges');detail.append(el('summary','Compare output quantization ranges'));
+   detail.append(el('p','Dequantized code endpoints: scale × (code − zero_point). These finite storage ranges may constrain outputs, but a range near [0, 6] alone does not prove ReLU6 equivalence or the converter’s intent.','note'));
+   for(const row of ranges)detail.append(el('p',`${row.op} — Query: ${inventoryText(row.query)}. Candidate: ${inventoryText(row.candidate)}.`));
+   root.append(detail);
+  }
   const resolutions=observed.filter(r=>r.field==='output resolution');
   if(resolutions.length){const detail=el('details',null,'feature-resolutions');detail.append(el('summary','Compare operator counts by output resolution'));
    for(const row of resolutions)detail.append(el('p',`${row.op} — Query: ${inventoryText(row.query)}. Candidate: ${inventoryText(row.candidate)}.`));

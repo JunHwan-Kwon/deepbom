@@ -1,19 +1,19 @@
 {
   "schema": "deepbom.model_search_catalog.v1",
   "method": "deepbom.model_search_method.v1",
-  "snapshot": "2026-12-21-search-meaning-v1",
+  "snapshot": "2026-12-21-vision-coverage-v1",
   "index": {
-    "file": "index-2026-12-21-search-meaning-v1.json.gz",
-    "sha256": "8f87913c0fedf07e67f19291a79fcefdbf86784923b559c0f896f6426dbf6c87",
-    "decoded_sha256": "1fe6c7d7ec1fa9ab6c6d7c458c6c44afb87caa965e060ff2e7f646bad403e7a9",
-    "bytes": 2147379,
-    "decoded_bytes": 23783142
+    "file": "index-2026-12-21-vision-coverage-v1.json.gz",
+    "sha256": "eed5a2d5d13d318dddc4b0fead811fc81cc8e3bf0c5314d645713f5d6ef19f5a",
+    "decoded_sha256": "bd1f166dc1281b21a587b1c72d87f7e17c878f7660e4f83ef3b77d59b0b5aecd",
+    "bytes": 2439236,
+    "decoded_bytes": 25527731
   },
   "scope": {
     "selected_models": 79,
-    "indexed_graph_artifacts": 34,
-    "indexed_models": 83,
-    "indexed_publishers": 17,
+    "indexed_graph_artifacts": 40,
+    "indexed_models": 89,
+    "indexed_publishers": 19,
     "excluded_counts": {
       "license_requires_separate_review": 14,
       "not_anonymously_public": 9,
@@ -24,11 +24,11 @@
   "producer": [
     {
       "path": "config/model-search.v1.json",
-      "sha256": "fdeb715f7968eef8c8ff10850e8d9871634f0eef186d2685cd52e407de3a32d1"
+      "sha256": "4a5c2bc5c3cd02b279e92911dc9e5cb4dac77ef5c436acf53c8209a6061c598a"
     },
     {
       "path": "scripts/build-model-search.mjs",
-      "sha256": "3a77ac0aabc9ef0fe602a76829ddb4717e45cd0979c937f794dcce2262f4d87b"
+      "sha256": "474a3590a5d65003780cb9239204a0f9c3fa3d09991b0243e5350cf5e3d04d70"
     },
     {
       "path": "scripts/model-search-payload-catalogs.mjs",
@@ -40,7 +40,19 @@
     },
     {
       "path": "web/lib/model-search-graph.js",
-      "sha256": "9a270f9343bae475afd2bb7e248d934f6acac1663eeaa0154128260e006dc3e4"
+      "sha256": "5ecf2d869e5c0880a29b8ee66b92735a0e9009c941cd9640b0da4b139ce1cd8d"
+    },
+    {
+      "path": "web/lib/search-graph-observations.js",
+      "sha256": "6167735e65340b91f6f0bc867a2278d108cc4308f18c57a4ea8ee136c11c9970"
+    },
+    {
+      "path": "web/lib/quantization-math.js",
+      "sha256": "ff83178f02d2ff5a36eca83c8e4a97f27730166067316c5dc51c364c457fa89e"
+    },
+    {
+      "path": "web/lib/tensor-size.js",
+      "sha256": "4df03b25ca3874dcb48b417a4bd3a0ec31082c833eb12bb6888ea7ec3e0373b5"
     },
     {
       "path": "web/lib/lineage-declaration.js",
@@ -69,8 +81,8 @@
       "sha256": "5c0bfd25519644a68a4fe6eebbab0346d828028f529622694e0ec8bce1470d92"
     },
     {
-      "path": "evidence/search/graph-records-2026-12-09-graph-v2.json",
-      "sha256": "bdf0fbb0ce8c45793df6b9f8c5db082a1d06bd3d58e0ba2ecf23f8e27a402848"
+      "path": "evidence/search/graph-records-2026-12-21-vision-coverage-v1.json",
+      "sha256": "27a698b8b43daf95e3ac86cd69af06b7bfa9da824f17e40f2f959f047991c8d5"
     },
     {
       "path": "evidence/search/conversion-pairs/2026-12-09-v4/index.json",

@@ -19,7 +19,12 @@ export function graphObservations(graph){
    add('dilation',vector(tflite?a.spatial?.dilations:a.dilations??(rank?Array(rank).fill(1):null)),tflite?'spatial.dilations':a.dilations?'dilations':'ONNX default');
    add('padding',tflite?a.spatial?.padding:a.auto_pad&&a.auto_pad!=='NOTSET'?a.auto_pad:a.pads?`[${a.pads.join(', ')}]`:'all zero (default)',tflite?'spatial.padding':'ONNX padding attributes');
   }
-  if(tflite)add('activation',a.fused_activation,'fused_activation');
+  if(tflite)add('fused_activation field',a.fused_activation,'fused_activation');
+  if(tflite)for(const output of n.outputs){
+   const q=output.quantization;if(!q)continue;
+   const lower=q.scale*(q.qmin-q.zeroPoint),upper=q.scale*(q.qmax-q.zeroPoint);
+   add('output code range',`≈ [${Number(lower.toPrecision(9))}, ${Number(upper.toPrecision(9))}]`,`${output.tensor}: scale=${q.scale}, zero_point=${q.zeroPoint}, codes=[${q.qmin}, ${q.qmax}]`);
+  }
   // Separate activations are recorded as such. A Clip is not renamed ReLU6:
   // checking its bound values is outside the graph profile's observations.
   const following=n.outputs.flatMap(t=>consumers.get(t.tensor)||[]);
@@ -37,7 +42,7 @@ const inventory=(ops,op,field)=>{
 };
 export function observedGraphDifferences(data){
  const result=[],ops=[...new Set([...data.query,...data.candidate].map(n=>n.op))];
- for(const field of ['kernel','stride','activation','output resolution'])for(const op of ops){
+ for(const field of ['kernel','stride','fused_activation field','activation','output code range','output resolution'])for(const op of ops){
   const q=inventory(data.query,op,field),c=inventory(data.candidate,op,field);
   if((q.length||c.length)&&JSON.stringify(q)!==JSON.stringify(c))result.push({op,field,query:q,candidate:c});
  }
@@ -48,7 +53,7 @@ export function neighborhoodVariants(group,data){
  for(const side of ['query','candidate']){
   const nodes=new Map(data[side].map(n=>[n.id,n]));
   const describe=n=>{
-   const props=(n.properties||[]).filter(p=>['kernel','stride','activation'].includes(p.field));
+   const props=(n.properties||[]).filter(p=>['kernel','stride','fused_activation field','activation'].includes(p.field));
    return n.op+(props.length?' ['+props.map(p=>`${p.field} ${p.value}`).join(' · ')+']':'');
   };
   for(const id of new Set(group.rows.flatMap(r=>r[side]))){

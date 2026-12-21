@@ -8,7 +8,13 @@
     "onnxmodelzoo/densenet-12",
     "onnxmodelzoo/efficientnet-lite4-11",
     "onnxmodelzoo/squeezenet1.1-7",
-    "onnxmodelzoo/resnet18-v1-7"
+    "onnxmodelzoo/resnet18-v1-7",
+    "BritishWerewolf/U-2-Netp",
+    "onnxmodelzoo/tinyyolov2-8",
+    "onnxmodelzoo/yolov4",
+    "onnxmodelzoo/ssd_mobilenet_v1_12",
+    "litert-community/MediaPipe-ImageSegmenter-DeepLab-V3",
+    "litert-community/MediaPipe-ImageSegmenter-Selfie-Square"
   ],
   "licenses": [
     "apache-2.0",
@@ -28,5 +34,5 @@
   "max_attempts": 3,
   "artifact_timeout_seconds": 300,
   "retention": "Immutable metadata snapshots and derived profiles; temporary downloaded model bytes deleted after inspection. No tokens, remote code or model inference.",
-  "assessment_revision": "graph-search-v1-weight-lineage-1.1.0"
+  "assessment_revision": "graph-search-output-range-v1"
 }

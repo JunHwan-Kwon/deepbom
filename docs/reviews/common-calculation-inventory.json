@@ -2065,7 +2065,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "3c269de446feacba776dff58934f74d03b74bb0ce4ad76dc248a15aa62f0f08a",
+      "sha256": "1462e5e8b9e1921a254c8be70ab0b8581f97aa2748095473a25221d27dbda392",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -3409,7 +3409,7 @@
     },
     {
       "file": "web/lib/model-query.js",
-      "sha256": "7b084a02c40cae6f40a3df057338364443274cfe492300f82634c5bb3c70188b",
+      "sha256": "7decda38d72c5596388c5193f375f041b38be01968b0f009c1abf7bc40c78449",
       "language": "js",
       "role": "runtime",
       "functions": 24,
@@ -3425,10 +3425,10 @@
     },
     {
       "file": "web/lib/model-search-graph.js",
-      "sha256": "9a270f9343bae475afd2bb7e248d934f6acac1663eeaa0154128260e006dc3e4",
+      "sha256": "5ecf2d869e5c0880a29b8ee66b92735a0e9009c941cd9640b0da4b139ce1cd8d",
       "language": "js",
       "role": "runtime",
-      "functions": 142,
+      "functions": 143,
       "calculation_candidates": 3
     },
     {
@@ -3481,7 +3481,7 @@
     },
     {
       "file": "web/lib/model-task.js",
-      "sha256": "23521d7494da0ad091537c0feb913ec41350fb47c7557ec3d494bfdf77ac04fc",
+      "sha256": "17188e9db187200579b7fed37b5058f4629717bc37cd9abb5dab062aa6e01a08",
       "language": "js",
       "role": "runtime",
       "functions": 14,
@@ -5185,15 +5185,15 @@
     },
     {
       "file": "web/lib/search-feature-view.js",
-      "sha256": "296e94b40d8ccb7e942b481f8cf8c299396bb81bae75ea183618f8b478a2731a",
+      "sha256": "f872fe3dcced7711c35ea3f71340ba271eedb76b1e655f8d900dd8a3db613e50",
       "language": "js",
       "role": "runtime",
-      "functions": 32,
+      "functions": 35,
       "calculation_candidates": 0
     },
     {
       "file": "web/lib/search-graph-observations.js",
-      "sha256": "3b161b87e35493111c1c2843603cf5ae96380158fcc05b0e867a2ddadfe7cc7c",
+      "sha256": "6167735e65340b91f6f0bc867a2278d108cc4308f18c57a4ea8ee136c11c9970",
       "language": "js",
       "role": "runtime",
       "functions": 22,
@@ -5841,7 +5841,7 @@
     },
     {
       "file": "web/sw.js",
-      "sha256": "56bcb6b9bc31c49a4fe98c4e1f417a186079c91c861e7a326eb41f06004b083b",
+      "sha256": "3d99d76bc953a07e4865f6771d296716dd4fc0f06d9efa907d7b3360be7fcef1",
       "language": "js",
       "role": "runtime",
       "functions": 15,

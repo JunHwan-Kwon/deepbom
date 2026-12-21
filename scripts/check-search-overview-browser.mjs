@@ -8,13 +8,13 @@ const base=process.env.LIVE_URL||`http://127.0.0.1:${server.address().port}`,out
 const browser=await (process.env.BROWSER==='webkit'?webkit:chromium).launch({headless:true,args:process.env.BROWSER==='webkit'?[]:['--no-sandbox'],executablePath:process.env.BROWSER==='webkit'?process.env.WEBKIT_EXECUTABLE:undefined}),context=await browser.newContext({serviceWorkers:'block',viewport:{width:1440,height:1000},extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
 try{
  await page.goto(base+'/');
- for(const query of ['classification int8','task:classification int8','apache int8','license:mit','under 10 MB']){await page.locator('#modelNameSearch').fill(query);await page.waitForFunction(()=>document.querySelectorAll('#homeSearchResults article').length>0);assert.doesNotMatch(await page.locator('#homeSearchResults').textContent(),/1 records satisfy/);console.log('query',query,await page.locator('#homeSearchResults h3').textContent());}
- await page.locator('#modelNameSearch').fill('image classification int8');await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent==='4 records satisfy the indexed conditions');
+ for(const query of ['classification int8','task:classification int8','apache int8','license:mit','under 10 MB','segmentation under 5 MB','detector']){await page.locator('#modelNameSearch').fill(query);await page.waitForFunction(()=>document.querySelectorAll('#homeSearchResults article').length>0);assert.doesNotMatch(await page.locator('#homeSearchResults').textContent(),/1 records satisfy/);console.log('query',query,await page.locator('#homeSearchResults h3').textContent());}
+ await page.locator('#modelNameSearch').fill('image classification int8');await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent==='5 records satisfy the indexed conditions');
  assert.equal(await page.locator('.entry-task-badge[data-basis=inferred]').count(),2);
  await page.locator('.entry-task details summary').first().click();assert.match(await page.locator('.entry-task details[open]').textContent(),/embedding model/);
- await page.getByLabel('Only declared tasks',{exact:true}).check();await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent==='2 records satisfy the indexed conditions');
+ await page.getByLabel('Only declared tasks',{exact:true}).check();await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent==='3 records satisfy the indexed conditions');
  assert.equal(await page.locator('.entry-task-badge[data-basis=inferred]').count(),0);assert(await page.locator('.entry-task-control input').evaluate(e=>document.activeElement===e),'Task filter retains keyboard focus');
- await page.getByLabel('Only declared tasks',{exact:true}).uncheck();await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent==='4 records satisfy the indexed conditions');
+ await page.getByLabel('Only declared tasks',{exact:true}).uncheck();await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent==='5 records satisfy the indexed conditions');
  await page.locator('#modelNameSearch').fill('google/tflite-mobilenet-v2-int8');await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent==='1 result');
  const sizes=await page.locator('.entry-operator-glyph span').evaluateAll(es=>es.map(e=>({width:e.getBoundingClientRect().width,pct:parseFloat(e.style.width)})));assert(sizes.length>1);const colors=await page.locator('.entry-operator-glyph span').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor));assert(new Set(colors).size>=3);assert.equal(await page.locator('.entry-operator-legend i').count(),sizes.length);for(const s of sizes)assert(Math.abs(s.width/sizes[0].width-s.pct/sizes[0].pct)<.02);
  await page.locator('#modelNameSearch').fill('');const start=Date.now();await page.locator('[data-entry-sample="tflite-mobilenet-v2-int8"]').click();await page.waitForFunction(()=>document.body.dataset.workflowState==='running'&&document.getElementById('runAudit').textContent==='Running',null,{timeout:90000});
@@ -33,6 +33,8 @@ try{
  assert.match(await page.locator('.feature-design-differences').textContent(),/5 × 5 \(9 operators\)/);
  assert.match(await page.locator('.feature-design-summary').textContent(),/DepthwiseConv kernels differ/);
 
+ assert.match(await page.locator('.feature-design-differences').textContent(),/fused_activation field/);
+ await page.getByText('Compare output quantization ranges',{exact:true}).click();assert.match(await page.locator('.feature-quantization-ranges').textContent(),/5\.99976168/);assert.match(await page.locator('.feature-quantization-ranges').textContent(),/does not prove ReLU6/);
  const variant=page.locator('.feature-differences button').filter({has:page.locator('strong',{hasText:/^Conv → DepthwiseConv → Conv$/})});await variant.click();
  assert.equal(await variant.getAttribute('aria-expanded'),'true');assert.match(await page.locator('.feature-variant-detail:not([hidden])').textContent(),/kernel 5 × 5/);
  assert.match(await page.locator('.feature-variant-detail:not([hidden])').textContent(),/stride 2 × 2/);

@@ -1,3 +1,4 @@
+import {perTensor8BitContract} from './quantization-math.js';
 import {graphObservations} from './search-graph-observations.js';
 import {canonicalJson} from './report-utils.js';
 import {sha256TextHex} from './sha256-sync.js';
@@ -24,7 +25,11 @@ export function graphFromAnalysis(analysis) {
   const byName=new Map((analysis.tensors||[]).map(t=>[t.name,t]));
   const ref=(id,name)=>{
     const t=name?byName.get(name):tensors.get(id);
-    return {tensor:name != null ? name : `tensor:${id}`,shape:dimensions(t?.shape),dtype:t?.dtype||null,
+    let quantization;
+    if(analysis.format==='tflite'&&t){
+      try {const {qmin,qmax,scale,zeroPoint}=perTensor8BitContract([t],t.index);quantization={qmin,qmax,scale,zeroPoint};} catch {}
+    }
+    return {...(quantization?{quantization}:{}),tensor:name != null ? name : `tensor:${id}`,shape:dimensions(t?.shape),dtype:t?.dtype||null,
       initializer:!!(t?.is_initializer || t?.is_constant || t?.constant_buffer || t?.buffer_bytes>0 || t?.buffer_size>0)};
   };
   const nodes=analysis.ops.map((op,i)=>({id:i,original_index:op.index??i,name:op.graph_node_name||'',
@@ -48,6 +53,9 @@ export function validateGraph(graph) {
       if(!Array.isArray(n[direction])||n[direction].length>4096)throw Error('Graph port limit exceeded.');
       for(const t of n[direction]) {
         if(typeof t.tensor!=='string'||t.tensor.length>4096||t.shape!=null&&(!Array.isArray(t.shape)||t.shape.length>64||t.shape.some(d=>d!==null&&(!Number.isSafeInteger(d)||d<0))))throw Error('Invalid graph tensor port.');
+        if(t.quantization){const q=t.quantization,domain=t.dtype==='UINT8'?[0,255]:t.dtype==='INT8'?[-128,127]:null;
+          if(!domain||q.qmin!==domain[0]||q.qmax!==domain[1]||!Number.isFinite(q.scale)||q.scale<=0||!Number.isSafeInteger(q.zeroPoint)||q.zeroPoint<q.qmin||q.zeroPoint>q.qmax||![q.qmin,q.qmax].every(c=>Number.isFinite(q.scale*(c-q.zeroPoint))))throw Error('Invalid graph quantization observation.');
+        }
         if(direction==='outputs'&&t.tensor){if(produced.has(t.tensor))throw Error('Graph tensor has multiple producers.');produced.add(t.tensor);}
       }
     }

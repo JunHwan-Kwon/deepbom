@@ -25,8 +25,9 @@ for(const source of ['corpus/major-model-evidence-2026-12-08.manifest.json','cor
  for(const item of manifest.models||manifest.artifacts||[]){const files=item.files||[item.file||item];for(const file of files)recordSize(file,source);if(item.repository&&item.revision){recordInventory(item,files,source);if(!declarations.has(key(item)))declarations.set(key(item),{...item,manifest_source:source});}}
 }
 for(const model of index.models){
+ const descriptor=model.evidence?.source_descriptor;if(descriptor?.size_bytes)recordSize({sha256:model.artifact_sha256,size_bytes:descriptor.size_bytes},descriptor.source_manifest||model.source_url);
  const declarations=[];taskEvidence.set(model.id,declarations);
- if(model.task)declarations.push({task:model.task,field:'pipeline_tag',source:model.hub?.source_url||model.source_url});
+ if(model.task)declarations.push({task:model.task,field:model.evidence?.source_descriptor?.task_field||'pipeline_tag',source:model.evidence?.source_descriptor?.task_source?.url||model.hub?.source_url||model.source_url});
  const digest=model.hub?.source_sha256;if(!/^[a-f0-9]{64}$/.test(digest||''))continue;
  const source=`evidence/search/incremental/observations/${digest}.json`;let raw;try{raw=await readFile(source);}catch(e){if(e.code==='ENOENT')continue;throw e;}
  if(createHash('sha256').update(raw).digest('hex')!==digest)throw Error('Hub observation digest mismatch');

@@ -1,5 +1,5 @@
 import {canonicalTask,taskEvidenceForGraph,tasksForEntry} from '../web/lib/model-task.js';
-import {observedGraphDifferences,neighborhoodVariants} from '../web/lib/search-graph-observations.js';
+import {graphObservations,observedGraphDifferences,neighborhoodVariants} from '../web/lib/search-graph-observations.js';
 import {groupFeatureRows,featureDifferenceSummary} from '../web/lib/search-feature-groups.js';
 import {overviewResolutionGroups} from '../web/lib/overview-resolution.js';
 import {operatorFamily} from '../web/lib/operator-family.js';
@@ -9,7 +9,7 @@ import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {findingReferences} from '../web/lib/findings-viewer.js';
 import {parseModelQuery,matchModelEntry} from '../web/lib/model-query.js';
-import {explainGraphSearch,compareGraphSummaries,graphSummary} from '../web/lib/model-search-graph.js';
+import {validateGraph,explainGraphSearch,compareGraphSummaries,graphSummary} from '../web/lib/model-search-graph.js';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 assert.deepEqual(findingReferences({op_index:null,tensor_index:null},{operators:[{index:0}],tensors:[{index:0}]}),{opIndices:[],tensorIndices:[]});
 assert.deepEqual(parseModelQuery('constructor __proto__').terms,['constructor','__proto__']);
@@ -20,7 +20,7 @@ for(const entry of entries)if(entry.facts?.bytes!=null){assert(Number.isSafeInte
 for(const [title,bytes] of [['BAAI/bge-small-en-v1.5',133466304],['sentence-transformers/all-MiniLM-L6-v2',90868376],['Qwen/Qwen2.5-0.5B-Instruct-GGUF',5372532320]])assert.equal(entries.find(e=>e.title===title).facts.bytes,bytes,'Partial metadata must not replace a complete file inventory');
 const matches=q=>entries.filter(e=>matchModelEntry(e,parseModelQuery(q))==='match');
 // Every public result has either a bounded inventory or explicit missing facts.
-assert.equal(entries.filter(e=>e.kind==='model').length,112);
+assert.equal(entries.filter(e=>e.kind==='model').length,118);
 for(const e of entries.filter(e=>e.kind==='model')){
  assert(e.facts);
  if(e.facts.tensor_count!=null)assert.equal(e.facts.dtype_inventory.reduce((n,[,count])=>n+count,0),e.facts.tensor_count,e.title);
@@ -39,13 +39,19 @@ assert(matches('classification int8').some(e=>e.title==='onnxmodelzoo/mobilenetv
 assert.deepEqual(matches('task:classification int8'),matches('classification int8'));
 assert.deepEqual(matches('image classification'),matches('task:image-classification'));
 assert.deepEqual(matches('classifier int8'),matches('classification int8'));
-assert.deepEqual(matches('image classification int8'),matches('classification int8'));
+assert(matches('image classification int8').every(e=>matches('classification int8').includes(e)));
+assert(!matches('image classification int8').some(e=>e.title==='onnx-community/BERT-tiny-RAID-ONNX'),'Text classification must not become image classification');
 for(const name of ['google/tflite-mobilenet-v2-int8','google/tflite-efficientnet-lite0-int8']){
  const entry=entries.find(e=>e.title===name);assert(matches('classification int8').includes(entry));
  assert.equal(entry.facts.declared_tasks.length,0,'Inference cannot alter source declarations');
  assert.equal(entry.facts.tasks[0].basis,'inferred');assert(entry.facts.tasks[0].profile);
  assert(!matches('declared-task:classification int8').includes(entry));
 }
+for(const [query,names]of [['segmentation',['BritishWerewolf/U-2-Netp','onnx-community/mediapipe_selfie_segmentation_landscape','litert-community/MediaPipe-ImageSegmenter-DeepLab-V3','litert-community/MediaPipe-ImageSegmenter-Selfie-Square']],['detector',['onnxmodelzoo/tinyyolov2-8','onnxmodelzoo/yolov4','onnxmodelzoo/ssd_mobilenet_v1_12','google/tflite-blazeface-short-fp16']]])for(const name of names){
+ const e=entries.find(e=>e.title===name);assert(matches(query).includes(e),name+' must be discoverable by task');assert(e.facts.tasks.some(t=>t.basis==='declared'&&t.source&&t.field));assert(e.facts.bytes>0,name+' must have a verified file size');
+}
+assert(matches('segmentation under 5 MB').length>=4);
+assert.equal(parseModelQuery('depth estimation').filters[0].value,'depth-estimation');
 assert.equal(parseModelQuery('detector').filters[0].value,'object-detection');
 assert.equal(parseModelQuery('detector').terms.length,0);
 assert.equal(canonicalTask('image classification'),'image-classification');
@@ -88,6 +94,11 @@ const profiles=[];
 for(const m of index.models.filter(m=>m.summary.graph)){const p=JSON.parse(gunzipSync(await readFile('web/search/data/'+m.profile.file)));const recomputed=graphSummary(p.graph);for(const key of Object.keys(recomputed))assert(JSON.stringify(recomputed[key])===JSON.stringify(m.summary.graph[key]),m.repository+' fingerprint drift: '+key);p.summary.graph=m.summary.graph;profiles.push(p);}
 const mobile=profiles.find(p=>p.identity.repository==='google/tflite-mobilenet-v2-int8'),efficient=profiles.find(p=>p.identity.repository==='google/tflite-efficientnet-lite0-int8');
 const details=explainGraphSearch(mobile.graph,efficient.graph,{basis:'family',corpus:index.graph_corpus});
+const fused=observedGraphDifferences(details).find(r=>r.op==='Conv'&&r.field==='fused_activation field');assert.deepEqual(fused.query,[['NONE',36]]);
+const bounded=mobile.graph.nodes.filter(n=>['CONV_2D','DEPTHWISE_CONV_2D'].includes(n.op)&&n.outputs.some(t=>t.quantization?.zeroPoint===0&&t.quantization.scale===0.023528477177023888));assert.equal(bounded.length,35);
+const range=graphObservations(mobile.graph).get(0).properties.find(p=>p.field==='output code range');assert.equal(range.value,'≈ [0, 5.99976168]');assert(!range.value.includes('ReLU'));
+const withoutRanges=structuredClone(mobile.graph);for(const n of withoutRanges.nodes)for(const p of [...n.inputs,...n.outputs])delete p.quantization;assert.deepEqual(graphSummary(withoutRanges),graphSummary(mobile.graph),'Range annotations must not affect structural scores');
+for(const patch of [{scale:0},{scale:Infinity},{scale:Number.MAX_VALUE},{zeroPoint:256},{qmax:Infinity}]){const g=structuredClone(mobile.graph);Object.assign(g.nodes[0].outputs[0].quantization,patch);assert.throws(()=>validateGraph(g),/quantization/);}
 const kernel=observedGraphDifferences(details).find(r=>r.op==='DepthwiseConv'&&r.field==='kernel');
 assert.deepEqual(kernel.query,[['3 × 3',17]]);assert.deepEqual(kernel.candidate,[['3 × 3',7],['5 × 5',9]]);
 assert(details.rows.every(r=>!r.label.startsWith(' →')&&!r.label.endsWith('→ ')));

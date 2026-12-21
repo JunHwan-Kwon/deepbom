@@ -1,0 +1,132 @@
+{
+  "schema": "deepbom.search_vision_selection.v1",
+  "selection": "Public deployment files spanning object detection (YOLO, SSD), nested U-Net salient-object segmentation, and TFLite semantic segmentation. No medical-use or runtime validation claim.",
+  "models": [
+    {
+      "repository": "BritishWerewolf/U-2-Netp",
+      "revision": "7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8",
+      "path": "onnx/model.onnx",
+      "artifact_sha256": "309c8469258dda742793dce0ebea8e6dd393174f89934733ecc8b14c76f4ddd8",
+      "size_bytes": 4574861,
+      "license": "apache-2.0",
+      "format": "onnx",
+      "access": "anonymous_public",
+      "observed_at": "2026-12-21T13:49:40.418329+00:00",
+      "task": "image-segmentation",
+      "task_field": "pipeline_tag",
+      "task_source": {
+        "url": "https://huggingface.co/api/models/BritishWerewolf/U-2-Netp/revision/7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8",
+        "sha256": "c424c936fb68b64380e54669f194e2b2c189462546a860fbdf7aeaeb1db9aa4d"
+      },
+      "source_sha256": "c424c936fb68b64380e54669f194e2b2c189462546a860fbdf7aeaeb1db9aa4d",
+      "source_url": "https://huggingface.co/BritishWerewolf/U-2-Netp/blob/7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8/onnx/model.onnx",
+      "license_url": "https://huggingface.co/BritishWerewolf/U-2-Netp/blob/7112208dbac3a3642496c8d54e2f0f9bb3dc1dc8/README.md",
+      "source_manifest": "corpus/search-vision-2026-12-21.manifest.json"
+    },
+    {
+      "repository": "onnxmodelzoo/tinyyolov2-8",
+      "revision": "869707e16e57006f97d98af54cfdc8a1d388ae61",
+      "path": "tinyyolov2-8.onnx",
+      "artifact_sha256": "583fb7fdc948435ceac9fa82efc7708701efe8382a859a3dd46526b155f5f2ae",
+      "size_bytes": 63480982,
+      "license": "apache-2.0",
+      "format": "onnx",
+      "access": "anonymous_public",
+      "observed_at": "2026-12-21T13:49:49.299296+00:00",
+      "task": "object-detection",
+      "task_field": "README model description",
+      "task_source": {
+        "url": "https://huggingface.co/onnxmodelzoo/tinyyolov2-8/resolve/869707e16e57006f97d98af54cfdc8a1d388ae61/README.md",
+        "sha256": "e026030796bdfd7421ada0314bcbb4dfa7e414be9b264ac7b9de592e7095e6d4"
+      },
+      "source_sha256": "4bffbdcd5bb3c767fc03b627f2ce8d6a2e94092d8567f56ab04354dbb1c48020",
+      "source_url": "https://huggingface.co/onnxmodelzoo/tinyyolov2-8/blob/869707e16e57006f97d98af54cfdc8a1d388ae61/tinyyolov2-8.onnx",
+      "license_url": "https://huggingface.co/onnxmodelzoo/tinyyolov2-8/blob/869707e16e57006f97d98af54cfdc8a1d388ae61/README.md",
+      "source_manifest": "corpus/search-vision-2026-12-21.manifest.json"
+    },
+    {
+      "repository": "onnxmodelzoo/yolov4",
+      "revision": "2b1a803df97c6afc93521df8c553f105747975fe",
+      "path": "yolov4.onnx",
+      "artifact_sha256": "1881fe9c506c970d7866cb4bfc33bda791ce46951a3c39c45ace2ff2b9daf369",
+      "size_bytes": 257470589,
+      "license": "apache-2.0",
+      "format": "onnx",
+      "access": "anonymous_public",
+      "observed_at": "2026-12-21T13:50:08.092946+00:00",
+      "task": "object-detection",
+      "task_field": "README model description",
+      "task_source": {
+        "url": "https://huggingface.co/onnxmodelzoo/yolov4/resolve/2b1a803df97c6afc93521df8c553f105747975fe/README.md",
+        "sha256": "ecf36cdb24d7e19049bb308f805cf196f1f01f71e3c10a628ec54e738946daeb"
+      },
+      "source_sha256": "32e294d02c9aa614a810ca71fae34654bfc6a764fdce86e51413742717344614",
+      "source_url": "https://huggingface.co/onnxmodelzoo/yolov4/blob/2b1a803df97c6afc93521df8c553f105747975fe/yolov4.onnx",
+      "license_url": "https://huggingface.co/onnxmodelzoo/yolov4/blob/2b1a803df97c6afc93521df8c553f105747975fe/README.md",
+      "source_manifest": "corpus/search-vision-2026-12-21.manifest.json"
+    },
+    {
+      "repository": "onnxmodelzoo/ssd_mobilenet_v1_12",
+      "revision": "019281f3fcb151a90e491f3b2f0273f9f31bd6be",
+      "path": "ssd_mobilenet_v1_12.onnx",
+      "artifact_sha256": "b8fba5e404077d4048d27fcd1667e85e27e192eb9bf51e696c46a3acd7d21058",
+      "size_bytes": 29461455,
+      "license": "apache-2.0",
+      "format": "onnx",
+      "access": "anonymous_public",
+      "observed_at": "2026-12-21T13:50:28.303546+00:00",
+      "task": "object-detection",
+      "task_field": "README model description",
+      "task_source": {
+        "url": "https://huggingface.co/onnxmodelzoo/ssd_mobilenet_v1_12/resolve/019281f3fcb151a90e491f3b2f0273f9f31bd6be/README.md",
+        "sha256": "72dddcbffb5fd2bdda7916295964085d8652583e00c4d37c5bf6b53f5bd2f9f4"
+      },
+      "source_sha256": "e4126613fae121a8615efb8e47ba8e0aa5e8d87aa5239c439081a125c9c04bbc",
+      "source_url": "https://huggingface.co/onnxmodelzoo/ssd_mobilenet_v1_12/blob/019281f3fcb151a90e491f3b2f0273f9f31bd6be/ssd_mobilenet_v1_12.onnx",
+      "license_url": "https://huggingface.co/onnxmodelzoo/ssd_mobilenet_v1_12/blob/019281f3fcb151a90e491f3b2f0273f9f31bd6be/README.md",
+      "source_manifest": "corpus/search-vision-2026-12-21.manifest.json"
+    },
+    {
+      "repository": "litert-community/MediaPipe-ImageSegmenter-DeepLab-V3",
+      "revision": "739202fd92e4a822ba439afe91bdf69254227d94",
+      "path": "deeplab_v3.tflite",
+      "artifact_sha256": "ff36e24d40547fe9e645e2f4e8745d1876d6e38b332d39a82f0bf0f5d1d561b3",
+      "size_bytes": 2780176,
+      "license": "apache-2.0",
+      "format": "tflite",
+      "access": "anonymous_public",
+      "observed_at": "2026-12-21T13:50:34.387193+00:00",
+      "task": "image-segmentation",
+      "task_field": "pipeline_tag",
+      "task_source": {
+        "url": "https://huggingface.co/api/models/litert-community/MediaPipe-ImageSegmenter-DeepLab-V3/revision/739202fd92e4a822ba439afe91bdf69254227d94",
+        "sha256": "312d1f73a24a18528d644d878a559a76e103b5486d20cebb6eef4e514d020c98"
+      },
+      "source_sha256": "312d1f73a24a18528d644d878a559a76e103b5486d20cebb6eef4e514d020c98",
+      "source_url": "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-DeepLab-V3/blob/739202fd92e4a822ba439afe91bdf69254227d94/deeplab_v3.tflite",
+      "license_url": "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-DeepLab-V3/blob/739202fd92e4a822ba439afe91bdf69254227d94/README.md",
+      "source_manifest": "corpus/search-vision-2026-12-21.manifest.json"
+    },
+    {
+      "repository": "litert-community/MediaPipe-ImageSegmenter-Selfie-Square",
+      "revision": "051d3732aad8fd018433520029e00ade7463aaea",
+      "path": "selfie_segmenter.tflite",
+      "artifact_sha256": "191ac9529ae506ee0beefa6b2c945a172dab9d07d1e802a290a4e4038226658b",
+      "size_bytes": 249537,
+      "license": "apache-2.0",
+      "format": "tflite",
+      "access": "anonymous_public",
+      "observed_at": "2026-12-21T13:50:36.155466+00:00",
+      "task": "image-segmentation",
+      "task_field": "pipeline_tag",
+      "task_source": {
+        "url": "https://huggingface.co/api/models/litert-community/MediaPipe-ImageSegmenter-Selfie-Square/revision/051d3732aad8fd018433520029e00ade7463aaea",
+        "sha256": "be783cde37461bcd76611f724e3175c8809a6632e18fcd13f88686189d30e673"
+      },
+      "source_sha256": "be783cde37461bcd76611f724e3175c8809a6632e18fcd13f88686189d30e673",
+      "source_url": "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square/blob/051d3732aad8fd018433520029e00ade7463aaea/selfie_segmenter.tflite",
+      "license_url": "https://huggingface.co/litert-community/MediaPipe-ImageSegmenter-Selfie-Square/blob/051d3732aad8fd018433520029e00ade7463aaea/README.md",
+      "source_manifest": "corpus/search-vision-2026-12-21.manifest.json"
+    }
+  ]
+}

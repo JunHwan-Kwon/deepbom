@@ -6,7 +6,7 @@ const aliases = {
   segmentation:'image-segmentation', segmenter:'image-segmentation',
   embedding:'feature-extraction', embeddings:'feature-extraction', asr:'automatic-speech-recognition',
 };
-const names = new Set(['image-classification','text-classification','token-classification','zero-shot-classification','zero-shot-image-classification','image-segmentation','object-detection','text-generation','text2text-generation','feature-extraction','image-feature-extraction','sentence-similarity','automatic-speech-recognition','audio-classification','text-to-speech','text-to-audio','image-to-image','image-text-to-text','image-to-text','text-to-image','question-answering','any-to-any']);
+const names = new Set(['image-classification','text-classification','token-classification','zero-shot-classification','zero-shot-image-classification','image-segmentation','object-detection','text-generation','text2text-generation','feature-extraction','image-feature-extraction','sentence-similarity','automatic-speech-recognition','audio-classification','text-to-speech','text-to-audio','image-to-image','image-text-to-text','image-to-text','text-to-image','question-answering','any-to-any','fill-mask','mask-generation','depth-estimation','voice-activity-detection','keypoint-detection','audio-text-to-text']);
 export function canonicalTask(value) {
   const token=String(value||'').normalize('NFKC').toLowerCase().trim().replace(/\s+/g,'-');
   return Object.hasOwn(aliases,token)?aliases[token]:names.has(token)?token:null;
