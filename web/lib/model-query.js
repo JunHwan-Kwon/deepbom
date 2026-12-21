@@ -31,7 +31,7 @@ export function suggestModelQueries(entries, query, limit=3) {
 // Published task declarations are distinct from operator or shape observations.
 const taskAliases={classification:'classification',segmentation:'image-segmentation',detection:'object-detection',embedding:'feature-extraction',embeddings:'feature-extraction',asr:'automatic-speech-recognition'};
 const taskNames=new Set(['image-classification','text-classification','token-classification','zero-shot-classification','zero-shot-image-classification','image-segmentation','object-detection','text-generation','text2text-generation','feature-extraction','image-feature-extraction','sentence-similarity','automatic-speech-recognition','audio-classification','text-to-speech','text-to-audio','image-to-image','image-text-to-text','image-to-text','text-to-image','question-answering','any-to-any']);
-export function declaredTask(value){const token=String(value||'').toLowerCase().trim();return taskAliases[token]|| (taskNames.has(token)?token:null);}
+export function declaredTask(value){const token=String(value||'').toLowerCase().trim();return Object.hasOwn(taskAliases,token)?taskAliases[token]:(taskNames.has(token)?token:null);}
 function matchesTask(task,condition){return task===condition||(condition==='classification'&&task.endsWith('-classification'));}
 
 // Small explicit grammar: unsupported requirements stay visible, never disappear.

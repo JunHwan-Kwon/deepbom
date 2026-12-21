@@ -10,6 +10,8 @@ import {parseModelQuery,matchModelEntry} from '../web/lib/model-query.js';
 import {explainGraphSearch,compareGraphSummaries,graphSummary} from '../web/lib/model-search-graph.js';
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
 assert.deepEqual(findingReferences({op_index:null,tensor_index:null},{operators:[{index:0}],tensors:[{index:0}]}),{opIndices:[],tensorIndices:[]});
+assert.deepEqual(parseModelQuery('constructor __proto__').terms,['constructor','__proto__']);
+assert.deepEqual(parseModelQuery('constructor __proto__').filters,[]);
 assert.equal(parseModelQuery('int8').filters[0].label,'8-bit integer storage present (INT8 or UINT8)');
 const discovery=await read('web/data/discovery.json'),entries=discovery.entries;
 for(const entry of entries)if(entry.facts?.bytes!=null){assert(Number.isSafeInteger(entry.facts.bytes));assert(discovery.size_sources[entry.facts.bytes_source]);}

@@ -4,6 +4,26 @@
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
+      "source_commit": "f5844b3617d91b1815f04cfc87ca969df1251a44",
+      "exit_code": 0,
+      "elapsed_seconds": 516.649,
+      "log_sha256": "86b2b68712f68ae5df36bcbaec17309657dfba3f01e0f6b247d695d1585ea99f",
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "observed_at": "2026-12-21T08:32:38.705742+00:00",
+      "version": "2.9.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 120,
+      "qualification": "Source-bound web update: exact-feature grouping, recorded-resolution overview, declared task search, shared categorical colors and read-only health probe. Separate Chromium/WebKit actual-model tests, 595 catalog pairs across three metrics and catalog-network recovery passed. No corpus collection; physical phones not tested.",
+      "subsequent_validation": {
+        "source_commit": "d6ea8933b3587a88d7c66a5d8eab20b379773b02",
+        "change": "Restrict task aliases to own properties; arbitrary words stay in name search.",
+        "command": "node scripts/check-search-answers.mjs --quick",
+        "conclusion": "success"
+      }
+    },
+    {
       "kind": "local_channel_build",
       "source_commit": "970d027bfbc37f47cf90256e412d27484d40b2f3",
       "command": "node scripts/build-channel-artifacts.mjs --output .local-validation/ux-2.9.2/channels",
