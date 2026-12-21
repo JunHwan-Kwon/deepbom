@@ -35,6 +35,31 @@ for (const [pathname, sourceType, expectedType] of [
   );
 }
 
+// Canonical navigation must preserve workflow/query state without redirecting assets or POSTs.
+for (const pathname of ["/web/", "/web/index.html"]) {
+  for (const method of ["GET", "HEAD"]) {
+    const response = await worker.fetch(new Request(`https://deepbom.test${pathname}?workflow=compare&verified=ok`, { method }), {});
+    expect(response.status === 308, `${method} ${pathname} must redirect permanently.`);
+    expect(response.headers.get("location") === "https://deepbom.test/?workflow=compare&verified=ok", "Canonical navigation must retain query state.");
+    expect(await response.text() === "", "Canonical navigation needs no duplicate HTML.");
+  }
+  const response = await worker.fetch(new Request(`https://deepbom.test${pathname}`, { method: "POST" }), {
+    ASSETS: { fetch: async () => new Response("unchanged", { status: 405 }) },
+  });
+  expect(response.status === 405 && !response.headers.has("location"), "POST must not become a home navigation.");
+}
+for (const endpoint of ["/mcp", "/mcp/claude"]) {
+  for (const method of ["GET", "HEAD", "OPTIONS", "POST"]) {
+    const response = await worker.fetch(new Request(`https://deepbom.test${endpoint}`, {
+      method, ...(method === "POST" ? { headers: { "content-type": "application/json" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) } : {}),
+    }), {});
+    expect(response.headers.get("x-robots-tag") === "noindex", `${endpoint} ${method} is a protocol response, not a search landing page.`);
+    expect(response.status === ({ GET: 405, HEAD: 405, OPTIONS: 204, POST: 200 })[method], `${endpoint} ${method} protocol status must remain intact.`);
+    if (["GET", "HEAD"].includes(method)) expect(response.headers.get("allow") === "POST, OPTIONS", "405 must advertise the supported methods.");
+    if (method === "POST") expect((await response.json()).result.tools.length > 0, "MCP discovery must remain usable.");
+  }
+}
+
 const anonymousRawFormatter = await worker.fetch(
   new Request("https://deepbom.test/web/lib/report-raw-entry.js"),
   { ASSETS: { fetch: async () => new Response("fixture", { headers: { "content-type": "text/javascript" } }) } },
