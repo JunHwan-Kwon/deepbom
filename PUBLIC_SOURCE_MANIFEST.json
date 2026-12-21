@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.public_source_export.v1",
-  "source_commit": "4e40afe290f0ef0a80f4788d9929c06ef176591a",
+  "source_commit": "8e68957198ad13d94abafa6e7a89a46af5fe7241",
   "source_state": "clean",
   "license": "Apache-2.0",
   "file_count": 7225,
@@ -29987,8 +29987,8 @@
     },
     {
       "path": "scripts/check-service-workspace-browser.mjs",
-      "byte_length": 18087,
-      "sha256": "e832b1a35fd8b39a1752987558c21a5f28423314237792d82e0ffe03711f2011"
+      "byte_length": 18597,
+      "sha256": "f5572c2a41d1e900084c42cecc64b913f7fa18297c7220ac881e6d8d793b727c"
     },
     {
       "path": "scripts/check-size-utils.mjs",

@@ -22,7 +22,7 @@ try{
  assert(!requests.some(r=>new URL(r.url).pathname==='/web/app.js'),'Name search must not load the analyzer');
  assert((await page.locator('#homeSearchResults article').count())>0);
  assert((await page.locator('#homeSearchResults a').evaluateAll(es=>es.map(e=>e.href))).every(u=>!u.startsWith('javascript:')));
- await page.locator('#modelNameSearch').fill('<img src=x onerror=alert(1)>');await page.waitForFunction(()=>document.querySelector('#homeSearchStatus').textContent.startsWith('No matching'));
+ await page.locator('#modelNameSearch').fill('<img src=x onerror=alert(1)>');await page.waitForFunction(()=>document.querySelector('#homeSearchStatus').textContent.includes('No matching public record'));
  assert.equal(await page.locator('#homeSearchResults img').count(),0);
  await page.locator('#modelNameSearch').fill('');assert.equal(await page.locator('#homeSearchResults').isVisible(),false);
  await page.evaluate(()=>{window.progressObservations=[];new MutationObserver(()=>{if(document.body.dataset.workflowState==='running')window.progressObservations.push({plan:document.querySelector('#analysisPlanStatus')?.textContent,mode:document.querySelector('#workflowMode')?.textContent,action:document.querySelector('#workflowNextAction')?.textContent});}).observe(document.body,{subtree:true,childList:true,characterData:true});});
@@ -75,7 +75,7 @@ try{
  await lineage.getByRole('button',{name:'Compare with a reference'}).click();
  assert(await page.locator('#comparisonTransferNotice[data-state=error]').isVisible());
  assert(await page.getByRole('button',{name:'Retry opening comparison'}).isVisible());
- assert.equal(await page.locator('#comparisonTransferNotice a').getAttribute('href'),'/search/#lineage');
+ assert.equal(await page.locator('#comparisonTransferNotice a').getAttribute('href'),'/search/?mode=compare#lineage');
  await page.evaluate(()=>{window.open=window.originalOpen;delete window.originalOpen;});
  const popupPromise=context.waitForEvent('page');await lineage.getByRole('button',{name:'Compare with a reference'}).click();const search=await popupPromise;await search.waitForLoadState('domcontentloaded');
  await search.waitForFunction(()=>document.getElementById('lineageCandidate')?.files?.length===1,null,{timeout:120000});
@@ -97,9 +97,17 @@ try{
  await page.locator('#returnToReview').click();assert.equal(await page.locator('body').getAttribute('data-workspace'),'audit');await page.waitForTimeout(500);assert(Math.abs(await page.evaluate(()=>scrollY)-previousY)<200,'Return restores reading position');
  await tab('graph').click();
  await page.getByRole('button',{name:'Overview',exact:true}).click();
- const extent=()=>page.locator('#nodeViewPanel .nv-viewport').evaluate(v=>{const r=v.getBoundingClientRect(),nodes=[...v.querySelectorAll('.nv-node')];return {height:r.height,total:nodes.length,visible:nodes.filter(n=>{const a=n.getBoundingClientRect();return a.top>=r.top-1&&a.bottom<=r.bottom+1&&a.left>=r.left-1&&a.right<=r.right+1}).length};});
- const overview=await extent();assert(overview.height<950,'Fit must not expand the SVG container');assert.equal(overview.visible,overview.total);
- for(let i=0;i<4;i++)await page.getByRole('button',{name:'Zoom out',exact:true}).first().click();const zoomedOut=await extent();assert.equal(zoomedOut.visible,zoomedOut.total,'Zooming out must retain graph bounds');
+ const overviewCards=page.locator('#nodeViewPanel .nv-overview-op');
+ assert.equal(await overviewCards.count(),65,'Overview retains every recorded operator');
+ assert(await page.locator('#nodeViewPanel .nv-overview-grid').first().isVisible());
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ const overview=await overviewCards.evaluateAll(nodes=>({total:nodes.length,readable:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>=100&&r.height>=44;})}));
+ assert(overview.readable,'Overview operator cards must remain readable');
+ await page.locator('#nodeViewPanel .nv-overview-op[data-op-index="28"]').click();
+ await page.locator('#nodeViewPanel .nv-node.selected').waitFor();
+ for(let i=0;i<4;i++)await page.getByRole('button',{name:'Zoom out',exact:true}).first().click();
+ const zoomedOut=await page.locator('#nodeViewPanel .nv-node.selected').evaluate(n=>{const a=n.getBoundingClientRect(),v=n.closest('.nv-viewport').getBoundingClientRect();return {selected:n.dataset.opIndex,visible:a.bottom>v.top&&a.top<v.bottom&&a.right>v.left&&a.left<v.right};});
+ assert(zoomedOut.visible,'Zooming out must retain the selected operation in view');
  result.graph_extent={overview,zoomed_out:zoomedOut};
  await tab('output').click();await page.locator('[data-module-tab=engineering_report]').click();const pending=page.waitForEvent('download');await page.locator('#downloadEvidenceJson').click();const d=await pending;const evidence=JSON.parse(await readFile(await d.path()));
  assert.deepEqual(ids.sort(),evidence.findings.map(f=>f.id).sort());result.artifact_sha256=evidence.identity.sha256;
