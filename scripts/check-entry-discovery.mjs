@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import {existsSync,readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
-import {chromium} from 'playwright';
+import {chromium,webkit} from 'playwright';
 import {createStaticTestServer} from './static-test-server.mjs';
 const root=resolve(process.argv[2]||'.'),built=root.endsWith('/dist'),server=createStaticTestServer(root);
 server.prependListener('request',req=>{const u=new URL(req.url,'http://local');let n=u.pathname;if(n.endsWith('/'))n+='index.html';if(!existsSync(root+n)&&existsSync(root+'/web'+n))n='/web'+n;req.url=n+u.search;});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await context.newPage(),requests=[],errors=[];
+const browser=await (process.env.BROWSER==='webkit'?webkit:chromium).launch({headless:true,args:process.env.BROWSER==='webkit'?[]:['--no-sandbox'],...(process.env.BROWSER==='webkit'&&process.env.WEBKIT_EXECUTABLE?{executablePath:process.env.WEBKIT_EXECUTABLE}:{})});const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await context.newPage(),requests=[],errors=[];
 context.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
 await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
 try {
@@ -33,6 +33,26 @@ try {
  await page.locator('#modelNameSearch').fill('mobilenet');await page.locator('#homeSearchResults article').first().waitFor();
  assert(!requests.some(u=>new URL(u).pathname==='/web/app.js'),'Model name search is independent of analyzer loading');
  assert(!requests.some(u=>u.includes('mobilenet')),'Search text stays local');
+ // The same card layout works for graph artifacts, single weight files and combined inventories.
+ const cards=['black-forest-labs/flux-3-image-klein','black-forest-labs/FLUX.2-klein-4b-fp8','mistralai/Mistral-Large-4-1T-A52B','mistralai/Mistral-Large-4-1T-A52B-NVFP4','onnx-community/mediapipe_selfie_segmentation_landscape','openai/whisper-large-v3-turbo'];
+ for(const title of cards){
+  await page.locator('#modelNameSearch').fill(title);
+  const card=page.locator('#homeSearchResults article').filter({has:page.getByRole('heading',{name:title,exact:true})});await card.waitFor();
+  assert.equal(await card.locator('.entry-model-facts').count(),1);
+  const data=entries.find(e=>e.title===title),graph=data.facts.operator_count!=null;
+  assert.match(await card.locator('.entry-composition-caption').textContent(),graph?/Operator composition/:/Storage composition/);
+  assert.equal(await card.locator('.entry-operator-legend span').count(),Math.min(6,graph?data.facts.operators.length:data.facts.dtype_inventory.length));
+  if(data.structure)assert.equal(await card.getByRole('link',{name:graph?'Compare structure':'Compare tensors',exact:true}).count(),1);
+  for(const width of [320,1440])for(const theme of ['light','dark']){
+   await page.setViewportSize({width,height:1000});await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
+   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),title+' card overflow');
+   const colors=await card.locator('.entry-operator-glyph span').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor));assert(colors.every(c=>c!=='rgba(0, 0, 0, 0)'));
+  }
+ }
+ await page.locator('#modelNameSearch').fill('Mistral-Large-4');await page.waitForFunction(()=>document.querySelectorAll('#homeSearchResults article').length===2);
+ await page.screenshot({path:'/tmp/deepbom-entry-facts-dark.png',fullPage:true});
+ await page.locator('#modelNameSearch').fill('BAAI/bge-m3');await page.getByText('Metadata only · tensor inventory not recorded',{exact:true}).waitFor();
+ assert.doesNotMatch(await page.locator('#homeSearchResults').textContent(),/0 tensors|0\.00 MiB/);
  await page.locator('#modelNameSearch').fill('qwen');await page.waitForFunction(()=>document.querySelector('#homeSearchResults h4')?.textContent.toLowerCase().includes('qwen'));
  const downloadLink=page.locator('#homeSearchResults a').filter({hasText:'Download BOM'}).first(),bomUrl=await downloadLink.getAttribute('href');
  await context.route(bomUrl,r=>r.fulfill({status:200,contentType:'application/json',body:readFileSync(bomUrl.split('/deepbom/main/')[1])}));

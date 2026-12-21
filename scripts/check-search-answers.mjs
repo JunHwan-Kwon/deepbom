@@ -19,6 +19,22 @@ const discovery=await read('web/data/discovery.json'),entries=discovery.entries;
 for(const entry of entries)if(entry.facts?.bytes!=null){assert(Number.isSafeInteger(entry.facts.bytes));assert(discovery.size_sources[entry.facts.bytes_source]);}
 for(const [title,bytes] of [['BAAI/bge-small-en-v1.5',133466304],['sentence-transformers/all-MiniLM-L6-v2',90868376],['Qwen/Qwen2.5-0.5B-Instruct-GGUF',5372532320]])assert.equal(entries.find(e=>e.title===title).facts.bytes,bytes,'Partial metadata must not replace a complete file inventory');
 const matches=q=>entries.filter(e=>matchModelEntry(e,parseModelQuery(q))==='match');
+// Every public result has either a bounded inventory or explicit missing facts.
+assert.equal(entries.filter(e=>e.kind==='model').length,112);
+for(const e of entries.filter(e=>e.kind==='model')){
+ assert(e.facts);
+ if(e.facts.tensor_count!=null)assert.equal(e.facts.dtype_inventory.reduce((n,[,count])=>n+count,0),e.facts.tensor_count,e.title);
+ else {assert.equal(e.facts.bytes,null);assert.equal(e.facts.storage,null);}
+}
+for(const [name,count,files,bytes]of [['black-forest-labs/flux-3-image-klein',3479,9,43291579408],['mistralai/Mistral-Large-4-1T-A52B',56563,54,1060554587912],['mistralai/Mistral-Large-4-1T-A52B-NVFP4',111091,32,610042251312]]){
+ const e=entries.find(e=>e.title===name),f=e.facts;assert.equal(e.format,'safetensors');assert.equal(f.tensor_count,count);assert.equal(f.file_count,files);assert.equal(f.bytes,bytes);assert.equal(f.operator_count,null);assert.equal(e.structure,null);
+ const observation=JSON.parse(gunzipSync(await readFile(f.evidence_source.path)));
+ assert.equal(observation.repository,e.title);assert.equal(observation.revision,e.revision);
+ assert.equal(observation.observed_structure.tensor_count,count);
+}
+assert.equal(matches('flux-3-image-klein task:image-to-image fp8').length,1);
+assert.equal(matchModelEntry(entries.find(e=>e.title==='BAAI/bge-m3'),parseModelQuery('fp16')),'unknown','Metadata-only entries must not imply an observed dtype');
+
 assert(matches('classification int8').some(e=>e.title==='onnxmodelzoo/mobilenetv2-12-int8'));
 assert.deepEqual(matches('task:classification int8'),matches('classification int8'));
 assert.deepEqual(matches('image classification'),matches('task:image-classification'));

@@ -1,3 +1,4 @@
+import {inspectionFactsLoader,storageTypes} from './entry-inspection-facts.mjs';
 import {declaredTask} from '../web/lib/model-query.js';
 import {graphInterfaces,taskEvidenceForGraph} from '../web/lib/model-task.js';
 import {PUBLIC_SAMPLE_MODELS} from '../web/lib/sample-models.js';
@@ -15,13 +16,13 @@ const downloads=new Map(variants.models.map(m=>[key(m),m.downloads.standard['cyc
 const raw='https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/';
 const evidence=m=>`/evaluate/models/?q=${encodeURIComponent(m.repository)}&revision=${encodeURIComponent(m.revision)}`;
 // File bytes are sourced from immutable manifests, never tensor payload sums.
-const sizesByHash=new Map(),inventories=new Map(),sizeSources=[],taskEvidence=new Map();
+const sizesByHash=new Map(),inventories=new Map(),sizeSources=[],taskEvidence=new Map(),declarations=new Map();
 const sourceId=source=>{let id=sizeSources.indexOf(source);if(id<0){id=sizeSources.length;sizeSources.push(source);}return id;};
 function recordInventory(model,files,source){const id=key(model),rows=inventories.get(id)||[];rows.push({files,source});inventories.set(id,rows);}
 function recordSize(file,source){const hash=file.sha256||file.upstream_sha256,bytes=file.size_bytes;if(!/^[a-f0-9]{64}$/.test(hash||'')||!Number.isSafeInteger(bytes)||bytes<0)return;if(sizesByHash.has(hash)&&sizesByHash.get(hash).bytes!==bytes)throw Error('Conflicting file size for '+hash);sizesByHash.set(hash,{bytes,source});}
 for(const source of ['corpus/major-model-evidence-2026-12-08.manifest.json','corpus/major-model-graphs-2026-12-08.manifest.json','corpus/public-multiformat-corpus.v1.json','corpus/public-tflite-corpus.v1.json']){
  const manifest=await json(source);
- for(const item of manifest.models||manifest.artifacts||[]){const files=item.files||[item.file||item];for(const file of files)recordSize(file,source);if(item.repository&&item.revision)recordInventory(item,files,source);}
+ for(const item of manifest.models||manifest.artifacts||[]){const files=item.files||[item.file||item];for(const file of files)recordSize(file,source);if(item.repository&&item.revision){recordInventory(item,files,source);if(!declarations.has(key(item)))declarations.set(key(item),{...item,manifest_source:source});}}
 }
 for(const model of index.models){
  const declarations=[];taskEvidence.set(model.id,declarations);
@@ -47,7 +48,7 @@ const models=index.models.map(m=>({id:m.id,title:m.repository,revision:m.revisio
 // Build compact answer facts from the same pinned profiles, without reading weights.
 for(const [position,m]of index.models.entries()){
  const row=models[position],profile=JSON.parse(gunzipSync(await readFile('web/search/data/'+m.profile.file))),graph=profile.graph;
- const dtypes=m.summary.dtypes,storage=[...new Set(dtypes.flatMap(t=>({FLOAT32:['fp32'],F32:['fp32'],FLOAT16:['fp16'],F16:['fp16'],BF16:['bf16'],BFLOAT16:['bf16'],INT8:['int8'],UINT8:['int8','uint8'],I8:['int8'],U8:['int8','uint8'],F8_E4M3:['fp8'],F8_E5M2:['fp8'],FLOAT8E4M3FN:['fp8'],FLOAT8E5M2:['fp8']}[t]||[t.toLowerCase()])))];
+ const dtypes=m.summary.dtypes,storage=storageTypes(dtypes);
  const interfaces=graphInterfaces(graph),inputs=interfaces.inputs.map(({shape,dtype})=>({shape,dtype})),outputs=interfaces.outputs.map(({shape,dtype})=>({shape,dtype}));
  const operators=graph?Object.entries(graph.nodes.reduce((o,n)=>(o[n.op]=(o[n.op]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]):null;
  const patterns=graph?[]:null;
@@ -61,11 +62,27 @@ for(const [position,m]of index.models.entries()){
  const size=selectedFileSize(m,profile);
  row.facts={declared_tasks:[...new Set((taskEvidence.get(m.id)||[]).map(d=>d.task))],task_evidence:taskEvidence.get(m.id)||[],file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:size?.bytes??null,bytes_source:size?sourceId(size.source):null,declared_architecture:m.summary.declared_architecture};
  row.facts.outputs=outputs;
+ row.facts.dtype_inventory=Object.entries(profile.tensors.reduce((counts,t)=>(counts[t.dtype]=(counts[t.dtype]||0)+1,counts),{}));
  row.facts.tasks=taskEvidenceForGraph(graph,taskEvidence.get(m.id)||[]).map(t=>({...t,...(t.basis==='inferred'||t.normalization?{profile:m.profile.file}:{} )}));
  if(row.evidence===row.structure)row.evidence=null;
 }
 const seen=new Set(index.models.map(key));
-for(const m of inspection.models)if(!seen.has(key(m)))models.push({id:key(m),title:m.repository,revision:m.revision,kind:'model',format:'weights',description:'Recorded model inspection',structure:null,bom:downloads.get(key(m))||null,evidence:evidence(m)});
+const loadInspectionFacts=await inspectionFactsLoader();
+for(const m of inspection.models)if(!seen.has(key(m))){
+ const row={id:key(m),title:m.repository,revision:m.revision,kind:'model',format:'weights',description:'Recorded model inspection',structure:null,bom:downloads.get(key(m))||null,evidence:evidence(m)};
+ const observed=await loadInspectionFacts(m),declared=declarations.get(key(m));
+ row.license=declared?.license_declaration||null;row.source=declared?.source||null;
+ const task=declared?.task?[{task:declared.task,field:'task',source:declared.manifest_source}]:[];
+ row.description=declared?.task||'Recorded weight inventory';
+ if(observed){
+  const profile={identity:{},scope:{selected_files:observed.files}},size=selectedFileSize(m,profile);
+  const formats=[...new Set(observed.files.map(f=>f.split('.').at(-1)))];if(formats.length===1)row.format=formats[0];
+  const {files,...facts}=observed;
+  row.facts={...facts,storage:storageTypes(observed.dtypes),declared_tasks:task.map(t=>t.task),task_evidence:task,tasks:taskEvidenceForGraph(null,task),
+   file_count:files.length,bytes:size?.bytes??null,bytes_source:size?sourceId(size.source):null,operator_count:null,inputs:[],outputs:[],operators:null,patterns:null};
+ }else row.facts={declared_tasks:task.map(t=>t.task),task_evidence:task,tasks:taskEvidenceForGraph(null,task),file_count:null,bytes:null,storage:null,dtypes:null,tensor_count:null,operator_count:null,inputs:[],outputs:[],operators:null,patterns:null};
+ models.push(row);
+}
 const document={schema:'deepbom.entry_discovery.v1',size_sources:sizeSources,search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
 await mkdir('web/data',{recursive:true});
 const output='web/data/discovery.json',bytes=JSON.stringify(document)+'\n';
