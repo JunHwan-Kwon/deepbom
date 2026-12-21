@@ -1,6 +1,6 @@
 // Presentation only: file preparation and analysis stay in the existing pipeline.
 const phases = {
-  empty: ['Choose file', 'Drop a model here or search the public catalog.'],
+  empty: ['Inspect one file', 'Drop a model here or search the public catalog.'],
   preparing: ['Preparing…', 'Reading the file header. Analysis has not started.'],
   ready: ['Analyze model', 'Ready. Start analysis, or choose a different file.'],
   running: ['Running', 'Analyzing locally. Results will appear below.'],
@@ -16,7 +16,7 @@ export function setArtifactEntryPhase(phase, { file, message } = {}) {
   const details=document.getElementById('artifactErrorDetails');
   if(details&&['preparing','ready','running','complete','empty'].includes(phase)){details.hidden=true;details.open=false;}
   const label=entry.querySelector('.artifact-picker span');
-  if(label)label.textContent=phase==='unavailable'?'Choose another file':'Choose file';
+  if(label)label.textContent=phase==='unavailable'?'Choose another file':'Inspect one file';
   if(phase==='unavailable')document.getElementById('analysisPlanStatus').textContent=message||phases[phase][1];
   entry.dataset.phase = phase;
   document.body.dataset.entryPhase = phase;

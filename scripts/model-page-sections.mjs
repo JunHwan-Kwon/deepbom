@@ -15,10 +15,10 @@ export function modelDescription(row){
  const view=modelPresentation(row);
  if(!view.indexable)return `Recorded metadata for ${row.title}. Detailed tensor inventory is not available.`;
  const items=[`${modelFormat(row.format)} evidence for ${row.title}`];
- if(row.inspection)items.push(`${row.inspection.counts.high} high-priority findings to review`);
- else if(row.insights?.ranges.length)items.push('recorded output quantization ranges');
- else items.push(`${count(row.facts.tensor_count)} recorded tensors`);
- items.push(row.bom?'file scope, source identity and a downloadable CycloneDX BOM':'file scope, source identity and inspection details');
+ if(row.inspection)items.push(`Records ${row.inspection.counts.high} high-priority findings to review`);
+ else if(row.insights?.ranges.length)items.push('Includes recorded output quantization ranges');
+ else items.push(`Records ${count(row.facts.tensor_count)} tensors`);
+ items.push(row.bom?'Includes file scope, source identity and a downloadable CycloneDX BOM':'Includes file scope, source identity and inspection details');
  return items.join('. ')+'.';
 }
 export function evidenceSections(row,{e,link,section}){

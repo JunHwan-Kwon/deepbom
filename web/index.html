@@ -431,9 +431,10 @@
                   <div><strong id="selectedModelName">Unselected</strong><p id="selectedModelMeta">Choose a local model file.</p></div>
                 </div>
                 <div class="entry-primary-slot">
+                  <a class="entry-compare-action" href="/search/?mode=compare#lineage">Compare two files</a>
                   <label class="file-button file-button-formats artifact-picker">
                     <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
-                    <span>Choose file</span>
+                    <span>Inspect one file</span>
                   </label>
                   <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze model</button>
                 </div>
@@ -451,7 +452,7 @@
 
           </div>
           <p class="entry-catalog-link"><a href="/models/">Browse public model evidence</a></p>
-          <p class="entry-collections">Explore: <a href="/?q=classification">Classification</a> · <a href="/?q=object%20detection">Detection</a> · <a href="/?q=segmentation">Segmentation</a> · <a href="/?q=whisper">Speech</a> · <a href="/?q=gguf">GGUF</a></p><p class="entry-compare-link"><a href="/search/?mode=compare#lineage">Compare a reference and deployment file →</a></p><details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
+          <p class="entry-collections">Explore: <a href="/?q=classification">Classification</a> · <a href="/?q=object%20detection">Detection</a> · <a href="/?q=segmentation">Segmentation</a> · <a href="/?q=whisper">Speech</a> · <a href="/?q=gguf">GGUF</a></p><details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
           <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="upload-controls">
             <select id="targetSelect" hidden aria-hidden="true"></select>

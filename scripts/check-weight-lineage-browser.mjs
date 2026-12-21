@@ -19,6 +19,10 @@ try{
  await page.goto(base+'/search/#lineage');await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),null,{timeout:90000});
  await file('lineageBaseline','fp32');await file('lineageCandidate','int8');await run();
  assert(await page.locator('#lineageReviewDownload').isVisible());
+ assert.equal(await page.locator('#lineageProcedures tbody tr').count(),3);
+ const suite=await download('lineageSuiteDownload');assert.equal(suite.mode,'storage_planned');assert.equal(suite.entries.length,3);
+ for(const row of suite.entries)validateWeightLineage(row.receipt);
+ await page.locator('#lineageDetail').selectOption('1');assert.match(await page.locator('#lineageConclusion').textContent(),/Explicit FP32/);await page.locator('#lineageDetail').selectOption('0');
  await page.getByText('Calculation and tensor evidence',{exact:true}).click();
  assert((await page.locator('#lineageCounts').textContent()).includes('121 match'));
  assert.equal(await page.locator('#lineageRows tr').count(),100);await page.locator('#lineageNext').click();assert.equal(await page.locator('#lineageRows tr').count(),21);
@@ -47,7 +51,7 @@ try{
  await page.locator('#lineageMethod').selectOption('qat');await run();assert((await page.locator('#lineageCounts').textContent()).includes('121 not assessed'));assert.equal(await page.locator('#lineageValueCoverage').textContent(),'0 / 1936 candidate values assessed');
  if(process.env.DEEPBOM_LINEAGE_SCREENSHOT)await page.screenshot({path:process.env.DEEPBOM_LINEAGE_SCREENSHOT,fullPage:true});await page.setViewportSize({width:390,height:844});await page.evaluate(async()=>{scrollTo(0,0);await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),JSON.stringify(await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,inner:innerWidth,x:scrollX,body:document.body.getBoundingClientRect().toJSON(),sizes:[...document.querySelectorAll('main,main>section,#lineageResult,#lineageGraph,.lineage-inputs')].map(e=>({id:e.id,client:e.clientWidth,scroll:e.scrollWidth,style:getComputedStyle(e).overflow})),overflow:[...document.querySelectorAll('body *')].filter(e=>e.getBoundingClientRect().right>innerWidth+1&&!e.closest('.table-wrap,.relationship-graph')).map(e=>({tag:e.tagName,id:e.id,class:e.className,right:e.getBoundingClientRect().right,parent:e.parentElement?.id})).slice(0,15)}))));
  await page.emulateMedia({colorScheme:'dark'});assert.equal(await page.locator('#lineageConclusion').isVisible(),true);
- await page.locator('#lineageCandidate').setInputFiles({name:'bad.onnx',mimeType:'application/octet-stream',buffer:Buffer.from('not onnx')});await page.locator('#lineageRun').click();await page.waitForFunction(()=>document.getElementById('lineageStatus').dataset.error==='true');assert(await page.locator('#lineageRun').isEnabled());
+ await page.locator('#lineageCandidate').setInputFiles({name:'bad.onnx',mimeType:'application/octet-stream',buffer:Buffer.from('not onnx')});await page.waitForFunction(()=>document.getElementById('lineageStatus').dataset.error==='true');assert(await page.locator('#lineageRun').isEnabled());
  await file('lineageCandidate','int8');await page.locator('#lineageMethod').selectOption('nearest_even');await run();assert((await page.locator('#lineageCounts').textContent()).includes('121 match'));
  // The same browser workflow reads actual values from other supported formats.
  const tf=await readFile('corpus/external-review/fixtures/quant-scale-risk.tflite');

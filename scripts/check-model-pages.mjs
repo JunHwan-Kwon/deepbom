@@ -32,6 +32,7 @@ try{
   if(row.selected_files)assert.equal(row.selected_files.length,row.facts.file_count,'Selected scope '+row.title);
   assert.equal(html.includes('Download CycloneDX BOM'),!!row.bom,'BOM action reflects availability');
   const description=html.match(/<meta name="description" content="([^"]*)"/)[1];
+  if(view.indexable){assert(description.includes('. Includes '),'Complete descriptive sentence');assert(!/\. (file scope|recorded output|[0-9]+ recorded)/.test(description),'No sentence fragments');}
   if(view.indexable)assert.equal(description.includes('downloadable CycloneDX BOM'),!!row.bom,'No unavailable BOM promises');
   if(view.total)assert(Math.abs(compositionSegments(view).reduce((s,p)=>s+p.percent,0)-100)<1e-8);
   if(row.artifact_sha256===row.revision){assert(html.includes('Artifact SHA-256 / source identifier:'));assert(!html.includes('Recorded revision / source identifier:'));}

@@ -26,3 +26,25 @@ assert.match(conversionReviewDocument(buildConversionReview({receipt,policy:vers
 const exceedance=structuredClone(receipt);exceedance.tensors[0].numerical_domain={dtype:'INT32',precast_out_of_range:'1',saturation_contradictions:'0'};
 assert.equal(summarizeWeightLineage(exceedance).numerical.status,'review_required','a reproduced INT32 exceedance must remain visible without another caution');
 console.log('Conversion review: exact receipt projection, real attribute differences, range accounting, unassessed scope, policy separation and escaped exports passed.');
+
+const {comparisonProcedurePlan,procedureWarning,procedureBlocked,procedureOutcome,procedureHeadline}=await import('../web/lib/comparison-procedures.js');
+const onnx={format:'onnx',tensors:[{dtype:'FLOAT32'}]},int8={format:'onnx',tensors:[{dtype:'INT8'}]};
+const plan=comparisonProcedurePlan(onnx,int8);assert.deepEqual(plan.methods,['nearest_even','nearest_even_fp32','symmetric_int8_range']);
+assert.equal(procedureWarning(plan,'nearest_even'),'','Exact quotient is applicable to affine INT8, not FP16-only');
+assert.match(procedureWarning(plan,'gguf_scalar_reference'),/requires two GGUF/);assert(procedureBlocked(plan,'gguf_scalar_reference'));assert(!procedureBlocked(plan,'nearest_even'));
+assert.deepEqual(comparisonProcedurePlan(onnx,{format:'onnx',tensors:[{dtype:'FLOAT16'}]}).methods,['nearest_even']);
+const gguf={format:'gguf',tensors:[{dtype:'Q4_0'}]};assert.equal(comparisonProcedurePlan(gguf,gguf).methods.length,2);
+assert.match(procedureWarning(comparisonProcedurePlan(gguf,gguf),'nearest_even'),/does not test/);
+assert.deepEqual(comparisonProcedurePlan(onnx,gguf).methods,['unspecified']);
+const fp8={format:'safetensors',tensors:[{name:'w',dtype:'F8_E4M3',shape:[256,128]},{name:'w_scale',dtype:'BF16',shape:[256,1]}]};
+const bf16={format:'safetensors',tensors:[{name:'w',dtype:'BF16',shape:[256,128]}]};assert.equal(comparisonProcedurePlan(bf16,fp8).methods.length,4);assert.deepEqual(comparisonProcedurePlan(onnx,fp8).methods,['unspecified']);
+const block=structuredClone(fp8);block.tensors[1]={name:'w_scale_inv',dtype:'BF16',shape:[2,1]};assert.deepEqual(comparisonProcedurePlan(bf16,block).methods,['fp8_e4m3fn_block128_reciprocal']);
+block.tensors[1].dtype='F32';assert.deepEqual(comparisonProcedurePlan(bf16,block).methods,['unspecified']);
+const out=procedureOutcome(receipt);assert.equal(out.outcome,'agreement');assert.equal(out.reference_gaps,1);
+const partial=structuredClone(receipt);partial.coverage.not_assessed=1;assert.equal(procedureOutcome(partial).outcome,'incomplete');
+const emptyReceipt=structuredClone(receipt);emptyReceipt.tensors=[];emptyReceipt.coverage.matched=0;assert.equal(procedureOutcome(emptyReceipt).outcome,'incomplete');
+const differing=structuredClone(receipt);differing.coverage.out_of_bound=1;assert.equal(procedureOutcome(differing).outcome,'differences');
+assert.match(procedureHeadline([procedureOutcome(differing),out]),/agree under/);assert.match(procedureHeadline([procedureOutcome(differing)]),/No tested procedure/);
+const context={created_at:'2026-12-22T00:00:00.000Z',analyzer_version:'2.9.2',build_commit:'a'.repeat(40),bundle_sha256:'b'.repeat(64),mode:'storage_planned',plan,outcomes:[procedureOutcome(differing),out],warning:'<script>bad</script>'};
+const doc=conversionReviewDocument(report,{context});assert(doc.includes(context.created_at));assert(doc.includes('Analyzer 2.9.2'));assert(doc.includes('before numerical comparison'));assert(!doc.includes('<script>bad'));assert(doc.includes('Differences under this procedure'));assert(doc.includes('All assessed candidate records agree'));
+console.log('Procedure planning: INT8/FP16/GGUF/FP8 scale applicability, incomplete/empty comparisons, policy separation and report context passed.');

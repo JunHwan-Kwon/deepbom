@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 739,
+  "source_file_count": 740,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -1681,7 +1681,7 @@
     },
     {
       "file": "web/lib/artifact-entry.js",
-      "sha256": "9fd4dfa3a877122a1575c3036e292da5bcd0dcd06eab542797bd7f78551a0465",
+      "sha256": "d0fe4059c47919f53422dfeb691ca5d09544491ed3938684640ab66a21740622",
       "language": "js",
       "role": "runtime",
       "functions": 7,
@@ -2073,7 +2073,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "c70ed9815962f2d5a46ffb66ae31def0f2b8d45e680beed94026b927659c0112",
+      "sha256": "a39d6bda63d414a26d5c590c64b828936eff1829d1e36673b2505fda09159ed4",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2184,6 +2184,14 @@
       "calculation_candidates": 0
     },
     {
+      "file": "web/lib/comparison-procedures.js",
+      "sha256": "7e6748da8a11e2ce2d3e442a61309488227038e7ff5656ebf91023e721f9846b",
+      "language": "js",
+      "role": "runtime",
+      "functions": 26,
+      "calculation_candidates": 0
+    },
+    {
       "file": "web/lib/contract-migration.js",
       "sha256": "3ec8c7ad945f2396587d4a4f34550b0a07ec7f7f1229cdae01bd52e277f138fd",
       "language": "js",
@@ -2209,10 +2217,10 @@
     },
     {
       "file": "web/lib/conversion-review.js",
-      "sha256": "d3c318e0a51c866fbb2d8d9d2a03d5d4f7180c66ce261ed5bf0b4af0c6a6f181",
+      "sha256": "28eb0886d33e9ab5c9bb5cb8c2e9ac8fc38a58cc28551dd8edb03c6043bbf51c",
       "language": "js",
       "role": "runtime",
-      "functions": 30,
+      "functions": 32,
       "calculation_candidates": 0
     },
     {
@@ -5849,18 +5857,18 @@
     },
     {
       "file": "web/search/lineage-worker.js",
-      "sha256": "ef0cbe927884ed650773cffdf5cb620495623023e3d15503f8b9e82eaa12e95d",
+      "sha256": "15f1fb118dc6710e95b501499667db13acb9acf24ba8155c93c1e9ff11c9d7f4",
       "language": "js",
       "role": "runtime",
-      "functions": 5,
+      "functions": 7,
       "calculation_candidates": 1
     },
     {
       "file": "web/search/lineage.js",
-      "sha256": "2b03154bf16ce2f7b62313d6b9e782b8125991cb769f4eff8c18982789c9e47e",
+      "sha256": "840d26863961edf9bc53079adf89010521ed19037fa5707566a2a784904754f2",
       "language": "js",
       "role": "runtime",
-      "functions": 41,
+      "functions": 52,
       "calculation_candidates": 0
     },
     {
