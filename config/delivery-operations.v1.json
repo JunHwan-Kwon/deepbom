@@ -1,8 +1,23 @@
 {
   "schema": "deepbom.delivery_operations.v1",
-  "recorded_at": "2026-12-16T18:48:30.598174+00:00",
+  "recorded_at": "2026-12-21T16:03:59.532903+00:00",
   "scope": "Public installation channels and private web delivery",
   "observations": [
+    {
+      "source_commit": "861e022bec588328a1980706bce09d8aab722454",
+      "elapsed_seconds": 585.03,
+      "exit_code": 0,
+      "log_sha256": "70d132e7cd362f11d6746e144dfb88c52f50f5d6984b63a843180f990dd9d5fe",
+      "observed_at": "2026-12-21T16:03:59.532903+00:00",
+      "kind": "private_web_preflight_basis",
+      "version": "2.9.2",
+      "source_state": "clean",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 124,
+      "qualification": "Includes model-page scope, canonical and no-JavaScript browser checks; shared presentation is included in service-worker import coverage, checked before browser and numerical suites."
+    },
     {
       "kind": "private_web_preflight_basis",
       "version": "2.9.2",

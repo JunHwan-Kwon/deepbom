@@ -12,6 +12,7 @@ const APP_ASSETS = [
   "./lib/model-search-io.js",
   "./lib/entry-discovery.js",
   "./lib/entry-model-card.js",
+  "./lib/model-presentation.js",
   "./lib/workspace-discovery.js",
   "./data/discovery.json",
   // Public catalog bytes are fetched on demand, separately from local files.
