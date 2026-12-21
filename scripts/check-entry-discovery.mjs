@@ -11,6 +11,7 @@ context.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.pu
 await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
 try {
  await page.goto(origin+'/web/');
+ assert.equal(await page.locator('#homeSearchStatus').evaluate(e=>getComputedStyle(e).display),'block','Live result status must exist before results arrive');
  for(const id of ['modelPlan','runAudit','reviewSummaryPanel'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
  assert.equal(await page.locator('#huggingFacePicker').isVisible(),false,'Advanced sources start collapsed');
  assert.equal(await page.locator('.artifact-picker').isVisible(),true);
