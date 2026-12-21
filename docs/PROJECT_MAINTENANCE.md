@@ -68,9 +68,11 @@ A broad format label is not a claim to understand every architecture or operator
 
 ## Select validation by impact
 
-Install the lockfile dependencies with `npm ci`. Use Python requirements only for
-checks that need them. The public checkout includes the packaged core; hosted
-build inputs are separate.
+Install the lockfile dependencies with `npm ci` and run `npm test` for the
+shared public contributor suite (CLI, SDK, local MCP and format contracts).
+Build the local workbench with `npm run build:web`.
+Use Python requirements only for checks that need them. The public checkout
+includes the packaged core; hosted build inputs are separate.
 
 | Change | Initial commands | Additional validation when affected |
 | --- | --- | --- |
@@ -100,9 +102,10 @@ qualification evidence.
 3. Run `npm run generate:inspection-reference` and `npm run check:project`.
 4. If CLI behavior changed, regenerate the CLI reference and run its check.
 5. Assemble the website and run the existing link, browser and affected product checks.
-6. Include public files in the reviewed allowlist and update the public export's
-   member ledger using the established export procedure. Never hand-edit old
-   evidence receipt hashes to satisfy the export ledger.
+6. Contributors run the editable-source check with `npm run check:public-source`.
+   Maintainers review new paths and regenerate the release member ledger during
+   export. PR CI verifies immutable bytes against the published base revision,
+   independently of the proposed changes. Never hand-edit old receipt hashes.
 
 The inspection catalog includes source and test hashes. Changes to those files
 require regeneration, even when a description remains identical. Public links

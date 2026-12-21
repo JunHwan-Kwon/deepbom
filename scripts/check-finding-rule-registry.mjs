@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
+import { publicSourceMembers } from "./public-development.mjs";
 
 import { parse } from "acorn";
 
@@ -104,8 +105,8 @@ function collectFindingArgument(node, ids) {
 }
 
 async function productionEaLiterals() {
-  const files = execFileSync("git", ["ls-files", "web", "src", "bin"], { encoding: "utf8" })
-    .split(/\r?\n/).filter((file) => /\.(?:js|mjs|rs)$/.test(file));
+  const files = (await publicSourceMembers(process.cwd()))
+    .filter(file => /^(?:web|src|bin)\/.*\.(?:js|mjs|rs)$/.test(file));
   const ids = new Set();
   for (const file of files) {
     const source = await readFile(file, "utf8");

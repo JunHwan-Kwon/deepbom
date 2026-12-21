@@ -4906,6 +4906,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-cd7e3ad93cb2f3a5f33a6967b65b
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-cd7e3ad93cb2f3a5f33a6967b65bef881ecb58b6071b26095bd34f1f5281fb79/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-cd7e3ad93cb2f3a5f33a6967b65bef881ecb58b6071b26095bd34f1f5281fb79/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-cd7e3ad93cb2f3a5f33a6967b65bef881ecb58b6071b26095bd34f1f5281fb79/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d1e09b17d38e290666b04e7c827289f7e5b799c30a58323e985d1077ece94b54/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d1e09b17d38e290666b04e7c827289f7e5b799c30a58323e985d1077ece94b54/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d1e09b17d38e290666b04e7c827289f7e5b799c30a58323e985d1077ece94b54/deepbom_cyclonedx_evidence.cdx.json
@@ -5381,6 +5390,7 @@ scripts/check-deployment-frontier-viewer.mjs
 scripts/check-deployment-frontier.mjs
 scripts/check-development-analysis.mjs
 scripts/check-development-integrations.py
+scripts/check-development-tools.mjs
 scripts/check-discovery-metadata.mjs
 scripts/check-dist-assets.mjs
 scripts/check-dist-budget.mjs
@@ -5577,6 +5587,7 @@ scripts/check-protected-selector-viewer.mjs
 scripts/check-provenance-browser.mjs
 scripts/check-provenance.mjs
 scripts/check-public-adoption-boundary.mjs
+scripts/check-public-development.mjs
 scripts/check-public-evidence-package.mjs
 scripts/check-public-key-signature.mjs
 scripts/check-public-lineage-numpy.py
@@ -5587,6 +5598,7 @@ scripts/check-public-package-boundary.mjs
 scripts/check-public-product-boundary.mjs
 scripts/check-public-product-contracts.mjs
 scripts/check-public-samples.mjs
+scripts/check-public.mjs
 scripts/check-python-api.py
 scripts/check-python-common-identity.py
 scripts/check-pytorch-payload.py
@@ -5732,6 +5744,7 @@ scripts/fixtures/onnx_zero_dim_identity.onnx
 scripts/fixtures/report-boundary-analysis.v1.json.gz
 scripts/fixtures/source-hierarchy.mjs
 scripts/fixtures/weight-svd-oracles.json
+scripts/format-checks.mjs
 scripts/generate-accelerator-llm-samples.py
 scripts/generate-bom-validators.mjs
 scripts/generate-browser-target-profiles.mjs
@@ -5794,9 +5807,11 @@ scripts/prepare-pinned-ort-node-runtime.mjs
 scripts/preview-weight-workbench.mjs
 scripts/private-wasm-modules.mjs
 scripts/probe-onnx-contract-reference.py
+scripts/public-development.mjs
 scripts/public-model-corpus-lib.mjs
 scripts/public-multiformat-corpus-lib.mjs
 scripts/public-multiformat-corpus-worker.mjs
+scripts/public-source-policy.mjs
 scripts/reconstruct_tflite.py
 scripts/reference-contract-provenance.mjs
 scripts/refresh-model-search-metadata.py
@@ -5825,6 +5840,7 @@ scripts/scan-model-payloads.py
 scripts/scan-onnx-external-payloads.py
 scripts/scan-pytorch-payload.py
 scripts/scan-selected-tflite-payload.mjs
+scripts/serve-site.mjs
 scripts/sign-official-package-digest.mjs
 scripts/sitemap-lastmod.mjs
 scripts/size-utils.mjs

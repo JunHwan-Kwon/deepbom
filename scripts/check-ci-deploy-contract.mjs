@@ -89,7 +89,8 @@ expect(Number(currentReleaseContract?.elapsed_seconds) > 0
 const workflow = readFileSync(".github/workflows/pages.yml", "utf8");
 const qualityWorkflow = readFileSync(".github/workflows/quality.yml", "utf8");
 const channelBuildSource = readFileSync("scripts/build-channel-artifacts.mjs", "utf8");
-const checkTierSource = readFileSync("scripts/check-tier.mjs", "utf8");
+const checkTierSource = readFileSync("scripts/check-tier.mjs", "utf8")
+  + readFileSync("scripts/format-checks.mjs", "utf8");
 const releaseBuildSource = readFileSync("scripts/build-release.mjs", "utf8");
 const releaseValidationSource = readFileSync("scripts/run-release-validation.mjs", "utf8");
 const buildPagesSource = readFileSync("scripts/build-pages.mjs", "utf8");
@@ -112,32 +113,7 @@ expect(
     && !/^\s+(?:push|pull_request|schedule|workflow_run):/m.test(qualityWorkflow),
   "Full Quality must remain manual-only in this repository.",
 );
-expect(!/^\s+push:/m.test(publicQualityWorkflow)
-  && /^on:\s*\r?\n\s+pull_request:/m.test(publicQualityWorkflow)
-  && /^\s+workflow_dispatch:/m.test(publicQualityWorkflow),
-"Public core quality should run on pull requests and manual dispatch, not every direct push.");
-expect(publicQualityWorkflow.includes("if: github.event.repository.private == false"),
-  "Public core quality must consume no private-repository runner minutes.");
-expect(publicQualityWorkflow.includes("paths:") && publicQualityWorkflow.includes('      - "corpus/**"'),
-  "Public pull-request quality must skip documentation-only changes while retaining corpus changes.");
-for (const snippet of [
-  "actions/checkout@v5",
-  "actions/setup-node@v6",
-  "timeout-minutes: 20",
-  "DEEPBOM_CHECK_TIMEOUT_MS: 120000",
-  "node scripts/verify-public-source-export.mjs .",
-  "npm run check:cli-docs",
-  "npm run check:cli",
-  "npm run check:formats:core",
-]) expect(publicQualityWorkflow.includes(snippet), `Public core quality should contain: ${snippet}`);
-for (const forbidden of [
-  "actions/setup-python",
-  "playwright install",
-  "npm run build:channels",
-  "npm run check:channels",
-  "npm run check:public-package-boundary",
-  "npm run check:rust",
-]) expect(!publicQualityWorkflow.includes(forbidden), `Public pull-request quality must defer expensive release/UI work: ${forbidden}`);
+checkPublicQualityWorkflow();
 expect(
   /quality:\s*\r?\n\s+if: vars\.DEEPBOM_ENABLE_CI == 'true'/.test(qualityWorkflow),
   "Full Quality must require explicit repository opt-in before consuming hosted runner minutes.",
@@ -455,61 +431,47 @@ for (const stepName of [
 
 done("CI deploy contract passed (deployable, check-only, package, and rust test-only cases).");
 
-function checkPublicDistributionCiContract() {
-  expect(
-    !/^\s+push:/m.test(publicQualityWorkflow)
-      && /^on:\s*\r?\n\s+pull_request:/m.test(publicQualityWorkflow)
-      && /^\s+workflow_dispatch:/m.test(publicQualityWorkflow),
-    "Public core quality should run on pull requests and manual dispatch, not every direct push.",
-  );
-  expect(
-    publicQualityWorkflow.includes("if: github.event.repository.private == false"),
-    "Public core quality must consume no private-repository runner minutes.",
-  );
-  expect(publicQualityWorkflow.includes("paths:") && publicQualityWorkflow.includes('      - "corpus/**"'),
-    "Public pull-request quality must skip documentation-only changes while retaining corpus changes.");
+
+function checkPublicQualityWorkflow() {
+  expect(!/^\s+push:/m.test(publicQualityWorkflow)
+    && /^on:\s*\r?\n\s+pull_request:/m.test(publicQualityWorkflow)
+    && /^\s+workflow_dispatch:/m.test(publicQualityWorkflow),
+    "Public core checks run on pull requests and explicit dispatch.");
   for (const snippet of [
+    "if: github.event.repository.private == false",
+    '      - "corpus/**"',
+    '      - "sdk/**"',
     "actions/checkout@v5",
     "actions/setup-node@v6",
     "node-version: 24.12.0",
     "timeout-minutes: 20",
-    "DEEPBOM_CHECK_TIMEOUT_MS: 120000",
-    "npm ci",
-    "npm audit --audit-level=high",
+    "working-directory: .local-validation/public-baseline",
+    "ref: ${{ github.event.pull_request.base.sha }}",
+    "repository: ${{ github.event.pull_request.base.repo.full_name }}",
     "node scripts/verify-public-source-export.mjs . --skip-executable-imports",
+    "node scripts/check-public-development.mjs",
     "node scripts/check-git-privacy.mjs",
     "node scripts/check-ci-deploy-contract.mjs",
-    "npm run check:cli-docs",
-    "npm run check:cli",
-    "npm run check:external-review-ledger",
-    "npm run check:external-review-defect-gate",
-    "npm run check:formats:core",
-    "node scripts/check-web-imports.mjs",
-  ]) {
-    expect(publicQualityWorkflow.includes(snippet), `Public core quality should contain: ${snippet}`);
+    "run: npm ci",
+    "npm audit --audit-level=high",
+    "run: npm test",
+    "run: npm run build:web",
+  ]) expect(publicQualityWorkflow.includes(snippet), "Public quality must retain: " + snippet);
+  expect(publicQualityWorkflow.includes("if: github.event_name == 'pull_request'")
+    && publicQualityWorkflow.includes("if: github.event_name != 'pull_request'"),
+    "PRs verify immutable base bytes; direct checks verify the selected release.");
+  expect(publicQualityWorkflow.indexOf("node scripts/verify-public-source-export.mjs")
+    < publicQualityWorkflow.indexOf("run: npm ci"), "Verify release bytes before postinstall.");
+  expect(publicQualityWorkflow.indexOf("run: npm ci") < publicQualityWorkflow.indexOf("run: npm test"),
+    "Install dependencies before executing the shared public test suite.");
+  for (const forbidden of ["actions/setup-python", "playwright install", "npm run build:channels",
+    "npm run check:channels", "npm run check:public-package-boundary", "npm run check:rust"]) {
+    expect(!publicQualityWorkflow.includes(forbidden), "Public PR checks defer release-only work: " + forbidden);
   }
-  expect(
-    publicQualityWorkflow.indexOf("node scripts/verify-public-source-export.mjs . --skip-executable-imports")
-      < publicQualityWorkflow.indexOf("run: npm ci"),
-    "Public source bytes must be verified before npm postinstall regenerates local build metadata.",
-  );
-  expect(
-    publicQualityWorkflow.indexOf("run: npm ci")
-      < publicQualityWorkflow.indexOf("node scripts/check-web-imports.mjs"),
-    "Executable public imports must be checked after pinned dependencies are installed.",
-  );
-  for (const forbidden of [
-    "actions/setup-python",
-    "playwright install",
-    "npm run build:channels",
-    "npm run check:channels",
-    "npm run check:public-package-boundary",
-    "deepbom-mcpb",
-    ".local-validation/channel-release/mcpb/deepbom-*.mcpb",
-    "npm run check:rust",
-  ]) {
-    expect(!publicQualityWorkflow.includes(forbidden), `Public pull-request quality must defer expensive release/UI work: ${forbidden}`);
-  }
+}
+
+function checkPublicDistributionCiContract() {
+  checkPublicQualityWorkflow();
   expect(
     /^on:\s*\r?\n\s+workflow_dispatch:/m.test(channelReleaseWorkflow),
     "Channel release must be manual-only.",

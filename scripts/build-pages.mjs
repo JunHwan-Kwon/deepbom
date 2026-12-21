@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { publicSourceDistribution, checkPublicDevelopment } from "./public-development.mjs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -18,6 +19,8 @@ import { DOCUMENTATION_PAGES } from "../web/guides/docs-catalog.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "dist");
+const publicDistribution = publicSourceDistribution(root);
+if (publicDistribution) await checkPublicDevelopment(root);
 const packageDocument = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
 const protectedDeepBomPackage = ["web", "protected", "deepbom", "pkg"];
 
@@ -43,10 +46,10 @@ const deploymentExcludedWebPatterns = [
 // per-crate hardening step before metadata hashing and dist copying.
 for (const relativePath of [
   "pkg/tflite_wasm_audit_bg.wasm",
-  "web/protected/deepbom/pkg/deepbom_wasm_bg.wasm",
+  ...(!publicDistribution ? ["web/protected/deepbom/pkg/deepbom_wasm_bg.wasm"] : []),
 ]) hardenWasmFile(path.join(root, relativePath));
 
-const buildMetadata = writeBuildMetadata();
+const buildMetadata = writeBuildMetadata({ publicDistribution });
 await runNode("scripts/generate-cli-docs.mjs", ["--check"]);
 await runNode("scripts/generate-inspection-reference.mjs", ["--check"]);
 await runNode("scripts/generate-provenance-schema.mjs", ["--check"]);
@@ -91,7 +94,7 @@ for (const file of pkgRuntimeFiles) {
   await copyProjectFile(path.join("pkg", file));
 }
 await stripTypeSelfReference(path.join(dist, "pkg", "tflite_wasm_audit.js"));
-await stripTypeSelfReference(path.join(dist, ...protectedDeepBomPackage, "deepbom_wasm.js"));
+if (!publicDistribution) await stripTypeSelfReference(path.join(dist, ...protectedDeepBomPackage, "deepbom_wasm.js"));
 
 for (const suffix of readSwRuntimeCacheableSuffixes(path.join(root, "web", "sw.js"))) {
   const runtimeFile = runtimeFileFromNodeModulesSuffix(suffix);

@@ -285,25 +285,34 @@ The Cargo launcher downloads only the engine matching its exact package version
 and platform from the corresponding immutable GitHub Release. It validates the
 release matrix, byte lengths, and SHA-256 digests before caching or execution.
 
-Build the npm, standalone, Python, and Cargo launcher channels:
+## Develop from source
 
-```bash
-npm run build:channels
-npm run check:public-package-boundary
-npm run check:channels -- --no-build
+Install Node.js 20 or newer, then use the committed lockfile:
+
+```console
+npm ci
+npm test
+npm run build:web
+npm run serve:dist
 ```
 
-Run the public correctness gates:
+The local workbench opens at http://localhost:8788. The build uses the included
+public WASM core and runs without hosted credentials or private source files.
+Rebuilding the core with `npm run build:wasm` additionally requires Rust and
+wasm-pack. Hosted account services and optional private modules are separate.
 
-```bash
-npm run check:cli
-npm run check:cli-docs
-npm run check:cli-automation
-npm run check:formats
-npm run check:rust
-```
+`npm test` runs the same CLI, JavaScript SDK, local MCP and format contract
+checks as public PR CI. `npm test -- --list` lists the checks.
+Use `npm run check:formats` for additional browser format checks and
+`npm run check:rust` for Rust changes. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for focused checks and release integrity.
 
-The browser workbench is available at [deepbom.org](https://deepbom.org/).
+To build installation channels, use `npm run build:channels`, then
+`npm run check:public-package-boundary` and
+`npm run check:channels -- --no-build`. Channel checks require their
+documented platform and packaging tools.
+
+The hosted workbench is available at [deepbom.org](https://deepbom.org/).
 
 ## Evidence scope
 

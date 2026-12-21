@@ -1,10 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { formatChecks } from "./format-checks.mjs";
 
 const ledger = JSON.parse(await readFile("corpus/external-review/golden-boundary-manifest.v1.json", "utf8"));
 const packageJson = JSON.parse(await readFile("package.json", "utf8"));
-const tierSource = await readFile("scripts/check-tier.mjs", "utf8");
+const formatScripts = formatChecks();
 
 assert.equal(ledger.schema, "deepbom.external_review_golden_boundary_manifest.v1");
 assert.equal(
@@ -29,12 +30,8 @@ for (const boundary of ledger.boundaries) {
     ...(manifest.files || []).map((row) => row.path),
   ]);
   for (const required of boundary.required_cases) assert(paths.has(required), `${boundary.id} is missing ${required}.`);
-  assert.match(tierSource, new RegExp(escapeRegex(boundary.verification_script)), `${boundary.verification_script} must remain in a quality tier.`);
+  assert(formatScripts.includes(boundary.verification_script), `${boundary.verification_script} must remain in the shared format tier.`);
   assert(Object.values(packageJson.scripts).some((command) => command.includes(boundary.verification_script)), `${boundary.verification_script} must remain directly invocable from package scripts.`);
 }
 
 console.log(`External-review boundary corpus verified: ${ledger.boundaries.length} hash-bound boundary families with format-tier regressions.`);
-
-function escapeRegex(value) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}

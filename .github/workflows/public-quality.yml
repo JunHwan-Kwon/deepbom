@@ -6,6 +6,7 @@ on:
     paths:
       - ".github/workflows/**"
       - "bin/**"
+      - "sdk/**"
       - "channels/**"
       - "config/**"
       - "corpus/**"
@@ -32,39 +33,40 @@ jobs:
     if: github.event.repository.private == false
     runs-on: ubuntu-24.04
     timeout-minutes: 20
-    env:
-      DEEPBOM_CHECK_TIMEOUT_MS: 120000
     steps:
       - uses: actions/checkout@v5
         with:
+          persist-credentials: false
+      - name: Checkout published base for immutable verification
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@v5
+        with:
+          repository: ${{ github.event.pull_request.base.repo.full_name }}
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .local-validation/public-baseline
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
           node-version: 24.12.0
           cache: npm
           package-manager-cache: true
-      - name: Verify immutable public source boundary
+      - name: Verify published base bytes
+        if: github.event_name == 'pull_request'
+        working-directory: .local-validation/public-baseline
+        run: node scripts/verify-public-source-export.mjs . --skip-executable-imports
+      - name: Verify selected release bytes
+        if: github.event_name != 'pull_request'
+        run: node scripts/verify-public-source-export.mjs . --skip-executable-imports
+      - name: Check editable public source contracts
         run: |
-          node scripts/verify-public-source-export.mjs . --skip-executable-imports
+          node scripts/check-public-development.mjs
           node scripts/check-git-privacy.mjs
           node scripts/check-ci-deploy-contract.mjs
       - name: Install pinned dependencies
         run: npm ci
-      - name: Verify executable public imports
-        run: node scripts/check-web-imports.mjs
       - name: Audit public dependency graph
         run: npm audit --audit-level=high
-      - name: Verify CLI and browser-independent format analyzers
-        run: |
-          npm run check:cli-docs
-          npm run check:cli
-          npm run check:agent-native
-          npm run check:plugin-package
-          npm run check:host-agent-evaluation
-          npm run check:chatgpt-app-metadata
-          npm run check:claude-app-metadata
-          npm run check:external-review-ledger
-          npm run check:external-review-defect-gate
-          npm run check:finding-rule-registry
-          npm run check:cyclonedx-consumer-compatibility
-          npm run check:formats:core
+      - name: Test public CLI, SDK, MCP and format contracts
+        run: npm test
+      - name: Build standalone public workbench
+        run: npm run build:web

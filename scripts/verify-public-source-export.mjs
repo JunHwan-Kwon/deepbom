@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
+import { isPrivateSourcePath, isCanonicalSourcePath } from "./public-source-policy.mjs";
 
 const root = process.cwd();
 const defaultExportRoot = existsSync(path.join(root, "PUBLIC_SOURCE_MANIFEST.json"))
@@ -33,11 +34,12 @@ const actualPaths = (await collectFiles(exportRoot))
 assertEqual(actualPaths, declaredPaths, "public source member ledger");
 
 for (const record of declared) {
+  assert(isCanonicalSourcePath(record.path), "Invalid public source path: " + record.path);
   const file = path.join(exportRoot, record.path);
   const bytes = await readFile(file);
   assert(bytes.byteLength === record.byte_length, `Public source byte length drifted for ${record.path}.`);
   assert(sha256(bytes) === record.sha256, `Public source SHA-256 drifted for ${record.path}.`);
-  assert(!isForbidden(record.path), `Forbidden path entered public source export: ${record.path}`);
+  assert(!isPrivateSourcePath(record.path), `Forbidden path entered public source export: ${record.path}`);
 }
 // Upstream reference pins must survive export and Git checkout byte-for-byte.
 const spdxReferenceRoot = path.join(exportRoot, "reference", "spdx", "3.0.1");
@@ -145,7 +147,8 @@ async function collectFiles(directory, rootDirectory = directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const file = path.join(directory, entry.name);
     const relative = normalize(path.relative(rootDirectory, file));
-    if (entry.isDirectory() && isLocalOnlyPath(relative)) continue;
+    if (isLocalOnlyPath(relative)) continue;
+    assert(!entry.isSymbolicLink(), "Public export contains a symbolic link: " + relative);
     if (entry.isDirectory()) files.push(...await collectFiles(file, rootDirectory));
     else if (entry.isFile()) files.push(file);
   }
@@ -156,20 +159,7 @@ function isLocalOnlyPath(file) {
   return /^(?:\.git|node_modules|\.local-validation)(?:\/|$)/.test(file) || /(?:^|\/)__pycache__(?:\/|$)/.test(file);
 }
 
-function isForbidden(file) {
-  return file === ".github/workflows/pages.yml"
-    || file === ".github/workflows/quality.yml"
-    || file === "wrangler.jsonc"
-    || file === "LICENSE.private"
-    || file.startsWith("protected/")
-    || file.startsWith("web/protected/")
-    || file.startsWith("docs/private/")
-    || file.startsWith("migrations/")
-    || file.startsWith("worker/")
-    || file.endsWith(".local.md")
-    || file.endsWith(".map")
-    || /^scripts\/generate-(?:ort-rulepack|tflite-delegate-rulepack|xnnpack-delegate-rulepack)\.mjs$/.test(file);
-}
+
 
 function sha256(bytes) {
   return createHash("sha256").update(bytes).digest("hex");

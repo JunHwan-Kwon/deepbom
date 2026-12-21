@@ -17,6 +17,7 @@ import { COREML_DEPLOYMENT_SOURCE } from "../web/lib/coreml-deployment-contract.
 import { tfliteAcceleratorSourceManifest } from "../web/lib/tflite-accelerator-source-profiles.js";
 import { decodeFixtureBase64, EXECUTORCH_ADD_PTE_BASE64 } from "./fixtures/executorch-fixtures.mjs";
 
+let commandNumber = 0;
 const cases = [
   ["web/samples/mobilenet_v2_1.0_224_quant.tflite", "tflite"],
   ["web/samples/sample_cnn_float.onnx", "onnx"],
@@ -698,11 +699,18 @@ function buildExecuTorchAttestation() {
 }
 
 function run(args, expectSuccess = true) {
+  const started = performance.now();
+  const label = args.slice(0, 2).map(value => value.includes("/") ? path.basename(value) : value).join(" ");
+  console.log("[CLI " + (++commandNumber) + "] " + label);
   const result = spawnSync(process.execPath, ["bin/deepbom.mjs", ...args], {
     cwd: process.cwd(),
     encoding: "utf8",
     maxBuffer: 128 * 1024 * 1024,
+    timeout: 120000,
+    killSignal: "SIGKILL",
   });
+  if (result.error) throw new Error("CLI process failed: " + label, { cause: result.error });
+  console.log("  completed in " + ((performance.now() - started) / 1000).toFixed(1) + "s");
   if (expectSuccess && result.status !== 0) {
     throw new Error(`CLI failed: ${args.join(" ")}\n${result.stderr}`);
   }

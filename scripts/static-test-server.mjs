@@ -8,19 +8,27 @@ import path from "node:path";
 // failures that look like product defects. Retry those once, then fail loudly.
 const TRANSIENT_READ_CODES = new Set(["EMFILE", "ENFILE", "EBUSY", "EAGAIN", "EPERM", "EACCES"]);
 
-export function createStaticTestServer(root) {
+export function createStaticTestServer(root, { directoryIndexes = false } = {}) {
+  root = path.resolve(root);
   return createServer(async (request, response) => {
     let file;
+    if (!["GET", "HEAD"].includes(request.method)) {
+      response.setHeader("allow", "GET, HEAD");
+      return send(response, 405, "text/plain", "method not allowed");
+    }
     try {
       const url = new URL(request.url, "http://127.0.0.1");
-      const relative = url.pathname === "/web/" ? "web/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      const pathname = decodeURIComponent(url.pathname);
+      const relative = pathname === "/web/" ? "web/index.html"
+        : pathname.replace(/^\/+/, "") + (directoryIndexes && pathname.endsWith("/") ? "index.html" : "");
       file = path.resolve(root, relative);
       if (!file.startsWith(`${root}${path.sep}`)) return send(response, 403, "text/plain", "forbidden");
     } catch {
       return send(response, 400, "text/plain", "bad request");
     }
     try {
-      send(response, 200, mimeType(file), await readContents(file));
+      const body = await readContents(file);
+      send(response, 200, mimeType(file), request.method === "HEAD" ? undefined : body);
     } catch (error) {
       if (error?.code === "ENOENT" || error?.code === "EISDIR") {
         return send(response, 404, "text/plain", "not found");
@@ -50,8 +58,13 @@ function mimeType(file) {
   return ({
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",
-    ".css": "text/css",
-    ".json": "application/json",
+    ".css": "text/css; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".woff2": "font/woff2",
+    ".xml": "application/xml; charset=utf-8",
+    ".txt": "text/plain; charset=utf-8",
     ".wasm": "application/wasm",
   })[path.extname(file).toLowerCase()] || "application/octet-stream";
 }
