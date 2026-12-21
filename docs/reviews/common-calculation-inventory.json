@@ -2073,7 +2073,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "6d24f14d3c22b88ef7bff3a8d01705740d5d3e68cb36f0a11d6209e3b5927524",
+      "sha256": "84c8c274753e2be05311a356d3b6a2fdaf31b1d16642d71f55292f8c0f7c64cc",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2473,10 +2473,10 @@
     },
     {
       "file": "web/lib/entry-model-card.js",
-      "sha256": "bc9f06fe799a5086a82015d61a37537edac7c1cc4870e9afbd0bee761b2ac7ea",
+      "sha256": "f4b3643f3940de15880e1f991cb2802ebef67d498225d2c1d4739276160ac429",
       "language": "js",
       "role": "runtime",
-      "functions": 6,
+      "functions": 5,
       "calculation_candidates": 0
     },
     {
@@ -3425,10 +3425,10 @@
     },
     {
       "file": "web/lib/model-presentation.js",
-      "sha256": "6b2296795fc216ec6b0d7c645538630c637e5ab0d2d5a3b3c83417706af2ebbd",
+      "sha256": "f448414a2e0bf618bbf9029cd67adbf3a26a812f567cad42d83812bd531a38f4",
       "language": "js",
       "role": "runtime",
-      "functions": 9,
+      "functions": 12,
       "calculation_candidates": 1
     },
     {

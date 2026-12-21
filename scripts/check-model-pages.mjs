@@ -6,6 +6,8 @@ import http from 'node:http';
 import {gunzipSync} from 'node:zlib';
 import {chromium} from 'playwright';
 import {buildModelPages,modelPageRecords,renderModelPage,safeLink} from './build-model-pages.mjs';
+import {graphInsights,inspectionSummary,publishedInspections} from './model-page-evidence.mjs';
+import {compositionSegments} from '../web/lib/model-presentation.js';
 import {modelPresentation,modelPagePath} from '../web/lib/model-presentation.js';
 
 const root=process.cwd(),dist=await mkdtemp(path.join(tmpdir(),'deepbom-model-pages-'));
@@ -28,12 +30,29 @@ try{
   assert(html.includes(row.revision),'Revision retained');
   assert(!/undefined|NaN|�/.test(html),'No invalid rendered fields');
   if(row.selected_files)assert.equal(row.selected_files.length,row.facts.file_count,'Selected scope '+row.title);
-  if(row.bom)assert(html.includes('Download CycloneDX BOM'));
+  assert.equal(html.includes('Download CycloneDX BOM'),!!row.bom,'BOM action reflects availability');
+  const description=html.match(/<meta name="description" content="([^"]*)"/)[1];
+  if(view.indexable)assert.equal(description.includes('downloadable CycloneDX BOM'),!!row.bom,'No unavailable BOM promises');
+  if(view.total)assert(Math.abs(compositionSegments(view).reduce((s,p)=>s+p.percent,0)-100)<1e-8);
+  if(row.artifact_sha256===row.revision){assert(html.includes('Artifact SHA-256 / source identifier:'));assert(!html.includes('Recorded revision / source identifier:'));}
+  if(row.insights?.ranges.length)assert(html.includes('representable output ranges'));
+  if(!row.inspection)assert(html.includes('Missing results are not zero findings'));
+  if(view.graph)assert(html.includes('Task not recorded')||/Declared:|Inferred:/.test(html),'Neighbor task status');
   if(view.graph)assert(html.includes('Operator composition'));else assert(!html.includes('Operator composition'));
   const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(ld.itemListElement.at(-1).item,'https://deepbom.org'+row.href);
   for(const [,href]of html.matchAll(/href="(\/models\/[^"]*)"/g))assert(urls.has(href),'Internal model link '+href);
  }
  const sample=rows.find(r=>r.title==='google/tflite-mobilenet-v2-int8');
+ const conv=sample.insights.ranges.find(g=>g.op==='CONV_2D'),depthwise=sample.insights.ranges.find(g=>g.op==='DEPTHWISE_CONV_2D');
+ assert.deepEqual(conv.counts,{zero:18,signed:18,other:0,missing:0});
+ assert.equal(depthwise.counts.zero,17);assert.equal(depthwise.ranges.length,17);
+ assert(sample.inspection.counts.high>0);assert.equal(sample.inspection.counts.defects,0);
+ const published=await publishedInspections(root);
+ assert.equal(inspectionSummary(published,{...sample,artifact_sha256:'0'.repeat(64)}),null,'No findings transferred by model name alone');
+ assert.throws(()=>inspectionSummary(published,{...sample,format:'onnx'}),/scope mismatch/);
+ assert.equal(graphInsights(null),null,'Weight inventories have no graph-range claims');
+ const unsafeBom=renderModelPage({...sample,bom:'javascript:alert(1)'}).html;
+ assert(!unsafeBom.includes('downloadable CycloneDX BOM'));
  const hostile=structuredClone(sample);hostile.facts.operators=[['<img src=x onerror=alert(1)>',1]];
  assert(!renderModelPage(hostile).html.includes('<img src=x'));
  const empty={...sample,facts:{tensor_count:null,operator_count:null,bytes:null}};
@@ -57,6 +76,15 @@ try{
   if(row.selected_files?.length){await page.getByText(row.selected_files.length+' selected '+(row.selected_files.length===1?'file':'files'),{exact:true}).click();await page.getByText(row.selected_files[0],{exact:true}).waitFor({state:'visible'});}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow '+row.title);
  }
+ await page.goto(origin+sample.href);
+ assert.equal(await page.locator('.entry-operator-glyph [data-op-family]').count(),modelPresentation(sample).parts.length);
+ const widths=await page.locator('.entry-operator-glyph span').evaluateAll(nodes=>nodes.map(n=>n.getBoundingClientRect().width));
+ assert(widths[0]>widths.at(-1),'Bar widths encode operator counts');
+ assert.match(await page.locator('.model-neighbors').textContent(),/Declared: image-segmentation/);
+ assert.match(await page.locator('.model-review-headline').textContent(),/high-priority findings.*0 artifact defects/);
+ const quantization=page.locator('.model-range-summary details').first();
+ assert.equal(await quantization.getAttribute('open'),null);await quantization.locator('summary').click();
+ assert(await quantization.locator('ul').isVisible(),'Ranges expand without JavaScript');
  await page.goto(origin+'/models/');assert.equal(await page.locator('tbody tr').count(),rows.length);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Directory overflow');
  await staticContext.close();
@@ -68,6 +96,9 @@ try{
   assert.notEqual(await themed.locator('html').getAttribute('data-theme'),before);
   assert(await themed.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Themed overflow');
  }
+ await themed.setViewportSize({width:390,height:850});await themed.goto(origin+sample.href);
+ await themed.screenshot({path:'.local-validation/model-pages/model-mobile.png',fullPage:true});
+ await themed.setViewportSize({width:1440,height:1000});
  await themed.screenshot({path:'.local-validation/model-pages/model-desktop.png',fullPage:true});
  assert.deepEqual(errors,[]);
  console.log('Model pages: source scope, shared facts, canonical URLs, metadata-only exclusion, safe HTML/links, no-JavaScript navigation, mobile and theme checks passed.');

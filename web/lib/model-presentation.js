@@ -1,4 +1,12 @@
 import {tasksForEntry} from './model-task.js';
+import {operatorFamily,OPERATOR_FAMILIES} from './operator-family.js';
+const inventoryTone=dtype=>/^(BF16|BFLOAT16|F16|FLOAT16)$/.test(dtype)?'half':/^(F8|FLOAT8|Q|IQ)/.test(dtype)?'compact':/^(I|U|INT|UINT)\d/.test(dtype)?'integer':'float';
+export function compositionSegments(view){
+ return view.parts.map(([label,count])=>({label,count,percent:100*count/view.total,
+  attribute:view.graph?'data-op-family':'data-inventory-tone',
+  tone:view.graph?operatorFamily(label):label==='Other'?'other':inventoryTone(label),
+  family:view.graph?OPERATOR_FAMILIES[operatorFamily(label)]:'Recorded tensors; not parameter values or bytes'}));
+}
 
 export function modelPagePath(repository) {
   if(!/^[a-zA-Z0-9][a-zA-Z0-9._-]*\/[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(repository))throw Error('Invalid model repository');

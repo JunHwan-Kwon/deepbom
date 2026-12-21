@@ -1,3 +1,4 @@
+import {publishedInspections,inspectionSummary} from './model-page-evidence.mjs';
 import {modelPagePath} from '../web/lib/model-presentation.js';
 import {inspectionFactsLoader,storageTypes} from './entry-inspection-facts.mjs';
 import {declaredTask} from '../web/lib/model-query.js';
@@ -87,6 +88,9 @@ for(const m of inspection.models)if(!seen.has(key(m))){
  }else row.facts={declared_tasks:task.map(t=>t.task),task_evidence:task,tasks:taskEvidenceForGraph(null,task),file_count:null,bytes:null,storage:null,dtypes:null,tensor_count:null,operator_count:null,inputs:[],outputs:[],operators:null,patterns:null};
  models.push(row);
 }
+// Reuse an existing BOM only when its receipt binds the exact artifact bytes.
+const published=await publishedInspections(process.cwd());
+for(const row of models){const saved=inspectionSummary(published,row);if(saved){row.bom ||= saved.bom;row.evidence ||= saved.href;}}
 const paths=new Set();for(const row of models){row.href=modelPagePath(row.title);if(paths.has(row.href))throw Error('Duplicate model page: '+row.href);paths.add(row.href);}
 const document={schema:'deepbom.entry_discovery.v1',size_sources:sizeSources,search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
 await mkdir('web/data',{recursive:true});

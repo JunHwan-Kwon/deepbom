@@ -134,7 +134,8 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Includes reconstruction checks for toolchain-specific reference manifests.
 // 2.9.2 adds 5,724 bytes of pinned file-size indexing and delivery records; reserve 8 KiB for tooling only.
 // Shared contributor checks, public build boundary and bounded runner: +12 KiB tooling; runtime budgets unchanged.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2792);
+// Model pages: hash-bound inspection/range projections and shared static rendering (+12 KiB build tooling; runtime limits unchanged).
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2804);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1840);

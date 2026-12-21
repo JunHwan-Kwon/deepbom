@@ -1,0 +1,15 @@
+{
+  "schema": "deepbom.model_page_inspections.v1",
+  "inspections": [
+    {
+      "receipt": {
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_evidence_envelope.json",
+        "sha256": "b5a76270ba46b979c200995dbff1692c4c7167a14578a8c317b38d142404e848"
+      },
+      "bom": {
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_cyclonedx_evidence.cdx.json",
+        "sha256": "9e2628eb269c478858cd9ef7bae71693586a2ba5b599b4b9927ec24b105367a4"
+      }
+    }
+  ]
+}

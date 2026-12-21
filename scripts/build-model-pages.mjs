@@ -4,6 +4,8 @@ import {gunzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {modelPresentation,modelPagePath,modelFormat,modelShape,modelSize} from '../web/lib/model-presentation.js';
 import {inspectionFactsLoader} from './entry-inspection-facts.mjs';
+import {publishedInspections,graphInsights,inspectionSummary} from './model-page-evidence.mjs';
+import {compositionHtml,neighborTasks,modelDescription,evidenceSections} from './model-page-sections.mjs';
 import {compareGraphSummaries} from '../web/lib/model-search-graph.js';
 
 export const escapeHtml=value=>String(value??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;');
@@ -18,25 +20,26 @@ const section=(title,body)=>`<section><h2>${e(title)}</h2>${body}</section>`;
 function shell({title,description,url,body,indexable=true}) {
  const canonical='https://deepbom.org'+url;
  const structured={'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[{'@type':'ListItem',position:1,name:'DeepBOM',item:'https://deepbom.org/'},{'@type':'ListItem',position:2,name:'Models',item:'https://deepbom.org/models/'},...(url==='/models/'?[]:[{'@type':'ListItem',position:3,name:title,item:canonical}])]};
- return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)} | DeepBOM</title><meta name="description" content="${e(description)}"><link rel="canonical" href="${e(canonical)}">${indexable?'':'<meta name="robots" content="noindex,follow">'}<meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:image" content="https://deepbom.org/web/og-image.png"><link rel="stylesheet" href="/evaluate/evaluation.css"><link rel="stylesheet" href="/web/models.css"><script src="/web/lib/theme-ui.js"></script><script type="application/ld+json">${JSON.stringify(structured).replaceAll('<','\\u003c')}</script></head><body><a class="model-skip" href="#main">Skip to model evidence</a><header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/search/">Search</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">Evaluate</a></nav><button id="themeToggle" type="button"><span id="themeToggleLabel">Theme</span></button></header><main id="main" class="brief-main model-page"><nav aria-label="Breadcrumb">${link('Models','/models/')}</nav>${body}</main><footer class="brief-main model-footer">${link('Analyze your own model','/')} · ${link('How model comparison works','/guides/model-search/')} · ${link('Licenses and notices','/terms')}</footer></body></html>\n`;
+ return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${e(title)} | DeepBOM</title><meta name="description" content="${e(description)}"><link rel="canonical" href="${e(canonical)}">${indexable?'':'<meta name="robots" content="noindex,follow">'}<meta property="og:type" content="website"><meta property="og:title" content="${e(title)}"><meta property="og:description" content="${e(description)}"><meta property="og:url" content="${e(canonical)}"><meta property="og:image" content="https://deepbom.org/web/og-image.png"><link rel="stylesheet" href="/evaluate/evaluation.css"><link rel="stylesheet" href="/web/operator-family.css"><link rel="stylesheet" href="/web/models.css"><script src="/web/lib/theme-ui.js"></script><script type="application/ld+json">${JSON.stringify(structured).replaceAll('<','\\u003c')}</script></head><body><a class="model-skip" href="#main">Skip to model evidence</a><header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/search/">Search</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">Evaluate</a></nav><button id="themeToggle" type="button"><span id="themeToggleLabel">Theme</span></button></header><main id="main" class="brief-main model-page"><nav aria-label="Breadcrumb">${link('Models','/models/')}</nav>${body}</main><footer class="brief-main model-footer">${link('Analyze your own model','/')} · ${link('How model comparison works','/guides/model-search/')} · ${link('Licenses and notices','/terms')}</footer></body></html>\n`;
 }
 export function renderModelPage(row,{snapshot,neighbors=[]}={}) {
- const view=modelPresentation(row),f=row.facts||{},url=modelPagePath(row.title),format=modelFormat(row.format);
+ row={...row,bom:safeLink(row.bom)};
+ const view=modelPresentation(row),url=modelPagePath(row.title),format=modelFormat(row.format);
  const title=`${row.title} — ${format} model evidence`;
- const description=view.indexable?`${format} inspection of ${row.title}: ${modelSize(f.bytes)}, ${f.dtypes.join(' / ')}, ${f.tensor_count.toLocaleString('en-US')} recorded tensors. Review file scope, source revision and available BOM.`:`Recorded metadata for ${row.title}. Detailed tensor inventory is not available.`;
+ const description=modelDescription(row);
  const facts=`<dl class="model-facts">${view.facts.map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
  const actions=[row.structure?link(view.graph?'Compare structure':'Compare tensors',row.structure):'',row.bom?link('Download CycloneDX BOM',row.bom):'',row.evidence?link('Inspection evidence',row.evidence):''].filter(Boolean).join('');
  const tasks=view.tasks.map(t=>`<li><strong>${t.basis==='inferred'?'Inferred task':'Declared task'}:</strong> ${e(t.declared_task||t.task)}${t.normalization?` <small>(${e(t.declared_task)} + recorded image input)</small>`:''}${t.basis==='inferred'?`<p>${e(t.inputs.map(modelShape).join(', '))} → ${e(t.outputs.map(modelShape).join(', '))}. ${e(t.reason)}</p>`:''}</li>`).join('');
- const inventory=view.inventory.length?section(view.caption,`<p>${view.graph?'Counts describe serialized operators.':'Counts describe tensors, not parameter values or bytes.'}</p><table class="fact-table"><thead><tr><th scope="col">${view.graph?'Operator':'Stored type'}</th><th scope="col">Count</th></tr></thead><tbody>${view.inventory.map(([name,count])=>`<tr><th scope="row">${e(name)}</th><td>${count.toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table>`):'';
+ const inventory=view.inventory.length?section(view.caption,compositionHtml(view,e)+`<details><summary>View all ${view.inventory.length} ${view.graph?'operator types':'stored types'}</summary><table class="fact-table"><thead><tr><th scope="col">${view.graph?'Operator':'Stored type'}</th><th scope="col">Count</th></tr></thead><tbody>${view.inventory.map(([name,count])=>`<tr><th scope="row">${e(name)}</th><td>${count.toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table></details>`):'';
  const files=row.selected_files||[];
- const scope=section('What was inspected',`<p>${e(row.inspection_scope||view.scope)}</p>${view.note?`<p>${e(view.note)}</p>`:''}<p>Recorded revision / source identifier: <code>${e(row.revision)}</code></p>${row.artifact_sha256?`<p>Artifact SHA-256: <code>${e(row.artifact_sha256)}</code></p>`:''}${files.length?`<details><summary>${files.length} selected ${files.length===1?'file':'files'}</summary><ul>${files.map(file=>`<li><code>${e(file)}</code></li>`).join('')}</ul></details>`:'<p>Selected file inventory not recorded.</p>'}${row.profile?`<p>${link('Download the recorded profile','/search/data/'+row.profile.file)}</p><details><summary>Profile identity</summary><p>Compressed profile SHA-256: <code>${e(row.profile.sha256)}</code></p></details>`:''}`);
- const neighborSection=neighbors.length?section('Closest indexed graph structures',`<p>Format-normalized neighborhood similarity in snapshot <code>${e(snapshot)}</code>. These scores compare graph features; they do not establish ancestry, weight agreement or license inheritance.</p><ul class="model-neighbors">${neighbors.map(n=>`<li>${link(n.title,n.href)} <strong>${n.score.toFixed(1)}%</strong></li>`).join('')}</ul>`):'';
+ const scope=section('What was inspected',`<p>${e(row.inspection_scope||view.scope)}</p>${view.note?`<p>${e(view.note)}</p>`:''}<p>${row.artifact_sha256===row.revision?'Artifact SHA-256 / source identifier':'Recorded revision / source identifier'}: <code>${e(row.revision)}</code></p>${row.artifact_sha256&&row.artifact_sha256!==row.revision?`<p>Artifact SHA-256: <code>${e(row.artifact_sha256)}</code></p>`:''}${files.length?`<details><summary>${files.length} selected ${files.length===1?'file':'files'}</summary><ul>${files.map(file=>`<li><code>${e(file)}</code></li>`).join('')}</ul></details>`:'<p>Selected file inventory not recorded.</p>'}${row.profile?`<p>${link('Download the recorded profile','/search/data/'+row.profile.file)}</p><details><summary>Profile identity</summary><p>Compressed profile SHA-256: <code>${e(row.profile.sha256)}</code></p></details>`:''}`);
+ const neighborSection=neighbors.length?section('Closest indexed graph structures',`<p>Format-normalized neighborhood similarity in snapshot <code>${e(snapshot)}</code>. Models with different tasks can share graph structure. These scores do not establish ancestry, weight agreement or license inheritance.</p><ul class="model-neighbors">${neighbors.map(n=>`<li>${link(n.title,n.href)} <strong>${n.score.toFixed(1)}%</strong><p class="model-neighbor-task">${e(n.tasks)}</p></li>`).join('')}</ul>`):'';
  const sources=section('Source and interpretation',`<ul><li>${link('Recorded publisher source',row.source||`https://huggingface.co/${row.title}/tree/${row.revision}`)}</li>${row.license_source?`<li>${link('License declaration source',row.license_source)}</li>`:''}</ul><p>License and declared task are publisher statements. An inferred task is a shape-based discovery hint. This page describes the inspected artifacts; it does not report measured accuracy or runtime performance.</p>${row.bom?'':'<p>A downloadable BOM is not recorded for this inspection. '+link('Inspect a local file to create a BOM','/')+'.</p>'}`);
- const body=`<p class="eyebrow">${e(format)} · public artifact evidence</p><h1>${e(row.title)}</h1><p class="model-scope">${e(view.scope)}</p>${facts}<nav class="model-actions" aria-label="Model actions">${actions}</nav>${tasks?section('Task evidence',`<ul>${tasks}</ul>`):''}${inventory}${scope}${neighborSection}${sources}`;
+ const body=`<p class="eyebrow">${e(format)} · public artifact evidence</p><h1>${e(row.title)}</h1><p class="model-scope">${e(view.scope)}</p>${facts}<nav class="model-actions" aria-label="Model actions">${actions}</nav>${tasks?section('Task evidence',`<ul>${tasks}</ul>`):''}${evidenceSections(row,{e,link,section})}${inventory}${scope}${neighborSection}${sources}`;
  return {url,indexable:view.indexable,html:shell({title,description,url,body,indexable:view.indexable})};
 }
 export async function modelPageRecords(root,discovery,index) {
- const loadInspection=await inspectionFactsLoader(),indexed=new Map(index.models.map(m=>[m.id,m])),rows=[];
+ const published=await publishedInspections(root),loadInspection=await inspectionFactsLoader(),indexed=new Map(index.models.map(m=>[m.id,m])),rows=[];
  for(const source of discovery.entries.filter(r=>r.kind==='model')){
   const row={...source},record=indexed.get(row.id);
   if(record){
@@ -44,7 +47,11 @@ export async function modelPageRecords(root,discovery,index) {
    if(!new RegExp('^profiles/[a-zA-Z0-9._-]+[.]json[.]gz$').test(record.profile.file))throw Error('Invalid profile path');
    const bytes=await readFile(path.join(root,'web/search/data',record.profile.file));
    if(createHash('sha256').update(bytes).digest('hex')!==record.profile.sha256)throw Error('Model profile digest mismatch');
-   const profile=JSON.parse(gunzipSync(bytes));
+   const decoded=gunzipSync(bytes,{maxOutputLength:128*1024*1024});
+   if(createHash('sha256').update(decoded).digest('hex')!==record.profile.decoded_sha256)throw Error('Model profile decoded digest mismatch');
+   const profile=JSON.parse(decoded);
+   if(profile.identity.id!==record.id||profile.identity.repository!==row.title||profile.identity.revision!==row.revision||profile.identity.artifact_sha256!==record.artifact_sha256)throw Error('Model profile identity mismatch');
+   row.insights=graphInsights(profile.graph);
    row.selected_files=profile.scope.selected_files||[];row.inspection_scope=profile.scope.structure;
    row.profile=record.profile;row.license_source=record.license_url;
   }else{
@@ -52,6 +59,8 @@ export async function modelPageRecords(root,discovery,index) {
    if(observed)row.selected_files=observed.files;
   }
   if(row.selected_files&&row.selected_files.length!==row.facts.file_count)throw Error('File coverage mismatch');
+  row.inspection=inspectionSummary(published,row);
+  if(row.inspection){row.bom ||= row.inspection.bom;row.evidence ||= row.inspection.href;}
   rows.push(row);
  }
  return rows;
@@ -63,11 +72,11 @@ export async function buildModelPages({root,dist}) {
  if(discovery.search_snapshot!==catalog.snapshot)throw Error('Discovery and Search snapshots differ');
  const bytes=await readFile(path.join(root,'web/search/data',catalog.index.file));
  if(createHash('sha256').update(bytes).digest('hex')!==catalog.index.sha256)throw Error('Search index digest mismatch');
- const index=JSON.parse(gunzipSync(bytes)),rows=await modelPageRecords(root,discovery,index),graphs=index.models.filter(m=>m.summary.graph),pages=[];
+ const index=JSON.parse(gunzipSync(bytes)),rows=await modelPageRecords(root,discovery,index),byId=new Map(rows.map(r=>[r.id,r])),graphs=index.models.filter(m=>m.summary.graph),pages=[];
  for(const row of rows){
   const url=modelPagePath(row.title);if(paths.has(url)||row.href!==url)throw Error('Ambiguous model page '+url);paths.add(url);
   const graph=graphs.find(m=>m.id===row.id);
-  const neighbors=graph?graphs.filter(m=>m.id!==row.id&&!(row.artifact_sha256&&m.artifact_sha256===row.artifact_sha256)).map(m=>({title:m.repository,href:modelPagePath(m.repository),score:compareGraphSummaries(graph.summary.graph,m.summary.graph,index.graph_corpus).operator_family_graph?.rarity_weighted_similarity})).filter(m=>Number.isFinite(m.score)&&m.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title)).slice(0,3):[];
+  const neighbors=graph?graphs.filter(m=>m.id!==row.id&&!(row.artifact_sha256&&m.artifact_sha256===row.artifact_sha256)).map(m=>({title:m.repository,href:modelPagePath(m.repository),tasks:neighborTasks(byId.get(m.id)),score:compareGraphSummaries(graph.summary.graph,m.summary.graph,index.graph_corpus).operator_family_graph?.rarity_weighted_similarity})).filter(m=>Number.isFinite(m.score)&&m.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title)).slice(0,3):[];
   const page=renderModelPage(row,{snapshot:discovery.search_snapshot,neighbors});
   const directory=path.join(dist,page.url.slice(1));await mkdir(directory,{recursive:true});await writeFile(path.join(directory,'index.html'),page.html);
   pages.push({url:page.url,indexable:page.indexable});

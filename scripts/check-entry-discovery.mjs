@@ -116,6 +116,12 @@ try {
  await early.goto(origin+'/web/',{waitUntil:'commit'});await early.locator('#modelNameSearch').fill('qwen');resume();
  await early.locator('#homeSearchResults article').first().waitFor();await early.close();
  const data=JSON.parse(readFileSync('web/data/discovery.json'));
- for(const row of data.entries)if(row.bom){assert(row.revision&&row.revision.length===40);const local=row.bom.split('/deepbom/main/')[1];assert(local&&existsSync(local),'BOM file exists: '+row.id);}
+ for(const row of data.entries)if(row.bom){
+  const local=row.bom.split('/deepbom/main/')[1];assert(local&&existsSync(local),'BOM file exists: '+row.id);
+  if(row.revision.length===64){
+   assert.equal(row.revision,row.artifact_sha256,'File-based source identifier');
+   const bom=JSON.parse(readFileSync(local));assert(bom.metadata.component.hashes.some(h=>h.alg==='SHA-256'&&h.content===row.artifact_sha256),'BOM binds exact file');
+  }else assert.match(row.revision,/^[a-f0-9]{40}$/,'Pinned repository revision');
+ }
  assert.deepEqual(errors,[]);console.log('Entry discovery passed: private name search, model-bound downloads, mobile layout, consistent navigation/theme, and no-JavaScript evidence rows.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
