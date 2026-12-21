@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.public_source_export.v1",
-  "source_commit": "8e68957198ad13d94abafa6e7a89a46af5fe7241",
+  "source_commit": "6cf8c649b577a7ad0d42ab6e317d4fe342776991",
   "source_state": "clean",
   "license": "Apache-2.0",
   "file_count": 7225,
@@ -29992,13 +29992,13 @@
     },
     {
       "path": "scripts/check-size-utils.mjs",
-      "byte_length": 9663,
-      "sha256": "cb8a9938c9e159252b8f3fc2abb0403ee8c64a42231f51426d65cd6b008c9b8f"
+      "byte_length": 10390,
+      "sha256": "1df83e26a5773603372d31ae265686ad47a88040991c3f0047d67dd6cc85d07f"
     },
     {
       "path": "scripts/check-source-budget.mjs",
-      "byte_length": 21611,
-      "sha256": "ce973659a746fbfd82ca4c884533c6b494156a333628b3854f2e60dbb6fa7c93"
+      "byte_length": 21956,
+      "sha256": "506c813f49bdc2154766f2d224cc74da9122d1019c0df8843a0fc61986c01ae3"
     },
     {
       "path": "scripts/check-spdx-30-artifact-export.mjs",
@@ -30982,8 +30982,8 @@
     },
     {
       "path": "scripts/source-size-utils.mjs",
-      "byte_length": 10349,
-      "sha256": "0cf78a55aee76ce63c923517c2556024731a5cab5e1ed0b12ee5307715dc9be4"
+      "byte_length": 10705,
+      "sha256": "61fdf21b64aa6a00725069d831f2af9f5bc43336627cd0fd4b8fffd7000c2ddd"
     },
     {
       "path": "scripts/spdx-23-schema.mjs",

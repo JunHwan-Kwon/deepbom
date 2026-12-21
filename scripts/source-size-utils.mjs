@@ -209,7 +209,7 @@ export function sourceTotals(files) {
 
 export function isRuntimeSourcePath(relativePath) {
   const normalized = normalizePath(relativePath.trim());
-  return RUNTIME_SOURCE_PREFIXES.some((prefix) => normalized.startsWith(prefix));
+  return !isGuideDownloadData(normalized) && RUNTIME_SOURCE_PREFIXES.some((prefix) => normalized.startsWith(prefix));
 }
 
 export function isPrivateSourcePath(relativePath) {
@@ -228,9 +228,15 @@ export function isPrivateTestSourcePath(relativePath) {
     && PRIVATE_TEST_SOURCE_SUFFIXES.some((suffix) => normalized.endsWith(suffix));
 }
 
+// Downloaded example receipts are documentation data, not executable app code.
+// Keep HTML/JS/CSS and runtime catalogs in the runtime budget.
+function isGuideDownloadData(normalized) {
+  return /^web\/guides\/[^/]+\/(?:example|examples|tools)\/.+\.(?:json|md)$/.test(normalized);
+}
+
 export function isDocsSourcePath(relativePath) {
   const normalized = normalizePath(relativePath.trim());
-  return DOCS_SOURCE_FILES.has(normalized)
+  return isGuideDownloadData(normalized) || DOCS_SOURCE_FILES.has(normalized)
     || DOCS_SOURCE_PREFIXES.some((prefix) => normalized.startsWith(prefix));
 }
 

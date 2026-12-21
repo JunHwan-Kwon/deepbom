@@ -49,7 +49,8 @@ import {
 // Stable input states and layout: measured 15,248,347 runtime bytes; +8 KiB, per-file caps unchanged.
 // Recorded graph-attribute explanations and provenance-aware task search: +16 KiB.
 // Shared search cards and identity-bound inspection facts: +8 KiB runtime, +40 KiB generated, +8 KiB tooling, +4 KiB checks; per-file limits unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14944);
+// Shared conversion review and focused comparison UI add 32 KiB; downloaded JSON receipts are counted under documentation. Per-file caps stay unchanged.
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14976);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -91,7 +92,8 @@ const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_
 // Retain immutable 0.58.34 with ONNX contract and transform owners: +144 KiB docs.
 // Append the 145 KiB immutable 0.58.37 snapshot; runtime and per-file caps are unchanged.
 // Retain the 0.58.38–0.58.40 compatibility snapshots and 2.9.0 profile docs; measured 14.10 MiB.
-const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14836);
+// Include 566,403 bytes of downloadable example/run JSON and the 0.58.43 compatibility snapshot (+640 KiB docs).
+const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 15476);
 // Includes metadata tampering, cross-channel and browser regression checks.
 // Workflow routing and weight-query regression coverage add a measured 18 KiB;
 // reserve 32 KiB for tests and 16 KiB for the expanded review contract snapshot.
@@ -108,7 +110,8 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14836);
 // Entry search privacy, mobile layout and navigation regression coverage.
 // Resolution, exact-variant grouping, task and network-recovery regressions: +8 KiB verification.
 // Reserve 4 KiB for analyzed-control themes and cross-version worker regressions.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4916);
+// Shared review and source-category regression checks: +8 KiB verification.
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4924);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.

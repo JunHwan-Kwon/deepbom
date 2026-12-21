@@ -49,6 +49,14 @@ expectEqual(isRuntimeSourcePath("scripts/check-all.mjs"), false, "local check sc
 expectEqual(isRuntimeSourcePath("docs/PROJECT_STATUS.md"), false, "docs should not count as runtime source.");
 expectEqual(isGeneratedRuntimeDataPath("web/lib/finding-rule-catalog.generated.js"), true, "generated finding metadata should not count as handwritten runtime source.");
 expectEqual(isGeneratedRuntimeDataPath("web/lib/finding-rule-catalog.js"), false, "the finding catalog loader should remain handwritten runtime source.");
+for (const file of ["web/guides/compare-model-artifacts/example/receipt.json", "web/guides/compare-model-artifacts/tools/run.json"]) {
+  expectEqual(isRuntimeSourcePath(file), false, "downloaded receipt data is not runtime code");
+  expectEqual(isDocsSourcePath(file), true, "downloaded receipt data remains counted as documentation");
+}
+for (const file of ["web/guides/compare-model-artifacts/example/view.js", "web/guides/compare-model-artifacts/example/review.html", "web/data/discovery.json"]) {
+  expectEqual(isRuntimeSourcePath(file), true, "executable guide assets and runtime catalogs remain runtime source");
+  expectEqual(isDocsSourcePath(file), false, "runtime assets cannot escape their budget as example data");
+}
 expectEqual(isDocsSourcePath("README.md"), true, "root README should count as docs source.");
 expectEqual(isDocsSourcePath("docs/PROJECT_STATUS.md"), true, "public docs should count as docs source.");
 expectEqual(isDocsSourcePath("docs-site/src/content/docs/index.mdx"), true, "the standalone documentation site should count as docs source.");
