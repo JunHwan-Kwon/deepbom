@@ -1,3 +1,4 @@
+import {operatorFamily,OPERATOR_FAMILIES} from './operator-family.js';
 import {parseModelQuery,matchModelEntry,suggestModelQueries} from './model-query.js';
 let mounted = false;
 export function mountEntryDiscovery() {
@@ -9,12 +10,12 @@ let entries=[],loaded=false,loading=null;
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const link=(label,url)=>{const a=node('a',label);a.href=url;return a;};
 async function load(){
- if(loaded)return;loading??=fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer'}).then(async response=>{if(!response.ok)throw Error('Public catalog unavailable.');const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error('Unsupported catalog.');entries=data.entries;loaded=true;}).catch(error=>{loading=null;throw error;});return loading;
+ if(loaded)return;loading??=fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)}).then(async response=>{if(!response.ok)throw Error('Public catalog unavailable.');const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error('Unsupported catalog.');entries=data.entries;loaded=true;}).catch(error=>{loading=null;throw error;});return loading;
 }
 async function render(){
  const value=input.value.trim(),term=value.toLocaleLowerCase();root.hidden=!term;status.textContent='';
  if(!term){root.replaceChildren();return;}
- status.textContent=loaded?'':'Loading public model names…';
+ status.textContent=loaded?'':'Loading the public model catalog…';
  try{await load();if(value!==input.value.trim())return;
   const intent=parseModelQuery(value),unknown=[],rows=[];
   for(const entry of entries){const result=matchModelEntry(entry,intent);if(result==='match')rows.push(entry);else if(result==='unknown')unknown.push(entry);}
@@ -45,12 +46,12 @@ async function render(){
    if(row.evidence&&row.evidence!==row.structure)actions.append(link('Inspection evidence',row.evidence));
    if(row.href)actions.append(link('Read guide',row.href));
    item.append(title,details);
-   if(row.facts){const f=row.facts;item.append(node('p',[f.file_count>1?`${f.file_count} recorded files (combined inventory)`:null,f.bytes==null?null:`${(f.bytes/1048576).toFixed(2)} MiB`,f.dtypes.join(' / '),f.operator_count==null?`${f.tensor_count.toLocaleString()} recorded tensors`:`${f.operator_count} operators`,f.inputs.length?'Input '+f.inputs.map(t=>'['+t.shape.map(v=>v??'?').join(' × ')+']').join(', '):null,row.license?`Declared license: ${row.license}`:null].filter(Boolean).join(' · ')));
+   if(row.facts){const f=row.facts;item.append(node('p',[f.file_count>1?`${f.file_count} recorded files (combined inventory)`:null,f.bytes==null?null:`${(f.bytes/1048576).toFixed(2)} MiB`,f.dtypes.join(' / '),f.operator_count==null?`${f.tensor_count.toLocaleString()} recorded tensors`:`${f.operator_count} operators`,f.inputs.length?'Input '+f.inputs.map(t=>'['+t.shape.map(v=>v??'?').join(' × ')+']').join(', '):null,row.license?`Declared license: ${row.license}`:null,f.declared_tasks?.length?`Declared task: ${f.declared_tasks.join(', ')}`:null].filter(Boolean).join(' · ')));
     if(f.operators?.length){
      const total=f.operators.reduce((n,[,count])=>n+count,0),parts=f.operators.slice(0,5),rest=f.operators.slice(5).reduce((n,[,count])=>n+count,0);if(rest)parts.push(['Other',rest]);
      const strip=node('div'),legend=node('p');strip.className='entry-operator-glyph';strip.setAttribute('role','img');strip.setAttribute('aria-label','Recorded operator counts: '+parts.map(([op,count])=>`${op} ${count} of ${total}`).join(', '));
-     parts.forEach(([op,count],i)=>{const segment=node('span');segment.style.width=`${100*count/total}%`;segment.style.setProperty('--mix-tone',String(i));segment.title=`${op}: ${count} of ${total} (${(100*count/total).toFixed(1)}%)`;strip.append(segment);});
-     legend.className='entry-operator-legend';legend.textContent=parts.map(([op,count])=>`${op} ×${count}`).join(' · ');item.append(strip,legend);
+     parts.forEach(([op,count],i)=>{const segment=node('span');segment.style.width=`${100*count/total}%`;segment.dataset.opFamily=operatorFamily(op);segment.title=`${op}: ${count} of ${total} (${(100*count/total).toFixed(1)}%)`;strip.append(segment);});
+     legend.className='entry-operator-legend';for(const [op,count]of parts){const key=node('span'),swatch=node('i');swatch.dataset.opFamily=operatorFamily(op);swatch.setAttribute('aria-hidden','true');key.append(swatch,document.createTextNode(`${op} ×${count}`));key.title=OPERATOR_FAMILIES[operatorFamily(op)];legend.append(key);}item.append(strip,legend);
     }
    }
    item.append(actions);root.append(item);

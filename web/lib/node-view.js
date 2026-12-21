@@ -1871,7 +1871,7 @@ export function createNodeViewController({
     if(state.overview){
       renderNodeOverview(viewport,state.graph,graphReviews(state.analysis),state.selectedOpIndex,
         op=>{if(state.overlay==='structure')return outputShape(op);if(state.overlay==='latency'){const time=opSteadyStateUs(op);return time!=null&&Number.isFinite(time)?`Modeled ~${formatUs(time)}`:'Time not assessed';}return nodeEvidenceLabel(state.analysis,op,state.overlay);},
-        index=>selectOp(index,{notify:true,openInspector:true}));
+        index=>selectOp(index,{notify:true,openInspector:true}),state.analysis.format);
     } else if (state.lod === "hierarchy" && state.hierarchy) {
       actions.openGroup = openHierarchyGroup;
       disposeViewport = renderHierarchySvg(viewport, state.hierarchy, state, actions);

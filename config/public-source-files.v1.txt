@@ -14,6 +14,7 @@
 .github/workflows/publish-mcp-registry.yml
 .github/workflows/release-channels.yml
 .github/workflows/search-refresh.yml
+.github/workflows/service-health.yml
 .gitignore
 .mcp.json
 .pre-commit-hooks.yaml
@@ -4965,6 +4966,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f9cdbe3e18f13c205cecef88d53d
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f9cdbe3e18f13c205cecef88d53d91feab591d3b78bb62aaad0997fd5035b708/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f9cdbe3e18f13c205cecef88d53d91feab591d3b78bb62aaad0997fd5035b708/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f9cdbe3e18f13c205cecef88d53d91feab591d3b78bb62aaad0997fd5035b708/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fcf2bb153997c402e7ef835193e6c8140f4ba286be26d29e26959d700debea4d/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fd438d27d91045c57e899c4004ae9269e225cd26433c7d2374f4227f029c605a/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fd438d27d91045c57e899c4004ae9269e225cd26433c7d2374f4227f029c605a/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-fd438d27d91045c57e899c4004ae9269e225cd26433c7d2374f4227f029c605a/deepbom_cyclonedx_evidence.cdx.json
@@ -5257,6 +5267,7 @@ scripts/check-lineage-profiles.mjs
 scripts/check-lineage-search-evidence.mjs
 scripts/check-litert-runtime-assets.mjs
 scripts/check-live-product.mjs
+scripts/check-live-service.mjs
 scripts/check-live-sw.mjs
 scripts/check-major-model-evidence-auth.mjs
 scripts/check-major-model-evidence-browser.mjs
@@ -6260,6 +6271,7 @@ web/lib/onnx-tensor-types.js
 web/lib/onnx-tfidf-vectorizer-conformance.js
 web/lib/onnx-tfidf-vectorizer.js
 web/lib/onnx-type-proto.js
+web/lib/operator-family.js
 web/lib/operator-weight-evidence.js
 web/lib/optimization-report-access.js
 web/lib/optimization-report-html.js
@@ -6270,6 +6282,7 @@ web/lib/ort-compatibility-evidence.js
 web/lib/ort-reduced-operator-config.js
 web/lib/ort-selected-build-binding.js
 web/lib/overview-domain-map.js
+web/lib/overview-resolution.js
 web/lib/performance-visuals.js
 web/lib/placement-comparison.js
 web/lib/portable-contracts.js
@@ -6388,6 +6401,7 @@ web/lib/sample-models.js
 web/lib/sample-verification.js
 web/lib/scalar-numeric.js
 web/lib/scalar-types.generated.js
+web/lib/search-feature-groups.js
 web/lib/search-feature-view.js
 web/lib/search-presentation.js
 web/lib/semantic-artifact-diff.js
@@ -6469,6 +6483,7 @@ web/medical.html
 web/og-image.png
 web/onnx-domain.css
 web/onnx.js
+web/operator-family.css
 web/optimization-report.css
 web/provenance.css
 web/reference/quant-policy-boundary-validation.v1.json

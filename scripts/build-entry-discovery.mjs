@@ -1,3 +1,4 @@
+import {declaredTask} from '../web/lib/model-query.js';
 import {PUBLIC_SAMPLE_MODELS} from '../web/lib/sample-models.js';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -13,7 +14,7 @@ const downloads=new Map(variants.models.map(m=>[key(m),m.downloads.standard['cyc
 const raw='https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/';
 const evidence=m=>`/evaluate/models/?q=${encodeURIComponent(m.repository)}&revision=${encodeURIComponent(m.revision)}`;
 // File bytes are sourced from immutable manifests, never tensor payload sums.
-const sizesByHash=new Map(),inventories=new Map(),sizeSources=[];
+const sizesByHash=new Map(),inventories=new Map(),sizeSources=[],taskEvidence=new Map();
 const sourceId=source=>{let id=sizeSources.indexOf(source);if(id<0){id=sizeSources.length;sizeSources.push(source);}return id;};
 function recordInventory(model,files,source){const id=key(model),rows=inventories.get(id)||[];rows.push({files,source});inventories.set(id,rows);}
 function recordSize(file,source){const hash=file.sha256||file.upstream_sha256,bytes=file.size_bytes;if(!/^[a-f0-9]{64}$/.test(hash||'')||!Number.isSafeInteger(bytes)||bytes<0)return;if(sizesByHash.has(hash)&&sizesByHash.get(hash).bytes!==bytes)throw Error('Conflicting file size for '+hash);sizesByHash.set(hash,{bytes,source});}
@@ -22,10 +23,13 @@ for(const source of ['corpus/major-model-evidence-2026-12-08.manifest.json','cor
  for(const item of manifest.models||manifest.artifacts||[]){const files=item.files||[item.file||item];for(const file of files)recordSize(file,source);if(item.repository&&item.revision)recordInventory(item,files,source);}
 }
 for(const model of index.models){
+ const declarations=[];taskEvidence.set(model.id,declarations);
+ if(model.task)declarations.push({task:model.task,field:'pipeline_tag',source:model.hub?.source_url||model.source_url});
  const digest=model.hub?.source_sha256;if(!/^[a-f0-9]{64}$/.test(digest||''))continue;
  const source=`evidence/search/incremental/observations/${digest}.json`;let raw;try{raw=await readFile(source);}catch(e){if(e.code==='ENOENT')continue;throw e;}
  if(createHash('sha256').update(raw).digest('hex')!==digest)throw Error('Hub observation digest mismatch');
  const doc=JSON.parse(raw);if(doc.id!==model.repository||doc.sha!==model.revision)continue;
+ for(const [field,tags]of [['pipeline_tag',[doc.pipeline_tag]],['cardData.tags',doc.cardData?.tags],['tags',doc.tags]])for(const tag of Array.isArray(tags)?tags:[]){const task=declaredTask(tag);if(task&&!declarations.some(d=>d.task===task))declarations.push({task,field,source});}
  const files=(doc.siblings||[]).map(f=>({path:f.rfilename,size_bytes:f.size,sha256:f.lfs?.sha256}));for(const file of files)recordSize(file,source);recordInventory(model,files,source);
 }
 for(const sample of PUBLIC_SAMPLE_MODELS)recordSize({sha256:sample.sha256,size_bytes:sample.byteLength},'web/lib/sample-models.js');
@@ -54,7 +58,7 @@ for(const [position,m]of index.models.entries()){
  const formats=[...new Set((profile.scope.selected_files||[]).map(file=>file.split('.').at(-1)).filter(f=>['gguf','safetensors','onnx','tflite'].includes(f)))];if(!m.format&&formats.length===1)row.format=formats[0];
  row.artifact_sha256=m.artifact_sha256||profile.identity.artifact_sha256||null;row.license=m.license;row.source=m.source_url;
  const size=selectedFileSize(m,profile);
- row.facts={file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:size?.bytes??null,bytes_source:size?sourceId(size.source):null,declared_architecture:m.summary.declared_architecture};
+ row.facts={declared_tasks:[...new Set((taskEvidence.get(m.id)||[]).map(d=>d.task))],task_evidence:taskEvidence.get(m.id)||[],file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:size?.bytes??null,bytes_source:size?sourceId(size.source):null,declared_architecture:m.summary.declared_architecture};
  if(row.evidence===row.structure)row.evidence=null;
 }
 const seen=new Set(index.models.map(key));

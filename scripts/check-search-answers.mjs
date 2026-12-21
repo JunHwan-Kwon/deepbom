@@ -1,3 +1,6 @@
+import {groupFeatureRows,featureDifferenceSummary} from '../web/lib/search-feature-groups.js';
+import {overviewResolutionGroups} from '../web/lib/overview-resolution.js';
+import {operatorFamily} from '../web/lib/operator-family.js';
 import {featureRuns} from '../web/lib/search-feature-view.js';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -12,6 +15,12 @@ const discovery=await read('web/data/discovery.json'),entries=discovery.entries;
 for(const entry of entries)if(entry.facts?.bytes!=null){assert(Number.isSafeInteger(entry.facts.bytes));assert(discovery.size_sources[entry.facts.bytes_source]);}
 for(const [title,bytes] of [['BAAI/bge-small-en-v1.5',133466304],['sentence-transformers/all-MiniLM-L6-v2',90868376],['Qwen/Qwen2.5-0.5B-Instruct-GGUF',5372532320]])assert.equal(entries.find(e=>e.title===title).facts.bytes,bytes,'Partial metadata must not replace a complete file inventory');
 const matches=q=>entries.filter(e=>matchModelEntry(e,parseModelQuery(q))==='match');
+assert(matches('classification int8').some(e=>e.title==='onnxmodelzoo/mobilenetv2-12-int8'));
+assert.deepEqual(matches('task:classification int8'),matches('classification int8'));
+assert.deepEqual(matches('image classification'),matches('task:image-classification'));
+assert.equal(matchModelEntry({kind:'model',title:'MobileNet classifier',facts:{declared_tasks:[]}},parseModelQuery('classification')),'unknown','A plausible name must not become a task declaration');
+assert.equal(matchModelEntry({kind:'model',title:'x',facts:{declared_tasks:['text-generation']}},parseModelQuery('classification')),'no');
+for(const entry of entries)for(const task of entry.facts?.declared_tasks||[])assert(entry.facts.task_evidence.some(e=>e.task===task&&e.source&&e.field));
 assert.deepEqual(matches('apache int8'),matches('apache-2.0 int8'));
 assert.deepEqual(matches('license:mit'),matches('mit'));
 assert.deepEqual(matches('license: MIT'),matches('mit'));
@@ -37,12 +46,31 @@ const c=await read('web/search/data/catalog.json'),index=JSON.parse(gunzipSync(a
 const profiles=[];
 for(const m of index.models.filter(m=>m.summary.graph)){const p=JSON.parse(gunzipSync(await readFile('web/search/data/'+m.profile.file)));const recomputed=graphSummary(p.graph);for(const key of Object.keys(recomputed))assert(JSON.stringify(recomputed[key])===JSON.stringify(m.summary.graph[key]),m.repository+' fingerprint drift: '+key);p.summary.graph=m.summary.graph;profiles.push(p);}
 for(const basis of ['family','skeleton']){const stale={...index.graph_corpus,family_graph_method:'old',width_independent_method:'old'},a=profiles[0],b=profiles[1],explained=explainGraphSearch(a.graph,b.graph,{basis,corpus:stale}),metrics=compareGraphSummaries(a.summary.graph,b.summary.graph,stale),score=basis==='family'?metrics.operator_family_graph:metrics.width_independent;assert(Math.abs(explained.similarity-score.rarity_weighted_similarity)<1e-9);}
+// Opposing exact variants with one display name must not falsely become agreement.
+const opposed=groupFeatureRows([{key:'a',label:'Conv → Add',radius:2,query:[1,2],candidate:[3],matched:1,score_points:2},{key:'b',label:'Conv → Add',radius:2,query:[4],candidate:[5,6],matched:1,score_points:2}]);
+assert.equal(opposed.length,1);assert.equal(opposed[0].query,3);assert.equal(opposed[0].candidate,3);assert.equal(opposed[0].matched,2);assert.match(featureDifferenceSummary(opposed,2),/both sides/);
+for(const profile of profiles){
+ const nodes=profile.graph.nodes.map(n=>({op:{index:n.id,name:n.op,domain:n.domain,output_shapes:n.outputs.map(t=>t.shape)}}));
+ const producer=new Map(profile.graph.nodes.flatMap(n=>n.outputs.map(t=>[t.tensor,n.id]))),edges=profile.graph.nodes.flatMap(n=>n.inputs.filter(t=>producer.has(t.tensor)).map(t=>({from:producer.get(t.tensor),to:n.id})));
+ const grouped=overviewResolutionGroups({nodes,edges},profile.scope.format);assert.deepEqual(grouped.flatMap(g=>g.nodes),nodes,'Overview conserves order and IDs');
+ if(profile.identity.repository==='google/tflite-mobilenet-v2-int8')for(const size of [112,56,28,14,7])assert(grouped.some(g=>g.title===`Output resolution ${size} × ${size}`));
+}
+const op=(index,name,shape,domain)=>({op:{index,name,domain,output_shapes:[shape]}});
+assert.equal(overviewResolutionGroups({nodes:[op(0,'Conv',[1,32,112,112])]},'onnx')[0].title,'Output resolution 112 × 112');
+assert.equal(overviewResolutionGroups({nodes:[op(0,'Conv',[1,32,112,112],'custom')]},'onnx')[0].layout,null);
+assert.equal(overviewResolutionGroups({nodes:[op(0,'CONV_2D',[1,null,null,32])]},'tflite')[0].layout,null);
+const transposed=overviewResolutionGroups({nodes:[op(0,'CONV_2D',[1,112,112,32]),op(1,'TRANSPOSE',[1,32,112,112])],edges:[{from:0,to:1}]},'tflite');assert.equal(transposed[1].layout,null);
+assert.equal(operatorFamily('CONV_2D'),operatorFamily('Conv'));assert.notEqual(operatorFamily('CONV_2D'),operatorFamily('ADD'));assert.equal(operatorFamily('DequantizeLinear'),'adapter');
 if(process.argv.includes('--quick'))profiles.splice(3);
 let pairs=0;
 for(let i=0;i<profiles.length;i++)for(let j=i;j<profiles.length;j++){
  const a=profiles[i],b=profiles[j],score=compareGraphSummaries(a.summary.graph,b.summary.graph,index.graph_corpus);
  for(const basis of ['family','skeleton','raw']){
   const result=explainGraphSearch(a.graph,b.graph,{basis,corpus:index.graph_corpus}),metric=basis==='family'?score.operator_family_graph:basis==='skeleton'?score.width_independent:score;
+  const grouped=groupFeatureRows(result.rows);
+  for(const key of ['query','candidate'])assert.equal(grouped.reduce((n,g)=>n+g[key],0),result.rows.reduce((n,r)=>n+r[key].length,0));
+  assert.equal(new Set(grouped.map(g=>JSON.stringify([g.radius,g.label]))).size,grouped.length);
+  assert(Math.abs(grouped.reduce((n,g)=>n+g.score_points,0)-result.similarity)<1e-9);
   for(const side of ['query','candidate'])assert.deepEqual(featureRuns(result[side]).flat(),result[side],'Presentation must conserve every operator ID');
   assert(Math.abs(result.similarity-metric.rarity_weighted_similarity)<1e-9,`${basis} explanation score drift`);
   assert.equal(result.matched_features,metric.matched_nodes);assert.equal(result.query_features,metric.query_nodes);assert.equal(result.candidate_features,metric.candidate_nodes);

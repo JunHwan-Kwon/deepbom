@@ -15,6 +15,13 @@ try {
  assert.equal(await page.locator('#huggingFacePicker').isVisible(),false,'Advanced sources start collapsed');
  assert.equal(await page.locator('.artifact-picker').isVisible(),true);
  assert(await page.evaluate(()=>document.querySelector('.product-about').getBoundingClientRect().top-document.querySelector('.start-paths').getBoundingClientRect().bottom<120),'Idle page must not reserve the result toolbar space');
+ // Recover from a failed catalog request; only the latest query may paint results.
+ let catalogRequests=0;
+ await context.route('**/web/data/discovery.json',async route=>{catalogRequests++;if(catalogRequests===1)return route.fulfill({status:503,body:'Unavailable'});await new Promise(r=>setTimeout(r,750));return route.continue();});
+ await page.locator('#modelNameSearch').fill('classification');await page.waitForFunction(()=>document.getElementById('homeSearchStatus').textContent.includes('Could not load'));
+ await page.locator('#modelNameSearch').fill('classification int8');await page.waitForFunction(()=>document.getElementById('homeSearchStatus').textContent.includes('Loading'));
+ await page.locator('#modelNameSearch').fill('license:mit');await page.waitForFunction(()=>document.getElementById('homeSearchResults').textContent.includes('declared license: mit'));
+ assert.doesNotMatch(await page.locator('#homeSearchResults').textContent(),/Conditions: declared task/);assert.equal(catalogRequests,2,'Concurrent searches share one catalog request');
  await page.locator('#modelNameSearch').fill('int8 <5mb depthwise');await page.locator('#homeSearchResults article').first().waitFor();assert.match(await page.locator('#homeSearchResults').textContent(),/tflite-mobilenet/);
  await page.locator('#modelNameSearch').fill('int8 nnapi');await page.waitForFunction(()=>document.querySelector('#homeSearchResults').textContent.includes('lack evidence'));assert.equal(await page.locator('#homeSearchResults article').count(),0);
  const entries=JSON.parse(readFileSync('web/data/discovery.json')).entries,record=entries.find(e=>e.artifact_sha256&&e.title.includes('mobilenet'));

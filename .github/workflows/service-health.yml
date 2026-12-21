@@ -1,0 +1,31 @@
+name: Production service health
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '23 */6 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: production-service-health
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: vars.DEEPBOM_ENABLE_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - name: Check website, catalog and MCP endpoints
+        env:
+          DEEPBOM_HEALTH_OUTPUT: service-health.json
+        run: node scripts/check-live-service.mjs
+      - name: Retain status and response timings
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: service-health
+          path: service-health.json
+          retention-days: 30

@@ -1,5 +1,13 @@
 # Changelog
 
+## Web update — resolution and declared-task search
+
+- Group repeated difference labels while preserving exact-feature counts, opposing differences and search scores.
+- Organize Overview by recorded output resolution and retain merge inputs, operator IDs and localized findings.
+- Use consistent operator-family colors and matching count legends in both themes.
+- Search pinned task declarations across graph and tensor-only records; retain unknown-task results as unassessed.
+- Check Chromium and WebKit, catalog request recovery, and periodic website/catalog/MCP health.
+
 ## 2.9.2
 
 - Show graph overviews as readable operator cards with persistent HIGH markers and direct navigation to tensor connections.

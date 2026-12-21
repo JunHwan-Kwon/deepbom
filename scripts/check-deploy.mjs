@@ -69,6 +69,7 @@ const CHECKS = [
   "scripts/check-html-entrypoints.mjs",
   "scripts/check-theme-browser.mjs",
   "scripts/check-entry-discovery.mjs",
+  "scripts/check-search-answers.mjs --quick",
   "scripts/check-importmap-runtime-cache.mjs",
   "scripts/check-hash-contract.mjs",
   "scripts/check-package-verifier.mjs",

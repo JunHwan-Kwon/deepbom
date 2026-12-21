@@ -28,6 +28,12 @@ export function suggestModelQueries(entries, query, limit=3) {
   return [...best.values()].sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title)).slice(0,limit).map(row=>row.title);
 }
 
+// Published task declarations are distinct from operator or shape observations.
+const taskAliases={classification:'classification',segmentation:'image-segmentation',detection:'object-detection',embedding:'feature-extraction',embeddings:'feature-extraction',asr:'automatic-speech-recognition'};
+const taskNames=new Set(['image-classification','text-classification','token-classification','zero-shot-classification','zero-shot-image-classification','image-segmentation','object-detection','text-generation','text2text-generation','feature-extraction','image-feature-extraction','sentence-similarity','automatic-speech-recognition','audio-classification','text-to-speech','text-to-audio','image-to-image','image-text-to-text','image-to-text','text-to-image','question-answering','any-to-any']);
+export function declaredTask(value){const token=String(value||'').toLowerCase().trim();return taskAliases[token]|| (taskNames.has(token)?token:null);}
+function matchesTask(task,condition){return task===condition||(condition==='classification'&&task.endsWith('-classification'));}
+
 // Small explicit grammar: unsupported requirements stay visible, never disappear.
 export function parseModelQuery(value){
  const input=String(value||'').trim(),digest=input.replace(/^sha-?256\s*:\s*/i,'');
@@ -36,9 +42,11 @@ export function parseModelQuery(value){
   try{const url=new URL(input);if(url.protocol!=='https:'||url.hostname!=='huggingface.co'||url.username||url.password)throw Error();const parts=url.pathname.split('/').filter(Boolean);if(parts.length<2)throw Error();return {kind:'hub',repository:parts.slice(0,2).join('/'),url:url.href,terms:[],filters:[]};}catch{return {kind:'unsupported',reason:'Use a public https://huggingface.co/owner/model URL, a SHA-256 digest, or search terms.',terms:[],filters:[]};}
  }
  const filters=[],terms=[];
- const normalized=input.toLowerCase().replace(/\b(under|below|less than|at most|up to|over|above|more than|at least)\s+(\d+(?:\.\d+)?)\s*(kib|mib|gib|kb|mb|gb)\b/g, (_, phrase, amount, unit) => ({under:'<',below:'<','less than':'<','at most':'<=','up to':'<=',over:'>',above:'>','more than':'>','at least':'>='}[phrase])+amount+unit).replace(/\blicen[cs]e\s*:\s*/g,'license:');
+ const normalized=input.toLowerCase().replace(/\b(image classification|text classification|token classification|object detection|image segmentation|text generation|feature extraction|speech recognition)\b/g,phrase=>phrase==='speech recognition'?'automatic-speech-recognition':phrase.replaceAll(' ','-')).replace(/\btask\s*:\s*/g,'task:').replace(/\b(under|below|less than|at most|up to|over|above|more than|at least)\s+(\d+(?:\.\d+)?)\s*(kib|mib|gib|kb|mb|gb)\b/g, (_, phrase, amount, unit) => ({under:'<',below:'<','less than':'<','at most':'<=','up to':'<=',over:'>',above:'>','more than':'>','at least':'>='}[phrase])+amount+unit).replace(/\blicen[cs]e\s*:\s*/g,'license:');
  const tokens=normalized.replace(/([<>]=?)\s+(\d)/g,'$1$2').replace(/(\d)\s+(mib|mb|gib|gb|kib|kb)\b/g,'$1$2').split(/\s+/).filter(Boolean);
  for(const token of tokens){
+  const task=declaredTask(token.replace(/^task:/,''));
+  if(task||token.startsWith('task:')){const value=task||token.slice(5);filters.push({key:value?'declared_tasks':'unsupported',value,label:`declared task: ${value||'(supply a task)'}`});continue;}
   const size=token.match(/^(<=|>=|<|>)(\d+(?:\.\d+)?)(kb|mb|gb|kib|mib|gib)$/);
   if(size&&Number.isFinite(Number(size[2])*1e9)){filters.push({key:'bytes',op:size[1],value:Number(size[2])*({kb:1e3,mb:1e6,gb:1e9,kib:1024,mib:1048576,gib:1073741824}[size[3]]),label:token});continue;}
   if(/^(onnx|tflite|gguf|safetensors)$/.test(token)){filters.push({key:'format',value:token,label:token});continue;}
@@ -62,8 +70,9 @@ export function matchModelEntry(entry,query){
   if(entry.kind==='guide')return 'no';
   if(f.key==='unsupported'){unknown=true;continue;}
   const value=f.key==='format'?entry.format:f.key==='license'?entry.license:entry.facts?.[f.key];
-  if(value==null||value===''){unknown=true;continue;}
-  if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>t.shape?.some(d=>d==null)))unknown=true;else return 'no';}}
+  if(value==null||value===''||(f.key==='declared_tasks'&&!value.length)){unknown=true;continue;}
+  if(f.key==='declared_tasks'){if(!value.some(task=>matchesTask(task,f.value)))return 'no';}
+  else if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>t.shape?.some(d=>d==null)))unknown=true;else return 'no';}}
   else if(f.key==='bytes'){if(!({'<':value<f.value,'<=':value<=f.value,'>':value>f.value,'>=':value>=f.value}[f.op]))return 'no';}
   else if(Array.isArray(value)){if(!value.includes(f.value))return 'no';}
   else if(String(value).toLowerCase()!==f.value)return 'no';

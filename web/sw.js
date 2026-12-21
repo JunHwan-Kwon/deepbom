@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v637";
+const CACHE_NAME = "tflite-wasm-static-audit-v638";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/search-feature-view.js",
@@ -12,6 +12,7 @@ const APP_ASSETS = [
   "./data/discovery.json",
   // Public catalog bytes are fetched on demand, separately from local files.
   "./service-workspace.css",
+  "./operator-family.css",
   "./lib/service-workspace.js",
   "./lib/report-history-view.js",
   "./lib/search-presentation.js",
@@ -197,6 +198,9 @@ const APP_ASSETS = [
   "./lib/quant-research-applicability.js",
   "./lib/node-view.js",
   "./lib/node-overview.js",
+  "./lib/overview-resolution.js",
+  "./lib/operator-family.js",
+  "./lib/search-feature-groups.js",
   "./lib/arena-viewer.js",
   "./lib/audit-progress.js",
   "./lib/activation-ir.js",
@@ -503,6 +507,7 @@ const APP_ASSETS = [
 // is stored as each format, research view, or runtime is actually requested.
 const APP_SHELL_ASSETS = [
   "./service-workspace.css",
+  "./operator-family.css",
   "./",
   "./index.html",
   "./medical.html",

@@ -41,12 +41,14 @@ import {
 // Evidence-map UI and transfer/search controls: +24 KiB; per-file caps unchanged.
 // ONNX correspondence contracts and shared lineage presentation: +32 KiB, measured 15,076,465 bytes; per-file caps unchanged.
 // Cross-format geometry and empty-ranking UI add <8 KiB; per-file caps unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14880);
+// Resolution groups, task declarations and feature presentation: measured 15,241,111 runtime bytes; +8 KiB.
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14888);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
 // Generated homepage discovery index (71 KiB), checked against the existing evidence catalogs.
-const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_BUDGET_KIB || 7496);
+// Source-bound task declarations add about 19 KiB to the generated discovery index.
+const generatedRuntimeDataBudgetKiB = Number(process.env.GENERATED_RUNTIME_DATA_BUDGET_KIB || 7512);
 // Includes the public connection contract, schema and OMOP usage guide.
 // Includes the hash-addressed common-rule inventory (~138 KiB) and review report.
 // Includes the immutable compatibility baseline and generated GitHub crosswalk.
@@ -97,7 +99,8 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14836);
 // Keyboard, transfer, history and map regression coverage: +16 KiB.
 // Malformed-receipt, ONNX-transform and browser regressions: +32 KiB.
 // Entry search privacy, mobile layout and navigation regression coverage.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4864);
+// Resolution, exact-variant grouping, task and network-recovery regressions: +8 KiB verification.
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4872);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.
@@ -118,7 +121,8 @@ const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGE
 // Receipt-derived index coverage and dtype metadata: +4 KiB tooling.
 // Shared GGUF release assets and license verification add bounded build tooling (+8 KiB).
 // Includes reconstruction checks for toolchain-specific reference manifests.
-const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2748);
+// 2.9.2 adds 5,724 bytes of pinned file-size indexing and delivery records; reserve 8 KiB for tooling only.
+const devToolingSourceBudgetKiB = Number(process.env.DEV_TOOLING_SOURCE_BUDGET_KIB || 2756);
 const nativeToolingSourceBudgetKiB = Number(process.env.NATIVE_TOOLING_SOURCE_BUDGET_KIB || 256);
 // Retained public evidence and regression fixtures: measured 597,068 bytes.
 const corpusEvidenceSourceBudgetKiB = Number(process.env.CORPUS_EVIDENCE_SOURCE_BUDGET_KIB || 1504);
