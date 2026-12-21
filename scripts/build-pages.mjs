@@ -11,6 +11,7 @@ import { buildCliCapabilities } from "../bin/deepbom-automation.mjs";
 import { buildAgentCapabilities } from "../bin/deepbom-agent-contract.mjs";
 import { runNode } from "./run-utils.mjs";
 import { sitemapLastmod } from "./sitemap-lastmod.mjs";
+import { buildModelPages } from "./build-model-pages.mjs";
 import { buildDocumentation } from "./build-documentation.mjs";
 import { buildAibomSkill } from "./build-aibom-skill.mjs";
 import { DOCUMENTATION_PAGES } from "../web/guides/docs-catalog.js";
@@ -77,6 +78,7 @@ await rm(path.join(dist, "web", "reports"), { recursive: true, force: true });
 // Immutable derived model evidence, downloaded separately from the application.
 await copyDir(path.join(root, "corpus", "major-model-evidence-2026-12-08"), path.join(dist, "evidence", "models", "2026-12-08"));
 await buildDocumentation({ root, dist, buildMetadata, packageVersion: packageDocument.version });
+const modelPages = await buildModelPages({ root, dist });
 for (const file of deploymentExcludedWebFiles) {
   await rm(path.join(dist, "web", file), { force: true });
 }
@@ -307,6 +309,8 @@ await writeFile(path.join(dist, "llms.txt"), [
   "- [Engineering brief](https://deepbom.org/evaluate/engineering/): architecture, CI entry point, and what it will not infer",
   "- [Report verifier](https://deepbom.org/verify): check a generated report against its artifact",
   "",
+  "- Public model evidence: https://deepbom.org/models/",
+  "",
   "## Project",
   "",
   "- Source: https://github.com/JunHwan-Kwon/deepbom (Apache-2.0)",
@@ -369,6 +373,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
     ...sitemapLastmod(`web/evaluate/${brief}/index.html`, { cwd: root }),
     "  </url>",
   ]),
+  ...modelPages.filter(page => page.indexable).flatMap(page => ["  <url>", `    <loc>https://deepbom.org${page.url}</loc>`, "  </url>"]),
   "</urlset>",
 ].join("\n") + "\n");
 
@@ -735,7 +740,10 @@ async function writeCloudflareStaticAssetHeaders() {
   const htmlFiles = (await collectFiles(dist))
     .filter((file) => path.extname(file).toLowerCase() === ".html")
     .map((file) => canonicalAssetUrlForHtml(path.relative(dist, file).replaceAll(path.sep, "/")))
+    .filter((url) => !url.startsWith("/models/"))
     .sort();
+  // One prefix rule covers the generated catalog, independent of model count.
+  htmlFiles.push("/models/*");
   const rules = [
     "/*",
     ...commonSecurityHeaders,

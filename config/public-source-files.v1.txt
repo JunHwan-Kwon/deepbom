@@ -4627,6 +4627,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9bfa46594663dd35f16ec78b0857
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9bfa46594663dd35f16ec78b0857d50cbf352bccab0caaf9d4e9bba56a476249/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9bfa46594663dd35f16ec78b0857d50cbf352bccab0caaf9d4e9bba56a476249/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9bfa46594663dd35f16ec78b0857d50cbf352bccab0caaf9d4e9bba56a476249/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c0f0db065c32b4a99c17540b848d13c069186012202eacd0fa0af2f5541bbb5/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c44dfe891c8c762490e75d0c40ff2745a2cca7f2ce92ecb2f7b36d794188fe8/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c44dfe891c8c762490e75d0c40ff2745a2cca7f2ce92ecb2f7b36d794188fe8/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-9c44dfe891c8c762490e75d0c40ff2745a2cca7f2ce92ecb2f7b36d794188fe8/deepbom_cyclonedx_evidence.cdx.json
@@ -5245,6 +5254,7 @@ scripts/build-major-model-evidence.mjs
 scripts/build-mcpb-bundle.mjs
 scripts/build-model-inspection-index.py
 scripts/build-model-observations.mjs
+scripts/build-model-pages.mjs
 scripts/build-model-search.mjs
 scripts/build-onnx-contract-conflict-corpus.mjs
 scripts/build-onnx-extension-contract-corpus.mjs
@@ -5473,6 +5483,7 @@ scripts/check-model-ir-source-contracts.mjs
 scripts/check-model-ir-visualization.mjs
 scripts/check-model-ir.mjs
 scripts/check-model-observations.mjs
+scripts/check-model-pages.mjs
 scripts/check-model-relationships.mjs
 scripts/check-model-search-browser.mjs
 scripts/check-model-search-graph.mjs
@@ -6367,6 +6378,7 @@ web/lib/model-ir/internal/native-facts.js
 web/lib/model-ir/internal/profiles.js
 web/lib/model-ir/internal/program.js
 web/lib/model-ir/internal/shared.js
+web/lib/model-presentation.js
 web/lib/model-program-boundary.js
 web/lib/model-query.js
 web/lib/model-relationships.js
@@ -6669,6 +6681,7 @@ web/lineage/mcp-panel.js
 web/lineage/resource.js
 web/manifest.webmanifest
 web/medical.html
+web/models.css
 web/og-image.png
 web/onnx-domain.css
 web/onnx.js

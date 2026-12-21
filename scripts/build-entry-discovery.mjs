@@ -1,3 +1,4 @@
+import {modelPagePath} from '../web/lib/model-presentation.js';
 import {inspectionFactsLoader,storageTypes} from './entry-inspection-facts.mjs';
 import {declaredTask} from '../web/lib/model-query.js';
 import {graphInterfaces,taskEvidenceForGraph} from '../web/lib/model-task.js';
@@ -84,13 +85,14 @@ for(const m of inspection.models)if(!seen.has(key(m))){
  }else row.facts={declared_tasks:task.map(t=>t.task),task_evidence:task,tasks:taskEvidenceForGraph(null,task),file_count:null,bytes:null,storage:null,dtypes:null,tensor_count:null,operator_count:null,inputs:[],outputs:[],operators:null,patterns:null};
  models.push(row);
 }
+const paths=new Set();for(const row of models){row.href=modelPagePath(row.title);if(paths.has(row.href))throw Error('Duplicate model page: '+row.href);paths.add(row.href);}
 const document={schema:'deepbom.entry_discovery.v1',size_sources:sizeSources,search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
 await mkdir('web/data',{recursive:true});
 const output='web/data/discovery.json',bytes=JSON.stringify(document)+'\n';
 if(process.argv.includes('--check')){if(await readFile(output,'utf8')!==bytes)throw Error('Run node scripts/build-entry-discovery.mjs to refresh the public entry index.');}
 else await writeFile(output,bytes);
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const rows=inspection.models.slice(0,6).map(m=>`<tr><td>${esc(m.repository)}<small>Revision ${esc(m.revision.slice(0,12))}</small></td><td>${m.payload_status==='complete'?'Whole-file checks':m.listed_status==='structure_verified'?'Structure checks':'Selected artifact checks'}</td><td>${m.completed_files??0}/${m.planned_files??0} selected weight files scanned</td><td><a href="${esc(evidence(m))}">Inspection details</a>${downloads.has(key(m))?` · <a href="${esc(downloads.get(key(m)))}">CycloneDX Standard BOM</a>`:''}</td></tr>`).join('\n');
+const rows=inspection.models.slice(0,6).map(m=>`<tr><td><a href="${esc(modelPagePath(m.repository))}">${esc(m.repository)}</a><small>Revision ${esc(m.revision.slice(0,12))}</small></td><td>${m.payload_status==='complete'?'Whole-file checks':m.listed_status==='structure_verified'?'Structure checks':'Selected artifact checks'}</td><td>${m.completed_files??0}/${m.planned_files??0} selected weight files scanned</td><td><a href="${esc(evidence(m))}">Inspection details</a>${downloads.has(key(m))?` · <a href="${esc(downloads.get(key(m)))}">CycloneDX Standard BOM</a>`:''}</td></tr>`).join('\n');
 const path='web/evaluate/models/index.html',html=await readFile(path,'utf8');
 const next=html.replace(/<tbody id="modelRows">[\s\S]*?<\/tbody>/,`<tbody id="modelRows">${rows}</tbody>`);
 if(process.argv.includes('--check')){if(html!==next)throw Error('Recorded model fallback rows are stale.');}else await writeFile(path,next);
@@ -116,6 +118,6 @@ const sizesPath='web/data/bom-sizes.json',sizes=JSON.stringify({schema:'deepbom.
 if(process.argv.includes('--check')){if(await readFile(sizesPath,'utf8')!==sizes)throw Error('Recorded BOM byte sizes are stale.');}else await writeFile(sizesPath,sizes);
 
 const example=models.find(m=>m.title==='google/tflite-mobilenet-v2-int8'),homePath='web/index.html',home=await readFile(homePath,'utf8');
-const preview=`<strong>Recorded example: MobileNet V2 UINT8</strong><p>${example.facts.operator_count} serialized operators · ${(example.facts.bytes/1048576).toFixed(2)} MiB · input ${example.facts.inputs.map(t=>t.shape.join(' × ')).join(', ')} · declared ${example.license}</p><a href="${esc(example.structure)}">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p>`;
+const preview=`<strong>Recorded example: MobileNet V2 UINT8</strong><p>${example.facts.operator_count} serialized operators · ${(example.facts.bytes/1048576).toFixed(2)} MiB · input ${example.facts.inputs.map(t=>t.shape.join(' × ')).join(', ')} · declared ${example.license}</p><a href="${esc(example.href)}">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p>`;
 const nextHome=home.replace(/(<div id="entryPreview">)[\s\S]*?<\/div>/,(_m,open)=>open+preview+'</div>');
 if(process.argv.includes('--check')){if(home!==nextHome)throw Error('Home example preview is stale.');}else await writeFile(homePath,nextHome);

@@ -1,3 +1,4 @@
+import {modelPagePath} from '/web/lib/model-presentation.js';
 import {tasksForEntry} from '/web/lib/model-task.js';
 import {renderSearchFeatures} from '/web/lib/search-feature-view.js';
 import {parseModelQuery,matchModelEntry} from '/web/lib/model-query.js';
@@ -82,7 +83,7 @@ async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
   $('queryScope').textContent=`${query.scope.structure}. ${query.summary.excluded_tensor_count?`${fmt(query.summary.excluded_tensor_count)} tensors excluded for missing names or nonconcrete shapes. `:''}${query.identity.local?'Local input; no model bytes, names or search terms are sent to a server. Imported JSON assertions are not authenticated.':`Revision ${query.identity.revision}. ${query.identity.artifact_sha256?'File identity is bound by SHA-256. ':''}${query.summary.payload_hash_count?'Per-tensor digests are available for '+fmt(query.summary.payload_hash_count)+' tensors.':'Graph/header inspection; weight values are checked separately below.'}`}`;
   if(query.scope.weight_lineage)$('queryScope').textContent+=' Weight-lineage receipt '+query.scope.weight_lineage.receipt_sha256+': '+query.scope.weight_lineage.status+' against reference '+query.scope.weight_lineage.baseline_sha256+'. Historical derivation not established.';
   const facts=answerFacts.get(queryId)?.facts;if(facts?.inputs?.length)$('queryFacts').textContent+=' · Input '+facts.inputs.map(t=>'['+t.shape.map(d=>d??'?').join(' × ')+']').join(', ');
-  publicLinks($('queryLinks'),modelMap.get(queryId));$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
+  publicLinks($('queryLinks'),modelMap.get(queryId));if(modelMap.has(queryId)){const page=text('a','Model evidence page');page.href=modelPagePath(modelMap.get(queryId).repository);$('queryLinks').append(page);}$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
   $('queryPanel').dataset.queryId=queryId||'';
   if(!query.summary.graph?.node_count){$('scoreBasis').value='tensor';$('scoreBasis').onchange();}
   if(pendingHash===null)history.replaceState(null,'',`${location.pathname}${navigationHash??(queryId?`#model=${encodeURIComponent(queryId)}`:'')}`);renderRelationships();status(query.summary.graph?.node_count?'Comparison ready. Choose a public model to inspect shared graph features.':'Comparison ready. Choose a public model to compare tensor names and shapes.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;

@@ -1,3 +1,4 @@
+import {modelPagePath} from '/web/lib/model-presentation.js';
 import {matchesModelQuery} from '/web/lib/model-query.js';
 const status=document.getElementById('evidenceStatus'),body=document.getElementById('modelRows');
 const search=document.getElementById('modelSearch'),filter=document.getElementById('modelFilter');
@@ -54,7 +55,7 @@ function render(){
  body.replaceChildren();
  for(const row of rows){
   const latest=current(row),payloadComplete=latest?.payload_status==='complete',displayStatus=currentStatus(row);
-  const tr=node('tr'),model=node('td'),link=node('a',row.repository);link.href=`https://huggingface.co/${row.repository}/tree/${row.revision}`;model.append(link,node('small',row.task||'Task not declared'));
+  const tr=node('tr'),model=node('td'),link=node('a',row.repository);link.href=modelPagePath(row.repository);model.append(link,node('small',row.task||'Task not declared'));
   const checked=node('td');checked.append(node('span',names[displayStatus]||displayStatus,`evidence-badge ${passing.includes(displayStatus)?'':'evidence-attention'}`));
   checked.append(node('small',payloadComplete?'Every selected weight file scanned':row.status==='full_file_verified'?'File identity and payload values':row.status==='structure_verified'?'Payload values not scanned':row.status==='access_restricted'?'Artifact bytes not inspected':'See recorded scope'));
   const scope=node('td',row.selected_file_count?`${row.selected_file_count} selected files`:latest?.supplemental?.length?'Selected additional artifacts':'See recorded scope');if(row.tensor_count!==null)scope.append(node('small',`${row.tensor_count.toLocaleString()} serialized tensors`));

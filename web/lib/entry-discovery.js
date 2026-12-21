@@ -54,7 +54,8 @@ async function render(){
     };actions.append(bom);
    }
    if(row.evidence&&row.evidence!==row.structure)actions.append(link('Inspection evidence',row.evidence));
-   if(row.href)actions.append(link('Read guide',row.href));
+   if(row.href&&row.kind==='guide')actions.append(link('Read guide',row.href));
+   if(row.href&&row.kind==='model')title.replaceChildren(link(row.title,row.href));
    item.append(title,details);
    if(row.kind==='model')appendModelFacts(item,row);
    item.append(actions);root.append(item);
