@@ -63,7 +63,8 @@ function renderCatalog(){
   const strict=$('scoreBasis').value==='raw';
   td.append(text('strong',listState.state==='not_assessed'?'This metric cannot be assessed for the filtered models.':strict?'No shared strict serialized neighborhoods in the filtered catalog.':'No shared features under this metric in the filtered catalog.'));
   td.append(text('p',`${fmt(listState.assessed)} comparisons assessed; ${fmt(listState.not_assessed)} not assessed. Try a broader comparison metric or browse by name.`));
-  const change=text('button',$('scoreBasis').value==='family'?'Browse models by name':'Use Format-normalized graph');change.type='button';change.onclick=()=>{if($('scoreBasis').value==='family')$('sort').value='name';else $('scoreBasis').value='family';$('scoreBasis').dispatchEvent(new Event('change'));};td.append(change);tr.append(td);$('modelRows').append(tr);
+  const browse=$('scoreBasis').value==='family'||!query?.summary.graph?.node_count;
+  const change=text('button',browse?'Browse models by name':'Use Format-normalized graph');change.type='button';change.onclick=()=>{if(browse)$('sort').value='name';else $('scoreBasis').value='family';$('scoreBasis').dispatchEvent(new Event('change'));};td.append(change);tr.append(td);$('modelRows').append(tr);
  }
  if(!rows.length){const tr=text('tr'),td=text('td','No models match these filters. Try a broader name or another publisher.');td.colSpan=4;tr.append(td);$('modelRows').append(tr);}
  $('modelPage').textContent=noRanking?'No ranked matches':rows.length?`${modelOffset+1}–${Math.min(modelOffset+12,rows.length)} of ${rows.length}`:'0 results';$('previousModels').disabled=!!noRanking||modelOffset===0;$('nextModels').disabled=!!noRanking||modelOffset+12>=rows.length;
@@ -83,7 +84,8 @@ async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
   const facts=answerFacts.get(queryId)?.facts;if(facts?.inputs?.length)$('queryFacts').textContent+=' · Input '+facts.inputs.map(t=>'['+t.shape.map(d=>d??'?').join(' × ')+']').join(', ');
   publicLinks($('queryLinks'),modelMap.get(queryId));$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
   $('queryPanel').dataset.queryId=queryId||'';
-  if(pendingHash===null)history.replaceState(null,'',`${location.pathname}${navigationHash??(queryId?`#model=${encodeURIComponent(queryId)}`:'')}`);renderRelationships();status('Comparison ready. Choose a public model to inspect shared graph features.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
+  if(!query.summary.graph?.node_count){$('scoreBasis').value='tensor';$('scoreBasis').onchange();}
+  if(pendingHash===null)history.replaceState(null,'',`${location.pathname}${navigationHash??(queryId?`#model=${encodeURIComponent(queryId)}`:'')}`);renderRelationships();status(query.summary.graph?.node_count?'Comparison ready. Choose a public model to inspect shared graph features.':'Comparison ready. Choose a public model to compare tensor names and shapes.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);renderCatalog();}
 }
 async function chooseCandidate(id){

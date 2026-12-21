@@ -49,6 +49,13 @@ try {
    const colors=await card.locator('.entry-operator-glyph span').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor));assert(colors.every(c=>c!=='rgba(0, 0, 0, 0)'));
   }
  }
+ await page.getByRole('link',{name:'Compare tensors',exact:true}).click();
+ await page.waitForFunction(()=>document.getElementById('selectedTitle')?.textContent.includes('openai/whisper-large-v3-turbo')&&!document.getElementById('scoreBasis').disabled,null,{timeout:90000});
+ assert.equal(await page.locator('#scoreBasis').inputValue(),'tensor','Weight-only profiles start with a comparable metric');
+ await page.getByRole('button',{name:'Browse models by name',exact:true}).click();
+ await page.locator('[data-model-action=compare]').first().click();await page.locator('#comparisonPanel').waitFor();
+ assert.match(await page.locator('#comparisonStats').textContent(),/Tensor names/);
+ await page.goto(origin+'/web/');
  await page.locator('#modelNameSearch').fill('Mistral-Large-4');await page.waitForFunction(()=>document.querySelectorAll('#homeSearchResults article').length===2);
  await page.screenshot({path:'/tmp/deepbom-entry-facts-dark.png',fullPage:true});
  await page.locator('#modelNameSearch').fill('BAAI/bge-m3');await page.getByText('Metadata only · tensor inventory not recorded',{exact:true}).waitFor();
