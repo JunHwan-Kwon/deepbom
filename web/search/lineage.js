@@ -23,6 +23,7 @@ function inputError() {
   }
   return null;
 }
+const usesImportance=()=> $('lineageMethod').value==='gguf_scalar_production'||($('lineageMethod').value==='auto'&&plan?.methods.includes('gguf_scalar_production'));
 function available(busy = false) {
   $('lineage').setAttribute('aria-busy', String(busy||inspecting));
   $('lineageRun').textContent=failedInput?'Choose another '+(failedInput==='lineageBaseline'?'reference':'deployment')+' file':'Compare model files';
@@ -32,11 +33,11 @@ function available(busy = false) {
   for (const id of ['lineageReceipt','lineageSearch','lineageBomFormat']) $(id).disabled = busy || !receipt;
   $('lineagePolicyDownload').disabled=busy||!policy;
   for(const id of ['lineageReviewDownload','lineageReviewPrint','lineageSuiteDownload','lineageDetail'])$(id).disabled=busy||!review;
-  $('lineageImportance').disabled=busy||!['auto','gguf_scalar_production'].includes($('lineageMethod').value);
+  $('lineageImportance').disabled=busy||!usesImportance();
   $('lineageBom').disabled = busy || !receipt || !canExport;
   for (const id of inputs) $(id).disabled = busy;
   if (!busy) {
-    $('lineageImportance').disabled=!['auto','gguf_scalar_production'].includes($('lineageMethod').value);
+    $('lineageImportance').disabled=!usesImportance();
     const onnx = ['lineageBaseline','lineageCandidate'].every(id => /\.onnx$/i.test($(id).files[0]?.name || ''));
     $('lineageFold').disabled = !onnx;
     if (!onnx) $('lineageFold').checked = false;
@@ -189,7 +190,7 @@ $('lineageRun').onclick = async () => {
   try {
     const result = await request({operation:'verify', baseline:$('lineageBaseline').files[0], candidate:$('lineageCandidate').files[0],
       method:$('lineageMethod').value, policyId:$('lineagePolicy').value, biasMethod:$('lineageBiasMethod').value || null, foldBatchNorm:$('lineageFold').checked,
-      declarationFile:$('lineageDeclaration').files[0], mappingFile:$('lineageMapping').files[0], importanceFile:['auto','gguf_scalar_production'].includes($('lineageMethod').value)?$('lineageImportance').files[0]:null, controlsFile:$('lineageControls').files[0]});
+      declarationFile:$('lineageDeclaration').files[0], mappingFile:$('lineageMapping').files[0], importanceFile:usesImportance()?$('lineageImportance').files[0]:null, controlsFile:$('lineageControls').files[0]});
     if(ticket!==preparation)return;session=result;$('lineageDetail').replaceChildren(...result.entries.map((e,i)=>{const option=el('option',procedureLabel(e.receipt.hypothesis.method));option.value=String(i);return option;}));
     ({receipt,policy,review}=result.entries[0]);canExport = true; present(); status('Comparison complete. Download the receipt or a BOM with the full evidence.');
   } catch (error) {if(ticket===preparation)showFailure(error);} finally {if(ticket===preparation)available();}

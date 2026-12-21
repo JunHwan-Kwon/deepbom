@@ -19,7 +19,7 @@ try{
  await page.goto(base+'/search/#lineage');await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),null,{timeout:90000});
  await file('lineageBaseline','fp32');await file('lineageCandidate','int8');await run();
  assert(await page.locator('#lineageReviewDownload').isVisible());
- assert.equal(await page.locator('#lineageProcedures tbody tr').count(),3);
+ assert.equal(await page.locator('#lineageProcedures tbody tr').count(),3);assert(await page.locator('#lineageImportance').isDisabled(),'ONNX must not accept an unused GGUF input');
  const suite=await download('lineageSuiteDownload');assert.equal(suite.mode,'storage_planned');assert.equal(suite.entries.length,3);
  for(const row of suite.entries)validateWeightLineage(row.receipt);
  await page.locator('#lineageDetail').selectOption('1');assert.match(await page.locator('#lineageConclusion').textContent(),/Explicit FP32/);await page.locator('#lineageDetail').selectOption('0');

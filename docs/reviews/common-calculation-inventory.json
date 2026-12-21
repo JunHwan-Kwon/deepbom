@@ -2073,7 +2073,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "a39d6bda63d414a26d5c590c64b828936eff1829d1e36673b2505fda09159ed4",
+      "sha256": "88f83efe250867f1d51390c77af8143bfba6af17360fc5ba7597d4090b83188e",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -5865,10 +5865,10 @@
     },
     {
       "file": "web/search/lineage.js",
-      "sha256": "840d26863961edf9bc53079adf89010521ed19037fa5707566a2a784904754f2",
+      "sha256": "36a45f536bd315bcaa08889b38ab8fd548e2a9751a73c3451a2978336ae9cad3",
       "language": "js",
       "role": "runtime",
-      "functions": 52,
+      "functions": 53,
       "calculation_candidates": 0
     },
     {
