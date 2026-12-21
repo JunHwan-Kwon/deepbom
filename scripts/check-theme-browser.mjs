@@ -33,6 +33,47 @@ try {
     await second.waitForFunction(theme=>document.documentElement.dataset.theme===theme,osTheme);
     await context.close();
   }
+  // Result controls are created only after analysis; an idle-page check cannot
+  // catch native browser styling leaking into the graph toolbar and inspector.
+  const results=await browser.newContext({serviceWorkers:'block',colorScheme:'light',viewport:{width:1440,height:1000}});
+  const graph=await results.newPage();graph.on('pageerror',e=>errors.push(e.message));
+  await graph.goto(origin+'/web/');
+  await graph.locator('[data-entry-sample="tflite-mobilenet-v2-int8"]').click();
+  await graph.waitForFunction(()=>document.body.dataset.workflowState==='audited',null,{timeout:180000});
+  await graph.locator('#workflowRail [data-workflow-step="graph"]').click();
+  await graph.locator('.nv-overview-op').filter({hasText:/depthwise/i}).first().click();
+  for (const theme of ['light','dark']) {
+    if (await graph.getAttribute('html','data-theme')!==theme) await graph.locator('#themeToggle').click();
+    await graph.waitForFunction(()=>!document.documentElement.dataset.themeSwapping);
+    const controls=await graph.evaluate(()=>{
+      const token=name=>{const probe=document.createElement('span');probe.style.color=`var(${name})`;document.body.append(probe);const color=getComputedStyle(probe).color;probe.remove();return color;};
+      const selectors=['#showModelSummary','#downloadModelViews','#graphViewChoice','.nv-toolbar input','.nv-detail-actions .primary-action','.nv-detail-actions .secondary-action'];
+      return {accent:token('--accent'),onAccent:token('--on-accent'),ink:token('--ink'),surface:token('--surface'),line:token('--line-strong'),items:selectors.map(selector=>{
+        const e=document.querySelector(selector),s=getComputedStyle(e);
+        return {selector,color:s.color,background:s.backgroundColor,border:s.borderTopStyle,borderColor:s.borderTopColor,height:e.getBoundingClientRect().height,font:s.fontFamily};
+      })};
+    });
+    for (const item of controls.items) {
+      assert.equal(item.border,'solid',`${theme} ${item.selector} must not use native inset/outset borders`);
+      assert(item.height>=36,`${theme} ${item.selector} is too small`);
+      assert.match(item.font,/Inter/,`${theme} ${item.selector} must use the shared UI font`);
+      if (item.selector.includes('primary-action')) {
+        assert.equal(item.background,controls.accent);assert.equal(item.color,controls.onAccent);
+      } else if (!item.selector.includes('secondary-action')) {
+        assert.equal(item.background,controls.surface);assert.equal(item.color,controls.ink);assert.equal(item.borderColor,controls.line);
+      }
+    }
+    for (const width of [390,1440]) {
+      await graph.setViewportSize({width,height:1000});
+      assert(await graph.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Result controls must not overflow on mobile');
+      assert(await graph.locator('.nv-detail-actions .primary-action').isVisible());
+    }
+    await graph.locator('#showModelSummary').focus();
+    await graph.keyboard.press('Tab');
+    assert.equal(await graph.evaluate(()=>document.activeElement.id),'downloadModelViews');
+    assert.equal(await graph.evaluate(()=>getComputedStyle(document.activeElement).outlineStyle),'solid');
+  }
+  await results.close();
   const context=await browser.newContext({serviceWorkers:'block',colorScheme:'light'});
   await context.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error('blocked')};Storage.prototype.getItem=()=>null;});
   const page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
@@ -42,5 +83,5 @@ try {
   assert.equal(await page.getAttribute('html','data-theme'),'dark');
   assert.equal(await page.getAttribute('html','data-theme-source'),'user');
   await context.close();assert.deepEqual(errors,[]);
-  console.log('Theme passed: OS/user palette matrix, keyboard focus, four widths, cross-tab sync, blocked storage, UTF-8.');
+  console.log('Theme passed: OS/user palette matrix, keyboard focus, four widths, cross-tab sync, blocked storage, UTF-8, analyzed graph controls and mobile inspector.');
 } finally {await browser.close();server.close();}

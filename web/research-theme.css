@@ -171,6 +171,34 @@ textarea {
   border-radius: 4px;
 }
 
+/* Defaults also cover controls created after an artifact is analyzed. Keep
+   specificity below component rules so compact graph controls keep their size. */
+:where(button) {
+  appearance: none;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+  color: var(--ink);
+  font: 500 14px/1.4 var(--ui-sans);
+  cursor: pointer;
+}
+
+:where(button:hover:not(:disabled)) {
+  background: var(--surface-hover);
+  border-color: var(--ink-soft);
+}
+
+:where(button:disabled) {
+  cursor: default;
+  opacity: .65;
+}
+
+:where(select, textarea, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"])) {
+  padding: 8px 10px;
+  border: 1px solid var(--line-strong);
+  font: 400 14px/1.4 var(--ui-sans);
+}
+
 button:focus-visible,
 select:focus-visible,
 input:focus-visible,
@@ -1663,12 +1691,14 @@ textarea {
   color: var(--muted);
 }
 
+.primary-action,
 .xr-redesign-workspace .primary-action {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--on-accent);
 }
 
+.primary-action:hover:not(:disabled),
 .xr-redesign-workspace .primary-action:hover:not(:disabled) {
   background: color-mix(in srgb, var(--accent) 88%, var(--ink));
 }
