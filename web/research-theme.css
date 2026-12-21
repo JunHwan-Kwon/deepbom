@@ -2608,3 +2608,14 @@ body:not([data-workflow-state="idle"]) .analysis-palette > header p { display: n
   .topbar .topbar-meta .auth-widget{display:flex}
   .session-anchor>.start-paths{margin:.25rem 0;font-size:13px}
 }
+
+/* Discovery provenance is distinct from the model's declared metadata. */
+.entry-task-control{display:flex;align-items:center;gap:8px;min-height:44px;font:14px/1.5 var(--ui-sans);color:var(--ink)}
+.entry-task-control input{accent-color:var(--accent)}
+.entry-task{margin:10px 0;color:var(--ink);font:14px/1.6 var(--ui-sans)}
+.entry-task-badge{display:inline-block;padding:2px 7px;border:1px solid var(--line);border-radius:5px;font-size:12px;font-weight:600;background:var(--surface-tint)}
+.entry-task-badge[data-basis=inferred]{border-style:dashed}
+.entry-task>small{display:block;color:var(--muted)}
+.entry-task details{margin-top:4px;color:var(--muted)}
+.entry-task summary{cursor:pointer;min-height:32px;padding:4px 0}
+.entry-task details p{max-width:75ch}

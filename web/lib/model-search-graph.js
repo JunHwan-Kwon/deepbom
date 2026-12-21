@@ -1,3 +1,4 @@
+import {graphObservations} from './search-graph-observations.js';
 import {canonicalJson} from './report-utils.js';
 import {sha256TextHex} from './sha256-sync.js';
 
@@ -301,11 +302,14 @@ export function explainGraphSearch(a,b,{basis='family',corpus=null}={}) {
     groups.get(record.key)[side].push(record.node);
   }
   for(const source of [left,right]){source.topo=topology(source.graph);source.byId=new Map(source.graph.nodes.map(n=>[n.id,n]));source.byNode=new Map();for(const r of source.records){if(!source.byNode.has(r.node))source.byNode.set(r.node,[]);source.byNode.get(r.node).push(r.key);}}
+  const inputBoundary=(source,n)=>n.inputs.some(t=>source.graph.inputs.includes(t.tensor))?'Graph input':'No upstream operator';
+  const outputBoundary=(source,n)=>n.outputs.some(t=>source.graph.outputs.includes(t.tensor))?'Graph output':'No downstream operator';
   const describe=(source,id,radius)=>{
     const {topo,byId}=source,n=byId.get(id);
     const op=n=>basis==='raw'?n.op:(families[n.op]||n.op);
     if(radius===0)return op(n);
-    return [...new Set(topo.incoming.get(id).map(e=>op(byId.get(e.from))))].join(' + ')+' → '+op(n)+' → '+[...new Set(topo.outgoing.get(id).map(e=>op(byId.get(e.to))))].join(' + ');
+    const before=[...new Set(topo.incoming.get(id).map(e=>op(byId.get(e.from))))].join(' + ')||inputBoundary(source,n),after=[...new Set(topo.outgoing.get(id).map(e=>op(byId.get(e.to))))].join(' + ')||outputBoundary(source,n);
+    return before+' → '+op(n)+' → '+after;
   };
   let denominator=0,numerator=0;
   const rows=[...groups.values()].map(row=>{
@@ -315,8 +319,12 @@ export function explainGraphSearch(a,b,{basis='family',corpus=null}={}) {
   });
   for(const row of rows)row.score_points=denominator?100*row.contribution/denominator:0;
   rows.sort((a,b)=>b.score_points-a.score_points||b.radius-a.radius||a.key.localeCompare(b.key));
-  const strip=source=>source.graph.nodes.map(n=>({id:n.id,op:basis==='raw'?n.op:(families[n.op]||n.op),features:source.byNode.get(n.id)||[]}));
-  return {basis,similarity:denominator?100*numerator/denominator:0,query:strip(left),candidate:strip(right),rows,
+  const strip=(source,original)=>{
+    const observations=graphObservations(original);
+    return source.graph.nodes.map(n=>({id:n.id,op:basis==='raw'?n.op:(families[n.op]||n.op),features:source.byNode.get(n.id)||[],...observations.get(n.id),
+      incoming:source.topo.incoming.get(n.id).map(e=>e.from),outgoing:source.topo.outgoing.get(n.id).map(e=>e.to),input_boundary:inputBoundary(source,n),output_boundary:outputBoundary(source,n)}));
+  };
+  return {basis,similarity:denominator?100*numerator/denominator:0,query:strip(left,a),candidate:strip(right,b),rows,
     matched_features:rows.reduce((n,r)=>n+r.matched,0),query_features:left.records.length,candidate_features:right.records.length,
     snapshot:corpus?.snapshot||null};
 }

@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 731,
+  "source_file_count": 733,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -2065,7 +2065,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "2ab6ef1533b4eb0f9a0783d353cfe97f22a8dfccd07afe604110c26028493445",
+      "sha256": "ebe3dd8cfec5ded6b35f1c8a9d8fd46c34388fb57be82f7881a87af8ad3ad6ce",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2449,11 +2449,11 @@
     },
     {
       "file": "web/lib/entry-discovery.js",
-      "sha256": "61a6bcf0c4ab7940fa93f23480f5a8ee8c33e050c2e2848db48b17169c08bc60",
+      "sha256": "d6d22c8b36e949a9f8c7af948bf0d11adada06272266ac863dd8f8d9bcf896c1",
       "language": "js",
       "role": "runtime",
-      "functions": 22,
-      "calculation_candidates": 0
+      "functions": 36,
+      "calculation_candidates": 1
     },
     {
       "file": "web/lib/evaluation-evidence.js",
@@ -3401,10 +3401,10 @@
     },
     {
       "file": "web/lib/model-query.js",
-      "sha256": "c7a05693fdf4a2e050f5f2ba9234443bba7f7988e8c583621764e8005e3b4c62",
+      "sha256": "7b084a02c40cae6f40a3df057338364443274cfe492300f82634c5bb3c70188b",
       "language": "js",
       "role": "runtime",
-      "functions": 26,
+      "functions": 24,
       "calculation_candidates": 0
     },
     {
@@ -3417,10 +3417,10 @@
     },
     {
       "file": "web/lib/model-search-graph.js",
-      "sha256": "27406ab11b31562503d6a46bb4fe113f59254ca8d6c340a11da63e3ca660617f",
+      "sha256": "9a270f9343bae475afd2bb7e248d934f6acac1663eeaa0154128260e006dc3e4",
       "language": "js",
       "role": "runtime",
-      "functions": 136,
+      "functions": 142,
       "calculation_candidates": 3
     },
     {
@@ -3470,6 +3470,14 @@
       "role": "runtime",
       "functions": 88,
       "calculation_candidates": 15
+    },
+    {
+      "file": "web/lib/model-task.js",
+      "sha256": "23521d7494da0ad091537c0feb913ec41350fb47c7557ec3d494bfdf77ac04fc",
+      "language": "js",
+      "role": "runtime",
+      "functions": 14,
+      "calculation_candidates": 0
     },
     {
       "file": "web/lib/native-evidence.js",
@@ -5161,7 +5169,7 @@
     },
     {
       "file": "web/lib/search-feature-groups.js",
-      "sha256": "0c41fde5e8960cb37eb01d7f9daab832f209fcba3d589136a73e419a83ea406f",
+      "sha256": "0b6106f9280bdfc45c2adfc45ed5ea54805db7c9d6017e7b1a22cb7a15a17c05",
       "language": "js",
       "role": "runtime",
       "functions": 6,
@@ -5169,10 +5177,18 @@
     },
     {
       "file": "web/lib/search-feature-view.js",
-      "sha256": "8c57e2f8686b9179f31f800c5bd795ca9fbc7c79b713e362aa8206f166197bc4",
+      "sha256": "296e94b40d8ccb7e942b481f8cf8c299396bb81bae75ea183618f8b478a2731a",
       "language": "js",
       "role": "runtime",
-      "functions": 17,
+      "functions": 32,
+      "calculation_candidates": 0
+    },
+    {
+      "file": "web/lib/search-graph-observations.js",
+      "sha256": "3b161b87e35493111c1c2843603cf5ae96380158fcc05b0e867a2ddadfe7cc7c",
+      "language": "js",
+      "role": "runtime",
+      "functions": 22,
       "calculation_candidates": 0
     },
     {
@@ -5809,15 +5825,15 @@
     },
     {
       "file": "web/search/search.js",
-      "sha256": "21d23e81d64fde8b44add4ce2f77b3a1d2c3f8cbd721567174a381b01fb5f986",
+      "sha256": "6e883c581c0ded4c6bf5a8d24911b38ff520c6bfb7749895a9d09a4c86f1de22",
       "language": "js",
       "role": "runtime",
-      "functions": 77,
+      "functions": 85,
       "calculation_candidates": 0
     },
     {
       "file": "web/sw.js",
-      "sha256": "1c55fa4da1c056fe6ef4b1cd664c49fa516222ec59780ec4fabcbdf419351a01",
+      "sha256": "4fbbdf1d6409c50ceba20c3dbe14139c2142ddea2c344d29eee2a876c22a66af",
       "language": "js",
       "role": "runtime",
       "functions": 15,

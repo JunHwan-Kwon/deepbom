@@ -10,6 +10,10 @@ Filters require recorded evidence. Storage filters mean that a dtype is present,
 
 Detailed comparisons show the same neighborhood features and rarity weights used by the selected search score. Segment selection highlights occurrences in both graphs; repeated features are counted with multiset minima and are not uniquely aligned operators. The contribution table and downloadable feature records account for the score. Strict operator alignment remains available in a separate disclosure.
 
+Recorded design differences show kernel, stride and activation observations independently of the selected retrieval metric. Expanding a neighborhood lists its recorded variants and operator IDs. Input/output boundaries are named explicitly. Counts grouped by output resolution are operator counts, not inferred block or stage repetitions.
+
+Task filters accept `classifier`, `image classification`, and `detector` aliases. A published `classification` declaration is normalized to `image-classification` only when the profile records an image-shaped input. With no task declaration, one image input and one output vector can suggest image classification; the result is marked **inferred**, retains its shape evidence, and can also describe an embedding model. Ambiguous shapes stay unassessed. Use `declared-task:image-classification` (or the homepage declaration-only filter) to exclude these estimates. Original task declarations and BOM metadata are unchanged.
+
 ## What is compared
 
 | Evidence | Measurement | Boundary |

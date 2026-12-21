@@ -15,7 +15,6 @@ export function groupFeatureRows(rows) {
 export function featureDifferenceSummary(groups, radius) {
   const changed = groups.filter(g => g.query_excess || g.candidate_excess);
   if (!changed.length) return `All radius-${radius} neighborhood pattern counts agree.`;
-  const q = changed.reduce((n,g)=>n+g.query_excess,0), c = changed.reduce((n,g)=>n+g.candidate_excess,0);
-  const direction = !c ? `The query has more occurrences across all ${changed.length} differing neighborhood labels.` : !q ? `The candidate has more occurrences across all ${changed.length} differing neighborhood labels.` : `Differences occur on both sides across ${changed.length} neighborhood labels.`;
-  return `${direction} ${q} excess query and ${c} excess candidate feature occurrences. These overlapping neighborhoods are not distinct blocks.`;
+  const both=changed.some(g=>g.query_excess)&&changed.some(g=>g.candidate_excess);
+  return `${changed.length} neighborhood labels differ${both?' on both sides':''}. Expand a row to compare kernels, strides, activations and operator locations. Neighborhoods overlap, so their counts are not block counts.`;
 }

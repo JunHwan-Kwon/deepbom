@@ -41,3 +41,21 @@ button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .cont
 
 :root[data-theme=light] .relationship-map{--relation-declared:#647184;--relation-structure:#8057b0;--relation-arithmetic:#26699e;--relation-mixed:#9b6b18;--relation-contradiction:#ba4747}
 :root[data-theme=dark] .relationship-map{--relation-declared:#a0abba;--relation-structure:#bd98e6;--relation-arithmetic:#79b9ea;--relation-mixed:#dfb665;--relation-contradiction:#f29494}
+
+/* Shared theme tokens also apply to dynamically expanded feature evidence. */
+.feature-difference>button{display:grid;gap:3px;width:100%}
+.feature-difference>button strong{font-weight:600}
+.feature-difference>button span,.feature-difference>button small{color:var(--muted)}
+.feature-difference>button[aria-expanded=true]{border-color:var(--accent);border-radius:6px 6px 0 0}
+.feature-variant-detail{padding:12px;border:1px solid var(--line);border-top:0;background:var(--surface);border-radius:0 0 6px 6px;overflow-wrap:anywhere}
+.feature-variant{padding:10px 0;border-bottom:1px solid var(--line)}
+.feature-variant p{margin:0 0 5px;font:14px/1.6 var(--ui-sans);color:var(--ink)}
+.feature-variant small{font:12px/1.5 var(--mono);color:var(--muted)}
+.feature-resolutions summary{padding:12px 0;min-height:44px;cursor:pointer}
+.feature-resolutions p{overflow-wrap:anywhere}
+.feature-design-differences th{font-weight:600;text-align:left}
+.feature-design-differences td{white-space:normal;min-width:130px}
+
+/* Native WebKit selects otherwise keep the longest option's intrinsic width. */
+.score-basis{display:grid;justify-items:start;gap:8px;min-width:0;max-width:100%}
+.score-basis select{box-sizing:border-box;min-width:0;width:min(100%,32rem);max-width:100%}

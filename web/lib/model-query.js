@@ -1,3 +1,4 @@
+import {canonicalTask,matchingTasks,tasksForEntry} from './model-task.js';
 // Word-prefix matching keeps model families discoverable; parameter sizes match exactly.
 const words = value => String(value || '').normalize('NFKC').toLowerCase().match(/[\p{L}\p{N}]+(?:\.[\p{L}\p{N}]+)*/gu) || [];
 export function matchesModelQuery(value, query) {
@@ -29,10 +30,7 @@ export function suggestModelQueries(entries, query, limit=3) {
 }
 
 // Published task declarations are distinct from operator or shape observations.
-const taskAliases={classification:'classification',segmentation:'image-segmentation',detection:'object-detection',embedding:'feature-extraction',embeddings:'feature-extraction',asr:'automatic-speech-recognition'};
-const taskNames=new Set(['image-classification','text-classification','token-classification','zero-shot-classification','zero-shot-image-classification','image-segmentation','object-detection','text-generation','text2text-generation','feature-extraction','image-feature-extraction','sentence-similarity','automatic-speech-recognition','audio-classification','text-to-speech','text-to-audio','image-to-image','image-text-to-text','image-to-text','text-to-image','question-answering','any-to-any']);
-export function declaredTask(value){const token=String(value||'').toLowerCase().trim();return Object.hasOwn(taskAliases,token)?taskAliases[token]:(taskNames.has(token)?token:null);}
-function matchesTask(task,condition){return task===condition||(condition==='classification'&&task.endsWith('-classification'));}
+export const declaredTask=canonicalTask;
 
 // Small explicit grammar: unsupported requirements stay visible, never disappear.
 export function parseModelQuery(value){
@@ -45,8 +43,8 @@ export function parseModelQuery(value){
  const normalized=input.toLowerCase().replace(/\b(image classification|text classification|token classification|object detection|image segmentation|text generation|feature extraction|speech recognition)\b/g,phrase=>phrase==='speech recognition'?'automatic-speech-recognition':phrase.replaceAll(' ','-')).replace(/\btask\s*:\s*/g,'task:').replace(/\b(under|below|less than|at most|up to|over|above|more than|at least)\s+(\d+(?:\.\d+)?)\s*(kib|mib|gib|kb|mb|gb)\b/g, (_, phrase, amount, unit) => ({under:'<',below:'<','less than':'<','at most':'<=','up to':'<=',over:'>',above:'>','more than':'>','at least':'>='}[phrase])+amount+unit).replace(/\blicen[cs]e\s*:\s*/g,'license:');
  const tokens=normalized.replace(/([<>]=?)\s+(\d)/g,'$1$2').replace(/(\d)\s+(mib|mb|gib|gb|kib|kb)\b/g,'$1$2').split(/\s+/).filter(Boolean);
  for(const token of tokens){
-  const task=declaredTask(token.replace(/^task:/,''));
-  if(task||token.startsWith('task:')){const value=task||token.slice(5);filters.push({key:value?'declared_tasks':'unsupported',value,label:`declared task: ${value||'(supply a task)'}`});continue;}
+  const prefixed=/^(?:declared-)?task:/.test(token),task=canonicalTask(token.replace(/^(?:declared-)?task:/,''));
+  if(task||prefixed){const value=task||token.replace(/^(?:declared-)?task:/,''),basis=token.startsWith('declared-task:')?'declared':'any';filters.push({key:value?'tasks':'unsupported',value,basis,label:`${basis==='declared'?'declared task':'task'}: ${value||'(supply a task)'}`});continue;}
   const size=token.match(/^(<=|>=|<|>)(\d+(?:\.\d+)?)(kb|mb|gb|kib|mib|gib)$/);
   if(size&&Number.isFinite(Number(size[2])*1e9)){filters.push({key:'bytes',op:size[1],value:Number(size[2])*({kb:1e3,mb:1e6,gb:1e9,kib:1024,mib:1048576,gib:1073741824}[size[3]]),label:token});continue;}
   if(/^(onnx|tflite|gguf|safetensors)$/.test(token)){filters.push({key:'format',value:token,label:token});continue;}
@@ -69,10 +67,15 @@ export function matchModelEntry(entry,query){
  for(const f of query.filters){
   if(entry.kind==='guide')return 'no';
   if(f.key==='unsupported'){unknown=true;continue;}
+  if(f.key==='tasks'){
+   if(matchingTasks(entry,f).length)continue;
+   if(!tasksForEntry(entry).some(t=>f.basis!=='declared'||t.basis==='declared'))unknown=true;
+   else return 'no';
+   continue;
+  }
   const value=f.key==='format'?entry.format:f.key==='license'?entry.license:entry.facts?.[f.key];
   if(value==null||value===''||(f.key==='declared_tasks'&&!value.length)){unknown=true;continue;}
-  if(f.key==='declared_tasks'){if(!value.some(task=>matchesTask(task,f.value)))return 'no';}
-  else if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>t.shape?.some(d=>d==null)))unknown=true;else return 'no';}}
+  if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>!t.shape||t.shape.some(d=>d==null)))unknown=true;else return 'no';}}
   else if(f.key==='bytes'){if(!({'<':value<f.value,'<=':value<=f.value,'>':value>f.value,'>=':value>=f.value}[f.op]))return 'no';}
   else if(Array.isArray(value)){if(!value.includes(f.value))return 'no';}
   else if(String(value).toLowerCase()!==f.value)return 'no';

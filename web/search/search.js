@@ -1,3 +1,4 @@
+import {tasksForEntry} from '/web/lib/model-task.js';
 import {renderSearchFeatures} from '/web/lib/search-feature-view.js';
 import {parseModelQuery,matchModelEntry} from '/web/lib/model-query.js';
 import {mountRelationshipMap} from '/web/lib/model-relationships.js';
@@ -5,6 +6,7 @@ import {searchScore, pairReceipts, comparisonListState} from '/web/lib/search-pr
 const $=id=>document.getElementById(id),fmt=value=>Number(value).toLocaleString('en-US'),pct=value=>value==null?'Not assessed':`${value.toFixed(2)}%`;
 const text=(tag,value,className)=>{const node=document.createElement(tag);if(value!=null)node.textContent=String(value);if(className)node.className=className;return node;};
 const link=(label,url)=>{const node=text('a',label);node.href=url;return node;};
+let pendingHash=null,drainingHash=false;
 let relationshipView,answerFacts=new Map(),scoreExamples=[];
 let worker,sequence=0,pending=new Map(),models=[],modelMap=new Map(),catalog,query=null,queryId=null,ranked=new Map(),comparison=null,candidateId=null,modelOffset=0,tensorOffset=0,busy=false;
 function status(message,error=false){$('status').textContent=message;$('status').dataset.error=String(error);if($('comparisonTransfer')?.dataset.state==='inspecting')$('transferDetail').textContent=message;}
@@ -16,7 +18,7 @@ function createWorker(){
  worker.onerror=event=>{for(const {reject,timer} of pending.values()){clearTimeout(timer);reject(Error(event.message||'Search worker failed.'));}pending.clear();$('retry').hidden=false;};
 }
 function request(operation,payload={}){return new Promise((resolve,reject)=>{const id=++sequence;const timer=setTimeout(()=>{pending.delete(id);reject(Error('Search timed out. Retry loading to restart the worker.'));$('retry').hidden=false;},180000);pending.set(id,{resolve,reject,timer});worker.postMessage({id,operation,payload});});}
-function setBusy(value){busy=value;for(const id of ['localFiles','clearQuery','exportQuery','exportComparison'])$(id).disabled=value;document.querySelectorAll('[data-model-action]').forEach(button=>button.disabled=value);$('queryPanel').setAttribute('aria-busy',String(value));}
+function setBusy(value){busy=value;for(const id of ['localFiles','clearQuery','exportQuery','exportComparison','filter','publisher','sort','scoreBasis'])$(id).disabled=value;document.querySelectorAll('[data-model-action]').forEach(button=>button.disabled=value);$('queryPanel').setAttribute('aria-busy',String(value));if(!value&&pendingHash!==null)queueMicrotask(drainHash);}
 function metrics(target,values){target.replaceChildren(...values.map(([value,label])=>{const node=text('div',null,'stat');node.append(text('strong',value),text('span',label));return node;}));}
 function rankFor(model){const score=model.impact.score;return score==null?null:1+models.filter(m=>m.impact.score!=null&&m.impact.score>score+1e-10).length;}
 const currentScore=r=>searchScore(r,$('scoreBasis').value);
@@ -29,7 +31,12 @@ function publicLinks(target,model){target.replaceChildren();if(!model)return;
 }
 function renderCatalog(){
  const term=$('filter').value.trim().toLowerCase(),publisher=$('publisher').value,order=$('sort').value;
- let rows=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)&&matchModelEntry(answerFacts.get(m.id)||{title:m.repository,description:m.task,format:m.format,license:m.license,kind:'model',artifact_sha256:m.artifact_sha256},parseModelQuery(term))==='match');
+ const intent=parseModelQuery(term),assessments=models.filter(m=>m.id!==queryId&&(!publisher||m.repository.split('/')[0]===publisher)).map(m=>({model:m,state:matchModelEntry(answerFacts.get(m.id)||{title:m.repository,description:m.task,format:m.format,license:m.license,kind:'model',artifact_sha256:m.artifact_sha256},intent)}));
+ let rows=assessments.filter(r=>r.state==='match').map(r=>r.model);
+ const unknown=assessments.filter(r=>r.state==='unknown').length;
+ $('searchFilterConditions').textContent=[intent.filters.length?'Conditions: '+intent.filters.map(f=>f.label).join(' · '):null,intent.filters.some(f=>f.key==='tasks'&&f.basis!=='declared')?'Task estimates are labeled separately; use declared-task: to search declarations only.':null,unknown?`${unknown} records lack evidence for these conditions.`:null].filter(Boolean).join(' ');
+ $('searchFilterConditions').hidden=!$('searchFilterConditions').textContent;
+
  rows.sort((a,b)=>order==='similarity'?Number(currentScore(ranked.get(b.id)).comparable==='graph')-Number(currentScore(ranked.get(a.id)).comparable==='graph')||similarityOf(ranked.get(b.id))-similarityOf(ranked.get(a.id))||a.repository.localeCompare(b.repository):order==='downloads'?(b.hub.downloads??-1)-(a.hub.downloads??-1)||a.repository.localeCompare(b.repository):order==='name'?a.repository.localeCompare(b.repository):(b.impact.score??-1)-(a.impact.score??-1)||a.repository.localeCompare(b.repository));
  const listState=order==='similarity'?comparisonListState(rows.map(m=>ranked.get(m.id)),$('scoreBasis').value):null;
  const noRanking=listState&&['no_overlap','not_assessed'].includes(listState.state);
@@ -40,6 +47,7 @@ function renderCatalog(){
   const button=text('button',model.repository,'model-name');button.type='button';button.dataset.modelAction='query';button.disabled=busy;button.onclick=()=>chooseQuery({id:model.id});
   name.append(button,text('small',`${model.revision.slice(0,12)} · ${model.license}`));
   if(model.summary.declared_architecture.length)name.append(text('small',model.summary.declared_architecture.join(' / ')));
+  for(const task of tasksForEntry(answerFacts.get(model.id)||{}).filter((t,i,a)=>a.findIndex(x=>x.task===t.task)===i))name.append(text('small',`${task.basis==='inferred'?'Inferred task':'Declared task'}: ${task.task}${task.normalization?' (normalized from '+task.declared_task+')':''}`));
   if(order==='similarity'){
    const scored=currentScore(ranked.get(model.id)),match=scored.metric;
    score.append(text('span',pct(scored.value),'score'),text('small',scored.reason),text('small',`${scored.label}${scored.weighted?' · rarity weighted':''} · query ${pct(match?.query_coverage)} · candidate ${pct(match?.candidate_coverage)}`));
@@ -60,8 +68,12 @@ function renderCatalog(){
  if(!rows.length){const tr=text('tr'),td=text('td','No models match these filters. Try a broader name or another publisher.');td.colSpan=4;tr.append(td);$('modelRows').append(tr);}
  $('modelPage').textContent=noRanking?'No ranked matches':rows.length?`${modelOffset+1}–${Math.min(modelOffset+12,rows.length)} of ${rows.length}`:'0 results';$('previousModels').disabled=!!noRanking||modelOffset===0;$('nextModels').disabled=!!noRanking||modelOffset+12>=rows.length;
 }
-async function chooseQuery(payload,{reveal=true}={}){
+async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
  if(busy)return;setBusy(true);status(payload.files?'Inspecting the selected files locally…':'Loading the model profile and ranking public structures…');
+ query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();featureRequest++;tensorRequest++;
+ for(const id of ['queryPanel','comparisonPanel','relationshipPanel'])$(id).hidden=true;delete $('queryPanel').dataset.queryId;
+ $('searchFeatureEvidence').replaceChildren();delete $('searchFeatureEvidence').dataset.basis;delete $('searchFeatureEvidence').dataset.similarity;
+ $('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;
  try{
   const result=await request('query',payload);query=result.query;queryId=result.queryId;ranked=new Map(result.ranked.map(r=>[r.id,r.comparison]));comparison=null;candidateId=null;
   $('queryPanel').hidden=false;$('comparisonPanel').hidden=true;$('selectedTitle').textContent=query.identity.label||query.identity.repository;
@@ -70,7 +82,8 @@ async function chooseQuery(payload,{reveal=true}={}){
   if(query.scope.weight_lineage)$('queryScope').textContent+=' Weight-lineage receipt '+query.scope.weight_lineage.receipt_sha256+': '+query.scope.weight_lineage.status+' against reference '+query.scope.weight_lineage.baseline_sha256+'. Historical derivation not established.';
   const facts=answerFacts.get(queryId)?.facts;if(facts?.inputs?.length)$('queryFacts').textContent+=' · Input '+facts.inputs.map(t=>'['+t.shape.map(d=>d??'?').join(' × ')+']').join(', ');
   publicLinks($('queryLinks'),modelMap.get(queryId));$('filter').value='';$('publisher').value='';$('sort').querySelector('[value=similarity]').disabled=false;$('sort').value='similarity';modelOffset=0;
-  history.replaceState(null,'',`${location.pathname}${queryId?`#model=${encodeURIComponent(queryId)}`:''}`);renderRelationships();status('Comparison ready. Choose a public model to inspect shared graph features.');if(reveal){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
+  $('queryPanel').dataset.queryId=queryId||'';
+  if(pendingHash===null)history.replaceState(null,'',`${location.pathname}${navigationHash??(queryId?`#model=${encodeURIComponent(queryId)}`:'')}`);renderRelationships();status('Comparison ready. Choose a public model to inspect shared graph features.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);renderCatalog();}
 }
 async function chooseCandidate(id){
@@ -163,10 +176,15 @@ async function init(){
   metrics($('catalogStats'),[[fmt(models.length),'Indexed public artifacts'],[fmt(catalog.scope.indexed_publishers),'Publisher namespaces'],[fmt(models.reduce((n,m)=>n+m.summary.tensor_count,0)),'Recorded tensors'],[catalog.snapshot,'Pinned catalog snapshot']]);
   $('publisher').replaceChildren(new Option('All publishers',''),...[...new Set(models.map(m=>m.repository.split('/')[0]))].sort().map(p=>new Option(p,p)));
   for(const id of ['filter','publisher','sort'])$(id).disabled=false;status('Catalog ready. Select a public model or choose your own local file.');
-  setBusy(false);renderCatalog();renderRelationships();await applyHash();
+  setBusy(false);renderCatalog();renderRelationships();pendingHash=location.hash;await drainHash();
  }catch(error){status(error.message,true);$('retry').hidden=false;setBusy(false);$('localFiles').disabled=true;}
 }
-async function applyHash(){const params=new URLSearchParams(location.hash.slice(1)),id=params.get('model'),candidate=params.get('compare');if(id&&modelMap.has(id)){await chooseQuery({id});if(candidate&&modelMap.has(candidate))await chooseCandidate(candidate);}}
+async function applyHash(hash=location.hash){const params=new URLSearchParams(hash.slice(1)),id=params.get('model'),candidate=params.get('compare');if(id&&modelMap.has(id)){await chooseQuery({id},{navigationHash:hash});if(pendingHash===null&&queryId===id&&candidate&&modelMap.has(candidate))await chooseCandidate(candidate);}}
+async function drainHash(){
+ if(busy||drainingHash)return;drainingHash=true;
+ try{while(pendingHash!==null&&!busy){const hash=pendingHash;pendingHash=null;await applyHash(hash);}}
+ catch(error){status(error.message,true);}finally{drainingHash=false;}
+}
 $('retry').onclick=init;
 $('localFiles').onchange=event=>{const files=Array.from(event.target.files||[]);if(files.length)chooseQuery({files});event.target.value='';};
 for(const id of ['filter','publisher','sort'])$(id).addEventListener(id==='filter'?'input':'change',()=>{modelOffset=0;renderCatalog();});
@@ -174,8 +192,8 @@ $('previousModels').onclick=()=>{modelOffset=Math.max(0,modelOffset-12);renderCa
 $('moduleFilter').onchange=()=>{tensorOffset=0;renderTensorRows();};$('tensorFilter').oninput=()=>{tensorOffset=0;renderTensorRows();};
 $('previousTensors').onclick=()=>{tensorOffset=Math.max(0,tensorOffset-100);renderTensorRows();};$('nextTensors').onclick=()=>{tensorOffset+=100;renderTensorRows();};
 $('exportQuery').onclick=()=>download('query');$('exportComparison').onclick=()=>download('comparison');
-$('clearQuery').onclick=async()=>{if(busy)return;await request('reset');query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;history.replaceState(null,'',location.pathname);renderCatalog();for(const id of ['selectedTitle','queryFacts','queryScope','queryLinks','comparisonTitle','comparisonStats','comparisonScope','payloadSummary','candidateLinks','tensorRows','moduleRows'])$(id).replaceChildren();renderRelationships();status('Query cleared. Select another model to compare.');};
-window.addEventListener('hashchange',()=>{if(!busy)applyHash().catch(error=>status(error.message,true));});
+$('clearQuery').onclick=async()=>{if(busy)return;setBusy(true);featureRequest++;tensorRequest++;try{await request('reset');query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;history.replaceState(null,'',location.pathname);renderCatalog();for(const id of ['selectedTitle','queryFacts','queryScope','queryLinks','comparisonTitle','comparisonStats','comparisonScope','payloadSummary','candidateLinks','tensorRows','moduleRows'])$(id).replaceChildren();renderRelationships();status('Query cleared. Select another model to compare.');}catch(error){status(error.message,true);}finally{setBusy(false);renderCatalog();}};
+window.addEventListener('hashchange',()=>{pendingHash=location.hash;void drainHash();});
 const initialized=init();
 window.addEventListener('deepbom-lineage-search',async event=>{
  const {file,receipt}=event.detail||{};

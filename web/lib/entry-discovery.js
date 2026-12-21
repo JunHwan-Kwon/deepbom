@@ -1,3 +1,4 @@
+import {matchingTasks,tasksForEntry} from './model-task.js';
 import {operatorFamily,OPERATOR_FAMILIES} from './operator-family.js';
 import {parseModelQuery,matchModelEntry,suggestModelQueries} from './model-query.js';
 let mounted = false;
@@ -6,7 +7,7 @@ if (mounted || typeof document === "undefined") return;
 const input=document.getElementById('modelNameSearch'),form=document.getElementById('modelSearchForm'),root=document.getElementById('homeSearchResults'),status=document.getElementById('homeSearchStatus');
 if (!input || !form || !root || !status) return;
 mounted = true;
-let entries=[],loaded=false,loading=null;
+let entries=[],loaded=false,loading=null,declaredOnly=false;
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const link=(label,url)=>{const a=node('a',label);a.href=url;return a;};
 async function load(){
@@ -18,12 +19,21 @@ async function render(){
  status.textContent=loaded?'':'Loading the public model catalog…';
  try{await load();if(value!==input.value.trim())return;
   const intent=parseModelQuery(value),unknown=[],rows=[];
+  const explicitDeclared=intent.filters.some(f=>f.key==='tasks')&&intent.filters.filter(f=>f.key==='tasks').every(f=>f.basis==='declared');
+  if(declaredOnly)for(const f of intent.filters)if(f.key==='tasks'){f.basis='declared';f.label='declared task: '+f.value;}
   for(const entry of entries){const result=matchModelEntry(entry,intent);if(result==='match')rows.push(entry);else if(result==='unknown')unknown.push(entry);}
   rows.sort((a,b)=>Number(b.title.toLocaleLowerCase()===term)-Number(a.title.toLocaleLowerCase()===term)||Number(a.kind==='guide')-Number(b.kind==='guide')||a.title.localeCompare(b.title));
   const heading=node('h3',intent.kind==='identity'?`${rows.length} exact file ${rows.length===1?'identity':'identities'}`:intent.kind==='properties'?`${rows.length} ${rows.length===1?'record satisfies':'records satisfy'} the indexed conditions`:`${rows.length} ${rows.length===1?'result':'results'}`);root.replaceChildren(heading);
   if(intent.kind==='unsupported')root.append(node('p',intent.reason));
   if(intent.filters.length)root.append(node('p','Conditions: '+intent.filters.map(f=>f.label).join(' · ')));
   if(intent.terms.length&&intent.filters.length)root.append(node('p','Name or description: '+intent.terms.join(' ')));
+  const taskFilters=intent.filters.filter(f=>f.key==='tasks');
+  if(taskFilters.length){
+   const inferred=rows.filter(e=>taskFilters.some(f=>matchingTasks(e,f).every(t=>t.basis==='inferred'))).length;
+   const taskSummary=node('p',`Task evidence: ${rows.length-inferred} declared · ${inferred} inferred from recorded input/output shapes.`);taskSummary.className='entry-task-summary';root.append(taskSummary);
+   const control=node('label'),toggle=node('input');toggle.type='checkbox';toggle.checked=declaredOnly||explicitDeclared;toggle.disabled=explicitDeclared;toggle.addEventListener('change',()=>{declaredOnly=toggle.checked;render().then(()=>root.querySelector('.entry-task-control input')?.focus());});control.append(toggle,document.createTextNode(' Only declared tasks'));control.className='entry-task-control';root.append(control);
+  }
+
   if(unknown.length)root.append(node('p',`${unknown.length} other ${unknown.length===1?'record lacks':'records lack'} evidence for one or more conditions. They are excluded from matches. Device delegation and scale granularity are not indexed; size conditions use the total size of the recorded selected files, from pinned source manifests; missing sizes never pass.`));
   if(unknown.some(e=>!e.facts))root.append(node('p',`${unknown.filter(e=>!e.facts).length} of these are inspection-only entries without a searchable property profile.`));
   if(intent.kind==='hub'){const action=node('button','Choose files from this Hugging Face repository');action.type='button';action.onclick=()=>{const field=document.getElementById('huggingFaceUrl');for(const d of document.querySelectorAll('.advanced-artifact-inputs,#huggingFacePicker'))d.open=true;field.value=intent.url;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();field.scrollIntoView({block:'center'});};root.append(action,node('p','Opening the file picker does not download model weights. Select a file and review its size before downloading.'));}
@@ -46,7 +56,18 @@ async function render(){
    if(row.evidence&&row.evidence!==row.structure)actions.append(link('Inspection evidence',row.evidence));
    if(row.href)actions.append(link('Read guide',row.href));
    item.append(title,details);
-   if(row.facts){const f=row.facts;item.append(node('p',[f.file_count>1?`${f.file_count} recorded files (combined inventory)`:null,f.bytes==null?null:`${(f.bytes/1048576).toFixed(2)} MiB`,f.dtypes.join(' / '),f.operator_count==null?`${f.tensor_count.toLocaleString()} recorded tensors`:`${f.operator_count} operators`,f.inputs.length?'Input '+f.inputs.map(t=>'['+t.shape.map(v=>v??'?').join(' × ')+']').join(', '):null,row.license?`Declared license: ${row.license}`:null,f.declared_tasks?.length?`Declared task: ${f.declared_tasks.join(', ')}`:null].filter(Boolean).join(' · ')));
+   if(row.facts){const f=row.facts;item.append(node('p',[f.file_count>1?`${f.file_count} recorded files (combined inventory)`:null,f.bytes==null?null:`${(f.bytes/1048576).toFixed(2)} MiB`,f.dtypes.join(' / '),f.operator_count==null?`${f.tensor_count.toLocaleString()} recorded tensors`:`${f.operator_count} operators`,f.inputs.length?'Input '+f.inputs.map(t=>'['+(t.shape?.map(v=>v??'?').join(' × ')??'shape unavailable')+']').join(', '):null,row.license?`Declared license: ${row.license}`:null].filter(Boolean).join(' · ')));
+    const tasks=tasksForEntry(row);
+    for(const task of tasks.filter((t,i,all)=>all.findIndex(x=>x.task===t.task&&x.basis===t.basis)===i)){
+     const line=node('div'),badge=node('span',task.basis==='inferred'?'Inferred task':'Declared task');badge.className='entry-task-badge';badge.dataset.basis=task.basis;line.className='entry-task';
+     line.append(badge,document.createTextNode(' '+task.task));
+     if(task.normalization)line.append(node('small',`${task.declared_task} + recorded image input`));
+     if(task.basis==='inferred'){
+      const shapes=ports=>ports.map(t=>'['+(t.shape?.map(d=>d??'?').join(' × ')??'shape unavailable')+']').join(', ');
+      const details=node('details'),summary=node('summary','Why this estimate?');details.append(summary,node('p',`${shapes(task.inputs)} → ${shapes(task.outputs)}. ${task.reason}`));line.append(details);
+     }
+     item.append(line);
+    }
     if(f.operators?.length){
      const total=f.operators.reduce((n,[,count])=>n+count,0),parts=f.operators.slice(0,5),rest=f.operators.slice(5).reduce((n,[,count])=>n+count,0);if(rest)parts.push(['Other',rest]);
      const strip=node('div'),legend=node('p');strip.className='entry-operator-glyph';strip.setAttribute('role','img');strip.setAttribute('aria-label','Recorded operator counts: '+parts.map(([op,count])=>`${op} ${count} of ${total}`).join(', '));

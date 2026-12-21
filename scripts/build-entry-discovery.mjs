@@ -1,4 +1,5 @@
 import {declaredTask} from '../web/lib/model-query.js';
+import {graphInterfaces,taskEvidenceForGraph} from '../web/lib/model-task.js';
 import {PUBLIC_SAMPLE_MODELS} from '../web/lib/sample-models.js';
 import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -47,7 +48,7 @@ const models=index.models.map(m=>({id:m.id,title:m.repository,revision:m.revisio
 for(const [position,m]of index.models.entries()){
  const row=models[position],profile=JSON.parse(gunzipSync(await readFile('web/search/data/'+m.profile.file))),graph=profile.graph;
  const dtypes=m.summary.dtypes,storage=[...new Set(dtypes.flatMap(t=>({FLOAT32:['fp32'],F32:['fp32'],FLOAT16:['fp16'],F16:['fp16'],BF16:['bf16'],BFLOAT16:['bf16'],INT8:['int8'],UINT8:['int8','uint8'],I8:['int8'],U8:['int8','uint8'],F8_E4M3:['fp8'],F8_E5M2:['fp8'],FLOAT8E4M3FN:['fp8'],FLOAT8E5M2:['fp8']}[t]||[t.toLowerCase()])))];
- const ports=graph?.nodes.flatMap(n=>n.inputs)||[],inputs=(graph?.inputs||[]).map(id=>ports.find(t=>t.tensor===id)).filter(Boolean).map(t=>({shape:t.shape,dtype:t.dtype}));
+ const interfaces=graphInterfaces(graph),inputs=interfaces.inputs.map(({shape,dtype})=>({shape,dtype})),outputs=interfaces.outputs.map(({shape,dtype})=>({shape,dtype}));
  const operators=graph?Object.entries(graph.nodes.reduce((o,n)=>(o[n.op]=(o[n.op]||0)+1,o),{})).sort((a,b)=>b[1]-a[1]):null;
  const patterns=graph?[]:null;
  if(graph){
@@ -59,6 +60,8 @@ for(const [position,m]of index.models.entries()){
  row.artifact_sha256=m.artifact_sha256||profile.identity.artifact_sha256||null;row.license=m.license;row.source=m.source_url;
  const size=selectedFileSize(m,profile);
  row.facts={declared_tasks:[...new Set((taskEvidence.get(m.id)||[]).map(d=>d.task))],task_evidence:taskEvidence.get(m.id)||[],file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:size?.bytes??null,bytes_source:size?sourceId(size.source):null,declared_architecture:m.summary.declared_architecture};
+ row.facts.outputs=outputs;
+ row.facts.tasks=taskEvidenceForGraph(graph,taskEvidence.get(m.id)||[]).map(t=>({...t,...(t.basis==='inferred'||t.normalization?{profile:m.profile.file}:{} )}));
  if(row.evidence===row.structure)row.evidence=null;
 }
 const seen=new Set(index.models.map(key));

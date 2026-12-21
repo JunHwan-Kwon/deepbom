@@ -1,3 +1,4 @@
+import {observedGraphDifferences,neighborhoodVariants} from './search-graph-observations.js';
 import {groupFeatureRows, featureDifferenceSummary} from './search-feature-groups.js';
 const el=(tag,copy,cls)=>{const n=document.createElement(tag);if(copy!=null)n.textContent=copy;if(cls)n.className=cls;return n;};
 export function renderSearchFeatures(root,data){
@@ -10,18 +11,47 @@ export function renderSearchFeatures(root,data){
  const select=group=>{
   const keys=new Set(group.keys);
   for(const item of buttons)item.setAttribute('aria-pressed',String(item.dataset.keys.split(' ').some(key=>keys.has(key))));
-  detail.textContent=`${group.label} · radius ${group.radius}. Query: ${group.query} occurrences; candidate: ${group.candidate}; ${group.matched} counted matches across ${group.keys.length} distinct patterns. ${group.query_excess} excess query and ${group.candidate_excess} excess candidate occurrences. Repeated occurrences are not uniquely paired.`;
+  detail.textContent=`${group.label}: ${group.query} query locations and ${group.candidate} candidate locations. Matching occurrences are highlighted below; repeated neighborhoods do not identify unique block pairs.`;
  };
+ const observed=observedGraphDifferences(data);
+ if(observed.length){
+  root.append(el('h4','Recorded design differences'));
+  const table=el('table'),head=el('tr');for(const title of ['Operator / attribute','Query','Candidate'])head.append(el('th',title));const thead=el('thead');thead.append(head);table.append(thead);const body=el('tbody');
+  const geometry=observed.filter(r=>r.field!=='output resolution');
+  // New attribute values explain more than an imbalance of otherwise equal operators.
+  geometry.sort((a,b)=>Number(newValues(b))-Number(newValues(a)));
+  const kernel=geometry.find(r=>r.field==='kernel'&&newValues(r));
+  if(kernel){const q=kernel.query.map(([v])=>v),c=kernel.candidate.map(([v])=>v);root.append(el('p',`${kernel.op} kernels differ: query ${q.join(' and ')}, candidate ${c.join(' and ')}.`,'feature-design-summary'));}
+  for(const row of geometry.slice(0,4)){
+   const tr=el('tr');tr.append(el('th',`${row.op} · ${row.field}`),el('td',inventoryText(row.query)),el('td',inventoryText(row.candidate)));body.append(tr);
+  }
+  table.append(body);const wrap=el('div',null,'table-wrap feature-design-differences');wrap.append(table);root.append(wrap);
+  root.append(el('p',data.basis==='family'?'These attributes come from the recorded graph. Format-normalized scoring compares operator neighborhoods; it does not use kernels or activations.':'These are recorded attributes; the selected retrieval metric may omit some of them.','note'));
+  const resolutions=observed.filter(r=>r.field==='output resolution');
+  if(resolutions.length){const detail=el('details',null,'feature-resolutions');detail.append(el('summary','Compare operator counts by output resolution'));
+   for(const row of resolutions)detail.append(el('p',`${row.op} — Query: ${inventoryText(row.query)}. Candidate: ${inventoryText(row.candidate)}.`));
+   detail.append(el('p','Counts describe serialized operators at each recorded resolution, not inferred stage or block repetitions.','note'));root.append(detail);
+  }
+ }
  const radius=Math.max(0,...data.rows.map(r=>r.radius));
  const differences=groupFeatureRows(data.rows.filter(r=>r.radius===radius)).filter(g=>g.query_excess||g.candidate_excess);
  root.append(el('h4','Neighborhood differences'),el('p',featureDifferenceSummary(differences,radius),'feature-difference-summary'));
  const differencesList=el('div',null,'feature-differences'),more=el('details');
  more.append(el('summary',`Show ${Math.max(0,differences.length-6)} more neighborhood labels`));
  for(const [i,g] of differences.entries()){
-  const b=el('button',null);b.type='button';b.dataset.keys=g.keys.join(' ');b.setAttribute('aria-pressed','false');
-  b.append(el('strong',g.label),el('span',`Query ${g.query} · candidate ${g.candidate} · ${g.keys.length} distinct ${g.keys.length===1?'pattern':'patterns'}`));
-  if(g.query_excess&&g.candidate_excess)b.append(el('small',`Different variants on both sides: +${g.query_excess} query / +${g.candidate_excess} candidate`));
-  b.onclick=()=>select(g);buttons.push(b);(i<6?differencesList:more).append(b);
+  const container=el('div',null,'feature-difference'),b=el('button',null);b.type='button';b.dataset.keys=g.keys.join(' ');b.setAttribute('aria-pressed','false');b.setAttribute('aria-expanded','false');
+  const panel=el('div',null,'feature-variant-detail');panel.hidden=true;panel.id=`${root.id||'searchFeatures'}-variant-${i}`;b.setAttribute('aria-controls',panel.id);
+  b.append(el('strong',g.label),el('span',`Query ${g.query} · candidate ${g.candidate}`),el('small','Show recorded variants and locations'));
+  b.onclick=()=>{select(g);panel.hidden=!panel.hidden;b.setAttribute('aria-expanded',String(!panel.hidden));b.querySelector('small').textContent=panel.hidden?'Show recorded variants and locations':'Hide recorded variants and locations';
+   if(!panel.childNodes.length){
+    const variants=neighborhoodVariants(g,data);
+    for(const v of variants){const row=el('div',null,'feature-variant');row.append(el('p',v.description));
+     const ids=values=>values.length?values.map(id=>'#'+id).join(', '):'none';
+     row.append(el('small',`Query ${v.query.length}: ${ids(v.query)} · Candidate ${v.candidate.length}: ${ids(v.candidate)}`));panel.append(row);
+    }
+    panel.append(el('p','Variants group the displayed one-hop attributes. Matching and score contributions still use the full neighborhood features.','note'));
+   }
+  };buttons.push(b);container.append(b,panel);(i<6?differencesList:more).append(container);
  }
  if(differences.length>6)differencesList.append(more);
  root.append(differencesList,detail);
@@ -52,3 +82,6 @@ export function featureRuns(operators){
  for(const op of operators){const run=runs.at(-1),previous=run?.[0];if(previous&&previous.op===op.op&&previous.features.length===op.features.length&&previous.features.every((key,i)=>key===op.features[i]))run.push(op);else runs.push([op]);}
  return runs;
 }
+
+function inventoryText(values){return values.length?values.map(([value,count])=>`${value} (${count} ${count===1?'operator':'operators'})`).join(', '):'Not recorded';}
+function newValues(row){const q=new Set(row.query.map(([v])=>v)),c=new Set(row.candidate.map(([v])=>v));return q.size&&c.size&&([...q].some(v=>!c.has(v))||[...c].some(v=>!q.has(v)));}

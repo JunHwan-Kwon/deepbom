@@ -1,3 +1,5 @@
+import {canonicalTask,taskEvidenceForGraph,tasksForEntry} from '../web/lib/model-task.js';
+import {observedGraphDifferences,neighborhoodVariants} from '../web/lib/search-graph-observations.js';
 import {groupFeatureRows,featureDifferenceSummary} from '../web/lib/search-feature-groups.js';
 import {overviewResolutionGroups} from '../web/lib/overview-resolution.js';
 import {operatorFamily} from '../web/lib/operator-family.js';
@@ -20,6 +22,26 @@ const matches=q=>entries.filter(e=>matchModelEntry(e,parseModelQuery(q))==='matc
 assert(matches('classification int8').some(e=>e.title==='onnxmodelzoo/mobilenetv2-12-int8'));
 assert.deepEqual(matches('task:classification int8'),matches('classification int8'));
 assert.deepEqual(matches('image classification'),matches('task:image-classification'));
+assert.deepEqual(matches('classifier int8'),matches('classification int8'));
+assert.deepEqual(matches('image classification int8'),matches('classification int8'));
+for(const name of ['google/tflite-mobilenet-v2-int8','google/tflite-efficientnet-lite0-int8']){
+ const entry=entries.find(e=>e.title===name);assert(matches('classification int8').includes(entry));
+ assert.equal(entry.facts.declared_tasks.length,0,'Inference cannot alter source declarations');
+ assert.equal(entry.facts.tasks[0].basis,'inferred');assert(entry.facts.tasks[0].profile);
+ assert(!matches('declared-task:classification int8').includes(entry));
+}
+assert.equal(parseModelQuery('detector').filters[0].value,'object-detection');
+assert.equal(parseModelQuery('detector').terms.length,0);
+assert.equal(canonicalTask('image classification'),'image-classification');
+const ports=(input,output)=>({nodes:[{id:0,op:'Unknown',inputs:[{tensor:'i',shape:input}],outputs:[{tensor:'o',shape:output}]}],inputs:['i'],outputs:['o']});
+for(const [input,output]of [[[1,3,224,224],[1,1000]],[[1,224,224,3],[1,1001]]]){
+ const graph=ports(input,output),inferred=taskEvidenceForGraph(graph);assert.equal(inferred[0].basis,'inferred');
+ const declared=taskEvidenceForGraph(graph,[{task:'classification',source:'pinned-card',field:'tags'}]);
+ assert.equal(declared[0].task,'image-classification');assert.equal(declared[0].declared_task,'classification');assert(declared[0].normalization);
+ assert.equal(taskEvidenceForGraph(graph,[{task:'feature-extraction',source:'pinned-card'}]).length,1,'A declaration is not overwritten by a shape estimate');
+}
+for(const [input,output]of [[[1,3,224,224],[1,17,56,56]],[[1,null,null,3],[1,1000]],[[1,224,224,3],[2,1000]],[[1,128,3000],[1,1000]],[[1,3,224,224],[1,null]]])assert.equal(taskEvidenceForGraph(ports(input,output)).length,0,'Ambiguous task stays unknown');
+
 assert.equal(matchModelEntry({kind:'model',title:'MobileNet classifier',facts:{declared_tasks:[]}},parseModelQuery('classification')),'unknown','A plausible name must not become a task declaration');
 assert.equal(matchModelEntry({kind:'model',title:'x',facts:{declared_tasks:['text-generation']}},parseModelQuery('classification')),'no');
 for(const entry of entries)for(const task of entry.facts?.declared_tasks||[])assert(entry.facts.task_evidence.some(e=>e.task===task&&e.source&&e.field));
@@ -40,6 +62,7 @@ assert(matches('mobilenet onnx fp32 apache-2.0').some(e=>e.title==='onnxmodelzoo
 assert.equal(matches('int8 nnapi').length,0,'Unindexed runtime proof must not pass');
 assert(matches('int8 <5mb').length>0,'Hash-bound sample sizes are searchable');assert(matches('int8 <5mb').every(e=>e.facts.bytes!=null&&e.facts.bytes<5e6),'Unknown sizes must not pass');
 assert(entries.some(e=>matchModelEntry(e,parseModelQuery('int8 <5mb'))==='unknown'));
+assert.equal(matchModelEntry({kind:'model',title:'unknown rank',facts:{inputs:[{shape:null}]}},parseModelQuery('224x224')),'unknown');
 const artifact=entries.find(e=>e.artifact_sha256);assert.equal(matches('sha256:'+artifact.artifact_sha256.toUpperCase())[0].id,artifact.id);
 assert.equal(parseModelQuery('https://huggingface.co@evil.example/a/b').kind,'unsupported');
 assert.equal(parseModelQuery('https://huggingface.co/onnxmodelzoo/mobilenetv2-12').repository,'onnxmodelzoo/mobilenetv2-12');
@@ -47,6 +70,17 @@ for(const e of entries)assert(!e.structure||e.structure!==e.evidence,'Duplicate 
 const c=await read('web/search/data/catalog.json'),index=JSON.parse(gunzipSync(await readFile('web/search/data/'+c.index.file)));
 const profiles=[];
 for(const m of index.models.filter(m=>m.summary.graph)){const p=JSON.parse(gunzipSync(await readFile('web/search/data/'+m.profile.file)));const recomputed=graphSummary(p.graph);for(const key of Object.keys(recomputed))assert(JSON.stringify(recomputed[key])===JSON.stringify(m.summary.graph[key]),m.repository+' fingerprint drift: '+key);p.summary.graph=m.summary.graph;profiles.push(p);}
+const mobile=profiles.find(p=>p.identity.repository==='google/tflite-mobilenet-v2-int8'),efficient=profiles.find(p=>p.identity.repository==='google/tflite-efficientnet-lite0-int8');
+const details=explainGraphSearch(mobile.graph,efficient.graph,{basis:'family',corpus:index.graph_corpus});
+const kernel=observedGraphDifferences(details).find(r=>r.op==='DepthwiseConv'&&r.field==='kernel');
+assert.deepEqual(kernel.query,[['3 × 3',17]]);assert.deepEqual(kernel.candidate,[['3 × 3',7],['5 × 5',9]]);
+assert(details.rows.every(r=>!r.label.startsWith(' →')&&!r.label.endsWith('→ ')));
+assert(details.rows.some(r=>r.label.startsWith('Graph input →')));
+const depthwise=groupFeatureRows(details.rows.filter(r=>r.radius===2)).find(g=>g.label==='Conv → DepthwiseConv → Conv');
+const variants=neighborhoodVariants(depthwise,details);
+assert(variants.some(v=>v.description.includes('kernel 5 × 5')&&v.query.length===0&&v.candidate.length));
+assert.equal(variants.reduce((n,v)=>n+v.query.length,0),depthwise.query);
+assert.equal(variants.reduce((n,v)=>n+v.candidate.length,0),depthwise.candidate);
 for(const basis of ['family','skeleton']){const stale={...index.graph_corpus,family_graph_method:'old',width_independent_method:'old'},a=profiles[0],b=profiles[1],explained=explainGraphSearch(a.graph,b.graph,{basis,corpus:stale}),metrics=compareGraphSummaries(a.summary.graph,b.summary.graph,stale),score=basis==='family'?metrics.operator_family_graph:metrics.width_independent;assert(Math.abs(explained.similarity-score.rarity_weighted_similarity)<1e-9);}
 // Opposing exact variants with one display name must not falsely become agreement.
 const opposed=groupFeatureRows([{key:'a',label:'Conv → Add',radius:2,query:[1,2],candidate:[3],matched:1,score_points:2},{key:'b',label:'Conv → Add',radius:2,query:[4],candidate:[5,6],matched:1,score_points:2}]);
