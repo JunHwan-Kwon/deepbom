@@ -3,3 +3,5 @@
 .model-range-summary{padding-left:1.2rem}.model-range-summary>li{padding:.6rem 0}.model-range-summary p{margin:.4rem 0}.model-neighbor-task{margin:.25rem 0;color:var(--muted);font-size:.88rem}.model-review-headline{padding:1rem;background:var(--surface-tint);border:1px solid var(--line);border-radius:6px}.model-page .entry-operator-glyph{max-width:none}.model-page .entry-operator-legend{font-size:.86rem}
 
 @media(max-width:620px){.brief-header{flex-direction:row;align-items:center;gap:.5rem}.brief-header .brand{margin-right:auto}.model-facts{gap:.5rem}.model-facts>div{flex-basis:130px;padding:.75rem}.model-page h2{font-size:1.25rem}.model-page section{margin-top:1.75rem}}
+
+@media(max-width:620px){:root[data-navigation-pending=true] .brief-header nav[aria-label="Main navigation"]{display:none}}

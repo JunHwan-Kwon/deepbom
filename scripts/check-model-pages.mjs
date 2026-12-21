@@ -88,6 +88,22 @@ try{
  await page.goto(origin+'/models/');assert.equal(await page.locator('tbody tr').count(),rows.length);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Directory overflow');
  await staticContext.close();
+ // Delayed enhancement keeps the first mobile frame compact; failure restores links.
+ const delayed=await browser.newContext({viewport:{width:390,height:844}}),slow=await delayed.newPage();
+ let releaseMenu;const menuGate=new Promise(r=>releaseMenu=r);
+ await delayed.route('**/site-navigation.js',async route=>{await menuGate;await route.continue();});
+ await slow.goto(origin+sample.href,{waitUntil:'domcontentloaded'});
+ assert.equal(await slow.locator('html').getAttribute('data-navigation-pending'),'true');
+ const initialHeight=await slow.locator('.brief-header').evaluate(e=>e.getBoundingClientRect().height);
+ assert(initialHeight<115,'Compact before menu initialization');releaseMenu();
+ await slow.locator('.site-menu-toggle').waitFor();
+ assert.equal(await slow.locator('.brief-header').evaluate(e=>e.getBoundingClientRect().height),initialHeight,'No menu-induced layout shift');
+ await delayed.close();
+ const failed=await browser.newContext({viewport:{width:390,height:844}}),fallback=await failed.newPage();
+ await failed.route('**/site-navigation.js',route=>route.abort());await fallback.goto(origin+sample.href);
+ await fallback.waitForFunction(()=>!document.documentElement.dataset.navigationPending);
+ assert(await fallback.locator('nav[aria-label="Main navigation"]').isVisible(),'Menu failure retains navigation');
+ assert.equal(await fallback.locator('nav[aria-label="Main navigation"] a').count(),5);await failed.close();
  const context=await browser.newContext(),themed=await context.newPage(),errors=[];
  themed.on('pageerror',err=>errors.push(err.message));
  for(const width of [320,1440]){

@@ -8,20 +8,20 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.9.2",
-      "buildCommit": "05ea4ca9b4a042284ea062578d6203272b73c389",
+      "buildCommit": "c9e6693720fea2239dce49b8612fb78cafee6b72",
       "buildSourceState": "clean",
-      "buildContentSha256": "fbd88eee67adb90fdfa89b2264010d1a9fdcc517819497aee8060b8100055c9b",
+      "buildContentSha256": "0249e69e348677400ccbce618e9c341201a1ae09eef6fa9548122e8cac9ffb63",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
       "buildContentHashBasis": [
         "956 files",
         "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 5da262582b31d817490800867297d93171d4296495530ca0b8c2e425bb5ca43c",
+        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 ea937771233b28387c3a01872e0668876967970d604d9a9ef5a098bf28abddd3",
         "roots: web, pkg/gguf_lineage.wasm, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
         "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
         "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
         "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
       ],
-      "buildContentManifestSha256": "5da262582b31d817490800867297d93171d4296495530ca0b8c2e425bb5ca43c",
+      "buildContentManifestSha256": "ea937771233b28387c3a01872e0668876967970d604d9a9ef5a098bf28abddd3",
       "rulepackVersion": "deepbom.rulepack.2026-07-24.63",
       "rulepackSha256": "c2901927dfb872af6cf97d4da40f68c7751893c18610f8003b6fba01ce4565b7",
       "rulepackHashBasis": [
@@ -403,15 +403,15 @@
     }
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "6b8749bdcceed89caede79d1dc9189218872d63b56002496b156c7bf8b59e102",
-    "deepbom_artifact_evidence_envelope.json": "1a8ddb9b1937cd5effdec64a9803f0657b3b67cc250e9754e82154adf1b40cec",
+    "deepbom_cyclonedx_evidence.cdx.json": "4a6e2c33a8c8c569e3ae886537d23b0f09c142ef88767167b9bae77650d50c20",
+    "deepbom_artifact_evidence_envelope.json": "ca8cb891e5a8bf3dd7bbed68c48f25b6e54ab82ae4f2da19b81b45d8a8ecfe5e",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "a597c83ebcfa34172d302bf0ccb54c2100a251d99bc6fde417afbef422d6c3a7",
-    "deepbom_observed_formulation.cdx.json": "c678ec49b497521ea3b10d1aef5c1b6b18e4b9125b8dd4ed6f78649f7edb405c",
-    "deepbom_runtime_requirements.json": "0bd490ec1dc446a64cf24de154f2b875dc0815c84754640bcd0df85cdde22485",
-    "deepbom_missing_provenance_fields.json": "39709dfed9b649e0a5bced0364f76ee923e820d23c16991364e5a0b743bb27a4"
+    "deepbom_interface_contracts.json": "354473877dad2488dd9f260823ed4fdad8404c6923cac8c6dc0af11c422bae4b",
+    "deepbom_observed_formulation.cdx.json": "ec5ca7f9feb655f71edd68f84cdd713cdd40bbe394b8294a469b313d60597fa3",
+    "deepbom_runtime_requirements.json": "52dd5075827471d4d4a35758289aaa3e2bb268983b888cf31d737e812b5c7c08",
+    "deepbom_missing_provenance_fields.json": "83f5f6fe1aa47da1b99517690acbf4ca712859124395c4a9f4b30a9de1287a2d"
   },
-  "directory": "mobilenet-v2-quant-e86b04ad578f2131958af135407c121cc83459d76861b58b02edc62d68367530",
-  "manifest_sha256": "9394a6ab6d5813ad80b9eda8201b037c0c2d0c652e7378ee83db202861353406"
+  "directory": "mobilenet-v2-quant-a8d86e2ccdb26719f5704cabd92fc38a55285f913722d21cbe2f5092b942365c",
+  "manifest_sha256": "fbb255b14db007fdae90a8207880d0d6d03d9eaada81f095f2c8a69de566996d"
 }

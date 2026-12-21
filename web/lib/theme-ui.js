@@ -3,6 +3,11 @@
 
   const STORAGE_KEY = "deepbom-color-theme-v1";
   const root = document.documentElement;
+  // Pages may reserve their compact header while the optional menu loads.
+  // A failed or stalled enhancement must leave the original links accessible.
+  root.dataset.navigationPending = "true";
+  const releaseNavigation = () => { delete root.dataset.navigationPending; clearTimeout(navigationTimeout); };
+  const navigationTimeout = setTimeout(releaseNavigation, 3000);
   const systemPreference = window.matchMedia("(prefers-color-scheme: dark)");
 
   function savedTheme() {
@@ -72,7 +77,7 @@
         const label = document.createElement('span'); label.id = 'themeToggleLabel'; button.append(label); nav.append(button);
       }
     }
-    import('./site-navigation.js').then(m=>m.mountSiteNavigation()).catch(()=>{});
+    import('./site-navigation.js').then(m=>m.mountSiteNavigation()).catch(()=>{}).finally(releaseNavigation);
     updateControl(root.dataset.theme || systemTheme());
     document.getElementById("themeToggle")?.addEventListener("click", () => {
       const next = root.dataset.theme === "dark" ? "light" : "dark";
