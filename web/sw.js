@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v640";
+const CACHE_NAME = "tflite-wasm-static-audit-v641";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/artifact-entry.js",
@@ -608,15 +608,16 @@ self.addEventListener("fetch", (event) => {
   }
 
   event.respondWith(
-    caches.match(event.request).then((cached) => {
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // An outgoing worker can finish a request after activation deletes its
+      // cache. Never let that late write supply modules to the new version.
+      const cached = await cache.match(event.request);
       if (cached) return cached;
-      return fetch(event.request).then((response) => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-        }
-        return response;
-      });
+      const response = await fetch(event.request);
+      if (response.ok) {
+        event.waitUntil(cache.put(event.request, response.clone()));
+      }
+      return response;
     }),
   );
 });
