@@ -1,3 +1,4 @@
+import {buildConversionReview} from '/web/lib/conversion-review.js';
 import {assessLineagePolicy} from '/web/lib/lineage-policy.js';
 import {initializeNumericalWasm} from '/web/lib/numerical-wasm.js';
 import {analyzeOnnxModel} from '/web/onnx.js';
@@ -22,13 +23,13 @@ self.onmessage=async({data})=>{
     self.postMessage({id:data.id,progress:'Reading the selected model files locally…'});
     const bytes=async file=>/\.(onnx|tflite)$/i.test(file.name)?new Uint8Array(await file.arrayBuffer()):file;
     const [a,b]=await Promise.all([bytes(baseline),bytes(candidate)]);
-    const parse=async(file,bytes)=>{
+    const parse=async(file,bytes)=>{try{
       const format=file.name.split('.').at(-1).toLowerCase();
       if(format==='onnx')return analyzeOnnxModel(new Uint8Array(bytes),file.name);
       if(format==='tflite')return (await initializeNumericalWasm()).analyze_tflite_for_target(new Uint8Array(bytes),file.name,'android_mid_a55');
       const {readMetadataModelFile}=await import('/web/lib/metadata-model-adapters.js');
       return (await readMetadataModelFile(file,format,{scanMode:'structure'})).analysis;
-    };
+    }catch(error){throw Object.assign(new Error(error?.message||String(error)),{fileRole:file===baseline?'reference':'deployment'});}};
     const [ba,ca]=await Promise.all([parse(baseline,a),parse(candidate,b)]);
     const json=async file=>{if(!file)return null;if(file.size>2*1024*1024)throw Error('Sidecar exceeds 2 MiB.');const {parseStrictJson}=await import('/web/lib/metadata-model-adapters.js');return parseStrictJson(await file.text(),file.name);};
     const controls=await json(controlsFile),declaration=await json(declarationFile),mapping=await json(mappingFile)||[];
@@ -37,7 +38,8 @@ self.onmessage=async({data})=>{
       onProgress:({phase,completed,total})=>{if(performance.now()-last>250){last=performance.now();self.postMessage({id:data.id,progress:phase==='identity'?'Verifying both file hashes: '+Math.floor(completed/1048576)+' / '+Math.ceil(total/1048576)+' MiB…':'Compared '+completed+' of '+total+(['values','weight_values'].includes(phase)?' values in the current tensor…':' candidate initializer records…'),completed,total});}}});
     const policy=policyId?assessLineagePolicy(receipt,policyId):null;
     ca.model_sha256=receipt.candidate.sha256;current={receipt,policy,analysis:ca,bytes:candidate.size};
-    self.postMessage({id:data.id,result:policy?{receipt,policy}:receipt});
-  }catch(e){self.postMessage({id:data.id,error:e.message||'Lineage verification failed.'});}
+    const review=buildConversionReview({receipt,policy,baselineAnalysis:ba,candidateAnalysis:ca});
+    self.postMessage({id:data.id,result:{receipt,policy,review}});
+  }catch(e){self.postMessage({id:data.id,error:e.message||'Lineage verification failed.',fileRole:e.fileRole||null});}
   finally{busy=false;}
 };

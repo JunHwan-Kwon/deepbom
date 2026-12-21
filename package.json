@@ -2,7 +2,7 @@
   "name": "deepbom",
   "version": "2.9.2",
   "mcpName": "io.github.JunHwan-Kwon/deepbom",
-  "description": "Browser-native static audit tool for TFLite, ONNX, GGUF, SafeTensors, Core ML, and ExecuTorch deployment artifacts.",
+  "description": "Check what changed between a reference model and its deployment file, with evidence you can review and export.",
   "homepage": "https://deepbom.org",
   "repository": {
     "type": "git",

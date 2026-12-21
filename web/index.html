@@ -8,7 +8,7 @@
 
     <!-- Primary SEO -->
     <title>DEEPBOM | Model Evidence for AI Deployment</title>
-    <meta name="description" content="Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions." />
+    <meta name="description" content="Check what changed between a reference model and its deployment file, with evidence you can review and export." />
     <meta name="author" content="Jun-Hwan Kwon, Ph.D., Yonsei University College of Medicine" />
     <meta name="citation_title" content="DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts" />
     <meta name="citation_author" content="Kwon, Jun-Hwan" />
@@ -21,7 +21,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://deepbom.org/" />
     <meta property="og:title" content="DEEPBOM | Model Evidence for AI Deployment" />
-    <meta property="og:description" content="Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions." />
+    <meta property="og:description" content="Check what changed between a reference model and its deployment file, with evidence you can review and export." />
     <meta property="og:site_name" content="DEEPBOM" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://deepbom.org/web/og-image.png" />
@@ -32,7 +32,7 @@
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="DEEPBOM | Model Evidence for AI Deployment" />
-    <meta name="twitter:description" content="Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions." />
+    <meta name="twitter:description" content="Check what changed between a reference model and its deployment file, with evidence you can review and export." />
     <meta name="twitter:image" content="https://deepbom.org/web/og-image.png" />
 
     <!-- Structured data: SoftwareApplication + FAQPage + WebSite -->
@@ -65,7 +65,7 @@
           "datePublished": "2026-08-07",
           "screenshot": "https://deepbom.org/web/og-image.png",
           "citation": "Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. https://doi.org/10.5281/zenodo.21834508",
-          "description": "Inspect AI deployment artifacts locally. Review model structure and quantization, compare changes, and export hash-bound evidence for deployment decisions.",
+          "description": "Check what changed between a reference model and its deployment file, with evidence you can review and export.",
           "featureList": [
             "TFLite FlatBuffer static analysis",
             "ONNX model analysis",
@@ -418,7 +418,7 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p id="entrySearchHelp">Drop your model, paste a SHA-256 or Hugging Face link, or search by name and properties.</p></div>
+            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Check what changed between a reference model and its deployment file, with evidence you can review and export.</p><p id="entrySearchHelp">Drop your model, paste a SHA-256 or Hugging Face link, or search by name and properties.</p></div>
             <form id="modelSearchForm" role="search" aria-label="Find public models and documentation">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
@@ -451,7 +451,7 @@
 
           </div>
           <p class="entry-catalog-link"><a href="/models/">Browse public model evidence</a></p>
-          <details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
+          <p class="entry-collections">Explore: <a href="/?q=classification">Classification</a> · <a href="/?q=object%20detection">Detection</a> · <a href="/?q=segmentation">Segmentation</a> · <a href="/?q=whisper">Speech</a> · <a href="/?q=gguf">GGUF</a></p><p class="entry-compare-link"><a href="/search/?mode=compare#lineage">Compare a reference and deployment file →</a></p><details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
           <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="upload-controls">
             <select id="targetSelect" hidden aria-hidden="true"></select>

@@ -199,11 +199,15 @@ $('previousTensors').onclick=()=>{tensorOffset=Math.max(0,tensorOffset-100);rend
 $('exportQuery').onclick=()=>download('query');$('exportComparison').onclick=()=>download('comparison');
 $('clearQuery').onclick=async()=>{if(busy)return;setBusy(true);featureRequest++;tensorRequest++;try{await request('reset');query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('queryPanel').hidden=true;$('comparisonPanel').hidden=true;$('relationshipPanel').hidden=true;$('sort').value='name';$('sort').querySelector('[value=similarity]').disabled=true;history.replaceState(null,'',location.pathname);renderCatalog();for(const id of ['selectedTitle','queryFacts','queryScope','queryLinks','comparisonTitle','comparisonStats','comparisonScope','payloadSummary','candidateLinks','tensorRows','moduleRows'])$(id).replaceChildren();renderRelationships();status('Query cleared. Select another model to compare.');}catch(error){status(error.message,true);}finally{setBusy(false);renderCatalog();}};
 window.addEventListener('hashchange',()=>{pendingHash=location.hash;void drainHash();});
-const initialized=init();
+let initialized;
+const ensureCatalog=()=>initialized||=init();
+if(new URLSearchParams(location.search).get('mode')!=='compare')ensureCatalog();
 window.addEventListener('deepbom-lineage-search',async event=>{
  const {file,receipt}=event.detail||{};
  if(!(file instanceof File)||!receipt)return;
- await initialized;
+ delete document.documentElement.dataset.searchMode;
+ history.replaceState(null,'',location.pathname+location.hash);
+ await ensureCatalog();
  if(busy){status('A search is already running. Wait for it to finish, then choose Search this candidate again.',true);return;}
  if(!catalog){status('Load the public catalog before searching this candidate.',true);$('retry').hidden=false;return;}
  const ok=await chooseQuery({files:[file],lineageReceipt:receipt});
@@ -220,7 +224,7 @@ if(transferNonce){
   const timeout=setTimeout(()=>{window.removeEventListener('message',receive);progress.dataset.state='error';progress.setAttribute('aria-busy','false');detail.textContent='No file was received. Return to Workspace and retry, or select the candidate below.';},60000);
   const receive=async event=>{
    if(event.origin!==location.origin||event.source!==source||event.data?.type!=='deepbom-comparison-file'||event.data.nonce!==transferNonce||!(event.data.file instanceof File))return;
-   clearTimeout(timeout);window.removeEventListener('message',receive);history.replaceState(null,'',location.pathname+'#lineage');
+   clearTimeout(timeout);window.removeEventListener('message',receive);history.replaceState(null,'',location.pathname+location.search+'#lineage');
    const file=event.data.file,files=new DataTransfer();files.items.add(file);$('lineageCandidate').files=files.files;
    source.postMessage({type:'deepbom-comparison-received',nonce:transferNonce},location.origin);
    $('transferTitle').textContent=`Candidate ready: ${file.name}`;
@@ -234,7 +238,7 @@ if(transferNonce){
    });
    if(document.readyState==='complete')focusReference();
    else window.addEventListener('load',focusReference,{once:true});
-   await initialized;
+   await ensureCatalog();
    const ok=catalog?await chooseQuery({files:[file]},{reveal:false}):false;
    progress.dataset.state=ok?'ready':'error';progress.setAttribute('aria-busy','false');
    detail.textContent=ok?'Candidate prepared. Choose the reference file and a conversion hypothesis, then compare the weights.':'The candidate is selected. Structure matching could not finish; you can still choose a reference and run the separate weight comparison.';

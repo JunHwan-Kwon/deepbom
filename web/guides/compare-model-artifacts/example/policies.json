@@ -1,0 +1,52 @@
+[
+  {
+    "schema": "deepbom.lineage_policy_result.v1",
+    "receipt_sha256": "59e5583ff1580a6806bd78aab53a04c46028c34e3862fd2b726db18786c197af",
+    "policy": {
+      "id": "candidate_parameters",
+      "version": "1",
+      "label": "Candidate parameters",
+      "reference_complete": false,
+      "clipping": "review",
+      "require_nonempty": true,
+      "require_candidate_complete": true,
+      "contract": "Validated evidence first; confirmed contradictions precede missing evidence. Code conformance follows the selected procedure. Policies do not establish behavioral safety or historical ancestry.",
+      "sha256": "ddf6d02ffb829f9caba6a54fcd208af4b6075ed3a408ef24d68ba48c0dae558d"
+    },
+    "decision": "ACCEPT",
+    "reasons": [],
+    "observations": {
+      "clipped_values": "0",
+      "int32_out_of_range": "0",
+      "saturation_contradictions": "0"
+    },
+    "interpretation": "Assessment of this bound receipt under the named policy. The receipt must be trusted or independently recomputed; content hashes do not authenticate its issuer.",
+    "result_sha256": "e54506da7486d43ee389552f48ab772bf4be7fc53f01f9a4fb8450af8f8dd611"
+  },
+  {
+    "schema": "deepbom.lineage_policy_result.v1",
+    "receipt_sha256": "59e5583ff1580a6806bd78aab53a04c46028c34e3862fd2b726db18786c197af",
+    "policy": {
+      "id": "full_reference",
+      "version": "1",
+      "label": "Complete reference coverage",
+      "reference_complete": true,
+      "clipping": "review",
+      "require_nonempty": true,
+      "require_candidate_complete": true,
+      "contract": "Validated evidence first; confirmed contradictions precede missing evidence. Code conformance follows the selected procedure. Policies do not establish behavioral safety or historical ancestry.",
+      "sha256": "091003b83bf4d5ea133f6f9279d6ed2cbf200086c2314ca1981fcb8081c48657"
+    },
+    "decision": "HOLD",
+    "reasons": [
+      "reference_coverage_incomplete"
+    ],
+    "observations": {
+      "clipped_values": "0",
+      "int32_out_of_range": "0",
+      "saturation_contradictions": "0"
+    },
+    "interpretation": "Assessment of this bound receipt under the named policy. The receipt must be trusted or independently recomputed; content hashes do not authenticate its issuer.",
+    "result_sha256": "2b2c0cddc8070effb9a93d17abea0d630281a33dd4b18f04e1d7ae79050c00f0"
+  }
+]

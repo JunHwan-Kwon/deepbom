@@ -1,5 +1,7 @@
 # DEEPBOM CLI
 
+Check what changed between a reference model and its deployment file, with evidence you can review and export.
+
 Local deployment-artifact analysis for TFLite, ONNX, GGUF, SafeTensors, Core ML,
 and ExecuTorch.
 

@@ -3,6 +3,8 @@ const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/artifact-entry.js",
   "./lib/artifact-error.js",
+  "./lib/conversion-review.js",
+  "./conversion-review.css",
   "./lib/entry-search-state.js",
   "./lib/search-feature-view.js",
   "./lib/model-query.js",
@@ -517,6 +519,8 @@ const APP_ASSETS = [
 const APP_SHELL_ASSETS = [
   "./lib/artifact-entry.js",
   "./lib/artifact-error.js",
+  "./lib/conversion-review.js",
+  "./conversion-review.css",
   "./lib/entry-search-state.js",
   "./service-workspace.css",
   "./operator-family.css",

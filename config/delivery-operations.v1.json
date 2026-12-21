@@ -4,6 +4,18 @@
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "elapsed_seconds": 591.315,
+      "observed_at": "2026-12-21T19:10:49.156989+00:00",
+      "source_commit": "098472f09176186f307f2b70a3344a9a8cdfc0b0",
+      "version": "2.9.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 125,
+      "qualification": "All 125 non-self-referential checks passed on the recorded clean source; the delivery-record assertion is checked after adding this observation."
+    },
+    {
       "source_commit": "861e022bec588328a1980706bce09d8aab722454",
       "elapsed_seconds": 585.03,
       "exit_code": 0,

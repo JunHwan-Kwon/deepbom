@@ -1,5 +1,7 @@
 # DEEPBOM
 
+Check what changed between a reference model and its deployment file, with evidence you can review and export.
+
 DEEPBOM is a local static analyzer for deployed AI model artifacts. It audits
 serialized graph, tensor, quantization, memory, compatibility, and ML-BOM
 evidence without uploading model bytes.
@@ -13,6 +15,17 @@ The public source distribution covers TFLite, ONNX, GGUF, SafeTensors, Core ML,
 and bounded ExecuTorch artifacts. Findings distinguish observed and derived
 artifact facts from predicted compatibility, imported runtime evidence, and
 values that cannot be assessed statically.
+
+## Compare a reference and deployment file
+
+[Open the local comparison](https://deepbom.org/search/?mode=compare#lineage),
+choose both files and name the conversion procedure. The review combines file
+identity, recorded structural differences, quantization ranges, weight
+correspondence and unresolved scope. Download the review document for printing,
+or retain the complete receipt and CycloneDX/SPDX evidence.
+
+A numerical match is assessed separately from a release policy. The comparison
+does not run inference or establish regulatory acceptance.
 
 ## Documentation and project
 
@@ -30,7 +43,7 @@ validation and delivery. Published checks retain their actual scope and producer
 ## Search public model structures
 
 [DEEPBOM Search](https://deepbom.org/search/) compares local or public tensor
-structures across 49 models from 15 publisher namespaces. Inspect block-level
+structures against a versioned public catalog. Inspect block-level
 matches, available weight-digest agreement and publisher-declared relationships.
 The structure-spread ranking measures recurrence within this pinned catalog;
 it does not infer training ancestry. Private files stay in your browser.

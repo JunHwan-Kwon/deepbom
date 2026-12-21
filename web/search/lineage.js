@@ -1,3 +1,5 @@
+import {conversionReviewMarkup,conversionReviewDocument} from '/web/lib/conversion-review.js';
+import {artifactFailure} from '/web/lib/artifact-error.js';
 import {LINEAGE_METHODS,methodLabel} from '/web/lib/lineage-profiles.js';
 import {summarizeWeightLineage} from '/web/lib/weight-lineage-summary.js';
 
@@ -5,6 +7,7 @@ const $ = id => document.getElementById(id);
 for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>o.value===method)){const o=document.createElement('option');o.value=method;o.textContent=methodLabel(method);$('lineageMethod').append(o);}
 const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
 const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
+let review = null, failedInput = null;
 let worker = null, receipt = null, policy = null, offset = 0, pending = null, sequence = 0, canExport = false;
 
 function status(text, error = false) {
@@ -21,11 +24,13 @@ function inputError() {
 }
 function available(busy = false) {
   $('lineage').setAttribute('aria-busy', String(busy));
+  $('lineageRun').textContent=failedInput?'Choose another '+(failedInput==='lineageBaseline'?'reference':'deployment')+' file':'Compare model files';
   $('lineageRun').disabled = busy || !!inputError() || !$('lineageBaseline').files.length || !$('lineageCandidate').files.length;
   $('lineageCancel').hidden = !busy;
   $('lineageProgress').hidden = !busy;
   for (const id of ['lineageReceipt','lineageSearch','lineageBomFormat']) $(id).disabled = busy || !receipt;
   $('lineagePolicyDownload').disabled=busy||!policy;
+  $('lineageReviewDownload').disabled=busy||!review;
   $('lineageImportance').disabled=busy||$('lineageMethod').value!=='gguf_scalar_production';
   $('lineageBom').disabled = busy || !receipt || !canExport;
   for (const id of inputs) $(id).disabled = busy;
@@ -40,7 +45,9 @@ function available(busy = false) {
   }
 }
 function clear() {
-  receipt = null; policy = null; canExport = false; offset = 0;
+  failedInput=null;
+  receipt = null; policy = null; review = null; canExport = false; offset = 0;
+  $('lineageErrorDetails').hidden=true; $('lineageReview').replaceChildren();
   $('lineageResult').hidden = true;
   $('lineageRows').replaceChildren(); $('lineageGraph').replaceChildren();
   available();
@@ -61,7 +68,7 @@ function startWorker() {
       return;
     }
     const {resolve, reject, timer} = pending; pending = null; clearTimeout(timer);
-    if (data.error) reject(Error(data.error)); else resolve(data.result);
+    if (data.error) reject(Object.assign(Error(data.error),{fileRole:data.fileRole})); else resolve(data.result);
   };
   worker.onerror = event => {
     if (pending) {clearTimeout(pending.timer); pending.reject(Error(event.message || 'Comparison interrupted. Run it again.')); pending = null;}
@@ -123,6 +130,7 @@ function graph() {
 function present() {
   const c = receipt.coverage, summary = summarizeWeightLineage(receipt);
   $('lineageResult').hidden = false;
+  $('lineageReview').innerHTML=review?conversionReviewMarkup(review):'';
   window.dispatchEvent(new CustomEvent('deepbom-lineage-result',{detail:{receipt,policy,summary}}));
   $('lineagePolicyResult').hidden=!policy;$('lineagePolicyDownload').hidden=!policy;$('lineageReceipt').hidden=!!policy;
   $('lineagePolicyResult').textContent=policy?`${policy.policy.label}: ${policy.decision} — ${policy.reasons.length?policy.reasons.map(x=>x.replaceAll('_',' ')).join('; '):'Requirements satisfied for this policy.'}`:'';
@@ -146,14 +154,15 @@ function present() {
   $('lineageResult').scrollIntoView({block:'start'});
 }
 $('lineageRun').onclick = async () => {
+  if(failedInput&&!pending){$(failedInput).click();return;}
   if (pending || inputError()) return;
-  receipt = null; policy = null; canExport = false; $('lineageResult').hidden = true; available(true); status('Preparing local comparison…');
+  receipt = null; policy = null; review = null; $('lineageErrorDetails').hidden=true; canExport = false; $('lineageResult').hidden = true; available(true); status('Preparing local comparison…');
   try {
     const result = await request({operation:'verify', baseline:$('lineageBaseline').files[0], candidate:$('lineageCandidate').files[0],
       method:$('lineageMethod').value, policyId:$('lineagePolicy').value, biasMethod:$('lineageBiasMethod').value || null, foldBatchNorm:$('lineageFold').checked,
       declarationFile:$('lineageDeclaration').files[0], mappingFile:$('lineageMapping').files[0], importanceFile:$('lineageMethod').value==='gguf_scalar_production'?$('lineageImportance').files[0]:null, controlsFile:$('lineageControls').files[0]});
-    receipt=result.receipt||result;policy=result.policy||null;canExport = true; present(); status('Comparison complete. Download the receipt or a BOM with the full evidence.');
-  } catch (error) {status(error.message, true);} finally {available();}
+    receipt=result.receipt||result;policy=result.policy||null;review=result.review||null;canExport = true; present(); status('Comparison complete. Download the receipt or a BOM with the full evidence.');
+  } catch (error) {const failure=artifactFailure(error);failedInput=!failure.retry&&['reference','deployment'].includes(error.fileRole)?(error.fileRole==='reference'?'lineageBaseline':'lineageCandidate'):null;status((error.fileRole?error.fileRole[0].toUpperCase()+error.fileRole.slice(1)+' file: ':'')+failure.message,true);$('lineageErrorDetails').hidden=false;$('lineageErrorDetails').open=false;$('lineageErrorDiagnostic').textContent=failure.diagnostic;} finally {available();}
 };
 $('lineageCancel').onclick = () => {
   stopWorker();
@@ -174,3 +183,7 @@ $('lineageSearch').onclick = () => {if (receipt && !pending) window.dispatchEven
 available();
 
 $('lineagePolicyDownload').onclick=()=>{if(policy&&!pending)download(new Blob([JSON.stringify({schema:'deepbom.lineage_assessment.v1',receipt,policy},null,2)],{type:'application/json'}),'deepbom-lineage-assessment.json');};
+
+$('lineageReviewDownload').onclick=()=>{if(review&&!pending)download(new Blob([conversionReviewDocument(review)],{type:'text/html'}),'deepbom-conversion-review.html');};
+
+if(new URLSearchParams(location.search).get('mode')==='compare'){document.documentElement.dataset.searchMode='compare';document.title='Compare model files — DEEPBOM';}

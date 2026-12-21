@@ -54,6 +54,7 @@ const CHECKS = [
   "scripts/generate-weight-analysis-schema.mjs --check",
   "scripts/check-weight-analysis.mjs",
   "scripts/check-weight-lineage.mjs",
+  "scripts/check-conversion-review.mjs",
   "scripts/check-onnx-lineage-contracts.mjs",
   "scripts/check-onnx-lineage-transforms.mjs",
   "scripts/check-lineage-product-contract.mjs",

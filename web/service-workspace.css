@@ -185,3 +185,5 @@ body[data-workflow-state=idle] .layout{padding-bottom:24px}body[data-workflow-st
 }
 
 #homeSearchStatus:empty{margin:0}
+
+.entry-collections,.entry-compare-link{text-align:center;font-size:14px;line-height:1.8}.entry-collections a,.entry-compare-link a{color:var(--accent);text-underline-offset:3px}.entry-heading .entry-positioning{font-size:16px!important;max-width:42rem;margin:0 auto 12px;color:var(--ink)}@media(max-width:600px){.entry-heading .entry-positioning{font-size:13px!important}.entry-collections{font-size:12px}}

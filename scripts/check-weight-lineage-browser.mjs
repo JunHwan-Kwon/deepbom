@@ -18,6 +18,8 @@ async function download(id){const pending=page.waitForEvent('download');await pa
 try{
  await page.goto(base+'/search/#lineage');await page.waitForFunction(()=>document.getElementById('status').textContent.includes('Catalog ready'),null,{timeout:90000});
  await file('lineageBaseline','fp32');await file('lineageCandidate','int8');await run();
+ assert(await page.locator('#lineageReviewDownload').isVisible());
+ await page.getByText('Calculation and tensor evidence',{exact:true}).click();
  assert((await page.locator('#lineageCounts').textContent()).includes('121 match'));
  assert.equal(await page.locator('#lineageRows tr').count(),100);await page.locator('#lineageNext').click();assert.equal(await page.locator('#lineageRows tr').count(),21);
  assert.equal(await page.locator('#lineageValueCoverage').textContent(),'1936 / 1936 candidate values assessed');

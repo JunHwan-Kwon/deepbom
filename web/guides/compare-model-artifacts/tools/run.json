@@ -1,0 +1,84 @@
+{
+  "schema": "deepbom.tool_comparison_run.v1",
+  "artifact": {
+    "filename": "mobilenetv2-12-int8.onnx",
+    "bytes": 3655033,
+    "sha256": "cc028fe6cae7bc11a4ff53cfc9b79c920e8be65ce33a904ec3e2a8f66d77f95f"
+  },
+  "runs": [
+    {
+      "tool": "cdxgen",
+      "version": "CycloneDX Generator 12.9.3\nRuntime: Node.js, Version: 24.12.0",
+      "exit_code": 0,
+      "elapsed_ms": 1516,
+      "arguments": [
+        "-t",
+        "ai",
+        "--include-formulation",
+        "--no-install-deps",
+        "-o",
+        "OUTPUT/cdxgen.json",
+        "INPUT"
+      ],
+      "output_sha256": "5268941c5ba4f9f674c0cf73a28965cda73667cacd8b3c2429e81e1e7df09f17"
+    },
+    {
+      "tool": "airom",
+      "version": "airom 0.5.1\n  commit: d9f8f71\n  built:  2026-12-08T12:08:19+05:30\n  go:     go1.26.11 (linux/amd64)",
+      "exit_code": 0,
+      "elapsed_ms": 65,
+      "arguments": [
+        "scan",
+        "INPUT",
+        "--offline",
+        "--stats",
+        "-o",
+        "json=OUTPUT/airom.json",
+        "-o",
+        "cyclonedx=OUTPUT/airom-cdx.json"
+      ],
+      "output_sha256": "2396c16c696b8927d3f7d17a92fe1937919759a1c34998dfd4d1745b2d83ba44"
+    },
+    {
+      "tool": "deepbom",
+      "version": "2.9.2",
+      "exit_code": 0,
+      "elapsed_ms": 4399,
+      "arguments": [
+        "audit",
+        "INPUT/mobilenetv2-12-int8.onnx",
+        "--output-format",
+        "cyclonedx"
+      ],
+      "output_sha256": "ed6c8d317050920fe0396cd9afe2b9ab2a82b92bbe384b0c153d64a3d5ec4c75"
+    }
+  ],
+  "scope": "One local MobileNetV2 INT8 ONNX artifact, using installed releases of all three tools. These observations are not a tool-wide feature or performance ranking.",
+  "publication": "Output strings containing local absolute paths and temporary directory names are replaced with INPUT or ENVIRONMENT. Original and published digests are recorded separately. Model evidence is unchanged.",
+  "published_outputs": [
+    {
+      "file": "cdxgen.json.gz",
+      "sha256": "79d53ab8caa9ee21e5dc9d97f18d7d3e19d7327155387294d0d3096392a38d6f",
+      "decoded_sha256": "3d6033682716ce404c6f4ec1f964e7ced2262f3a861931ef85f13335c8c59238",
+      "original_sha256": "5268941c5ba4f9f674c0cf73a28965cda73667cacd8b3c2429e81e1e7df09f17"
+    },
+    {
+      "file": "airom.json.gz",
+      "sha256": "6f57d6b2bbec8719828c430d95891b979c9ce09b14d5b7caad3ae62fcfeccf43",
+      "decoded_sha256": "79e38be4404cc50a73f81714a3ff20d16bd4df1fba672a379e4b63eef3f828ae",
+      "original_sha256": "2396c16c696b8927d3f7d17a92fe1937919759a1c34998dfd4d1745b2d83ba44"
+    },
+    {
+      "file": "airom-cdx.json.gz",
+      "sha256": "191f45a460dd748ab477bc9ff3f617d3b2a62fd4413d18bf0ee284fa6f8325d3",
+      "decoded_sha256": "6afc37dc4a94b1c62d9c412a45dc5716228e7aed7e50e17fb4daa87330eacca0",
+      "original_sha256": "7464f36f112bb29c148cab3d7849ec1b5b7a11a981da6c1caa70884ad0ea0b0a"
+    },
+    {
+      "file": "deepbom.json.gz",
+      "sha256": "bae3259686783a672cc3bcccdf97740708feb297a10e6351c6e002634f796092",
+      "decoded_sha256": "ed6c8d317050920fe0396cd9afe2b9ab2a82b92bbe384b0c153d64a3d5ec4c75",
+      "original_sha256": "ed6c8d317050920fe0396cd9afe2b9ab2a82b92bbe384b0c153d64a3d5ec4c75"
+    }
+  ]
+}

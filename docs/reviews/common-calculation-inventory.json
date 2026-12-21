@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 738,
+  "source_file_count": 739,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -1689,7 +1689,7 @@
     },
     {
       "file": "web/lib/artifact-error.js",
-      "sha256": "287ef2526fd9d9f28f24638a3b21a08b1cb79790ad36c50b550f237e7a0ba1fd",
+      "sha256": "51ba5971ccbb438035b7e56d2c19637e8da3d873fca85d899f6c09821617079b",
       "language": "js",
       "role": "runtime",
       "functions": 2,
@@ -2073,7 +2073,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "aa89cc75c8eccf3292dc2b969308974d3590fa763337320e8f0f1b741f09a425",
+      "sha256": "6d24f14d3c22b88ef7bff3a8d01705740d5d3e68cb36f0a11d6209e3b5927524",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -2205,6 +2205,14 @@
       "language": "js",
       "role": "runtime",
       "functions": 6,
+      "calculation_candidates": 0
+    },
+    {
+      "file": "web/lib/conversion-review.js",
+      "sha256": "d3c318e0a51c866fbb2d8d9d2a03d5d4f7180c66ce261ed5bf0b4af0c6a6f181",
+      "language": "js",
+      "role": "runtime",
+      "functions": 30,
       "calculation_candidates": 0
     },
     {
@@ -3169,7 +3177,7 @@
     },
     {
       "file": "web/lib/lineage-profiles.js",
-      "sha256": "29b06af31350734808f5f4795a50c6739d788c704e736f89a93b1fcad3a4d730",
+      "sha256": "876812c1edb77dbbd26430f9d6b6c0884a7887c7bcf1ec30e585e193def94254",
       "language": "js",
       "role": "runtime",
       "functions": 3,
@@ -5265,7 +5273,7 @@
     },
     {
       "file": "web/lib/service-workspace.js",
-      "sha256": "d8f6d9ddd11b2faf084f28c3915a32eec79900a41d92ce074a7aa0d97c6c6f12",
+      "sha256": "89e65dd17377c4af6b1ace654478acb4efcd7cadabed594f35e106f34d20e93f",
       "language": "js",
       "role": "runtime",
       "functions": 21,
@@ -5673,7 +5681,7 @@
     },
     {
       "file": "web/lib/weight-lineage-summary.js",
-      "sha256": "10c2524cf521c7bb7ad2e0d088830940a3d27913d20bfe38bbbb74c56c6c56df",
+      "sha256": "82564f7d646e9e6dcd1f53b340170611ace016e4551514472b86c52cc7aadd79",
       "language": "js",
       "role": "runtime",
       "functions": 5,
@@ -5841,7 +5849,7 @@
     },
     {
       "file": "web/search/lineage-worker.js",
-      "sha256": "1d63420c56596d0f6190afc35d4bbe3d17bc6a51914d674de4326d95fd710a56",
+      "sha256": "ef0cbe927884ed650773cffdf5cb620495623023e3d15503f8b9e82eaa12e95d",
       "language": "js",
       "role": "runtime",
       "functions": 5,
@@ -5849,10 +5857,10 @@
     },
     {
       "file": "web/search/lineage.js",
-      "sha256": "86a80d5559b3dc36751b9bc16f1cb63d95863a042bb3c6749c091c0e01b49740",
+      "sha256": "2b03154bf16ce2f7b62313d6b9e782b8125991cb769f4eff8c18982789c9e47e",
       "language": "js",
       "role": "runtime",
-      "functions": 40,
+      "functions": 41,
       "calculation_candidates": 0
     },
     {
@@ -5865,15 +5873,15 @@
     },
     {
       "file": "web/search/search.js",
-      "sha256": "68d87901f7a7743a67941577cdc0ade071734ea80075c64a8847c18f639d97d6",
+      "sha256": "b0f2eacec706427aece9224bf25a447db484ecc5e8e5c82b6f22740d13273d16",
       "language": "js",
       "role": "runtime",
-      "functions": 85,
+      "functions": 86,
       "calculation_candidates": 0
     },
     {
       "file": "web/sw.js",
-      "sha256": "6c9cdaf97e916e0abade14a2b0acee88a4d37b01ba4b20bbd41464b0905a3275",
+      "sha256": "c1c1cf1337a504d7beb594f77c72484d4192f643f98b0d54729138dff24f2261",
       "language": "js",
       "role": "runtime",
       "functions": 15,

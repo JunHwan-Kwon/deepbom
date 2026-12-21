@@ -21,6 +21,26 @@
     <p class="eyebrow">Deployment artifact comparison</p>
     <h1>Compare AI model artifacts before release.</h1>
     <p class="lede">A deterministic diff can identify changed bytes, interfaces, graph structure, tensor encodings, or metadata. It cannot decide by itself whether performance, safety, or intended use remains acceptable.</p>
+    <section class="brief-section"><h2>Two files, one review</h2>
+<p><a href="/search/?mode=compare#lineage">Open the local comparison</a>. Choose the reference and deployment files, name the arithmetic procedure, and select a release policy if needed. The result combines file identities, recorded structure and ranges, weight correspondence, and the scope left unassessed.</p>
+<p>Download the review as HTML, then print or save it as PDF. Keep the full receipt or evidence-bearing BOM alongside this summary. This is technical change-review evidence; task performance and regulatory acceptance require separate assessment.</p></section>
+<section class="brief-section" id="mobilenet-example"><h2>Real example: matching weights, incomplete reference coverage</h2>
+<p>We compared the public ONNX Model Zoo MobileNetV2 FP32 file with its QDQ export using explicit FP32 arithmetic and nearest-even rounding. All 108 paired candidate records agree, covering 3,487,818 values. Seventy reference-side Clip constants remain unmatched.</p>
+<table class="fact-table"><thead><tr><th>Policy</th><th>Decision</th><th>Reason</th></tr></thead><tbody><tr><td>Candidate parameters</td><td>ACCEPT</td><td>The scoped candidate records agree under the stated procedure.</td></tr><tr><td>Complete reference coverage</td><td>HOLD</td><td>The same comparison leaves 70 reference constants unmatched.</td></tr></tbody></table>
+<p>The numerical observation stays the same; the acceptance requirement changes. This distinguishes agreement on compared parameters from a complete explanation of the reference model.</p>
+<p><a href="./example/review.html">Read the review document</a> · <a href="./example/receipt.json" download>Full comparison receipt</a> · <a href="./example/policies.json" download>Both policy assessments</a></p>
+<pre><code>deepbom lineage mobilenetv2-12.onnx mobilenetv2-12-qdq.onnx \
+  --lineage-method nearest_even_fp32 --json</code></pre>
+<p>Files: <a href="https://huggingface.co/onnxmodelzoo/mobilenetv2-12/blob/23a2a25eaaa6fcd61865414c8a1acf13dda66b7a/mobilenetv2-12.onnx">reference repository</a> and <a href="https://huggingface.co/onnxmodelzoo/mobilenetv2-12-qdq/blob/6018e14847016fe2190316ab84df9d3066abdeb9/mobilenetv2-12-qdq.onnx">QDQ repository</a>. Exact input SHA-256 digests are in the receipt. The command returns incomplete coverage (exit 3), even though every paired parameter agrees.</p></section>
+<section class="brief-section" id="tool-output-comparison"><h2>What did three tools report for the same file?</h2>
+<p>We ran installed releases on one isolated copy of <code>mobilenetv2-12-int8.onnx</code> (3,655,033 bytes). No reference file was supplied to this single-file comparison. The separate paired-file example above tests conversion evidence.</p>
+<table class="fact-table"><thead><tr><th>Run</th><th>Observed output</th><th>Download</th></tr></thead><tbody>
+<tr><td>cdxgen 12.9.3<br><code>-t ai --include-formulation --no-install-deps</code></td><td>CycloneDX 1.7 output with environment formulation. No ONNX model component was emitted in this run.</td><td><a href="./tools/cdxgen.json.gz" download>Output JSON.gz</a></td></tr>
+<tr><td>AIROM 0.5.1<br><code>scan INPUT --offline --stats</code></td><td>Identified the local ONNX model, IR version and producer metadata. CycloneDX 1.6 exported one model component.</td><td><a href="./tools/airom.json.gz" download>Native JSON.gz</a> · <a href="./tools/airom-cdx.json.gz" download>CycloneDX JSON.gz</a></td></tr>
+<tr><td>DeepBOM 2.9.2<br><code>audit MODEL --output-format cyclonedx</code></td><td>CycloneDX 1.7 with embedded analysis: 73 operators, 422 tensors, quantization bindings and inspection scope.</td><td><a href="./tools/deepbom.json.gz" download>Output JSON.gz</a></td></tr>
+</tbody></table>
+<p>These are observations for one file, with the stated releases and options. They do not establish tool-wide support, correctness or performance rankings. Upstream development branches may differ from installed releases. Local environment paths in the downloads are replaced with neutral labels; the run record retains original and published output digests.</p>
+<p><a href="./tools/run.json">Input identity, options and output digests</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/compare-model-tools.mjs">Reproduction script</a> · <a href="https://github.com/CycloneDX/cdxgen">cdxgen source</a> · <a href="https://github.com/airomhq/airom">AIROM source</a></p></section>
     <section class="brief-section"><h2>Compare matching formats</h2>
       <pre><code>npx -y deepbom@2.9.2 diff "./baseline.gguf" "./candidate.gguf" \
   --tensors --render markdown

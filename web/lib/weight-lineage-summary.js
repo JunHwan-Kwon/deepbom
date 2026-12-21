@@ -27,7 +27,7 @@ export function summarizeWeightLineage(receipt) {
   const arithmetic = c.out_of_bound ? 'Differences under the selected procedure'
     : c.unmatched || c.not_assessed ? 'Some candidate tensors remain unverified'
       : assessed > 0n ? 'Compared values match the selected procedure' : 'No values assessed';
-  const review = clipped > 0n || residuals > 0n || nonfinite > 0n || cautionRows > 0;
+  const review = domainExceedances > 0n || saturationContradictions > 0n || clipped > 0n || residuals > 0n || nonfinite > 0n || cautionRows > 0;
   const scopeComplete = !unknownShapes && total > 0n && assessed === total
     && !c.unmatched && !c.not_assessed && !c.unmatched_baseline.length && !c.other_tensor_scopes.length;
   return {
@@ -44,7 +44,7 @@ export function summarizeWeightLineage(receipt) {
       candidate_not_assessed: c.not_assessed, reference_unmatched: c.unmatched_baseline.length,
       other_scopes: c.other_tensor_scopes.length},
     next_action: c.out_of_bound ? 'Review differing tensors and the stated conversion settings.'
-      : review ? 'Review clipping, residual bounds and schema cautions before applying a release policy.'
+      : review ? 'Review range exceedances, clipping, residual bounds and schema cautions before applying a release policy.'
         : !scopeComplete ? 'Review unmatched and unassessed tensors before treating the comparison as complete.'
           : 'Download the receipt or BOM to retain the computation and inspection scope.'
   };

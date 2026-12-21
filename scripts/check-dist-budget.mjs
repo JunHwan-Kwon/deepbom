@@ -102,7 +102,9 @@ const dist = path.resolve("dist");
 // The 2026-12-22 service-UX snapshot appends 2,439,266 compressed bytes while
 // retaining earlier public snapshot URLs. CI measures 168.01 MiB; reserve 2.5 MiB
 // total for this immutable history. Per-file and pre-interaction caps stay fixed.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 168.5);
+// +1.5 MiB for downloadable real-model receipt and three-tool output evidence.
+// Per-file and pre-interaction script budgets are unchanged.
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 170);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

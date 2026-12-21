@@ -266,6 +266,7 @@ docs/SDK_CONTRACT.md
 docs/SOFTWARE_RECORD.md
 docs/SUPPORT_MATRIX.md
 docs/TERMINOLOGY_AND_NUMERIC_CONTRACT.md
+docs/TOOL_DESCRIPTION.md
 docs/WASM_EXECUTION_BOUNDARY.md
 docs/WASM_NUMERICAL_ABI.md
 docs/WEIGHT_LINEAGE.md
@@ -412,6 +413,7 @@ docs/evidence-ir/compatibility/0.58.4.json
 docs/evidence-ir/compatibility/0.58.40.json
 docs/evidence-ir/compatibility/0.58.41.json
 docs/evidence-ir/compatibility/0.58.42.json
+docs/evidence-ir/compatibility/0.58.43.json
 docs/evidence-ir/compatibility/0.58.5.json
 docs/evidence-ir/compatibility/0.58.6.json
 docs/evidence-ir/compatibility/0.58.7.json
@@ -4943,6 +4945,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70b
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d10f7494e9985101a3f3377ca70bc42e18b7b89641254d49d77e3a72e77d3ba9/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d1e09b17d38e290666b04e7c827289f7e5b799c30a58323e985d1077ece94b54/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d1e09b17d38e290666b04e7c827289f7e5b799c30a58323e985d1077ece94b54/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d1e09b17d38e290666b04e7c827289f7e5b799c30a58323e985d1077ece94b54/deepbom_cyclonedx_evidence.cdx.json
@@ -5403,6 +5414,7 @@ scripts/check-contract-migration-viewer.mjs
 scripts/check-contract-migration.mjs
 scripts/check-conversation-ux.mjs
 scripts/check-conversion-receipt.mjs
+scripts/check-conversion-review.mjs
 scripts/check-core-isolation-roofline.mjs
 scripts/check-core-isolation-viewer.mjs
 scripts/check-coreml-classical-analysis.mjs
@@ -5741,6 +5753,7 @@ scripts/check-xray-lineage-numpy.py
 scripts/check-zenodo-release.mjs
 scripts/cli-docs-html.mjs
 scripts/compact-mlbom-assert.mjs
+scripts/compare-model-tools.mjs
 scripts/coreml-legacy-quantization-corpus-lib.mjs
 scripts/coreml-mlprogram-corpus-lib.mjs
 scripts/corpus-coverage-residuals.mjs
@@ -6077,6 +6090,7 @@ web/chatgpt/deepbom-widget.js
 web/chatgpt/index.html
 web/claude/deepbom-widget.js
 web/claude/index.html
+web/conversion-review.css
 web/data/bom-sizes.json
 web/data/discovery.json
 web/device-workspace.css
@@ -6103,7 +6117,15 @@ web/guides/cli/book.js
 web/guides/cli/index.html
 web/guides/cli/reference/help.txt
 web/guides/cli/reference/index.html
+web/guides/compare-model-artifacts/example/policies.json
+web/guides/compare-model-artifacts/example/receipt.json
+web/guides/compare-model-artifacts/example/review.html
 web/guides/compare-model-artifacts/index.html
+web/guides/compare-model-artifacts/tools/airom-cdx.json.gz
+web/guides/compare-model-artifacts/tools/airom.json.gz
+web/guides/compare-model-artifacts/tools/cdxgen.json.gz
+web/guides/compare-model-artifacts/tools/deepbom.json.gz
+web/guides/compare-model-artifacts/tools/run.json
 web/guides/docs-catalog.js
 web/guides/docs.css
 web/guides/docs.js
@@ -6291,6 +6313,7 @@ web/lib/clipboard.js
 web/lib/contract-migration.js
 web/lib/conversation-language.js
 web/lib/conversion-receipt.js
+web/lib/conversion-review.js
 web/lib/core-isolation-view.js
 web/lib/coreml-blob.js
 web/lib/coreml-classical-model.js

@@ -12,7 +12,7 @@ import {
 import { REGULATORY_BUNDLE_MODULE_SPECS } from "../web/lib/bundle.js";
 import { workflowActionCopyFor } from "../web/lib/workflow-copy.js";
 
-for(const message of ['ONNX: Malformed protobuf: field 7 wire 2 exceeds message bounds','ONNX: Unsupported protobuf wire type 6','invalid GGUF magic'])assert.equal(artifactFailure(new Error(message)).retry,false);
+for(const message of ['ONNX: Malformed protobuf: field 7 wire 2 exceeds message bounds','ONNX: Unterminated protobuf varint','ONNX: Unsupported protobuf wire type 6','invalid GGUF magic'])assert.equal(artifactFailure(new Error(message)).retry,false);
 for(const message of ['Network request failed','Missing external data'])assert.equal(artifactFailure(new Error(message)).retry,true);
 const errors = [];
 const appSource = readFileSync("web/app.js", "utf8");

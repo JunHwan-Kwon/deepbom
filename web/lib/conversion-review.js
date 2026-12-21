@@ -1,0 +1,74 @@
+// A presentation projection of the same receipt used by CLI, MCP and BOM export.
+// Graph observations never change its numerical verdict or consumer decision.
+import {summarizeWeightLineage} from './weight-lineage-summary.js';
+import {graphFromAnalysis} from './model-search-graph.js';
+import {graphObservations, observedGraphDifferences, summarizeOutputRanges} from './search-graph-observations.js';
+import {methodLabel} from './lineage-profiles.js';
+import {operatorFamily,OPERATOR_FAMILIES} from './operator-family.js';
+
+function structure(analysis) {
+  let graph;
+  try {graph = graphFromAnalysis(analysis);} catch {return {nodes:[],scope:'Graph projection could not be assessed; numerical findings are retained.',counts:[]};}
+  if (!graph) return {nodes: [], scope: 'No serialized execution graph available.', counts: []};
+  const observations = graphObservations(graph);
+  const nodes = graph.nodes.map(n => ({id:n.id, op:n.op, ...observations.get(n.id)}));
+  const counts = new Map();
+  for (const n of nodes) counts.set(n.op, (counts.get(n.op) || 0) + 1);
+  return {nodes, scope:graph.scope, counts:[...counts].sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]))};
+}
+
+function parameterRanges(tensors){
+  const counts={zero:0,signed:0,other:0,unavailable:0};
+  for(const row of tensors){
+    const q=row.quantization;
+    if(!q||!Array.isArray(q.range)||!q.scales?.length||!q.zero_points?.length){counts.unavailable++;continue;}
+    const kinds=q.scales.map((scale,i)=>{const zero=q.zero_points.length===1?q.zero_points[0]:q.zero_points[i];
+      const lo=scale*(q.range[0]-zero),hi=scale*(q.range[1]-zero);
+      return Number.isFinite(lo)&&Number.isFinite(hi)&&lo<hi?(lo===0?'zero':lo<0&&hi>0?'signed':'other'):'unavailable';});
+    counts[kinds.every(k=>k===kinds[0])?kinds[0]:'other']++;
+  }
+  return counts;
+}
+
+export function buildConversionReview({receipt, policy=null, baselineAnalysis, candidateAnalysis}) {
+  const reference=structure(baselineAnalysis), deployment=structure(candidateAnalysis);
+  const summary=summarizeWeightLineage(receipt), coverage=receipt.coverage;
+  const ranges = side => [...new Set(side.nodes.map(n=>n.op))].map(op=>({op,...summarizeOutputRanges(side.nodes,op)}))
+    .filter(r=>r.ranges.length).map(({op,counts})=>({op,...counts}));
+  return {schema:'deepbom.conversion_review.v1', receipt_sha256:receipt.receipt_sha256,
+    files:{reference:receipt.baseline,deployment:receipt.candidate},
+    procedure:methodLabel(receipt.hypothesis.method), calculation:structuredClone(receipt.hypothesis), summary, coverage,
+    policy:policy ? {...policy.policy,decision:policy.decision,reasons:policy.reasons,result_sha256:policy.result_sha256} : null,
+    structure:{available:!!reference.nodes.length && !!deployment.nodes.length,
+      reference:{count:reference.nodes.length,composition:reference.counts,scope:reference.scope},
+      deployment:{count:deployment.nodes.length,composition:deployment.counts,scope:deployment.scope},
+      differences:observedGraphDifferences({query:reference.nodes,candidate:deployment.nodes}).filter(d=>d.field!=='output code range')},
+    ranges:{reference:ranges(reference),deployment:ranges(deployment),parameters:parameterRanges(receipt.tensors)},
+    limitations:['Structural observations describe recorded operators and attributes, not execution equivalence.',
+      'Output code ranges describe representable values; they do not establish an activation function.',
+      'Task accuracy, runtime behavior and regulatory acceptance are not assessed.']};
+}
+const escape = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const number=value=>/^[0-9]+$/.test(String(value))?BigInt(value).toLocaleString('en-US'):escape(value??'Unknown');
+const inventory=rows=>rows.length?rows.slice(0,6).map(([value,count])=>`${escape(value)} ×${number(count)}`).join('; ')+(rows.length>6?`; +${rows.length-6} further values (full receipt retains details)`:''):'Not recorded';
+function composition(side,label){
+  if(!side.count)return `<p>${label}: no serialized graph.</p>`;
+  return `<div class="review-composition"><strong>${label} · ${number(side.count)} operators</strong><div class="review-glyph" role="img" aria-label="${escape(label+' operator composition: '+side.composition.map(([op,n])=>op+' '+n).join(', '))}">${side.composition.map(([op,n])=>`<span data-op-family="${operatorFamily(op)}" style="flex-grow:${n}" title="${escape(op)} ×${n}"></span>`).join('')}</div><p>${inventory(side.composition.slice(0,5))}${side.composition.length>5?`; ${side.composition.length-5} other operator types`:''}</p></div>`;
+}
+function rangeText(rows){
+  return rows.length?rows.map(r=>`${escape(r.op)}: ${number(r.zero)} zero lower bound · ${number(r.signed)} signed · ${number(r.other)} other${r.missing?` · ${r.missing} not recorded`:''}`).join('<br>'):'Output code ranges are not available in this graph projection. See tensor quantization in the full receipt.';
+}
+export function conversionReviewMarkup(review,{compact=false}={}) {
+  const r=review,s=r.summary,c=r.coverage,d=r.structure.differences,limit=compact?4:d.length;
+  return `<div class="conversion-review"><div class="review-stats" aria-label="Comparison totals"><div><strong>${number(c.matched)}</strong><span>candidate records match</span></div><div><strong>${number(c.out_of_bound)}</strong><span>differ under this procedure</span></div><div><strong>${number(c.unmatched+c.not_assessed+c.unmatched_baseline.length)}</strong><span>unresolved records across both files</span></div></div>
+  <section><h4>1. Files and calculation</h4><p>${escape(r.procedure)}.${r.calculation.fold_batchnorm?' Enabled parameter folding for supported Conv, BatchNorm and channel Mul/Add patterns.':''}${r.calculation.bias_method?' Bias procedure: '+escape(methodLabel(r.calculation.bias_method))+'.':''} ${r.files.reference.sha256===r.files.deployment.sha256?'The two files have identical SHA-256 digests.':'The two files have different SHA-256 digests.'}</p><dl class="review-identities">${Object.entries(r.files).map(([role,file])=>`<dt>${role==='reference'?'Reference':'Deployment'} · ${escape(file.filename||file.name||file.format||'selected file')}</dt><dd>${escape(file.sha256)}</dd>`).join('')}</dl></section>
+  <section><h4>2. Recorded structure and quantization</h4><ul class="review-legend">${[...new Set([...r.structure.reference.composition,...r.structure.deployment.composition].map(([op])=>operatorFamily(op)))].map(f=>`<li data-op-family="${f}">${OPERATOR_FAMILIES[f]}</li>`).join('')}</ul>${composition(r.structure.reference,'Reference')}${composition(r.structure.deployment,'Deployment')}
+  ${!r.structure.available?'<p>Structural comparison is unavailable for these files.</p>':d.length?`<table><thead><tr><th>Observation</th><th>Reference</th><th>Deployment</th></tr></thead><tbody>${d.slice(0,limit).map(row=>`<tr><th>${escape(row.op)} · ${escape(row.field)}</th><td data-label="Reference">${inventory(row.query)}</td><td data-label="Deployment">${inventory(row.candidate)}</td></tr>`).join('')}</tbody></table>${d.length>limit?`<p>${d.length-limit} further attribute groups are shown in the interactive review.</p>`:''}`:'<p>No differences in the recorded attribute inventories. This does not establish graph equivalence.</p>'}
+  <p><strong>Deployment parameter ranges:</strong> ${number(r.ranges.parameters.zero)} tensors with zero lower bounds; ${number(r.ranges.parameters.signed)} signed; ${number(r.ranges.parameters.other)} other or mixed; ${number(r.ranges.parameters.unavailable)} without an affine range in this receipt.</p><details><summary>Output quantization ranges</summary><p><strong>Reference:</strong> ${rangeText(r.ranges.reference)}</p><p><strong>Deployment:</strong> ${rangeText(r.ranges.deployment)}</p>${r.ranges.reference.length||r.ranges.deployment.length?'<p>Fused activation NONE means that field is unset; activation constraints may be represented elsewhere.</p>':''}</details></section>
+  <section><h4>3. Weight correspondence and decision</h4><p>${number(s.values.assessed)} / ${number(s.values.candidate)} candidate values assessed. ${escape(s.arithmetic)}.</p><p>${r.policy?`${escape(r.policy.label)}: <strong>${escape(r.policy.decision)}</strong>${r.policy.reasons.length?' — '+r.policy.reasons.map(x=>escape(x.replaceAll('_',' '))).join('; '):''}`:'No acceptance policy selected. This document records evidence, not release approval.'}</p><p>Numerical conditions: ${escape(s.numerical.status.replaceAll('_',' '))}. ${number(s.numerical.int32_out_of_range)} INT32 range exceedances; ${number(s.numerical.saturation_contradictions)} saturation contradictions.</p></section>
+  <section><h4>4. Scope to review</h4><p>${number(c.unmatched_baseline.length)} unmatched reference tensors; ${number(c.other_tensor_scopes.length)} other tensor scopes. Quantization control tensors are counted separately in the receipt.</p><p>${escape(s.next_action)}</p></section>
+  <p class="review-boundary">${r.limitations.map(escape).join(' ')}</p>${r.policy?`<p class="review-receipt">Policy ${escape(r.policy.id)} v${escape(r.policy.version)} · SHA-256: ${escape(r.policy.sha256)}</p>`:''}<p class="review-receipt">Receipt SHA-256: ${escape(r.receipt_sha256)}</p></div>`;
+}
+export function conversionReviewDocument(review){
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Model conversion review — DEEPBOM</title><style>body{font:13px/1.45 system-ui,sans-serif;color:#172722;max-width:900px;margin:24px auto;padding:0 20px}h1{font-size:24px}h4{margin:12px 0 5px}p{margin:6px 0}table{border-collapse:collapse;width:100%;font-size:11px}td,th{border-bottom:1px solid #ccd5d1;padding:5px;text-align:left;overflow-wrap:anywhere}.review-stats{display:flex;gap:30px}.review-stats strong{font-size:22px;display:block}.review-identities{font-size:10px;overflow-wrap:anywhere}.review-identities dd{margin:0 0 5px;font-family:monospace}.review-glyph{display:flex;height:12px;gap:1px}.review-glyph span{background:var(--op-color,#8b8070);flex-basis:0}[data-op-family=convolution]{--op-color:#2762ad}[data-op-family=matrix]{--op-color:#7956a6}[data-op-family=elementwise]{--op-color:#b45a26}[data-op-family=reduction]{--op-color:#157680}[data-op-family=adapter]{--op-color:#676773}[data-op-family=other]{--op-color:#8b8070}.review-legend{list-style:none;display:flex;flex-wrap:wrap;gap:5px 12px;padding:0;font-size:9px}.review-legend li::before{content:"";display:inline-block;width:8px;height:8px;margin-right:4px;background:var(--op-color)}.review-composition{font-size:11px;margin:8px 0}.review-boundary,.review-receipt{font-size:10px;overflow-wrap:anywhere;color:#485750}@media print{@page{size:letter;margin:12mm}body{margin:0;padding:0;font-size:10px}h1{font-size:18px}h4{margin-top:8px}.review-identities{font-size:8px}.review-receipt,.review-boundary{font-size:8px}section,tr{break-inside:avoid}}</style><h1>Model conversion review</h1><p>DEEPBOM · Technical evidence for change review</p>${conversionReviewMarkup(review,{compact:true})}</html>`;
+}

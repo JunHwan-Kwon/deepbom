@@ -76,7 +76,7 @@ export function openLocalWeightComparison(file) {
   const help = document.createElement('p'); help.textContent = 'Choose the original reference model (usually FP32), then select the conversion hypothesis to compare supported weights. Files stay in this browser.';
   const retry = document.createElement('button'); retry.type = 'button'; retry.textContent = 'Retry opening comparison'; retry.hidden = true;
   retry.onclick = () => openLocalWeightComparison(file);
-  const fallback = document.createElement('a'); fallback.href = '/search/#lineage'; fallback.textContent = 'Open in this tab and select both files'; fallback.hidden = true;
+  const fallback = document.createElement('a'); fallback.href = '/search/?mode=compare#lineage'; fallback.textContent = 'Open in this tab and select both files'; fallback.hidden = true;
   notice.append(message, help, retry, fallback);
   const container = trigger?.closest('.review-summary-actions, .finding-evidence-actions');
   if (container) container.after(notice); else document.getElementById('reviewSummaryPanel')?.append(notice);
@@ -84,7 +84,7 @@ export function openLocalWeightComparison(file) {
   const hasFile = file instanceof File, nonce = crypto.randomUUID();
   message.textContent = hasFile ? `Opening comparison for ${file.name}…` : 'Opening the model comparison. Select your reference and candidate files there.';
   let child;
-  try { child = window.open(hasFile ? `/search/#transfer=${nonce}` : '/search/#lineage', '_blank'); }
+  try { child = window.open(hasFile ? `/search/?mode=compare#transfer=${nonce}` : '/search/?mode=compare#lineage', '_blank'); }
   catch { failed('The comparison window could not open. Retry or continue in this tab.'); return; }
   if (!child) { failed('Your browser blocked the comparison window. Allow pop-ups for this site, retry, or continue in this tab.'); return; }
   if (!hasFile) { child.opener = null; message.textContent = 'Comparison opened. Select a reference and candidate model in the new tab.'; return; }
