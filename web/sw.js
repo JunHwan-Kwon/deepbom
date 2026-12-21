@@ -590,7 +590,9 @@ self.addEventListener("activate", (event) => {
     await self.clients.claim();
     if (!requiresAtomicReload) return;
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    await Promise.all(windows.map((client) => client.navigate(client.url).catch(() => null)));
+    // Navigation fetches may wait for this activation to finish. Starting the
+    // reload is sufficient; awaiting it here can deadlock the update.
+    for (const client of windows) client.navigate(client.url).catch(() => null);
   })());
 });
 

@@ -101,7 +101,8 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14836);
 // Malformed-receipt, ONNX-transform and browser regressions: +32 KiB.
 // Entry search privacy, mobile layout and navigation regression coverage.
 // Resolution, exact-variant grouping, task and network-recovery regressions: +8 KiB verification.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4880);
+// Reserve 4 KiB for analyzed-control themes and cross-version worker regressions.
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4884);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.

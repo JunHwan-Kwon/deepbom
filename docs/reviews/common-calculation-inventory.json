@@ -2065,7 +2065,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "0fdbe5bdb3a9adb5efb2d23dedcc669a0e440dc3a426f235b4bbf85882a6a788",
+      "sha256": "2ab6ef1533b4eb0f9a0783d353cfe97f22a8dfccd07afe604110c26028493445",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -5817,10 +5817,10 @@
     },
     {
       "file": "web/sw.js",
-      "sha256": "3e9cd3332884c0165850f24a02dda2c2da26b7ff7d00db7a857c7f1984cf0a8f",
+      "sha256": "1c55fa4da1c056fe6ef4b1cd664c49fa516222ec59780ec4fabcbdf419351a01",
       "language": "js",
       "role": "runtime",
-      "functions": 16,
+      "functions": 15,
       "calculation_candidates": 0
     },
     {

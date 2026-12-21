@@ -71,6 +71,8 @@ const caches = {
       async put(request, response) { entries.set(key(request), response.clone()); },
     };
   },
+  async keys() { return [...stores.keys()]; },
+  async delete(name) { return stores.delete(name); },
   async match(request) {
     for (const entries of stores.values()) if (entries.has(key(request))) return entries.get(key(request)).clone();
   },
@@ -78,9 +80,12 @@ const caches = {
 const request = new Request("https://deepbom.org/web/lib/build-metadata.js");
 const stale = await caches.open("tflite-wasm-static-audit-v1");
 await stale.put(request, new Response("old-build"));
-let networkReads = 0;
+let networkReads = 0, reloads = 0;
 runInNewContext(readFileSync("web/sw.js", "utf8"), {
-  self: {location: new URL("https://deepbom.org/web/sw.js"), addEventListener: (name, handler) => listeners.set(name, handler)},
+  self: {
+    location: new URL("https://deepbom.org/web/sw.js"), addEventListener: (name, handler) => listeners.set(name, handler),
+    clients: {claim: async () => {}, matchAll: async () => [{url: "https://deepbom.org/web/", navigate: () => { reloads++; return new Promise(() => {}); }}]},
+  },
   caches, URL, fetch: async () => { networkReads++; return new Response("current-build"); },
 });
 async function fetchAsset() {
@@ -96,3 +101,13 @@ await stale.put(request, new Response("late-old-build"));
 assert.equal(await fetchAsset(), "current-build", "A late old-version write must not replace the active cache");
 assert.equal(networkReads, 1, "The current version must still support cache hits");
 console.log("Service worker version isolation passed (stale cache, late write, current hit).");
+
+let activation;
+listeners.get("activate")({waitUntil: value => { activation = value; }});
+let timer;
+try {
+  await Promise.race([activation, new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("Activation waited for its own navigation")), 1000); })]);
+} finally { clearTimeout(timer); }
+assert.equal(reloads, 1, "Replacing an app cache must start an atomic page reload");
+assert(!(await caches.keys()).includes("tflite-wasm-static-audit-v1"));
+console.log("Service worker activation passed (reload starts without blocking activation).");
