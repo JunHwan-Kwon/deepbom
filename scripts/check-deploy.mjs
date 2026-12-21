@@ -118,6 +118,7 @@ const CHECKS = [
   "scripts/check-runtime-contract.mjs",
   "scripts/check-sw-assets.mjs",
   "scripts/check-service-worker-lifecycle.mjs",
+  "scripts/check-artifact-entry-browser.mjs",
   "scripts/check-sw-version.mjs",
   "scripts/check-size-utils.mjs",
   "scripts/check-private-wasm-registry.mjs",

@@ -1,3 +1,4 @@
+import { setArtifactEntryPhase, syncArtifactEntryWorkflow, showExamplePreparation, renderArtifactPlan as renderModelPlan } from './lib/artifact-entry.js';
 import {renderReportHistoryList} from './lib/report-history-view.js';
 import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison, openArtifactInput} from './lib/service-workspace.js';
 import { installHuggingFacePicker } from "./lib/huggingface-picker.js";
@@ -175,7 +176,7 @@ import {
   buildSessionReportContextSet,
   syncPublicPrintButton,
 } from "./lib/session-evidence.js";
-import { formatAuditButtonLabel, formatEvidenceScope, renderStagedArtifactContext } from "./lib/format-evidence-scope.js";
+import { formatEvidenceScope, renderStagedArtifactContext } from "./lib/format-evidence-scope.js";
 import { renderAuditClaimBoundaryView, renderInsightDashboardView, syncFormatWorkflowVisibilityView } from "./lib/format-workflow-ui.js";
 import { bindPublicVerificationButton, syncPublicVerificationButton } from "./lib/public-verification-ui.js";
 import { renderKernelInspector } from "./lib/kernel-inspector.js";
@@ -1361,6 +1362,7 @@ const huggingFacePicker = installHuggingFacePicker({
 fileInput.addEventListener("change", async (event) => {
   huggingFacePicker?.cancel();
   const file = event.target.files?.[0];
+  event.target.value = "";
   if (file) {
     await stageModelFile(file);
     if (pendingRerun) await handlePendingRerun(file);
@@ -1452,8 +1454,9 @@ sampleLibraryController = installPublicSampleLibrary({
     await stageModelFile(file, { publicSample: sample, publicSampleCompanions: companions });
     if (!runAudit.disabled) runAudit.click();
   },
-  onProgress: ({ phase, loaded, total, percent }) => {
+  onProgress: ({ phase, loaded, total, percent, sample }) => {
     updateWorkflowState("running");
+    showExamplePreparation(sample, phase);
     if (phase === "download") {
       const bounded = Number.isFinite(percent) ? Math.max(0, Math.min(1, percent)) : 0;
       const progress = 1 + Math.round(bounded * 5);
@@ -1473,6 +1476,8 @@ sampleLibraryController = installPublicSampleLibrary({
     console.error("[example]", error);
     auditProgressController.set(null, "Example load failed", "error", { step: 1 });
     setStatus("Example load failed", "error");
+    updateWorkflowState("error");
+    setArtifactEntryPhase("unavailable", { message: "The example could not load. Choose a local file or try the example again." });
   },
 });
 
@@ -2466,6 +2471,7 @@ function lockRuntime(code) {
 
 function updateWorkflowState(state, detail = {}) {
   workflowController.updateState(state, detail);
+  syncArtifactEntryWorkflow(state, detail);
   if (state === "audited") workflowContinuation.apply();
   weightWorkspaceController?.sync();
   metadataWorkspaceController?.sync();
@@ -3835,7 +3841,6 @@ async function analyzeFile(file) {
     auditProgressController.begin(2, "Preparing analyzer", { ceiling: 7, step: 1 });
     updateWorkflowState("running");
     runAudit.disabled = true;
-    runAudit.textContent = "Running";
     analysisPlanStatus.textContent = "Running audit";
     await nextPaint();
     const format = pendingModelInspection?.formatId || detectModelFormat(file.name);
@@ -3939,7 +3944,7 @@ async function analyzeFile(file) {
     renderDriftSkeleton();
     renderDeploymentSensitivitySkeleton();
     runAudit.disabled = false;
-    runAudit.textContent = formatAuditButtonLabel(current?.format || format, { rerun: true });
+    setArtifactEntryPhase("complete");
     auditProgressController.set(100, "Complete", "complete", { step: 12 });
     await nextPaint();
     await nextPaint();
@@ -3957,7 +3962,6 @@ async function analyzeFile(file) {
     console.error("[analyzeFile]", error);
     const errorMsg = error?.message || String(error) || "Unknown error";
     runAudit.disabled = !pendingModelFile;
-    runAudit.textContent = formatAuditButtonLabel(pendingModelInspection?.formatId);
     analysisPlanStatus.textContent = `Audit failed: ${errorMsg}`;
     auditProgressController.set(null, "Audit failed", "error");
     if (runtimeGuardCode !== null && runtimeGuardCode !== RUNTIME_OK) {
@@ -3984,6 +3988,7 @@ async function analyzeFile(file) {
 
 async function stageArtifactBundle(files) {
   if (artifactInputBusy()) return;
+  setArtifactEntryPhase("preparing", { file: files[0], message: "Checking the selected package. Analysis has not started." });
   try {
     setStatus("Inspecting package");
     const bundleInspection = await inspectArtifactBundle(files);
@@ -4003,9 +4008,9 @@ async function stageArtifactBundle(files) {
     pendingArtifactBundleFiles = [];
     pendingArtifactBundleName = "";
     runAudit.disabled = true;
-    runAudit.textContent = "Invalid package";
     analysisPlanStatus.textContent = `Package rejected: ${error?.message || error}`;
     setStatus("Package rejected", "error");
+    setArtifactEntryPhase("unavailable", { message: analysisPlanStatus.textContent });
   }
 }
 
@@ -4017,6 +4022,7 @@ function artifactInputBusy() {
 
 async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleFormat = "", publicSample = null, publicSampleCompanions = null } = {}) {
   if (artifactInputBusy()) return;
+  setArtifactEntryPhase("preparing", { file });
   if (pendingRuntimeProfile) runtimeProfileModal.close();
   reportVerification = null;
   pendingModelFile = file;
@@ -4055,13 +4061,14 @@ async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleF
   resetAnalysisViews();
   modelPlan.hidden = false;
   runAudit.disabled = true;
-  runAudit.textContent = "Run Static Audit";
   renderAuditClaimBoundary("");
   renderModelPlan(selectedModelCopy(file));
   setStatus("Artifact selected", "ok");
   updateWorkflowState("selected");
   try {
-    pendingModelInspection = await inspectModelFile(file, (header) => auditEstimateOptions(file, header));
+    const inspection = await inspectModelFile(file, (header) => auditEstimateOptions(file, header));
+    if (pendingModelFile !== file) return;
+    pendingModelInspection = inspection;
     if (bundleFormat) {
       pendingModelInspection = {
         ...pendingModelInspection,
@@ -4073,9 +4080,10 @@ async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleF
     if (pendingArtifactBundleName) selectedModelName.textContent = pendingArtifactBundleName;
     const adapter = modelFormatAdapter(pendingModelInspection.formatId);
     runAudit.disabled = adapter.load === "rejected" || adapter.analyzer === "not_implemented";
-    runAudit.textContent = runAudit.disabled ? "Format unavailable" : formatAuditButtonLabel(pendingModelInspection.formatId);
+    setArtifactEntryPhase(runAudit.disabled ? "unavailable" : "ready");
     prepareStagedTfliteTargets(file, pendingModelInspection);
   } catch (error) {
+    if (pendingModelFile !== file) return;
     console.warn("Light model inspection failed", error);
     pendingModelInspection = estimateModelAnalysis(file, null, auditEstimateOptions(file));
     if (bundleFormat) {
@@ -4088,7 +4096,7 @@ async function stageModelFile(file, { bundleFiles = [], bundleName = "", bundleF
     renderStagedModel(file, pendingModelInspection);
     if (pendingArtifactBundleName) selectedModelName.textContent = pendingArtifactBundleName;
     runAudit.disabled = false;
-    runAudit.textContent = formatAuditButtonLabel(pendingModelInspection.formatId);
+    setArtifactEntryPhase(runAudit.disabled ? "unavailable" : "ready");
     prepareStagedTfliteTargets(file, pendingModelInspection);
   }
 }
@@ -4109,7 +4117,7 @@ async function prepareStagedTfliteTargets(file, inspection) {
     if (pendingModelFile !== file || pendingModelInspection !== inspection || document.body.dataset.workflowState !== "selected") return;
     console.error("[stagedTfliteTargets]", error);
     runAudit.disabled = true;
-    runAudit.textContent = "Analyzer unavailable";
+    setArtifactEntryPhase("unavailable", { message: "The analyzer could not load. Choose this file again to retry." });
   }
 }
 
@@ -4134,6 +4142,7 @@ async function stageExternalDataSelection(files) {
   inputs.forEach((input) => { input.disabled = true; });
   runAudit.disabled = true;
   onnxExternalDataStatus.textContent = "Reading selected data";
+  setArtifactEntryPhase("preparing", { message: "Reading sidecar files before analysis." });
   try {
     const records = await prepareExternalDataFiles(files, {
       label: format === "onnx" ? "ONNX external data" : "ExecuTorch PTD or selected-build sidecar",
@@ -4162,7 +4171,6 @@ async function stageExternalDataSelection(files) {
     resetAnalysisViews();
     syncExternalDataControl(format);
     analysisPlanStatus.textContent = "External data ready; run audit";
-    runAudit.textContent = formatAuditButtonLabel(format);
     setStatus(`${format === "onnx" ? "ONNX external data" : "ExecuTorch sidecar evidence"} ready`, "ok");
   } catch (error) {
     console.error("[artifactExternalData]", error);
@@ -4172,6 +4180,7 @@ async function stageExternalDataSelection(files) {
   } finally {
     inputs.forEach((input) => { input.disabled = false; });
     runAudit.disabled = !pendingModelFile;
+    setArtifactEntryPhase("ready", { message: onnxExternalDataStatus.textContent });
   }
 }
 
@@ -4278,16 +4287,6 @@ function renderStagedModel(file, inspection) {
   syncFormatWorkflowVisibility(null);
   updateWorkflowState("selected");
   renderTargetSwitcher();
-}
-
-function renderModelPlan(copy) {
-  selectedModelName.textContent = copy.name;
-  selectedModelName.title = copy.name;
-  selectedModelName.setAttribute("aria-label", `Selected artifact: ${copy.name}`);
-  selectedModelMeta.textContent = copy.meta;
-  analysisEstimate.textContent = copy.estimate;
-  analysisEstimateNote.textContent = copy.note;
-  analysisPlanStatus.textContent = copy.status;
 }
 
 function selectedTargetLabel() {

@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import {mkdir,writeFile} from 'node:fs/promises';
+import {chromium,webkit} from 'playwright';
+import {createStaticTestServer} from './static-test-server.mjs';
+const server=createStaticTestServer(process.cwd());await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=process.env.LIVE_URL||`http://127.0.0.1:${server.address().port}`,out=process.env.DEEPBOM_REVIEW_OUTPUT||'.local-validation/input-workflow';await mkdir(out,{recursive:true});
+const browser=await(process.env.BROWSER==='webkit'?webkit:chromium).launch({headless:true,args:process.env.BROWSER==='webkit'?[]:['--no-sandbox'],executablePath:process.env.BROWSER==='webkit'?process.env.WEBKIT_EXECUTABLE:undefined});
+const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1366,height:900},extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+const phase=async value=>page.waitForFunction(v=>document.getElementById('artifactEntry').dataset.phase===v,value);
+try{
+ if(!process.env.LIVE_URL)await page.route('**/app.js',async route=>{await new Promise(r=>setTimeout(r,700));await route.continue()});
+ await page.goto(base+'/web/');await page.evaluate(()=>document.fonts.ready);
+ const initial=await page.locator('.artifact-picker').boundingBox();assert(!await page.locator('#runAudit').isVisible());
+ await page.screenshot({path:out+'/idle.png'});
+ await page.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');
+ if(!process.env.LIVE_URL){await phase('preparing');assert(await page.locator('#runAudit').isDisabled());assert.match(await page.locator('#selectedModelName').textContent(),/mnist-8/);await page.screenshot({path:out+'/preparing.png'});}
+ await phase('ready');const ready=await page.locator('#runAudit').boundingBox();
+ console.log('primary positions', {initial, ready});
+ assert(Math.abs(initial.x-ready.x)<2&&Math.abs(initial.y-ready.y)<2,'The primary action stays in the same position after selection');
+ assert(await page.locator('#runAudit').isEnabled());
+ assert(await page.locator('#runAudit').evaluate(e=>getComputedStyle(e).backgroundColor!==getComputedStyle(document.getElementById('artifactEntry')).backgroundColor),'Ready action is visually distinct');
+ assert.equal(await page.locator('#runAudit').textContent(),'Analyze model');assert(!await page.locator('.artifact-picker').isVisible());assert(!await page.locator('#workflowConsole').isVisible());assert.equal(await page.locator('#auditProgress').isVisible(),false);
+ for(const width of [390,1366]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert(await page.locator('#runAudit').isVisible());await page.screenshot({path:out+`/ready-${width}.png`});}
+ await page.locator('#themeToggle').click();await page.screenshot({path:out+'/ready-dark.png'});await page.locator('#themeToggle').click();
+ // Changing a file uses the native chooser and does not start analysis.
+ const chooserPromise=page.waitForEvent('filechooser');await page.locator('#changeModelFile').click();const chooser=await chooserPromise;await chooser.setFiles({name:'broken.onnx',mimeType:'application/octet-stream',buffer:Buffer.from('not an ONNX artifact')});await phase('ready');
+ await page.locator('#runAudit').click();await phase('error');assert(await page.locator('#runAudit').isEnabled());assert.match(await page.locator('#entryStateLabel').textContent(),/failed/i);assert(!await page.locator('#workflowConsole').isVisible());
+ await page.screenshot({path:out+'/error.png'});
+ await page.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');await phase('ready');await page.locator('#runAudit').click();await phase('complete');
+ assert.equal(await page.getAttribute('body','data-workflow-state'),'audited');assert(await page.locator('#workflowConsole').isVisible());assert(await page.locator('#changeModelFile').isEnabled());assert(!await page.locator('#fileInput').isDisabled());
+ await page.locator('#artifactEntry').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/complete.png'});
+ // Selecting the same file again must prepare a new run, not silently do nothing.
+ await page.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');await phase('ready');assert(!await page.locator('#workflowConsole').isVisible());
+ // Drop follows the same staged path and remains explicit about starting analysis.
+ await page.evaluate(async()=>{const data=await(await fetch('/web/samples/mnist-8.onnx')).arrayBuffer(),dt=new DataTransfer();dt.items.add(new File([data],'dropped.onnx'));document.getElementById('dropzone').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));});await phase('ready');await page.waitForFunction(()=>document.getElementById('selectedModelName').textContent==='dropped.onnx');assert(!await page.locator('#workflowConsole').isVisible());
+ // A slow first header read must never overwrite a newer selection.
+ await page.evaluate(async()=>{
+  const bytes=await(await fetch('/web/samples/mnist-8.onnx')).arrayBuffer();
+  const original=File.prototype.slice;
+  File.prototype.slice=function(...args){const blob=original.apply(this,args);if(this.name==='slow.onnx'){const read=blob.arrayBuffer.bind(blob);blob.arrayBuffer=async()=>{await new Promise(r=>setTimeout(r,350));return read();};}return blob;};
+  const drop=name=>{const dt=new DataTransfer();dt.items.add(new File([bytes],name));document.getElementById('dropzone').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer:dt}));};
+  drop('slow.onnx');drop('latest.onnx');await new Promise(r=>setTimeout(r,500));File.prototype.slice=original;
+ });
+ await phase('ready');assert.equal(await page.locator('#selectedModelName').textContent(),'latest.onnx');
+ assert.deepEqual(errors,[]);const report={status:'passed',base,browser:process.env.BROWSER==='webkit'?'webkit':'chromium',stable_action:true,explicit_run:true,replace_same_file:true,error_recovery:true,drop:true,viewports:[390,1366],errors};await writeFile(out+'/entry-browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+}finally{await browser.close();await new Promise(r=>server.close(r));}

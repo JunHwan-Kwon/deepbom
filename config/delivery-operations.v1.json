@@ -4,6 +4,20 @@
   "scope": "Public installation channels and private web delivery",
   "observations": [
     {
+      "source_commit": "aa3716eedfb7a92e501c509f032b590fde23a2b6",
+      "exit_code": 0,
+      "elapsed_seconds": 509.556,
+      "log_sha256": "8e30f3cf13d69cb14dd710b560ca50a916ecdbbb6f57462484979a1d480dfc1d",
+      "kind": "private_web_preflight_basis",
+      "command": "node scripts/check-deploy.mjs --establish-observation",
+      "observed_at": "2026-12-21T09:31:55.766159+00:00",
+      "version": "2.9.2",
+      "conclusion": "success",
+      "platform": "linux-x64",
+      "check_count": 121,
+      "qualification": "Stable local-file selection and analysis card, single primary action, explicit replacement, preparation/error recovery and latest-selection guard. Input browser regression is included; real TFLite, existing Search/Graph and WebKit checks passed separately. Subsequent CSS retains completed-session header notifications and is checked with the input browser regression. Physical phones not tested."
+    },
+    {
       "source_commit": "f5844b3617d91b1815f04cfc87ca969df1251a44",
       "exit_code": 0,
       "elapsed_seconds": 516.649,

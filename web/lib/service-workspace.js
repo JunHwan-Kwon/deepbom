@@ -130,5 +130,5 @@ export function openArtifactInput(doc = document) {
   if (!input) return;
   input.open = true;
   input.scrollIntoView({behavior: 'smooth', block: 'start'});
-  input.querySelector('summary')?.focus({preventScroll: true});
+  doc.getElementById('changeModelFile')?.focus({preventScroll: true});
 }

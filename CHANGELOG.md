@@ -1,5 +1,12 @@
 # Changelog
 
+## Web update — stable file-to-analysis workflow
+
+- Keep file selection, preparation, analysis and progress in one card with one primary action in a fixed position.
+- Show the selected file immediately, make replacement explicit, and reveal results after analysis completes.
+- Preserve retry and same-file selection; ignore superseded header reads during rapid file replacement.
+- Verify local upload, drag-and-drop, example analysis, error recovery, mobile layout and both browser engines.
+
 ## Web update — resolution and declared-task search
 
 - Group repeated difference labels while preserving exact-feature counts, opposing differences and search scores.

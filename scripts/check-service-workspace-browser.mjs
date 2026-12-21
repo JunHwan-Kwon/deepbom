@@ -45,7 +45,8 @@ try{
  assert.equal(await page.locator('#summaryDecisions .explorer-question-card').count(),4);
  assert.equal(await page.locator('#summaryPlacementProgress [data-placement-level]').count(),4);
  assert.equal(await page.locator('#targetDeviceDisclosure').getAttribute('open'),null);
- assert.equal(await page.locator('#artifactInputDisclosure').getAttribute('open'),null);
+ assert(await page.locator('#artifactInputDisclosure').evaluate(e=>e.open));
+ assert(await page.locator('#changeModelFile').isVisible());
  assert(await page.locator('#reviewSummaryPanel').isVisible());
  assert.match(await page.locator('.review-audit-duration').textContent(),/completed in [\d.]+ s/);
  assert(await page.evaluate(()=>['summary','insightDashboard','perfVisuals','graphExplorer'].every(id=>document.getElementById('workflowConsole').contains(document.getElementById(id)))));
@@ -124,7 +125,7 @@ try{
 
  for(const name of ['input','findings','graph','audit','output']){await page.setViewportSize({width:390,height:844});await tab(name).click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name}: mobile page overflow`);}
  await tab('input').click();assert(await page.locator('.review-audit-duration').isVisible());await page.screenshot({path:out+'/summary-mobile.png',fullPage:true});await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:out+'/summary-dark.png'});
- await page.locator('[data-review-summary-action=replace]').click();assert(await page.locator('#artifactInputDisclosure').evaluate(e=>e.open));assert(await page.locator('#fileInput').isVisible());
+ await page.locator('[data-review-summary-action=replace]').click();assert(await page.locator('#artifactInputDisclosure').evaluate(e=>e.open));assert(await page.locator('#changeModelFile').isVisible());
  const onnx=await context.newPage();await onnx.addInitScript(()=>localStorage.setItem('ondevice-audit-target-v1','zynq_ultrascale_plus_a53'));
  await onnx.goto(base+'/web/');await onnx.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');await onnx.locator('#runAudit:not(:disabled)').waitFor();await onnx.locator('#runAudit').click();
  await onnx.waitForFunction(()=>document.body.dataset.workflowState==='audited',null,{timeout:120000});

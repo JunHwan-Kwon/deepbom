@@ -175,7 +175,7 @@ export function createWorkflowController({
     const moduleWorkspace = moduleWorkspaceId(activeWorkspace);
     dropzone.hidden = false;
     modelPlan.hidden = state === "idle" || hasAnalysis && !["selected", "running"].includes(state);
-    workflowConsole.hidden = state === "idle";
+    workflowConsole.hidden = !hasAnalysis || ["idle", "selected", "running", "error", "locked"].includes(state);
     if (reviewSummaryPanel) reviewSummaryPanel.hidden = !(hasAnalysis && activeWorkspace === "input");
     for (const id of ["evidenceContextDisclosure", "artifactIdentityDisclosure"]) {
       const item = body.querySelector(`#${id}`); if (item) item.hidden = !(hasAnalysis && activeWorkspace === "input");
@@ -272,7 +272,7 @@ export function createWorkflowController({
     state = nextState;
     body.dataset.workflowState = nextState;
     const input = body.querySelector('#artifactInputDisclosure');
-    if (input && ["idle", "selected", "running", "audited"].includes(nextState)) input.open = nextState !== "audited";
+    if (input && ["idle", "selected", "running", "audited"].includes(nextState)) input.open = true;
     const config = configFor(nextState, detail);
     workflowMode.textContent = config.mode;
     workflowNextAction.textContent = config.action;

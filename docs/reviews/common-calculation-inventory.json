@@ -21,7 +21,7 @@
     ],
     "boundary": "All application source files in these roots are enumerated. JS functions/tables are parsed; Rust/Python/C++ candidates also require semantic review. Textual equality is a candidate, not proof of equivalent contracts."
   },
-  "source_file_count": 730,
+  "source_file_count": 731,
   "files": [
     {
       "file": "bin/deepbom-agent-contract.mjs",
@@ -1369,10 +1369,10 @@
     },
     {
       "file": "web/app.js",
-      "sha256": "45122bbdcb012820383468c4e1c8bbb785f25f6e0798c098890097e058009ce4",
+      "sha256": "1993e71073ffad818cb99b3e230a101ee410ac9c5d2bf25a2615133a19dc8906",
       "language": "js",
       "role": "runtime",
-      "functions": 609,
+      "functions": 608,
       "calculation_candidates": 14
     },
     {
@@ -1385,7 +1385,7 @@
     },
     {
       "file": "web/bootstrap.js",
-      "sha256": "0675c90fb573f78bdf1a9a553296adad943c28db982ca7e535c027ce0b742012",
+      "sha256": "4062ec654475be65fb7706fc00413256ea73b4e4417cd69a7bf3764c6b28f0ac",
       "language": "js",
       "role": "runtime",
       "functions": 24,
@@ -1678,6 +1678,14 @@
       "role": "runtime",
       "functions": 4,
       "calculation_candidates": 1
+    },
+    {
+      "file": "web/lib/artifact-entry.js",
+      "sha256": "cf4a0c587252d7609b17f31688b8537e6385b5aa2597b0994048c73b7f6b2588",
+      "language": "js",
+      "role": "runtime",
+      "functions": 7,
+      "calculation_candidates": 0
     },
     {
       "file": "web/lib/artifact-evidence-envelope.js",
@@ -2057,7 +2065,7 @@
     },
     {
       "file": "web/lib/build-metadata.js",
-      "sha256": "a2c8ab4837474fd4ec992e55821646bffab3e11c75947668aaa214dc945eb962",
+      "sha256": "c2810af9afcd7872301d61a2bcad65628788a32a6dce900d3195b8fada2f04d9",
       "language": "js",
       "role": "runtime",
       "functions": 0,
@@ -5209,7 +5217,7 @@
     },
     {
       "file": "web/lib/service-workspace.js",
-      "sha256": "48d8be674bbac6bcf6b5285de888d3980d7e3c83a9d55d90b5e6e1bf3c158598",
+      "sha256": "1908aaa3b81232aef0d9b140613031dd33c869c733365d14a59d0a94dd101da4",
       "language": "js",
       "role": "runtime",
       "functions": 21,
@@ -5689,7 +5697,7 @@
     },
     {
       "file": "web/lib/workflow-controller.js",
-      "sha256": "dc557a6599f2e2838500f1b3820f5c7671fcd1dbf64893a8a0741f936895e6ed",
+      "sha256": "b6044017f4f662a409a96608fe7e67a53ae91156b1bf9faa30d4fac703d2568e",
       "language": "js",
       "role": "runtime",
       "functions": 36,
@@ -5809,7 +5817,7 @@
     },
     {
       "file": "web/sw.js",
-      "sha256": "2623207ace34284f1b1d368d96e6e51f5858e0c89da356c88fe9b3fc70acc69b",
+      "sha256": "e95432ad821205eebceec384b20bb6bbf6c299bf0771d80177ad50f421559a32",
       "language": "js",
       "role": "runtime",
       "functions": 18,

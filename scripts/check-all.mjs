@@ -32,6 +32,7 @@ const CHECKS = [
   "scripts/check-web-imports.mjs",
   "scripts/check-browser-import-contract.mjs",
   "scripts/check-bootstrap-retry.mjs",
+  "scripts/check-artifact-entry-browser.mjs",
   "scripts/check-dom-contract.mjs",
   "scripts/check-workflow-contract.mjs",
   "scripts/check-pre-interaction-shell.mjs",

@@ -197,7 +197,7 @@
   <!-- The application module is interaction-loaded, so the first paint has to
        declare the same idle state it will re-affirm once it runs. Without this
        the pre-audit panels render, then vanish on the first interaction. -->
-  <body data-workflow-state="idle">
+  <body data-workflow-state="idle" data-entry-phase="empty">
     <a class="skip-link" href="#mainContent">Skip to analysis workspace</a>
     <header class="topbar">
       <div>
@@ -421,11 +421,28 @@
             <div class="entry-heading"><h2>DEEPBOM</h2><p>Drop your model, paste a SHA-256 or Hugging Face link, or search by name and properties.</p></div>
             <form id="modelSearchForm" role="search" aria-label="Find public models and documentation">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
-              <div class="entry-input"><input id="modelNameSearch" type="search" placeholder="Name, SHA-256, HF link, or int8 depthwise" autocomplete="off" maxlength="160"><button type="submit" aria-label="Search catalog">Search</button><label class="file-button file-button-formats artifact-picker">
-              <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
-              <span>Analyze my model</span>
-
-            </label></div>
+              <div class="entry-input" id="artifactEntry" data-phase="empty">
+                <div class="entry-search-fields">
+                  <input id="modelNameSearch" type="search" placeholder="Name, SHA-256, HF link, or int8 depthwise" autocomplete="off" maxlength="160">
+                  <button type="submit" aria-label="Search catalog">Search</button>
+                </div>
+                <div class="entry-file" aria-label="Selected model">
+                  <svg class="entry-file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                  <div><strong id="selectedModelName">Unselected</strong><p id="selectedModelMeta">Choose a local model file.</p></div>
+                </div>
+                <div class="entry-primary-slot">
+                  <label class="file-button file-button-formats artifact-picker">
+                    <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
+                    <span>Choose file</span>
+                  </label>
+                  <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze model</button>
+                </div>
+                <div class="entry-feedback"><span id="entryStateLabel" role="status" aria-live="polite">Drop a model here or search the public catalog.</span><button id="changeModelFile" type="button">Change file</button></div>
+                <section class="model-plan" id="modelPlan" aria-label="Analysis status" hidden>
+                  <div class="entry-estimate"><span>Estimated time</span><strong id="analysisEstimate">Not estimated</strong><p id="analysisEstimateNote">Estimate available after the file header is read.</p></div>
+                  <div class="entry-progress"><strong id="analysisPlanStatus">Waiting for artifact</strong><div class="audit-progress" id="auditProgress" role="progressbar" aria-label="Static audit phase progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden><div class="audit-progress-track"><i id="auditProgressBar"></i></div><output id="auditProgressLabel">0%</output></div></div>
+                </section>
+              </div>
             </form>
             <p class="start-boundary">Get file identity, similar public structures, deployment findings and a downloadable BOM. Local files stay on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Try:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
@@ -437,7 +454,6 @@
           <div class="upload-controls">
             <select id="targetSelect" hidden aria-hidden="true"></select>
 
-            <button class="run-audit-button" id="runAudit" type="button" disabled>Run Static Audit</button>
             <details class="sample-model-control"><summary>More examples</summary>
               <label for="sampleModelSelect">Verified example</label>
               <select id="sampleModelSelect" aria-label="Public verified example model">
@@ -545,27 +561,6 @@
         </section>
 
             <nav class="start-paths" aria-label="Ways to use DEEPBOM"><a href="/evaluate/models/">Download a model BOM</a><a href="/get-started/">Desktop, CLI &amp; AI tools</a><a href="/guides/quickstart/">Quickstart</a></nav>
-        <section class="model-plan" id="modelPlan" hidden>
-          <div>
-            <span>Selected Artifact</span>
-            <strong id="selectedModelName">Unselected</strong>
-            <p id="selectedModelMeta">Choose a local artifact or package to inspect.</p>
-          </div>
-          <div>
-            <span>Analysis Time</span>
-            <strong id="analysisEstimate">Not estimated</strong>
-            <p id="analysisEstimateNote">A light local read starts only after an artifact is selected.</p>
-          </div>
-          <div>
-            <span>Next Step</span>
-            <strong id="analysisPlanStatus">Waiting for artifact</strong>
-            <p>Artifact bytes are read fully only after Run Static Audit is clicked.</p>
-            <div class="audit-progress" id="auditProgress" role="progressbar" aria-label="Static audit phase progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-              <div class="audit-progress-track"><i id="auditProgressBar"></i></div>
-              <output id="auditProgressLabel">0%</output>
-            </div>
-          </div>
-        </section>
         <section class="web-usage-controls" id="webUsageControls" aria-label="Optional usage statistics"></section>
         <details class="format-capability-panel" id="formatCapabilityPanel">
           <summary>

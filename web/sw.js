@@ -1,6 +1,7 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v638";
+const CACHE_NAME = "tflite-wasm-static-audit-v639";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/artifact-entry.js",
   "./lib/search-feature-view.js",
   "./lib/model-query.js",
   "./data/bom-sizes.json",
@@ -506,6 +507,7 @@ const APP_ASSETS = [
 // Keep installation bounded. The complete module graph remains cacheable and
 // is stored as each format, research view, or runtime is actually requested.
 const APP_SHELL_ASSETS = [
+  "./lib/artifact-entry.js",
   "./service-workspace.css",
   "./operator-family.css",
   "./",

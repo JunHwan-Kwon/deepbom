@@ -42,7 +42,8 @@ import {
 // ONNX correspondence contracts and shared lineage presentation: +32 KiB, measured 15,076,465 bytes; per-file caps unchanged.
 // Cross-format geometry and empty-ranking UI add <8 KiB; per-file caps unchanged.
 // Resolution groups, task declarations and feature presentation: measured 15,241,111 runtime bytes; +8 KiB.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14888);
+// Stable input states and layout: measured 15,248,347 runtime bytes; +8 KiB, per-file caps unchanged.
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14896);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -100,7 +101,7 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 14836);
 // Malformed-receipt, ONNX-transform and browser regressions: +32 KiB.
 // Entry search privacy, mobile layout and navigation regression coverage.
 // Resolution, exact-variant grouping, task and network-recovery regressions: +8 KiB verification.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4872);
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4880);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.

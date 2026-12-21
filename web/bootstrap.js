@@ -1,3 +1,6 @@
+import { mountArtifactEntry, setArtifactEntryPhase } from './lib/artifact-entry.js';
+mountArtifactEntry();
+
 let appPromise = null;
 let appLoaded = false;
 let appLoadAttempt = 0;
@@ -79,6 +82,7 @@ function reportAppFailure(error) {
     status.textContent = "Application failed to initialize";
     status.dataset.state = "error";
   }
+  setArtifactEntryPhase("unavailable", { message: "The analyzer could not load. Choose the file again to retry." });
   console.error("[bootstrap] Application failed to initialize.", error);
 }
 
@@ -99,8 +103,10 @@ function startForInteraction(event) {
 
 async function replayFileChange(event) {
   if (replayingFileChange || appLoaded || !["fileInput", "artifactBundleInput"].includes(event.target?.id)) return;
+  if (!event.target.files?.length) return;
   event.stopImmediatePropagation();
-  await loadApp();
+  setArtifactEntryPhase("preparing", { file: event.target.files[0] });
+  try { await loadApp(); } catch (error) { reportAppFailure(error); return; }
   replayingFileChange = true;
   event.target.dispatchEvent(new Event("change", { bubbles: true }));
   replayingFileChange = false;
@@ -120,12 +126,13 @@ async function replayCommand(event) {
 }
 
 async function replayArtifactDrop(event) {
-  if (replayingDrop || appLoaded || !(event.target instanceof Element) || !event.target.closest("#dropzone")) return;
+  if (!event.dataTransfer?.types.includes("Files") || replayingDrop || appLoaded || !(event.target instanceof Element) || !event.target.closest("#dropzone")) return;
   event.preventDefault();
   event.stopImmediatePropagation();
   const target = event.target.closest("#dropzone");
   const dataTransfer = event.dataTransfer;
-  await loadApp();
+  setArtifactEntryPhase("preparing", { file: dataTransfer?.files?.[0] });
+  try { await loadApp(); } catch (error) { reportAppFailure(error); return; }
   replayingDrop = true;
   target.dispatchEvent(new DragEvent("drop", { bubbles: true, cancelable: true, dataTransfer }));
   replayingDrop = false;
@@ -161,6 +168,6 @@ document.addEventListener('click',async event=>{
 });
 for(const name of ['dragover','drop'])document.addEventListener(name,async event=>{
  if(!event.dataTransfer?.types.includes('Files')||event.target.closest?.('#dropzone'))return;
- event.preventDefault();if(name!=='drop')return;
- const dataTransfer=event.dataTransfer;await loadApp();document.getElementById('dropzone').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer}));
+ event.preventDefault();if(name!=='drop'||document.body.dataset.workflowState==='running')return;
+ const dataTransfer=event.dataTransfer;setArtifactEntryPhase('preparing',{file:dataTransfer.files?.[0]});try{await loadApp();}catch(error){reportAppFailure(error);return;}document.getElementById('dropzone').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer}));
 });
