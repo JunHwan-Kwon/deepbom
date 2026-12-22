@@ -1,52 +1,61 @@
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
-import {chromium} from 'playwright';
-import {sha256} from './major-model-evidence-lib.mjs';
-const base=process.argv[2]||'http://127.0.0.1:8799',dir='corpus/major-model-evidence-2026-12-08';
-const summary=JSON.parse(await readFile(`${dir}/summary.json`,'utf8'));
-const inspection=JSON.parse(await readFile('web/evaluate/models/inspection-progress.json','utf8'));
-const hashes=JSON.parse(await readFile(`${dir}/checksums.json`,'utf8'));
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[];
+import {resolve} from 'node:path';
+import {chromium,webkit} from 'playwright';
+import {createStaticTestServer} from './static-test-server.mjs';
+const records=JSON.parse(await readFile('web/evaluate/models/inspection-progress.json'));
+const entries=JSON.parse(await readFile('web/data/discovery.json')).entries.filter(e=>e.kind==='model');
+const server=createStaticTestServer(resolve('dist'),{directoryIndexes:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=process.env.LIVE_URL||process.argv[2]||'http://127.0.0.1:'+server.address().port;
+const engine=process.env.BROWSER==='webkit'?webkit:chromium;
+const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox']}:{}),...(process.env.WEBKIT_EXECUTABLE?{executablePath:process.env.WEBKIT_EXECUTABLE}:{})});
+const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block'}),page=await context.newPage(),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
+await context.route('**/*',route=>route.continue({headers:{...route.request().headers(),...(new URL(route.request().url()).origin===new URL(base).origin?{'x-deepbom-usage-test':'1'}:{})}}));
+const ready=()=>page.waitForFunction(()=>document.getElementById('status')?.textContent.includes('Catalog ready'),null,{timeout:90000});
 try{
- assert.equal((await page.goto(base+'/evaluate/models/')).status(),200);
- await page.waitForFunction(count=>document.querySelectorAll('#modelRows tr').length===count,inspection.models.length);
- assert.equal(await page.locator('html').getAttribute('lang'),'en');
- assert.equal(await page.locator('#modelRows a[href$=".standard.json"]').count(),inspection.models.length*3);
- assert.equal(await page.locator('#modelRows a[href$=".extended.json"]').count(),inspection.models.length*3);
- assert.equal(await page.locator('h1').textContent(),'Inspect the model. Retain the evidence.');
- assert.equal(await page.locator('#modelRows a').filter({hasText:'Download complete structure'}).count(),inspection.models.length);
- assert.equal(await page.locator('#modelRows a').filter({hasText:'Full payload receipt:'}).count(),inspection.models.reduce((n,m)=>n+m.payload_files.length,0));
- assert.equal(await page.locator('#modelRows a[href*="/payload-checks/"][href$=".standard.json"]').count(),inspection.models.filter(m=>m.bom_directory).length*3);
- const complete=inspection.models.find(m=>m.payload_status==='complete');
- await page.locator('#modelSearch').fill(complete.repository);
- const currentText=await page.locator('#modelRows').textContent();
- assert(currentText.includes('Every selected weight file scanned'));
- assert(!currentText.includes('Payload values not scanned'));
- await page.locator('#modelSearch').fill('');
-
- assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- await page.locator('#modelSearch').fill('Qwen4');assert.equal(await page.locator('#modelRows tr').count(),2);
- await page.locator('#modelSearch').fill('Llama-3.2-1B-Instruct');assert.equal(await page.locator('#modelRows tr').count(),0);
- assert.equal(await page.locator('#modelFilter option[value=access_restricted]').count(),0);
- await page.locator('#modelSearch').fill('bge-m3');assert.equal(await page.locator('#modelRows .evidence-badge').textContent(),'Selected artifacts');
- const listing=await context.request.get(base+'/evaluate/models/inspection-progress.json');assert.deepEqual(await listing.json(),inspection);assert(!inspection.models.some(m=>m.repository==='meta-llama/Llama-3.2-1B-Instruct'));
- await page.locator('#modelSearch').fill('');
- await page.locator('#modelFilter').selectOption('attention');
- assert(await page.locator('#modelRows').textContent().then(t=>t.includes('Kimi-K3')&&!t.includes('bge-m3')));
- await page.locator('#modelFilter').selectOption('');
- for(const item of hashes.files){
-  const response=await context.request.get(base+`/evidence/models/2026-12-08/${item.file}`);
-  assert.equal(response.status(),200,item.file);assert.equal(sha256(await response.body()),item.sha256,item.file);
+ await page.goto(base+'/search/');await ready();
+ assert.match(await page.locator('#resultCount').textContent(),new RegExp('^'+entries.length+' model records'));
+ assert.equal(await page.locator('header nav a[href="/evaluate/"]').count(),0);
+ const inspectionOnly=entries.find(e=>!e.structure&&records.models.some(m=>m.repository===e.title&&m.revision===e.revision&&m.bom_directory));
+ await page.getByRole('searchbox',{name:'Find a model in the atlas'}).fill(inspectionOnly.title);
+ assert.match(await page.locator('.atlas-panel').textContent(),/Inspection records/);
+ assert.equal(await page.locator('#filter').inputValue(),inspectionOnly.title);
+ await page.locator('#filter').fill(inspectionOnly.title);
+ await page.locator('#modelRows [data-model-action=evidence]').first().click();
+ await page.locator('#inspectionPanel').waitFor();assert.equal(await page.locator('#inspectionTitle').textContent(),inspectionOnly.title);
+ assert.equal(await page.getByRole('button',{name:'Compare this model',exact:true}).count(),0,'No invented structural profile');
+ assert.equal(new URL(page.url()).hash,'#evidence='+encodeURIComponent(inspectionOnly.id));
+ // Preserve all three formats and two contents; download exact recorded bytes.
+ const standard=page.getByRole('combobox',{name:'BOM standard',exact:true}),variant=page.getByRole('combobox',{name:'BOM content',exact:true});
+ if(!process.env.DEEPBOM_REAL_BOM_DOWNLOADS)await context.route('https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/**',async route=>{
+  const path=route.request().url().split('/deepbom/main/')[1];assert(path&&!path.includes('..'));await route.fulfill({contentType:'application/json',body:await readFile(path)});
+ });
+ for(const format of ['cyclonedx-1.7','spdx-2.3','spdx-3.0.1'])for(const content of ['standard','extended']){
+  await standard.selectOption(format);await variant.selectOption(content);
+  const href=await page.getByRole('link',{name:'View source JSON',exact:true}).getAttribute('href');
+  const file=await readFile(href.split('/deepbom/main/')[1]);
+  const download=page.locator('.inspection-downloads button');assert.match(await download.getAttribute('title'),new RegExp('^'+file.length.toLocaleString('en-US')));
+  const pending=page.waitForEvent('download');await download.click();assert((await readFile(await(await pending).path())).equals(file));
  }
- const out=process.env.DEEPBOM_MODEL_EVIDENCE_SCREENSHOTS;
- if(out){await mkdir(out,{recursive:true});await page.screenshot({path:out+'/models-desktop.png'});}
- await page.setViewportSize({width:390,height:844});
- assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile page overflow');
- await page.locator('#modelSearch').fill('CLIP');assert.equal(await page.locator('#modelRows tr').count(),1);
- await page.locator('#modelRows summary').click();assert(await page.locator('#modelRows').textContent().then(t=>t.includes('pytorch_checkpoint')));
- if(out)await page.screenshot({path:out+'/models-mobile.png'});
- assert.deepEqual(errors,[]);
- console.log('Model evidence browser: desktop/mobile layout, model search, analyzed-only listing, current downloads and limit filters, checkpoint detail and exact download hashes passed.');
-}finally{await browser.close();}
+ await page.reload();await page.locator('#inspectionPanel').waitFor();assert.equal(await standard.inputValue(),'spdx-3.0.1');assert.equal(await variant.inputValue(),'extended');
+ const complete=records.models.find(m=>m.payload_status==='complete');
+ await page.goto(base+'/evaluate/models/?q='+encodeURIComponent(complete.repository)+'&revision='+complete.revision+'&standard=spdx-2.3&variant=extended');
+ await page.locator('#inspectionPanel').waitFor({timeout:90000});assert.equal(new URL(page.url()).pathname,'/search/');assert.equal(await standard.inputValue(),'spdx-2.3');
+ assert.match(await page.locator('#inspectionDetails').textContent(),/All selected stored values were scanned/);
+ assert.equal(await page.locator('#inspectionDetails a').filter({hasText:'Payload receipt:'}).count(),complete.payload_files.length);
+ // A different revision may not inherit the inspection or its six BOM variants.
+ const isolated=await page.evaluate(async entry=>{const m=await import('/web/lib/model-inspection-view.js'),store=await m.loadModelInspections();return Boolean(store.get({...entry,revision:'0'.repeat(40)}));},inspectionOnly);assert.equal(isolated,false);
+ await page.goto(base+'/search/?q=MiniMax-M3.1-Flash&standard=spdx-2.3&variant=extended');await page.locator('#inspectionPanel').waitFor({timeout:90000});assert.match(await page.locator('.inspection-downloads button').textContent(),/MB/);
+ await variant.selectOption('standard');assert.match(await page.locator('.inspection-downloads button').textContent(),/KB/);
+ for(const width of [320,390,768,1440])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Layout '+width+' '+theme);}
+ const graph=entries.find(e=>e.title==='google/tflite-mobilenet-v2-int8');
+ await page.goto(base+'/search/#atlas='+encodeURIComponent(graph.id));await page.locator('.atlas-panel').getByRole('button',{name:'Inspection & BOM',exact:true}).click();
+ await page.locator('#inspectionPanel').waitFor();assert.equal(await page.locator('#inspectionTitle').textContent(),graph.title);
+ assert.match(await page.locator('#inspectionDetails').textContent(),/Full payload inspection is not established/);
+ assert(await page.getByRole('button',{name:'Compare this model',exact:true}).isVisible());
+ await page.getByRole('button',{name:'Compare this model',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#queryPanel').hidden&&!document.querySelector('#localFiles').disabled,null,{timeout:90000});
+ assert.match(await page.locator('#selectedTitle').textContent(),/mobilenet/);
+ const output=process.env.DEEPBOM_MODEL_EVIDENCE_SCREENSHOTS;if(output){await mkdir(output,{recursive:true});await page.locator('#inspectionPanel').screenshot({path:output+'/unified-evidence.png'});}
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'passed',models:entries.length,inspectionRecords:records.models.length,downloads:6,revisionIsolation:true,legacyLinks:true,atlasToEvidenceToComparison:true,themes:['light','dark'],viewports:[320,390,768,1440]}));
+}finally{await browser.close();await new Promise(r=>server.close(r));}

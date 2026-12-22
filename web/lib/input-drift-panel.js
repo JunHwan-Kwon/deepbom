@@ -1,3 +1,4 @@
+import {driftOutputText, top1Text} from './drift-output.js';
 import { ANALYZER_BUILD_COMMIT, ANALYZER_BUNDLE_CONTENT_SHA256 } from "./build-metadata.js";
 import { ANALYZER_SEMANTIC_VERSION } from "./app-config.js";
 import { inputDriftAvailability, runInputDrift } from "./input-drift.js";
@@ -17,14 +18,18 @@ export function createInputDriftPanel({ getState, runtime, sha256Hex, onResult, 
     note.textContent = availability.reason;
     cancel.hidden = !abort;
     byId("advancedDriftAction").disabled = Boolean(abort) || extendedBusy;
-    byId("advancedDriftControls").hidden = !availability.ready;
+    byId("advancedDriftControls").hidden = !availability.ready || state.analysis?.format !== 'tflite';
+    const shortcut=byId('summaryInputDrift');
+    if(shortcut) {shortcut.dataset.available=String(availability.ready);shortcut.hidden=!availability.ready||document.body.dataset.workspace!=='input';}
   }
   function render(value) {
     resultPanel.replaceChildren(element("h3", "Measured output changes"), element("p", "Zero baseline → alternating input changes. Other inputs stay fixed."));
     const grid = element("div", ""); grid.className = "deepbom-grid";
     for (const output of value.outputs) {
       const card = element("article", ""); card.className = "deepbom-metric";
-      card.append(element("span", output.name || `Output ${output.index + 1}`), element("strong", `RMS ${output.rms.toPrecision(4)}`), element("p", `${output.unit} · ${output.count.toLocaleString()} values · maximum change ${output.max_abs.toPrecision(4)}`));
+      card.append(element("span", output.name || `Output ${output.index + 1}`), element("strong", driftOutputText(output)), element("p", `${output.unit} · ${output.count.toLocaleString()} values · maximum change ${output.max_abs.toPrecision(4)}`));
+      if (output.top1) card.append(element('p',top1Text(output.top1)));
+      if (output.real_unavailable) card.append(element('p',output.real_unavailable));
       if (output.relative_rms !== null) card.append(element("p", `RMS change / baseline RMS: ${output.relative_rms.toPrecision(3)}. Descriptive ratio, not a quality grade.`));
       grid.append(card);
     }
@@ -51,6 +56,10 @@ export function createInputDriftPanel({ getState, runtime, sha256Hex, onResult, 
     } finally { if (generation === id) { abort = null; sync(); onChange(); } }
   }
   function reset() { generation++; abort?.abort(); abort = null; result = null; status.textContent = ""; resultPanel.hidden = true; resultPanel.replaceChildren(); download.hidden = true; sync(); }
+  byId('summaryInputDrift')?.addEventListener('click', () => {
+    document.querySelector('[data-workflow-step="runtime_basin"][data-navigation-role="tool"]')?.click();
+    action.scrollIntoView({block:'center'}); action.focus();
+  });
   action.addEventListener("click", run);
   cancel.addEventListener("click", () => { abort?.abort(); status.textContent = "Stopping after the current runtime operation…"; cancel.disabled = true; });
   download.addEventListener("click", () => { if (!result) return; const url = URL.createObjectURL(new Blob([JSON.stringify(result, null, 2) + "\n"], { type: "application/json" })); const a = element("a", ""); a.href = url; a.download = `input-drift-${result.model.sha256.slice(0,12)}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(url), 1000); });

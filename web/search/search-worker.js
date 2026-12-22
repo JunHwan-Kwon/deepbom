@@ -1,7 +1,16 @@
 import {explainGraphSearch,compareGraphSummaries} from '/web/lib/model-search-graph.js';
 import {rankSearch,compareSearchProfiles,validateSearchProfile,SEARCH_METHOD} from '/web/lib/model-search.js';
 import {fetchSearchAsset,profileFromSearchFiles} from '/web/lib/model-search-io.js';
+import {buildModelAtlas,modelComponents,componentPeers,inspectAtlasModel} from '/web/lib/model-atlas.js';
 let index=null,query=null,comparison=null,queryId=null;
+const componentCache=new Map();
+async function components(id){
+ if(componentCache.has(id))return componentCache.get(id);
+ const value=modelComponents(await profile(id),index.graph_corpus);componentCache.set(id,value);
+ while(componentCache.size>3)componentCache.delete(componentCache.keys().next().value);
+ return value;
+}
+
 const cache=new Map(),base=new URL('./data/',import.meta.url);
 const present=profile=>({identity:profile.identity,summary:{tensor_count:profile.summary.tensor_count,elements:profile.summary.elements,payload_hash_count:profile.summary.payload_hash_count,excluded_tensor_count:profile.summary.excluded_tensor_count,declared_architecture:profile.summary.declared_architecture,dtypes:profile.summary.dtypes,graph:profile.summary.graph?{node_count:profile.summary.graph.node_count,edge_count:profile.summary.graph.edge_count}:null},scope:profile.scope});
 async function profile(id){
@@ -26,10 +35,17 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
    if(index.schema!=='deepbom.model_search_index.v1'||index.method!==SEARCH_METHOD||index.snapshot!==catalog.snapshot)throw Error('Index method or snapshot mismatch.');
    const left=index.models.find(m=>m.repository==='onnxmodelzoo/mobilenetv2-12');
    const examples=left?['onnxmodelzoo/mobilenetv2-12-int8','onnxmodelzoo/resnet50-v1-12','google/tflite-mobilenet-v2-int8'].map(repository=>index.models.find(m=>m.repository===repository)).filter(Boolean).map(right=>({query:left.repository,candidate:right.repository,comparison:{graph_similarity:compareGraphSummaries(left.summary.graph,right.summary.graph,index.graph_corpus)}})):[];
-   result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary,examples};
+   componentCache.clear();result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary,examples,atlas:buildModelAtlas(index.models,index.snapshot)};
   }else{
    if(!index)throw Error('Load the catalog first.');
-   if(operation==='query'){
+   if(operation==='atlas-model'){
+    const model=index.models.find(m=>m.id===payload.id);if(!model)throw Error('Model is not in this public snapshot.');
+    result=inspectAtlasModel(await profile(model.id),model,index,await components(model.id));
+   }else if(operation==='atlas-component'){
+    const data=await components(payload.id),group=data.groups.find(g=>g.id===payload.component);
+    if(!group)throw Error('Choose a recorded component.');
+    result={id:payload.id,component:payload.component,kind:data.kind,peers:componentPeers(group,data.kind,index.models,payload.id)};
+   }else if(operation==='query'){
     query=payload.profile?validateSearchProfile(payload.profile):payload.files?await profileFromSearchFiles(payload.files,status):await profile(payload.id);queryId=payload.files||payload.profile?null:payload.id;comparison=null;
     if(payload.lineageReceipt){const {validateWeightLineage}=await import('/web/lib/weight-lineage.js');const receipt=validateWeightLineage(payload.lineageReceipt);if(query.identity.artifact_sha256!==receipt.candidate.sha256)throw Error('Lineage receipt does not bind this candidate file.');query.scope.weight_lineage={status:receipt.status,receipt_sha256:receipt.receipt_sha256,baseline_sha256:receipt.baseline.sha256,origin:'local_paired_verification'};query.provenance.push({weight_lineage:receipt});}
     const ranked=rankSearch(query.summary,index.models,index.graph_corpus).filter(row=>row.id!==queryId).map(row=>({id:row.id,comparison:row.comparison}));

@@ -114,7 +114,7 @@ const report = {
 };
 if (process.argv.includes("--write")) {
   fs.mkdirSync("docs/reviews", { recursive: true });
-  fs.writeFileSync("docs/reviews/common-calculation-inventory.json", JSON.stringify(report, null, 2) + "\n");
+  fs.writeFileSync("docs/reviews/common-calculation-inventory.json", JSON.stringify(report) + "\n");
 }
 assert.deepEqual(errors, [], errors.join("\n"));
 console.log(`Common rule inventory: ${files.length} source files; ${widthTables.length} explicitly retained width oracle; ${duplicateGroups.length} duplicate calculation candidates recorded for semantic review; no unowned scalar-width table.`);

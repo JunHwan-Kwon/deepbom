@@ -24,7 +24,7 @@ assert(matches('yolo').some(e=>e.title==='onnxmodelzoo/yolov4'));
 assert(!matches('8b').some(e=>/0\.8b/i.test(e.title)));
 assert.equal(matches('face detection')[0].facts.tasks[0].declared_task,'face detection');
 // Every public result has either a bounded inventory or explicit missing facts.
-assert.equal(entries.filter(e=>e.kind==='model').length,118);
+assert.equal(entries.filter(e=>e.kind==='model').length,121);
 for(const e of entries.filter(e=>e.kind==='model')){
  assert(e.facts);
  if(e.facts.tensor_count!=null)assert.equal(e.facts.dtype_inventory.reduce((n,[,count])=>n+count,0),e.facts.tensor_count,e.title);
@@ -38,6 +38,14 @@ for(const [name,count,files,bytes]of [['black-forest-labs/flux-3-image-klein',34
 }
 assert.equal(matches('flux-3-image-klein task:image-to-image fp8').length,1);
 assert.equal(matchModelEntry(entries.find(e=>e.title==='BAAI/bge-m3'),parseModelQuery('fp16')),'unknown','Metadata-only entries must not imply an observed dtype');
+
+for(const query of ['vla','vision language action'])for(const name of ['lerobot/smolvla_base','openvla/openvla-7b'])assert(matches(query).some(e=>e.title===name),query+' '+name);
+for(const query of ['vlm','vision language'])for(const name of ['Qwen/Qwen3-VL-2B-Instruct','HuggingFaceTB/SmolVLM2-500M-Video-Instruct'])assert(matches(query).some(e=>e.title===name),query+' '+name);
+assert.equal(matchModelEntry({kind:'model',title:'Robot policy',facts:{declared_tasks:['robotics']}},parseModelQuery('vla')),'no','Robotics alone does not declare a vision-language-action model');
+for(const [name,count,files,bytes]of [['Qwen/Qwen3-VL-2B-Instruct',625,1,4255140312],['lerobot/smolvla_base',512,3,906713800],['openvla/openvla-7b',982,3,15082600824]]){
+ const e=entries.find(e=>e.title===name);assert.equal(e.facts.tensor_count,count);assert.equal(e.facts.file_count,files);assert.equal(e.facts.bytes,bytes);
+ assert.equal(e.facts.operator_count,null);assert.equal(e.artifact_sha256,null);assert.equal(e.bom,null,'Do not borrow a BOM from another revision');
+}
 
 assert(matches('classification int8').some(e=>e.title==='onnxmodelzoo/mobilenetv2-12-int8'));
 assert.deepEqual(matches('task:classification int8'),matches('classification int8'));

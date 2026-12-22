@@ -48,3 +48,14 @@ assert.match(procedureHeadline([procedureOutcome(differing),out]),/agree under/)
 const context={created_at:'2026-12-22T00:00:00.000Z',analyzer_version:'2.9.2',build_commit:'a'.repeat(40),bundle_sha256:'b'.repeat(64),mode:'storage_planned',plan,outcomes:[procedureOutcome(differing),out],warning:'<script>bad</script>'};
 const doc=conversionReviewDocument(report,{context});assert(doc.includes(context.created_at));assert(doc.includes('Analyzer 2.9.2'));assert(doc.includes('before numerical comparison'));assert(!doc.includes('<script>bad'));assert(doc.includes('Differences under this procedure'));assert(doc.includes('All assessed candidate records agree'));
 console.log('Procedure planning: INT8/FP16/GGUF/FP8 scale applicability, incomplete/empty comparisons, policy separation and report context passed.');
+
+const {preferredProcedureIndex}=await import('../web/lib/comparison-procedures.js');
+const difference={...out,outcome:'differences',different:4};
+assert.equal(preferredProcedureIndex([difference,{...out,method:'symmetric_int8_range'}]),1);
+assert.equal(preferredProcedureIndex([difference,{...difference,different:2}]),1);
+assert.equal(preferredProcedureIndex([{...out,outcome:'incomplete',compared_values:'0',unassessed:20},difference]),1);
+assert.equal(preferredProcedureIndex([{...difference,unassessed:19,different:1},difference]),1);
+assert.equal(preferredProcedureIndex([out,out]),0);
+assert.equal(preferredProcedureIndex([]),-1);
+assert(doc.indexOf('Results for every tested procedure')<doc.indexOf('1. Files and calculation'));
+console.log('Default receipt: agreement, inspection scope, discrepancy count and stable ties; exported procedure table precedes detail.');

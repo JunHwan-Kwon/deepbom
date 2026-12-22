@@ -7,7 +7,9 @@ export function mountWorkflowGuide(container, { format, openai, inspect }) {
   const select = document.createElement("select"); select.setAttribute("aria-label", "DEEPBOM workflow"); select.style.cssText = "max-width:100%;font:inherit;padding:8px;margin:12px 0";
   const guide = guideWorkflows({ format });
   for (const row of guide.workflows) { const option = document.createElement("option"); option.value = row.id; option.textContent = row.title; select.append(option); }
+  const library = document.createElement("a"); library.href = guide.workflows[0].public_library.search; library.target = "_blank"; library.rel = "noopener noreferrer"; library.textContent = "Find public model evidence and BOMs ↗";
   const description = document.createElement("p"), boundary = document.createElement("p"), commands = document.createElement("pre"), status = document.createElement("p");
+  status.setAttribute("role", "status");
   commands.style.cssText = "white-space:pre-wrap;overflow-wrap:anywhere";
   const run = document.createElement("button"); run.type = "button"; run.textContent = "Inspect here"; run.dataset.action = "workflow-inspect";
   const link = document.createElement("a"); link.target = "_blank"; link.rel = "noopener noreferrer"; link.style.marginLeft = "12px"; link.dataset.action = "workflow-web";
@@ -29,12 +31,12 @@ export function mountWorkflowGuide(container, { format, openai, inspect }) {
     catch (error) { status.textContent = `Could not complete this request: ${error.message}`; }
     finally { run.disabled = false; }
   });
-  for (const externalLink of [link, documentation]) externalLink.addEventListener("click", event => {
+  for (const externalLink of [link, documentation, library]) externalLink.addEventListener("click", event => {
     if (typeof openai?.openExternal !== "function") return;
     event.preventDefault();
     try { Promise.resolve(openai.openExternal({ href: externalLink.href })).catch(() => { status.textContent = `Open ${externalLink.href} in your browser to continue.`; }); }
     catch { status.textContent = `Open ${externalLink.href} in your browser to continue.`; }
   });
   select.addEventListener("change", update);
-  details.append(heading, select, description, boundary, run, link, documentation, status, commands, privacy); container.append(details); update();
+  details.append(heading, select, description, boundary, run, link, documentation, status, commands, library, privacy); container.append(details); update();
 }

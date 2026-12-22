@@ -1,19 +1,19 @@
 {
   "schema": "deepbom.model_search_catalog.v1",
   "method": "deepbom.model_search_method.v1",
-  "snapshot": "2026-12-22-service-ux-v1",
+  "snapshot": "2026-12-22-multimodal-v1",
   "index": {
-    "file": "index-2026-12-22-service-ux-v1.json.gz",
-    "sha256": "f594374bed7e7d66e13039bd1ea6d91e01acc907f8316d014e66ff3160b431e4",
-    "decoded_sha256": "c8791366e2c721075535637a633e69d26fba401f4b58376fd2101018677478cb",
-    "bytes": 2439266,
-    "decoded_bytes": 25527271
+    "file": "index-2026-12-22-multimodal-v1.json.gz",
+    "sha256": "86ba20933ba30ce0b5cc477985bf81bf925af5f70689ed385f15147f54ee4a96",
+    "decoded_sha256": "0e28ab933b70538d1ed59b152f8c877e06bdaf30fd4ac2ff7fc6366f44bdd0c9",
+    "bytes": 2444774,
+    "decoded_bytes": 25563433
   },
   "scope": {
     "selected_models": 79,
     "indexed_graph_artifacts": 40,
-    "indexed_models": 89,
-    "indexed_publishers": 19,
+    "indexed_models": 92,
+    "indexed_publishers": 21,
     "excluded_counts": {
       "license_requires_separate_review": 14,
       "not_anonymously_public": 9,
@@ -24,11 +24,11 @@
   "producer": [
     {
       "path": "config/model-search.v1.json",
-      "sha256": "b8f1523ecb31f1efb05dd708d22f08face48fdcf8b04c1ab676e33e434189340"
+      "sha256": "2537815882c4cb48013a9c3efffa787f40a57471eacca3c7a2b08ce49773f04f"
     },
     {
       "path": "scripts/build-model-search.mjs",
-      "sha256": "474a3590a5d65003780cb9239204a0f9c3fa3d09991b0243e5350cf5e3d04d70"
+      "sha256": "0e4b4c2effe8000de5122f1b146d2da707be183324631a77be7726818bed005f"
     },
     {
       "path": "scripts/model-search-payload-catalogs.mjs",
@@ -83,6 +83,10 @@
     {
       "path": "evidence/search/graph-records-2026-12-21-vision-coverage-v1.json",
       "sha256": "27a698b8b43daf95e3ac86cd69af06b7bfa9da824f17e40f2f959f047991c8d5"
+    },
+    {
+      "path": "evidence/search/header-records-2026-12-22-multimodal-v1.json",
+      "sha256": "3d9ecb80e2aefcffd7fd8631bf0485586849fb6a5be1fea7b35a5d77ee7a6960"
     },
     {
       "path": "evidence/search/conversion-pairs/2026-12-09-v4/index.json",

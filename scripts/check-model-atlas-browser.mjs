@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import {readFile,mkdir} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {chromium,webkit} from 'playwright';
+import {createStaticTestServer} from './static-test-server.mjs';
+const catalog=JSON.parse(await readFile('web/search/data/catalog.json'));
+const out=process.env.DEEPBOM_ATLAS_OUTPUT_DIR;if(out)await mkdir(out,{recursive:true});
+const server=createStaticTestServer(resolve('dist'),{directoryIndexes:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const base=process.env.LIVE_URL||'http://127.0.0.1:'+server.address().port;
+const engine=process.env.DEEPBOM_ATLAS_BROWSER==='webkit'?webkit:chromium;
+const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox']}:{} ),...(process.env.DEEPBOM_ATLAS_EXECUTABLE?{executablePath:process.env.DEEPBOM_ATLAS_EXECUTABLE}:{})});
+const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block',extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage(),errors=[],requests=[];
+await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>requests.push({url:r.url(),method:r.method()}));
+const loaded=()=>page.waitForFunction(()=>document.querySelector('#modelAtlas')?.getAttribute('aria-busy')==='false');
+const noOverflow=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+const shot=async name=>{if(out)await page.locator('#atlasSection').screenshot({path:out+'/'+name+'.png'});};
+try{
+ await page.goto(base+'/search/');await page.waitForSelector('.atlas-node',{timeout:90000});
+ assert.equal(await page.locator('.atlas-node').count(),catalog.scope.indexed_models);
+ assert.equal(await page.locator('.atlas-edge').count(),0,'No fabricated all-to-all ancestry');
+ assert.equal(await page.locator('.atlas-node-label').count(),catalog.scope.indexed_models,'Every model has a visible outer name');
+ assert.equal(await page.locator('.atlas-center').count(),0,'No central plaque covers model connections');
+ assert(await page.evaluate(()=>{const frame=document.querySelector('.atlas-svg').getBoundingClientRect(),labels=[...document.querySelectorAll('.atlas-node-label')].map(n=>n.getBoundingClientRect());return labels.every(r=>r.left>=frame.left&&r.right<=frame.right&&r.top>=frame.top&&r.bottom<=frame.bottom)&&labels.every((r,i)=>labels.slice(i+1).every(b=>r.right<=b.left||b.right<=r.left||r.bottom<=b.top||b.bottom<=r.top));}),'Names fit the canvas without overlapping');
+ await shot('atlas-overview');
+ await page.getByRole('searchbox',{name:'Find a model in the atlas'}).fill('U-2-Netp');
+ await page.locator('.atlas-node[role=button] .atlas-label').click();await loaded();
+ assert.match(await page.locator('.atlas-panel h3').textContent(),/U-2-Netp/);await shot('atlas-unet-connections');
+ await page.getByRole('button',{name:'Explore internal structure',exact:true}).click();
+ assert.equal(await page.locator('.atlas-component .atlas-node-label').count(),8);
+ assert.match(await page.locator('.atlas-component .atlas-node-label').first().textContent(),/1\. .*→/);
+ await shot('atlas-unet-inside');
+ await page.getByRole('button',{name:'Models',exact:true}).click();
+
+ const filter=page.getByRole('searchbox',{name:'Find a model in the atlas'});
+ await filter.fill('zz-nonexistent');assert.equal(await page.locator('.atlas-node[role=button]').count(),0);assert.match(await page.locator('.atlas-status').textContent(),/0 models visible/);
+ await filter.fill('Qwen 0.8B');assert(await page.locator('.atlas-node[role=button]').count()>0);
+ await filter.fill('');const first=page.locator('.atlas-node[tabindex="0"]').first();await first.focus();await page.keyboard.press('ArrowRight');
+ const keyboardId=await page.evaluate(()=>document.activeElement.getAttribute('data-model-id'));assert(keyboardId);await page.keyboard.press('Enter');await loaded();assert.equal(await page.locator('#modelAtlas').getAttribute('data-selected-model'),keyboardId);
+ // Known graph query; the URL restores atlas selection independently of comparisons.
+ await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');await page.locator('.atlas-example-list button').first().click();await loaded();
+ const graphId=await page.locator('#modelAtlas').getAttribute('data-selected-model'),sharedURL=page.url();assert(sharedURL.includes('#atlas='));
+ assert(await page.locator('.atlas-edge[data-kind=structure]').count()>0);await shot('atlas-graph');
+ const peer=page.locator('.atlas-related[data-peer-id]').first(),peerId=await peer.getAttribute('data-peer-id'),score=Number(await peer.getAttribute('data-score'));
+ await page.getByRole('button',{name:'Explore internal structure',exact:true}).click();assert.equal(await page.locator('.atlas-component-list button').count(),8);
+ const firstComponent=await page.locator('.atlas-component').first().getAttribute('data-component-id');
+ await page.getByRole('button',{name:'Next groups',exact:true}).click();assert.notEqual(await page.locator('.atlas-component').first().getAttribute('data-component-id'),firstComponent);
+ await page.getByRole('button',{name:'Previous groups',exact:true}).click();await page.locator('.atlas-component-list button').first().click();await page.waitForSelector('[data-peer-id].atlas-component');
+ assert.match(await page.locator('.atlas-shared').textContent(),/occurrences/);await shot('atlas-shared');
+ await page.getByRole('button',{name:'Models',exact:true}).click();await page.locator('.atlas-related[data-peer-id]').first().click();
+ await page.waitForFunction(()=>document.querySelector('#comparisonPanel')?.hidden===false&&!document.querySelector('#localFiles').disabled,{timeout:90000});
+ assert.equal(await page.locator('#scoreBasis').inputValue(),'skeleton');
+ assert.match(await page.locator('#comparisonStats').textContent(),new RegExp(score.toFixed(2).replace('.','\\.')));
+ assert(page.url().includes(encodeURIComponent(peerId)));assert(page.url().includes('metric=skeleton'));
+ const compareURL=page.url();await page.reload();await page.waitForFunction(()=>document.querySelector('#comparisonPanel')?.hidden===false&&!document.querySelector('#localFiles').disabled,{timeout:90000});assert.equal(await page.locator('#scoreBasis').inputValue(),'skeleton');
+ assert.match(await page.locator('#comparisonStats').textContent(),new RegExp(score.toFixed(2).replace('.','\\.')));
+ await page.goto(sharedURL);await page.waitForSelector('#modelAtlas[data-selected-model]');await loaded();assert.equal(await page.locator('#modelAtlas').getAttribute('data-selected-model'),graphId);
+ // Tensor inventories retain their own source namespaces; graph edges are not invented.
+ await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');await page.locator('.atlas-example-list button').nth(1).click();await loaded();
+ await page.getByRole('button',{name:'Inside model',exact:true}).click();assert.match(await page.locator('.atlas-panel').textContent(),/Named tensor groups/);
+ assert.match(await page.locator('.atlas-panel').textContent(),/language_model\.layers/);await page.locator('.atlas-component-list button').first().click();await page.waitForSelector('[data-peer-id].atlas-component');
+ assert.match(await page.locator('.atlas-shared').textContent(),/records/);await shot('atlas-tensor-parts');
+ const peerNode=page.locator('.atlas-component[data-peer-id]').nth(1);if(await peerNode.count()){await peerNode.click();await loaded();assert.match(await page.locator('.atlas-panel').textContent(),/Declared parent/);assert(await page.locator('.atlas-edge[data-kind=declared]').count()>0);}
+ // Theme contrast, narrow layout and actual touch-sized equivalent controls.
+ for(const width of [320,390,768,1440]){
+  await page.setViewportSize({width,height:900});
+  for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await noOverflow();
+   if(width===390||width===1440)await shot('atlas-'+theme+'-'+width);}
+ }
+ // A failed profile load offers retry without altering the comparison query.
+ await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');
+ let failOnce=true;const failingProfile='**/search/data/profiles/google--tflite-mobilenet*.json.gz';
+ const failProfile=route=>{if(failOnce){failOnce=false;return route.fulfill({status:503,body:'temporarily unavailable'});}return route.continue();};
+ await context.route(failingProfile,failProfile);await page.locator('.atlas-example-list button').first().click();
+ await page.getByRole('button',{name:'Retry model',exact:true}).waitFor();assert.equal(await page.locator('#queryPanel').isVisible(),false);
+ await page.getByRole('button',{name:'Retry model',exact:true}).click();await loaded();assert(await page.getByRole('button',{name:'Explore internal structure',exact:true}).isVisible());
+ await context.unroute(failingProfile,failProfile);
+ // Fast selection uses the latest model response. The worker query state is separate.
+ await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');
+ await page.evaluate(()=>{const buttons=document.querySelectorAll('.atlas-example-list button');buttons[0].click();document.querySelectorAll('.atlas-node[role=button]')[0].dispatchEvent(new MouseEvent('click',{bubbles:true}));});await loaded();
+ assert.equal(await page.locator('.atlas-node[data-selected=true]').count(),1);
+ assert.equal(await page.locator('#queryPanel').isVisible(),false);
+ await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');
+ await page.getByRole('searchbox',{name:'Find a model in the atlas'}).fill('smolvla');
+ await page.locator('.atlas-node[role=button] .atlas-label').click();await loaded();
+ assert.match(await page.locator('.atlas-panel').textContent(),/Declared parent/);
+ assert.match(await page.locator('.atlas-panel').textContent(),/SmolVLM2-500M-Video-Instruct/);
+ assert(await page.locator('.atlas-edge[data-kind=declared]').count()>0);
+ await page.getByRole('button',{name:'Explore internal structure',exact:true}).click();
+ assert.match(await page.locator('.atlas-panel').textContent(),/Named tensor groups/);await shot('atlas-vla');
+ await page.goto(base+'/search/?mode=compare');assert.equal(await page.locator('#atlasSection').isVisible(),false);
+ assert.equal(errors.length,0,errors.join('\n'));
+ assert(requests.every(r=>r.method==='GET'),'Atlas is read-only');
+ console.log(JSON.stringify({status:'passed',engine:process.env.DEEPBOM_ATLAS_BROWSER||'chromium',models:catalog.scope.indexed_models,viewports:[320,390,768,1440],themes:['light','dark'],checks:['keyboard','filters','graph','tensor','shared parts','declared lineage','score continuity','share/reload','races','compare-mode isolation'],comparison:compareURL.replace(base,'')}));
+}finally{await browser.close();await new Promise(r=>server.close(r));}

@@ -22,6 +22,7 @@ const dist = path.join(root, "dist");
 const publicDistribution = publicSourceDistribution(root);
 if (publicDistribution) await checkPublicDevelopment(root);
 const packageDocument = JSON.parse(readFileSync(path.join(root, "package.json"), "utf8"));
+const publishedChannels = JSON.parse(readFileSync(path.join(root, "release/published-channels.json"), "utf8"));
 const protectedDeepBomPackage = ["web", "protected", "deepbom", "pkg"];
 
 const pkgRuntimeFiles = [
@@ -103,6 +104,7 @@ for (const suffix of readSwRuntimeCacheableSuffixes(path.join(root, "web", "sw.j
 await copyRuntimeFile("h5wasm", "LICENSE.txt");
 
 for (const file of [
+  "search/index.html",
   "web/index.html",
   "web/medical.html",
   "web/app.js",
@@ -199,7 +201,7 @@ for (const page of ["privacy", "terms", "support"]) {
 const agentCapabilities = buildAgentCapabilities(buildCliCapabilities(packageDocument.version, {
   defaultTarget: "android_mid_a55",
   deltaTargets: ["android_mid_a55", "rpi4_a72", "x86_avx2", "wasm_simd"],
-}));
+}), publishedChannels);
 await writeFile(path.join(dist, "agent-capabilities.json"), `${JSON.stringify(agentCapabilities, null, 2)}\n`);
 await writeFile(path.join(dist, "robots.txt"), [
   "User-agent: OAI-SearchBot",
@@ -241,6 +243,16 @@ await writeFile(path.join(dist, "llms.txt"), [
   "of that workflow: https://deepbom.org/evaluate/regulatory/#samd-deployment",
   "Technical artifact evidence does not establish clinical validity or regulatory approval.",
   "",
+  "## Find a public model and its evidence",
+  "",
+  "Search https://deepbom.org/search/ for public model records, recorded inspection",
+  "coverage and available CycloneDX/SPDX BOMs. Use https://deepbom.org/models/",
+  "for readable, model-specific evidence pages with publisher and revision links.",
+  "Machine-readable catalog: https://deepbom.org/web/data/discovery.json",
+  "Join records by repository and revision. A structural profile is not a full",
+  "payload inspection, and a similar model is not proof of parentage or license inheritance.",
+  "These links browse existing public evidence; they do not run an analysis.",
+  "",
   "## Command line",
   "",
   "Prefer a verified exact-version installation. The Agent Skill's",
@@ -248,12 +260,12 @@ await writeFile(path.join(dist, "llms.txt"), [
   "registry. Its `--allow-download` fallback is explicit and may use npm.",
   "",
   "```",
-  `npx -y deepbom@${packageDocument.version} capabilities --format agent-json`,
-  `npx -y deepbom@${packageDocument.version} self-test --compact`,
-  `npx -y deepbom@${packageDocument.version} audit model.tflite --summary`,
-  `npx -y deepbom@${packageDocument.version} verify model.onnx --bom supplied.cdx.json --render markdown`,
-  `npx -y deepbom@${packageDocument.version} contract capture model.onnx -o baseline.interface-contract.json`,
-  `npx -y deepbom@${packageDocument.version} explain-rule <rule-id> --json`,
+  `npx -y deepbom@${publishedChannels.npm} capabilities --format agent-json`,
+  `npx -y deepbom@${publishedChannels.npm} self-test --compact`,
+  `npx -y deepbom@${publishedChannels.npm} audit model.tflite --summary`,
+  `npx -y deepbom@${publishedChannels.npm} verify model.onnx --bom supplied.cdx.json --render markdown`,
+  `npx -y deepbom@${publishedChannels.npm} contract capture model.onnx -o baseline.interface-contract.json`,
+  `npx -y deepbom@${publishedChannels.npm} explain-rule <rule-id> --json`,
   "```",
   "",
   "Python facade:",
@@ -262,7 +274,7 @@ await writeFile(path.join(dist, "llms.txt"), [
   "result = audit(\"model.onnx\")",
   "```",
   "",
-  `For tool-call access instead of shell invocation, \`npx -y deepbom@${packageDocument.version} mcp\` speaks the`,
+  `For tool-call access instead of shell invocation, \`npx -y deepbom@${publishedChannels.npm} mcp\` speaks the`,
   "Model Context Protocol over stdio and exposes `deepbom_capabilities`,",
   "`deepbom_audit`, `deepbom_diff`, and `deepbom_explain_rule`. It runs locally",
   "on the same terms. A plain chat without shell or local MCP access cannot run",
@@ -320,7 +332,7 @@ await writeFile(path.join(dist, "llms.txt"), [
   "- Record: https://doi.org/10.5281/zenodo.21834508",
   "- Author: Jun-Hwan Kwon, Ph.D. (ORCID 0000-0002-6464-3895)",
   "- Agent skill file: https://deepbom.org/skills/deepbom/SKILL.md",
-  `- Claude Desktop extension: https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v${packageDocument.version}/deepbom-${packageDocument.version}.mcpb`,
+  `- Claude Desktop extension: https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v${publishedChannels.mcpb}/deepbom-${publishedChannels.mcpb}.mcpb`,
   "",
 ].join("\n"));
 await writeFile(path.join(dist, "sitemap.xml"), [

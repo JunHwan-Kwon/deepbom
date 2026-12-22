@@ -1,3 +1,4 @@
+import {inputDriftRuntimeContract} from '/web/lib/input-drift.js';
 import {buildConversionReview} from '/web/lib/conversion-review.js';
 import {comparisonProcedurePlan,procedureOutcome,procedureWarning} from '/web/lib/comparison-procedures.js';
 import {assessLineagePolicy} from '/web/lib/lineage-policy.js';
@@ -58,7 +59,7 @@ self.onmessage=async({data})=>{
    plan,warning:procedureWarning(plan,method),outcomes:entries.map(e=>procedureOutcome(e.receipt,e.policy)),
    interpretation:'Procedures are hypotheses, not identified producer history. Each policy applies to its own receipt; a matching procedure is not automatic release approval.'};
   ca.model_sha256=entries[0].receipt.candidate.sha256;current={entries,analysis:ca,bytes};
-  self.postMessage({id:data.id,result:{entries,context}});
+  self.postMessage({id:data.id,result:{entries,context,runtime:{reference:inputDriftRuntimeContract(ba),deployment:inputDriftRuntimeContract(ca)}}});
  }catch(e){self.postMessage({id:data.id,error:e.message||'Lineage verification failed.',fileRole:e.fileRole||null});}
  finally{busy=false;}
 };

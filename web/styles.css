@@ -5882,7 +5882,7 @@ td.op-dead-low {
     gap: 3px;
   }
 
-  .sample-model-control {
+  .sample-model-fields {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -5890,7 +5890,7 @@ td.op-dead-low {
     grid-column: 1 / -1;
   }
 
-  .sample-model-control > small {
+  .sample-model-fields > small {
     grid-column: 1 / -1;
   }
 

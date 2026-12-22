@@ -21,7 +21,7 @@ try{
  await page.locator('#filter').fill('Qwen3 0.8B');assert.match(await page.locator('#modelRows').textContent(),/Qwen3\.5-0\.8B/);
  await page.locator('#filter').fill('8b');assert.doesNotMatch(await page.locator('#modelRows').textContent(),/0\.8B|18B/);
  await page.locator('#filter').fill('zz-no-such-model');assert((await page.locator('#modelRows').textContent()).includes('No models match'));
- await page.locator('#filter').fill('');await page.locator('#publisher').selectOption('BAAI');assert.equal(await page.locator('#modelRows tr').count(),2);
+ await page.locator('#filter').fill('');await page.locator('#publisher').selectOption('BAAI');assert.equal(await page.locator('#modelRows tr').count(),JSON.parse(await readFile('web/data/discovery.json')).entries.filter(e=>e.kind==='model'&&e.title.startsWith('BAAI/')).length);
  await page.locator('#publisher').selectOption('');await page.locator('#sort').selectOption('downloads');assert.equal(await page.locator('#scoreHeading').textContent(),'Hub downloads');
  await page.locator('#filter').fill('Qwen/Qwen3.5-0.8B');await page.locator('#modelRows [data-model-action=query]').first().click();
  await page.waitForFunction(()=>!document.getElementById('queryPanel').hidden&&!document.getElementById('localFiles').disabled,{timeout:90000});
@@ -59,7 +59,7 @@ try{
  await page.waitForFunction(()=>document.querySelector('#searchFeatureEvidence')?.dataset.basis==='family');
  const explained=Number(await page.locator('#searchFeatureEvidence').getAttribute('data-similarity'));assert(Math.abs(explained-parseFloat(retrievalScore))<0.011);
  await page.locator('.feature-occurrences summary').click();
- await page.locator('.feature-op[data-shared=true]').first().click();assert((await page.locator('.feature-op[aria-pressed=true]').count())>=2);assert.match(await page.locator('.feature-selection').textContent(),/not uniquely paired/);
+ await page.locator('.feature-op[data-shared=true]').first().click();assert((await page.locator('.feature-op[aria-pressed=true]').count())>=2);assert.match(await page.locator('.feature-selection').textContent(),/repeated neighborhoods do not identify unique block pairs/);
 
  await page.locator('#pairEvidence button').click();
  assert((await page.locator('.relationship-receipts tbody tr').count())>=2);
@@ -98,6 +98,21 @@ assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);ass
  // Invalid model input gives a visible, recoverable error without a network fallback.
  await page.locator('#localFiles').setInputFiles({name:'bad.safetensors',mimeType:'application/octet-stream',buffer:Buffer.from('invalid')});await page.waitForFunction(()=>document.getElementById('status').dataset.error==='true');assert(await page.locator('#localFiles').isEnabled());
  await page.locator('#filter').fill('Qwen/Qwen3.5-0.8B');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('queryPanel').hidden&&!document.getElementById('localFiles').disabled,{timeout:90000});
+ // Search state survives comparison, reload, Back and Forward without losing BOM choices.
+ await page.goto(base+'/search/?q=google%2Ftflite-mobilenet-v2-int8&publisher=google&inspection=profile&standard=spdx-2.3&variant=extended');
+ await page.locator('#inspectionPanel').waitFor({timeout:90000});
+ await page.getByRole('button',{name:'Compare this model',exact:true}).click();
+ await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden);
+ await page.locator('#scoreBasis').selectOption('skeleton');
+ await page.locator('#filter').fill('efficientnet');await page.locator('#publisher').selectOption('google');await page.locator('#sort').selectOption('name');
+ assert.equal(new URL(page.url()).searchParams.get('standard'),'spdx-2.3');assert.equal(new URL(page.url()).searchParams.get('variant'),'extended');
+ await page.reload();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled&&!document.getElementById('queryPanel').hidden);
+ assert.equal(await page.locator('#filter').inputValue(),'efficientnet');assert.equal(await page.locator('#publisher').inputValue(),'google');assert.equal(await page.locator('#sort').inputValue(),'name');
+ await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'));
+ await page.goBack();await page.waitForFunction(()=>document.getElementById('comparisonPanel').hidden&&!document.getElementById('localFiles').disabled);
+ await page.goForward();await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'));
+ await page.locator('#modelRows [data-model-action=evidence]').first().click();await page.locator('#inspectionPanel').waitFor();
+ await page.locator('#filter').fill('zz-no-model');assert(await page.locator('#inspectionPanel').isHidden());
  assert.deepEqual(errors,[]);
  const nojs=await browser.newContext({javaScriptEnabled:false});const staticPage=await nojs.newPage();await staticPage.goto(base+'/search/');assert(await staticPage.locator('#method').isVisible());assert(await staticPage.locator('noscript a').first().isVisible());await nojs.close();
  console.log(JSON.stringify({status:'passed',base,publicQuery:true,filters:true,sharedComparison:true,modules:true,allRowsDownload:true,localSafeTensors:true,noUpload:true,noPrivateNamesInURLs:true,unknownHashes:true,mobile:true,dark:true,noJavaScriptMethod:true,inputErrorRecovery:true,pageErrors:errors}));

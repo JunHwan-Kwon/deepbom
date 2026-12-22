@@ -24,6 +24,11 @@ try{
  for(const row of rows){
   const html=await readFile(path.join(dist,row.href,'index.html'),'utf8'),view=modelPresentation(row);
   assert(html.includes('https://deepbom.org'+row.href),'Self canonical');
+  const metadata=JSON.parse(html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1]);
+  assert.equal(metadata['@graph'][0].url,'https://deepbom.org'+row.href);
+  assert.equal(metadata['@graph'][0]['@type'],'WebPage');
+  assert(html.includes('name="twitter:card"'));
+
   assert.equal(html.includes('noindex,follow'),!view.indexable);
   assert.equal(pages.find(p=>p.url===row.href).indexable,view.indexable);
   assert.equal((html.match(/<h1>/g)||[]).length,1);
@@ -40,7 +45,7 @@ try{
   if(!row.inspection)assert(html.includes('Missing results are not zero findings'));
   if(view.graph)assert(html.includes('Task not recorded')||/Declared:|Inferred:/.test(html),'Neighbor task status');
   if(view.graph)assert(html.includes('Operator composition'));else assert(!html.includes('Operator composition'));
-  const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(ld.itemListElement.at(-1).item,'https://deepbom.org'+row.href);
+  const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(ld['@graph'].find(row=>row['@type']==='BreadcrumbList').itemListElement.at(-1).item,'https://deepbom.org'+row.href);
   for(const [,href]of html.matchAll(/href="(\/models\/[^"]*)"/g))assert(urls.has(href),'Internal model link '+href);
  }
  const sample=rows.find(r=>r.title==='google/tflite-mobilenet-v2-int8');
@@ -104,7 +109,7 @@ try{
  await failed.route('**/site-navigation.js',route=>route.abort());await fallback.goto(origin+sample.href);
  await fallback.waitForFunction(()=>!document.documentElement.dataset.navigationPending);
  assert(await fallback.locator('nav[aria-label="Main navigation"]').isVisible(),'Menu failure retains navigation');
- assert.equal(await fallback.locator('nav[aria-label="Main navigation"] a').count(),5);await failed.close();
+ assert.equal(await fallback.locator('nav[aria-label="Main navigation"] a').count(),4);await failed.close();
  const context=await browser.newContext(),themed=await context.newPage(),errors=[];
  themed.on('pageerror',err=>errors.push(err.message));
  for(const width of [320,1440]){

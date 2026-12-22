@@ -1,6 +1,7 @@
 // Shared public-distribution boundary. Release exports and contribution checks
 // use the same path rules; only release exports require unchanged file hashes.
 export const PRIVATE_SOURCE_PREFIXES = [
+  ".local-validation/",
   "corpus/cyclonedx-20-quantization-fixtures/",
   "reference/cyclonedx/2.0/review-evidence/",
   "protected/",

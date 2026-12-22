@@ -4,14 +4,18 @@ import {
   cloneContractIdentity,
 } from "./deepbom-public-contract-versions.mjs";
 
+import { PUBLIC_MODEL_LIBRARY } from "../web/lib/workflow-catalog.js";
+
 export const AGENT_CAPABILITIES_SCHEMA = "deepbom.agent_capabilities.v1";
 
-export function buildAgentCapabilities(cliCapabilities) {
+export function buildAgentCapabilities(cliCapabilities, published = null) {
   if (cliCapabilities?.schema !== "deepbom.cli_capabilities.v1") {
     throw new Error("Agent capability projection requires deepbom.cli_capabilities.v1.");
   }
   const version = cliCapabilities.cli_version;
-  const packageSpec = `deepbom@${version}`;
+  const installVersion = published?.npm || version;
+  const extensionVersion = published?.mcpb || version;
+  const packageSpec = `deepbom@${installVersion}`;
   return {
     schema: AGENT_CAPABILITIES_SCHEMA,
     product: "DEEPBOM",
@@ -71,7 +75,7 @@ export function buildAgentCapabilities(cliCapabilities) {
       claude_code: { path: ".claude/skills/deepbom", automatic_matching: true },
       claude_desktop: {
         distribution: "MCPB local desktop extension",
-        release_asset: `https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v${version}/deepbom-${version}.mcpb`,
+        release_asset: `https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v${extensionVersion}/deepbom-${extensionVersion}.mcpb`,
         automatic_matching: "host_dependent_after_installation",
       },
       generic: { path: "skills/deepbom", automatic_matching: "host_dependent" },
@@ -95,6 +99,7 @@ export function buildAgentCapabilities(cliCapabilities) {
       ],
     },
     discovery: {
+      model_library: PUBLIC_MODEL_LIBRARY,
       agent_page: "https://deepbom.org/for-agents/",
       chatgpt_page: "https://deepbom.org/chatgpt/",
       chatgpt_mcp: "https://deepbom.org/mcp",
@@ -103,7 +108,7 @@ export function buildAgentCapabilities(cliCapabilities) {
       skill_source: "https://github.com/JunHwan-Kwon/deepbom/tree/main/skills/deepbom",
       portable_plugin_manifest: "https://github.com/JunHwan-Kwon/deepbom/blob/main/plugin.json",
       problem_guides: "https://deepbom.org/guides/",
-      desktop_extension_release: `https://github.com/JunHwan-Kwon/deepbom/releases/tag/channels-v${version}`,
+      desktop_extension_release: `https://github.com/JunHwan-Kwon/deepbom/releases/tag/channels-v${extensionVersion}`,
     },
   };
 }

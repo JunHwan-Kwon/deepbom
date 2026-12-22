@@ -29,6 +29,12 @@ const cliCapabilities = buildCliCapabilities(version, {
 const agentCapabilities = buildAgentCapabilities(cliCapabilities);
 assert.equal(agentCapabilities.schema, "deepbom.agent_capabilities.v1");
 assert.equal(agentCapabilities.version, version);
+const published = buildAgentCapabilities(cliCapabilities, {npm:"1.2.3",mcpb:"1.2.2"});
+assert.equal(published.version,version);
+assert.equal(published.invocation.package,"deepbom@1.2.3");
+assert.match(published.local_integrations.claude_desktop.release_asset,/channels-v1[.]2[.]2\/deepbom-1[.]2[.]2[.]mcpb$/);
+assert.equal(published.discovery.model_library.search,"https://deepbom.org/search/");
+
 assert.deepEqual(agentCapabilities.agent_contract, AGENT_CONTRACT);
 assert.deepEqual(agentCapabilities.evidence_schema_contract, EVIDENCE_CONTRACT);
 assert.equal(agentCapabilities.execution_boundary.analysis_location, "local_process");

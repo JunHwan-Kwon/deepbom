@@ -1,3 +1,4 @@
+import {retainReferenceExamples} from './reference-example-retention.mjs';
 // Reference documents keep the producer that actually generated them. A new
 // producer creates a new immutable set; the historical 2.0.0 example is archived.
 import assert from "node:assert/strict";
@@ -99,5 +100,7 @@ export function writeReferenceSet(set) {
     writeFileSync(temporary,JSON.stringify({...body,manifest_sha256:hash(manifest)},null,2)+"\n",{flag:"wx"});
     renameSync(temporary,index);
   } finally {rmSync(staged,{recursive:true,force:true});}
-  return readReferenceSet();
+  const result=readReferenceSet();
+  retainReferenceExamples();
+  return result;
 }

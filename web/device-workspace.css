@@ -846,11 +846,22 @@ td.mono { font-family: monospace; font-size: 11px; }
 }
 
 .sample-model-control {
+  display: block;
+  min-width: 0;
+}
+
+/* Keep native disclosure layout separate from the form grid. */
+.sample-model-fields {
   display: grid;
-  grid-template-columns: auto minmax(220px, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 7px;
-  min-width: min(100%, 390px);
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.sample-model-fields > label,
+.sample-model-fields > small {
+  grid-column: 1 / -1;
 }
 
 .sample-model-control label {
@@ -870,8 +881,8 @@ td.mono { font-family: monospace; font-size: 11px; }
   font-size: 12px;
 }
 
-.sample-model-control > small {
-  grid-column: 2 / -1;
+.sample-model-fields > small {
+  grid-column: 1 / -1;
   color: var(--muted);
   font-size: 11px;
   line-height: 1.35;

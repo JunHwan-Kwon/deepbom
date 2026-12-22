@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.3
+
+- Unify public model structures, inspection records and BOM downloads in Search, with revision-bound evidence and an interactive model map.
+- Preserve filters, comparison procedures and BOM choices through browser navigation and shared URLs.
+- Link the same public model library from CLI capabilities and MCP/GPT workflow guidance without changing tool inputs.
+- Publish crawlable model evidence pages, consistent social metadata and permanent legacy-page redirects. Installation guidance follows verified channel versions.
+- Keep reference recovery bundles outside public source exports and retain only the required example sets.
+
 ## Web update — recoverable inputs and shareable search
 
 - Distinguish unreadable files from retryable analysis failures, with file replacement and collapsed diagnostics.

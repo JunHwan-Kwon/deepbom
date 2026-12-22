@@ -1,0 +1,72 @@
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {gunzipSync} from 'node:zlib';
+import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel} from '../web/lib/model-atlas.js';
+import {rankSearch} from '../web/lib/model-search.js';
+import {searchScore} from '../web/lib/search-presentation.js';
+import {SKELETON_METHOD} from '../web/lib/model-search-graph.js';
+
+const root=new URL('../web/search/data/',import.meta.url);
+const catalog=JSON.parse(await readFile(new URL('catalog.json',root)));
+const index=JSON.parse(gunzipSync(await readFile(new URL(catalog.index.file,root))));
+const atlas=buildModelAtlas(index.models,index.snapshot),layout=radialAtlasLayout(atlas);
+assert.equal(atlas.nodes.length,index.models.length);
+for(const repository of ['lerobot/smolvla_base','openvla/openvla-7b'])assert.equal(atlas.nodes.find(n=>n.label===repository).group,'robotics');
+const smol=index.models.find(m=>m.repository==='lerobot/smolvla_base'),parent=index.models.find(m=>m.repository==='HuggingFaceTB/SmolVLM2-500M-Video-Instruct');
+assert.equal(atlas.nodes.filter(n=>n.label===parent.repository).length,1,'Reuse the already indexed VLM');
+assert(atlas.declarations.some(d=>d.child===smol.id&&d.parents.includes(parent.id)));
+assert(!atlas.comparisons.some(c=>c.from===smol.id||c.to===smol.id),'Declared parent is not a numerical comparison');
+assert.equal(buildModelAtlas([{...parent,task:'video-text-to-text'}],index.snapshot).nodes[0].group,'multimodal');
+
+assert.equal(new Set(layout.nodes.map(n=>n.id)).size,index.models.length);
+assert.equal(atlas.groups.reduce((sum,g)=>sum+g.count,0),index.models.length);
+assert(layout.nodes.every(n=>Number.isFinite(n.angle)));
+assert.deepEqual(radialAtlasLayout(buildModelAtlas([...index.models].reverse(),index.snapshot)),layout,'Input ordering must not change the map');
+assert.equal(radialAtlasLayout(buildModelAtlas([],index.snapshot)).nodes.length,0);
+for(const d of atlas.declarations){
+ const child=index.models.find(m=>m.id===d.child);assert(child.hub.base_models.includes(d.parent_repository));
+ assert(d.parents.every(id=>index.models.find(m=>m.id===id).repository===d.parent_repository));
+}
+assert(atlas.declarations.some(d=>!d.parents.length),'Unindexed parent declarations remain visible');
+for(const comparison of atlas.comparisons){
+ const receipt=index.models.flatMap(m=>m.pair_evidence||[]).find(p=>p.receipt_sha256===comparison.receipt_sha256);
+ assert.equal(index.models.find(m=>m.id===comparison.from).artifact_sha256,receipt.parent.artifact_sha256);
+ assert.equal(index.models.find(m=>m.id===comparison.to).artifact_sha256,receipt.child.artifact_sha256);
+}
+// Matching repository names alone must never attach numerical evidence.
+const noHashes=index.models.map(m=>({...m,artifact_sha256:null}));
+assert.equal(buildModelAtlas(noHashes,index.snapshot).comparisons.length,0);
+assert.equal(buildModelAtlas(noHashes,index.snapshot).declarations.length,atlas.declarations.length);
+let graphProfiles=0,tensorProfiles=0,groups=0;
+for(const model of index.models){
+ const profile=JSON.parse(gunzipSync(await readFile(new URL(model.profile.file,root))));
+ const components=modelComponents(profile,index.graph_corpus);groups+=components.groups.length;
+ assert.equal(new Set(components.groups.map(g=>g.id)).size,components.groups.length);
+ assert(components.groups.every(g=>g.count>0));
+ if(!profile.graph){
+  tensorProfiles++;
+  assert.equal(components.groups.reduce((sum,g)=>sum+g.count,0),profile.tensors.length);
+  assert.equal(components.groups.reduce((sum,g)=>sum+BigInt(g.elements),0n),profile.tensors.reduce((sum,t)=>sum+BigInt(t.elements),0n));
+  if(model.repository==='Qwen/Qwen3.5-0.8B'){
+   assert(components.groups.some(g=>g.id==='model.language_model.layers.0'));
+   assert(components.groups.some(g=>g.id==='mtp.layers.0'));
+   assert(components.groups.some(g=>g.id==='model.visual.blocks.0'));
+  }
+ }else{
+  graphProfiles++;
+  if(model.repository==='google/tflite-mobilenet-v2-int8'){assert.equal(components.groups[0].label,components.groups[1].label);assert.notEqual(components.groups[0].context,components.groups[1].context,'Identical short labels retain the differing two-hop contexts');}
+  const frequencies=new Map();for(const key of model.summary.graph.width_independent)frequencies.set(key,(frequencies.get(key)||0)+1);
+  for(const g of components.groups){assert.equal(frequencies.get(g.id),g.count,'Component occurrences must match indexed retrieval features');assert.equal(g.locations.length,g.count);assert.match(g.context,/Upstream: .*Downstream:/);}
+ }
+ if(!components.groups.length)continue;
+ const first=components.groups[0],peers=componentPeers(first,components.kind,index.models,model.id);
+ assert(peers.every(p=>p.id!==model.id&&p.coverage>0&&p.coverage<=100&&p.matched<=p.total));
+ if(profile.graph){const changed=index.models.map(m=>({...m,summary:{...m.summary,graph:m.summary.graph?{...m.summary.graph,width_independent_method:'obsolete'}:null}}));assert.equal(componentPeers(first,'graph',changed,model.id).length,0,'Never compare fingerprints from different method versions');}
+ // Map ranking must have exactly the semantics of the existing Search score.
+ const detail=inspectAtlasModel(profile,model,index,components),ranked=new Map(rankSearch(profile.summary,index.models,index.graph_corpus).map(r=>[r.id,r.comparison]));
+ assert(detail.neighbors.length<=6);assert(detail.components.groups.every(g=>!('features'in g)));
+ for(const n of detail.neighbors)assert.equal(n.score,searchScore(ranked.get(n.id),detail.basis).value);
+}
+assert.equal(graphProfiles+tensorProfiles,index.models.length);
+assert.equal(SKELETON_METHOD,'deepbom.compute_neighborhoods.v3');
+console.log(JSON.stringify({status:'passed',models:index.models.length,graphProfiles,tensorProfiles,groups,declarations:atlas.declarations.length,fileBoundComparisons:atlas.comparisons.length}));

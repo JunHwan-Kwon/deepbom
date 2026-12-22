@@ -94,21 +94,21 @@ try {
  await page.locator('#modelNameSearch').fill('');await page.locator('.advanced-artifact-inputs > summary').click();assert(await page.locator('#huggingFacePicker').isVisible());assert(await page.locator('#artifactBundleInput').count()===1);
  for(const route of ['/search/','/evaluate/models/','/for-agents/',...(built?['/guides/quickstart/']:[])]){
   await page.goto(origin+route);await page.locator('#themeToggle').waitFor();
-  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.slice(0,5).map(e=>e.textContent.trim())),['Workspace','Search','Get started','Docs','Evaluate']);
+  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.slice(0,5).map(e=>e.textContent.trim())),['Workspace','Search','Get started','Docs']);
   const before=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
   await page.locator('#themeToggle').click();const after=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.notEqual(before,after,'Theme paints on '+route);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width);}
  }
  if(built){
   await page.goto(origin+'/evaluate/models/?q=MiniMax-M3.1-Flash&standard=spdx-2.3&variant=extended');
-  const button=page.locator('#modelRows .model-downloads button').filter({hasText:'Download BOM'}).first();await button.waitFor();
+  const button=page.locator('#inspectionDetails .inspection-downloads button').filter({hasText:'Download BOM'}).first();await button.waitFor();
   const sizes=JSON.parse(readFileSync('web/data/bom-sizes.json'));
   const inspection=JSON.parse(readFileSync('web/evaluate/models/inspection-progress.json'));
   const row=inspection.models.find(m=>m.repository.includes('MiniMax-M3.1-Flash'));
   const size=sizes.directories[row.bom_directory][1][1];assert.equal((await button.getAttribute('title')).split(' bytes')[0],size.toLocaleString('en-US'));
   assert.match(await button.textContent(),/MB/);
   assert(!requests.some(url=>url.includes('spdx-2.3.extended.json')),'Size is shown without fetching the BOM');
-  await page.locator('#bomVariant').selectOption('standard');assert.match(await button.textContent(),/KB/);
+  await page.getByRole('combobox',{name:'BOM content',exact:true}).selectOption('standard');assert.match(await button.textContent(),/KB/);
  }
  const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),staticPage=await nojs.newPage();await staticPage.goto(origin+'/evaluate/models/');assert.equal(await staticPage.locator('#modelRows tr').count(),6);assert.match(await staticPage.locator('#inspectionSnapshot').textContent(),/2026-12-09/);await nojs.close();
  const early=await context.newPage();let resume;const gate=new Promise(r=>resume=r);

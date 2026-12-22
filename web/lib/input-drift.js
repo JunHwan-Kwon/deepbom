@@ -1,3 +1,4 @@
+import {outputRealValues, outputTop1, driftOutputText} from './drift-output.js';
 // Bounded, descriptive execution protocol. No learned thresholds or release verdict.
 export const INPUT_DRIFT_PROTOCOL = "deepbom.input_drift.zero_alternating.v1";
 const TYPES = { FLOAT32: Float32Array, INT8: Int8Array, UINT8: Uint8Array };
@@ -11,12 +12,27 @@ export function imageInputLayout(input) {
   return null;
 }
 
+// Worker messages retain only the runtime contract, never the full tensor ledger.
+// Keep exclusion flags here so single-file and paired execution use one boundary.
+export function inputDriftRuntimeContract(analysis) {
+  return {
+    format: analysis.format, model_name: analysis.model_name,
+    inputs: analysis.inputs, outputs: analysis.outputs,
+    ops: (analysis.ops || []).map(op => ({name: op.name})),
+    tensors: (analysis.tensors || []).filter(t =>
+      t.external_data?.length || t.data_location === 'EXTERNAL' || t.external_data_location
+    ).map(t => ({external_data: t.external_data, data_location: t.data_location,
+      external_data_location: t.external_data_location})),
+  };
+}
+
 export function inputDriftAvailability(analysis, payloadLoaded = true) {
   if (!analysis) return { ready: false, reason: "Inspect a model to prepare a local input drift check." };
-  if (analysis.format !== "tflite") return { ready: false, reason: "Local input drift currently supports TFLite files. Static inspection remains available for this format." };
-  if (!payloadLoaded) return { ready: false, reason: "Load the complete TFLite file to run local input drift." };
+  if (!["tflite", "onnx"].includes(analysis.format)) return { ready: false, reason: "Local input drift supports TFLite and ONNX files. Static inspection remains available for this format." };
+  if (!payloadLoaded) return { ready: false, reason: "Load the complete model file to run local input drift." };
   if ((analysis.ops || []).some(op => /(?:VARIABLE|VAR_HANDLE|CALL_ONCE|RNN|LSTM|RANDOM|MULTINOMIAL)/.test(String(op.name || "").toUpperCase()))) return { ready: false, reason: "Stateful or stochastic operators need an explicit reset and input protocol before measuring input drift." };
   if (!analysis.inputs?.length) return { ready: false, reason: "No executable input contract is recorded." };
+  if (analysis.format === 'onnx' && (analysis.tensors || []).some(t => t.external_data?.length || t.data_location === 'EXTERNAL' || t.external_data_location)) return {ready:false,reason:'External ONNX weights require a complete runtime file binding; use a self-contained model for input drift.'};
   let total = 0;
   for (const input of analysis.inputs) {
     if (!TYPES[input.dtype]) return { ready: false, reason: `Synthetic drift is not defined for ${input.dtype} inputs; integer token IDs and control inputs need a prepared input contract.` };
@@ -27,7 +43,7 @@ export function inputDriftAvailability(analysis, payloadLoaded = true) {
       const zp = input.zero_point_sample;
       const scales = input.scale_sample;
       const [lo, hi] = input.dtype === "UINT8" ? [0, 255] : [-128, 127];
-      if ((input.scale_count != null && input.scale_count !== 1) || zp?.length !== 1 || !Number.isInteger(zp[0]) || zp[0] < lo || zp[0] > hi || scales?.length !== 1 || !(scales[0] > 0) || !Number.isFinite(scales[0])) {
+      if (((input.quant_scales ?? input.scale_count ?? 1) !== 1) || (input.quant_zero_points ?? zp?.length) !== 1 || zp?.length !== 1 || !Number.isInteger(zp[0]) || zp[0] < lo || zp[0] > hi || scales?.length !== 1 || !(scales[0] > 0) || !Number.isFinite(scales[0])) {
         return { ready: false, reason: "Quantized input drift requires one valid scale and zero point per input." };
       }
     }
@@ -81,12 +97,16 @@ export function runInputDrift(options) {
   return next;
 }
 
-async function runInputDriftOnce({ analysis, modelBytes, runtime, sha256Hex, signal, onProgress = () => {} }) {
+async function runInputDriftOnce({ analysis, modelBytes, runtime, sha256Hex, signal, onProgress = () => {}, inputPairs = null, onOutputs = null }) {
   const availability = inputDriftAvailability(analysis, Boolean(modelBytes?.byteLength));
   if (!availability.ready) throw new Error(availability.reason);
   const check = () => signal?.throwIfAborted();
   const dispose = values => { for (const v of Array.isArray(values) ? values : Object.values(values || {})) v?.delete?.(); };
   check(); onProgress("Loading the local WASM runtime…");
+  if (analysis.format === 'onnx' && !runtime?.onnx) {
+    const {createOnnxDriftRuntime} = await import('./onnx-drift-runtime.js');
+    runtime = createOnnxDriftRuntime();
+  }
   await runtime.ensure("wasm"); check();
   const { Tensor, loadAndCompile } = await runtime.loadCore();
   let model;
@@ -97,8 +117,8 @@ async function runInputDriftOnce({ analysis, modelBytes, runtime, sha256Hex, sig
     if (inputs.length !== analysis.inputs.length) throw new Error("Runtime and artifact input counts differ.");
     const pairs = inputs.map((details, i) => {
       const declared = analysis.inputs[i];
-      if (details.dtype !== declared.dtype.toLowerCase() || JSON.stringify(Array.from(details.shape)) !== JSON.stringify(declared.shape)) throw new Error("Runtime and recorded input contracts differ; prepare an explicit input binding.");
-      return driftInputPair(declared, i === 0);
+      if (details.dtype !== declared.dtype.toLowerCase() || !Array.from(details.shape).every((dim,axis)=>dim===declared.shape[axis] || declared.shape_binding?.axis===axis && dim===declared.shape_binding.parameter && declared.shape[axis]===declared.shape_binding.value) || details.shape.length!==declared.shape.length) throw new Error("Runtime and recorded input contracts differ; prepare an explicit input binding.");
+      return inputPairs ? inputPairs[i] : driftInputPair(declared, i === 0);
     });
     if (!pairs[0].contract.changed_values) throw new Error("The requested input change is fully clipped; no drift observation can be made.");
     const run = async (key, label) => {
@@ -126,14 +146,22 @@ async function runInputDriftOnce({ analysis, modelBytes, runtime, sha256Hex, sig
     const observations = baseline.values.map((before, i) => {
       const after = perturbed.values[i];
       if (before.dtype !== after.dtype || JSON.stringify(before.shape) !== JSON.stringify(after.shape)) throw new Error("Output shape or dtype changed; elementwise drift is not assessable.");
-      return { index: i, name: outputs[i].name, dtype: before.dtype, shape: before.shape, unit: before.dtype === "float32" ? "raw output value" : "stored output code", ...outputDriftObservation(before.data, after.data), ...(before.dtype !== "float32" ? { relative_rms: null } : {}) };
+      const recorded = analysis.outputs?.[i];
+      const bound = recorded && recorded.dtype?.toLowerCase() === before.dtype && JSON.stringify(recorded.shape) === JSON.stringify(before.shape) && (!recorded.name || recorded.name === outputs[i].name);
+      const tensor = bound ? recorded : {dtype: before.dtype};
+      const realBefore = outputRealValues(before.data,tensor,before.shape), realAfter = outputRealValues(after.data,tensor,after.shape);
+      const real = realBefore && realAfter ? {unit:realBefore.unit,quantization:realBefore.quantization,...outputDriftObservation(realBefore.values,realAfter.values)} : null;
+      return { index: i, name: outputs[i].name, dtype: before.dtype, shape: before.shape, unit: before.dtype === "float32" ? "output value" : "stored output code", ...outputDriftObservation(before.data, after.data), ...(before.dtype !== "float32" ? { relative_rms: null } : {}), real,
+        real_unavailable: real ? null : 'Complete, matching output quantization metadata is unavailable.',
+        top1: real ? outputTop1(realBefore.values,realAfter.values,before.shape) : null };
     });
     const model_sha256 = await sha256Hex(modelBytes); check();
-    return { schema: "deepbom.input_drift_observation.v1", protocol: INPUT_DRIFT_PROTOCOL, status: "complete", generated_at: new Date().toISOString(), model: { filename: analysis.model_name || analysis.filename || "", sha256: model_sha256 }, backend: "wasm", runtime: { package: "@litertjs/core", version: runtime.version ?? null, wasm_variant: runtime.mode ?? null, user_agent: globalThis.navigator?.userAgent || null }, input_source: "synthetic_zero_baseline", inputs: pairs.map(p => p.contract), outputs: observations, timing: { baseline_ms: baseline.run_ms, perturbed_ms: perturbed.run_ms, samples_per_input: 1, interpretation: "Individual run times; not variance or a latency benchmark." }, scope: { executed: ["input_perturbation", "output_drift"], not_executed: ["weight_perturbation", "image_pattern_sweep", "cross_model_comparison", "accuracy_evaluation"] }, interpretation: "Per-output observations under this input protocol. No calibrated risk threshold or release verdict. Raw integer codes and real-valued outputs are separate units.", privacy: "Model bytes, inputs, and outputs stay in this browser." };
-  } finally { model?.delete?.(); }
+    onOutputs?.({baseline:baseline.values,changed:perturbed.values});
+    return { schema: "deepbom.input_drift_observation.v1", protocol: INPUT_DRIFT_PROTOCOL, status: "complete", generated_at: new Date().toISOString(), model: { filename: analysis.model_name || analysis.filename || "", sha256: model_sha256 }, backend: "wasm", runtime: { package: runtime.onnx ? "onnxruntime-web" : "@litertjs/core", version: runtime.version ?? null, wasm_variant: runtime.mode ?? null, user_agent: globalThis.navigator?.userAgent || null }, input_source: "synthetic_zero_baseline", inputs: pairs.map(p => p.contract), outputs: observations, timing: { baseline_ms: baseline.run_ms, perturbed_ms: perturbed.run_ms, samples_per_input: 1, interpretation: "Individual run times; not variance or a latency benchmark." }, scope: { executed: ["input_perturbation", "output_drift"], not_executed: ["weight_perturbation", "image_pattern_sweep", "cross_model_comparison", "accuracy_evaluation"] }, interpretation: "Per-output observations under this input protocol. No calibrated risk threshold or release verdict. Raw integer codes and real-valued outputs are separate units.", privacy: "Model bytes, inputs, and outputs stay in this browser." };
+  } finally { await model?.delete?.(); }
 }
 
 export function inputDriftSummary(result) {
   if (!result?.outputs?.length) return null;
-  return result.outputs.map(o => `Output ${o.index + 1}: RMS ${Number(o.rms).toPrecision(4)} ${o.unit}, ${o.count} values`).join("; ");
+  return result.outputs.map(o => `Output ${o.index + 1}: ${driftOutputText(o)}, ${o.count} values`).join("; ");
 }

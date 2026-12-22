@@ -17,7 +17,7 @@ const variants=await json('evidence/models/variants/2026-12-08-full-analysis/cat
 const key=m=>`${m.repository}@${m.revision}`;
 const downloads=new Map(variants.models.map(m=>[key(m),m.downloads.standard['cyclonedx-1.7'].url]));
 const raw='https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/';
-const evidence=m=>`/evaluate/models/?q=${encodeURIComponent(m.repository)}&revision=${encodeURIComponent(m.revision)}`;
+const evidence=m=>`/search/?q=${encodeURIComponent(m.repository)}&revision=${encodeURIComponent(m.revision)}`;
 // File bytes are sourced from immutable manifests, never tensor payload sums.
 const sizesByHash=new Map(),inventories=new Map(),sizeSources=[],taskEvidence=new Map(),declarations=new Map();
 const sourceId=source=>{let id=sizeSources.indexOf(source);if(id<0){id=sizeSources.length;sizeSources.push(source);}return id;};
@@ -49,7 +49,7 @@ function selectedFileSize(model,profile){
  }
  return null;
 }
-const models=index.models.map(m=>({id:m.id,title:m.repository,revision:m.revision,format:m.format||'weights',kind:'model',description:m.task||'Public model artifact',structure:`/search/#model=${encodeURIComponent(m.id)}`,bom:m.format&&m.evidence.bom_directory?`${raw}${m.evidence.bom_directory}/cyclonedx-1.7.standard.json`:downloads.get(key(m))||null,evidence: m.evidence.observation_path?raw+m.evidence.observation_path:inspection.models.some(row=>key(row)===key(m))?evidence(m):`/search/#model=${encodeURIComponent(m.id)}`}));
+const models=index.models.map(m=>({id:m.id,title:m.repository,revision:m.revision,format:m.format||'weights',kind:'model',description:m.task||'Public model artifact',structure:`/search/#model=${encodeURIComponent(m.id)}`,bom:m.format&&m.evidence.bom_directory?`${raw}${m.evidence.bom_directory}/cyclonedx-1.7.standard.json`:downloads.get(key(m))||null,evidence: m.evidence.public_observation|| (m.evidence.observation_path?raw+m.evidence.observation_path:inspection.models.some(row=>key(row)===key(m))?evidence(m):`/search/#model=${encodeURIComponent(m.id)}`)}));
 // Build compact answer facts from the same pinned profiles, without reading weights.
 for(const [position,m]of index.models.entries()){
  const row=models[position],profile=JSON.parse(gunzipSync(await readFile('web/search/data/'+m.profile.file))),graph=profile.graph;
@@ -105,7 +105,7 @@ if(process.argv.includes('--check')){if(html!==next)throw Error('Recorded model 
 console.log(`Entry discovery: ${models.length} artifact/inspection entries, ${DOCUMENTATION_PAGES.length} guides; no model downloads.`);
 
 for (const [file,id,copy] of [
- ['web/search/index.html','catalogScope',`Search indexes ${index.models.length} public artifact profiles, including separate formats and revisions (${catalog.snapshot}). Evaluate lists ${inspection.models.length} named model inspections, last captured ${inspection.captured_at.slice(0,10)}; the counts describe different scopes.`],
+ ['web/search/index.html','catalogScope',`${models.length} model records in one library: ${index.models.length} comparison profiles (${catalog.snapshot}) and ${inspection.models.length} recorded model inspections (captured ${inspection.captured_at.slice(0,10)}), merged by repository and revision. A profile is not a complete payload check.`],
  ['web/evaluate/models/index.html','inspectionSnapshot',`Latest inspection list: ${inspection.captured_at.slice(0,10)} · ${inspection.models.length} named models. The downloadable baseline is dated 2026-12-08. “Current” refers to this recorded list, not a live scan.`],
 ]) {
  const before=await readFile(file,'utf8'),after=before.replace(new RegExp(`(<p id="${id}"[^>]*>)[\\s\\S]*?</p>`),(_m,open)=>`${open}${esc(copy)}</p>`);

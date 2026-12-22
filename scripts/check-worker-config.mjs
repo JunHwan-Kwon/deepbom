@@ -36,11 +36,12 @@ for (const [pathname, sourceType, expectedType] of [
 }
 
 // Canonical navigation must preserve workflow/query state without redirecting assets or POSTs.
-for (const pathname of ["/web/", "/web/index.html"]) {
+for (const pathname of ["/web/", "/web/index.html", "/evaluate/models", "/evaluate/models/", "/evaluate/models/index.html"]) {
+  const destination = pathname.startsWith("/evaluate/") ? "/search/" : "/";
   for (const method of ["GET", "HEAD"]) {
     const response = await worker.fetch(new Request(`https://deepbom.test${pathname}?workflow=compare&verified=ok`, { method }), {});
     expect(response.status === 308, `${method} ${pathname} must redirect permanently.`);
-    expect(response.headers.get("location") === "https://deepbom.test/?workflow=compare&verified=ok", "Canonical navigation must retain query state.");
+    expect(response.headers.get("location") === `https://deepbom.test${destination}?workflow=compare&verified=ok`, "Canonical navigation must retain query state.");
     expect(await response.text() === "", "Canonical navigation needs no duplicate HTML.");
   }
   const response = await worker.fetch(new Request(`https://deepbom.test${pathname}`, { method: "POST" }), {

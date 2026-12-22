@@ -17,6 +17,8 @@ for (const row of DEEPBOM_WORKFLOWS) {
   const guide = guideWorkflows({ workflow: row.id });
   assert.equal(guide.workflows.length, 1);
   assert.equal(guide.status, "guidance_ready");
+  assert.equal(guide.workflows[0].public_library.search,"https://deepbom.org/search/");
+  assert.match(guide.workflows[0].public_library.boundary,/repository and revision/);
   if (row.chat.section) assert(EVIDENCE_QUERY_SECTIONS.includes(row.chat.section));
   for (const command of row.cli) {
     assert(capabilities.commands.some(item => item.name.split(" ")[0] === command.args[0]), `Missing CLI command: ${row.id}`);

@@ -1,5 +1,5 @@
 export const LITERT_CORE_VERSION = "2.5.2";
-const LITERT_WASM_BASE_URL = "../node_modules/@litertjs/core/wasm/";
+const LITERT_WASM_BASE_URL = new URL("../../node_modules/@litertjs/core/wasm/", import.meta.url).href;
 
 let liteRtCorePromise = null;
 let onnxBenchmarkPromise = null;

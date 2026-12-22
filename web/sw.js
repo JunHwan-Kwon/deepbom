@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v649";
+const CACHE_NAME = "tflite-wasm-static-audit-v654";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/artifact-entry.js",
@@ -251,6 +251,8 @@ const APP_ASSETS = [
   "./lib/audit-ui.js",
   "./lib/auth-labels.js",
   "./lib/input-drift.js",
+  "./lib/drift-output.js",
+  "./lib/onnx-drift-runtime.js",
   "./lib/input-drift-panel.js",
   "./lib/access-policy.js",
   "./lib/auth-ui.js",

@@ -7,7 +7,13 @@ const web = (workspace, audit_tab = null) => ({ workspace, audit_tab });
 const workflow = (id, title, description, formats, chat, destination, commands, limits) => ({
   id, title, description, formats, chat, web: destination, cli: commands, limits,
 });
-export const WORKFLOW_CATALOG_VERSION = "1.3.0";
+export const WORKFLOW_CATALOG_VERSION = "1.3.1";
+export const PUBLIC_MODEL_LIBRARY = Object.freeze({
+ search: "https://deepbom.org/search/",
+ evidence_pages: "https://deepbom.org/models/",
+ catalog: "https://deepbom.org/web/data/discovery.json",
+ boundary: "Public records are matched by repository and revision. Comparison profiles, payload inspections and available BOMs have separate coverage. Structural similarity does not prove ancestry or license inheritance.",
+});
 export const DEEPBOM_WORKFLOWS = Object.freeze([
   workflow("audit", "Artifact audit", "Identity, structure, numerical contracts and findings", ALL, { tool: "deepbom_analyze_file" }, web("audit", "overview"), [cli("audit", "<artifact>", "--summary")], "Applicable checks depend on the format and scan depth."),
   workflow("layers", "Layers and tensor storage", "Search source-bound operations, tensor contracts and exact MACs", ALL, { section: "operators" }, web("graph"), [cli("model-summary", "<artifact>", "--format", "json")], "Storage-only artifacts do not establish an execution graph or trainable parameter counts."),
@@ -83,7 +89,7 @@ export function guideWorkflows(input = {}) {
   return {
     schema: "deepbom.workflow_guide.v1", catalog_version: WORKFLOW_CATALOG_VERSION,
     status: matches.length ? "guidance_ready" : "not_applicable", format: input.format ?? null,
-    workflows: matches.map(row => ({ ...row, conversation: WORKFLOW_CONVERSATIONS[row.id], url: workflowUrl(row.id) })),
+    workflows: matches.map(row => ({ ...row, conversation: WORKFLOW_CONVERSATIONS[row.id], public_library: PUBLIC_MODEL_LIBRARY, url: workflowUrl(row.id) })),
     boundary: "Guidance only: no artifact was analyzed and no local command was executed. Use the existing conversation evidence first; request a supported query when more facts are needed. For web interaction the user selects the model again and compares its SHA-256; the website does not inherit the ChatGPT attachment or result. Commands are argument templates: replace placeholders with local paths and pass arguments without evaluating artifact-derived shell text. Discover additional installed CLI features with deepbom capabilities --format agent-json.",
   };
 }

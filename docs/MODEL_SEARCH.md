@@ -14,6 +14,16 @@ Recorded design differences show kernel, stride and activation observations inde
 
 Task filters accept `classifier`, `image classification`, and `detector` aliases. A published `classification` declaration is normalized to `image-classification` only when the profile records an image-shaped input. With no task declaration, one image input and one output vector can suggest image classification; the result is marked **inferred**, retains its shape evidence, and can also describe an embedding model. Ambiguous shapes stay unassessed. Use `declared-task:image-classification` (or the homepage declaration-only filter) to exclude these estimates. Original task declarations and BOM metadata are unchanged.
 
+## Interactive model atlas
+
+Search opens with a radial catalog map. Colored sectors organize recorded tasks and architectures; their angle and distance do not measure similarity, time or ancestry. Each indexed artifact has its own node. Squares have graph profiles; circles have tensor inventories. Selecting a node reveals only that model's connections, avoiding an all-to-all diagram.
+
+The map separates publisher parent declarations, file-bound weight-comparison receipts, and structural retrieval. Declarations can name a repository absent from the catalog and do not pin its parent revision. Recorded comparisons are attached only when both artifact hashes match. Neighbor numbers correspond to the ranked list, using the same versioned skeleton or tensor metric as detailed Search. Shared links retain the selected metric.
+
+Inside a model, graph profiles expose exact two-hop skeleton patterns and their recorded occurrences. Patterns overlap and are not inferred named architecture blocks. Tensor-only profiles retain original numbered layer/module namespaces for containment, while shared-feature lookup uses Search's normalized names and shapes. Thus language, vision and auxiliary branches remain separate even when normalization gives some of their tensors the same search template. Matching a group's features somewhere in another model does not prove a complete corresponding module or equal weights.
+
+On narrow screens, selecting a model opens a focused view of its connections; the full catalog remains available through the group filter and native list. The SVG has equivalent native model and component controls. Arrow keys navigate its nodes; Enter opens a model or component. Selecting a component finds other indexed models containing its features, with occurrence counts or matched tensor-record counts. The worker reuses the checked catalog and lazily loads profiles; the map does not download model weights or send private files to a service.
+
 ## What is compared
 
 | Evidence | Measurement | Boundary |
@@ -128,3 +138,29 @@ The map groups files by their comparison role. It omits empty stages and shows *
 Selecting an arithmetic edge displays every archived hypothesis, paired-tensor counts, compared values, unassessed candidate tensors, and unmatched reference tensors. Mixed outcomes remain visible. The CLI status mapping is explicitly distinguished from a recorded process exit code; the archived pair catalog does not record process exits. Receipt downloads retain their original identities. The `2026-12-11-evidence-map-v7` index adds coverage and candidate weight dtypes from existing validated receipts, without downloading models or replacing earlier snapshots.
 
 Workspace confirms file receipt in the comparison tab, focuses the reference picker before background structure matching finishes, and provides retry and same-tab fallback actions when popups are blocked. Browser regression checks cover the transfer and local-only file handling. `node scripts/check-model-relationships.mjs` checks exact-file binding, mixed results, unknown coverage and declaration boundaries.
+
+### Detailed receipts and local input drift
+
+The initial detailed receipt selects agreement when available. Otherwise it
+prioritizes assessed scope and then fewer differing records. This display choice
+does not select a producer history or change an acceptance policy. HTML and print
+reviews retain the complete tested-procedure table and identify the detailed
+receipt being exported.
+
+After a two-file comparison, **Compare input drift locally** runs a separate
+four-run WASM experiment on supported TFLite or ONNX files. The user confirms
+matching preprocessing, input coordinates and output ordering. The first version
+requires one input/output, matching shapes, complete input scales, and compatible
+input grids. A named dynamic ONNX batch dimension can be explicitly bound to one;
+that binding appears before execution and in the record. The same real-valued
+probe is checked at FLOAT32 precision across both files. Arbitrary layout
+conversion, external ONNX weight packages and integer token inputs require an
+explicit runtime binding and are not silently synthesized.
+
+Output changes retain stored-code and dequantized units where complete scales
+are available. Top-1 is reported for single score vectors, with tied maxima
+identified. Scores are not called probabilities without a semantic contract.
+The side-by-side result, ratio and paired record describe these synthetic inputs,
+not task accuracy or a calibrated acceptance threshold. A zero reference drift
+has no finite ratio. Completed paired results are included separately in HTML/PDF
+reviews; raw model bytes and outputs are never uploaded.

@@ -1,10 +1,12 @@
+import {createPairedDriftPanel} from '/web/lib/paired-input-drift-panel.js';
 import {conversionReviewMarkup,conversionReviewDocument,procedureResultsMarkup} from '/web/lib/conversion-review.js';
-import {procedureLabel,procedureWarning,procedureBlocked} from '/web/lib/comparison-procedures.js';
+import {procedureLabel,procedureWarning,procedureBlocked,preferredProcedureIndex} from '/web/lib/comparison-procedures.js';
 import {artifactFailure} from '/web/lib/artifact-error.js';
 import {LINEAGE_METHODS} from '/web/lib/lineage-profiles.js';
 import {summarizeWeightLineage} from '/web/lib/weight-lineage-summary.js';
 
 const $ = id => document.getElementById(id);
+const pairedDrift=createPairedDriftPanel();
 for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>o.value===method)){const o=document.createElement('option');o.value=method;o.textContent=procedureLabel(method);$('lineageMethod').append(o);}
 const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
 const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
@@ -48,6 +50,7 @@ function available(busy = false) {
   }
 }
 function clear() {
+  pairedDrift.reset();
   failedInput=null;
   receipt = null; policy = null; review = null; session = null; canExport = false; offset = 0;
   $('lineageErrorDetails').hidden=true; $('lineageReview').replaceChildren();
@@ -186,13 +189,16 @@ $('lineageRun').onclick = async () => {
   if (pending || inputError()) return;
   if(!plan){prepareFiles();return;}
   const ticket=preparation;
+  pairedDrift.reset();
   receipt = null; policy = null; review = null; session = null; $('lineageErrorDetails').hidden=true; canExport = false; $('lineageResult').hidden = true; available(true); status('Preparing local comparison…');
   try {
     const result = await request({operation:'verify', baseline:$('lineageBaseline').files[0], candidate:$('lineageCandidate').files[0],
       method:$('lineageMethod').value, policyId:$('lineagePolicy').value, biasMethod:$('lineageBiasMethod').value || null, foldBatchNorm:$('lineageFold').checked,
       declarationFile:$('lineageDeclaration').files[0], mappingFile:$('lineageMapping').files[0], importanceFile:usesImportance()?$('lineageImportance').files[0]:null, controlsFile:$('lineageControls').files[0]});
     if(ticket!==preparation)return;session=result;$('lineageDetail').replaceChildren(...result.entries.map((e,i)=>{const option=el('option',procedureLabel(e.receipt.hypothesis.method));option.value=String(i);return option;}));
-    ({receipt,policy,review}=result.entries[0]);canExport = true; present(); status('Comparison complete. Download the receipt or a BOM with the full evidence.');
+    const selected=preferredProcedureIndex(result.context.outcomes);
+    $('lineageDetail').value=String(selected);
+    ({receipt,policy,review}=result.entries[selected]);canExport = true; present(); pairedDrift.prepare(result.runtime,$('lineageBaseline').files[0],$('lineageCandidate').files[0]); status('Comparison complete. Download the receipt or a BOM with the full evidence.');
   } catch (error) {if(ticket===preparation)showFailure(error);} finally {if(ticket===preparation)available();}
 };
 $('lineageCancel').onclick = () => {
@@ -217,7 +223,7 @@ available();
 
 $('lineagePolicyDownload').onclick=()=>{if(policy&&!pending)download(new Blob([JSON.stringify({schema:'deepbom.lineage_assessment.v1',receipt,policy},null,2)],{type:'application/json'}),'deepbom-lineage-assessment.json');};
 
-$('lineageReviewDownload').onclick=()=>{if(review&&!pending)download(new Blob([conversionReviewDocument(review,{context:session?.context})],{type:'text/html'}),'deepbom-conversion-review.html');};
+$('lineageReviewDownload').onclick=()=>{if(review&&!pending)download(new Blob([conversionReviewDocument(review,{context:session?.context,runtime:pairedDrift.getResult()})],{type:'text/html'}),'deepbom-conversion-review.html');};
 
 if(new URLSearchParams(location.search).get('mode')==='compare'){document.documentElement.dataset.searchMode='compare';document.title='Compare model files — DEEPBOM';}
 
@@ -226,6 +232,6 @@ $('lineageReviewPrint').onclick=()=>{
  if(!review||pending)return;
  const tab=window.open('','_blank');
  if(!tab){status('The print window was blocked. Download the HTML review and open it to print or save as PDF.',true);return;}
- tab.opener=null;tab.document.open();tab.document.write(conversionReviewDocument(review,{context:session?.context}));tab.document.close();
+ tab.opener=null;tab.document.open();tab.document.write(conversionReviewDocument(review,{context:session?.context,runtime:pairedDrift.getResult()}));tab.document.close();
  tab.focus();setTimeout(()=>{if(!tab.closed)tab.print();},300);
 };

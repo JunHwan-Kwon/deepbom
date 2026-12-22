@@ -88,21 +88,28 @@ for(const input of manifest.models){
   evidence:{bom_directory:`${policy.variants}/${slug}`,observation_path:observedPath,payload_status:payload.status,completed_payload_files:payload.completed_files,planned_payload_files:payload.planned_files},
   source_url:`https://huggingface.co/${input.repository}/tree/${input.revision}`,license_url:`https://huggingface.co/${input.repository}/blob/${input.revision}/README.md`});
 }
-if(policy.graph_records){
- const records=JSON.parse(await readFile(policy.graph_records));
- sources.push({path:policy.graph_records,sha256:sha(await readFile(policy.graph_records))});
- const artifacts=new Map();
+const artifacts=new Map();
+for(const path of [policy.graph_records,policy.header_records].filter(Boolean)){
+ const bytes=await readFile(path),records=JSON.parse(bytes);
+ sources.push({path,sha256:sha(bytes)});
  for(const entry of records.models){
   const bytes=await readFile(`${records.root}/${entry.profile.file}`);
-  if(bytes.length!==entry.profile.bytes||sha(bytes)!==entry.profile.sha256)throw Error('Graph profile compressed identity mismatch.');
+  if(bytes.length!==entry.profile.bytes||sha(bytes)!==entry.profile.sha256)throw Error('Search profile compressed identity mismatch.');
   const raw=gunzipSync(bytes,{maxOutputLength:128*1024*1024});
-  if(raw.length!==entry.profile.decoded_bytes||sha(raw)!==entry.profile.decoded_sha256)throw Error('Graph profile decoded identity mismatch.');
+  if(raw.length!==entry.profile.decoded_bytes||sha(raw)!==entry.profile.decoded_sha256)throw Error('Search profile decoded identity mismatch.');
   const profile=validateSearchProfile(JSON.parse(raw));
-  if(profile.identity.artifact_sha256!==entry.artifact_sha256||profile.identity.repository!==entry.repository||profile.identity.revision!==entry.revision)throw Error('Graph artifact identity mismatch.');
-  if(artifacts.has(entry.artifact_sha256)){artifacts.get(entry.artifact_sha256).aliases.push({repository:entry.repository,revision:entry.revision,source_url:entry.source_url});continue;}
+  if(profile.identity.artifact_sha256!==entry.artifact_sha256||profile.identity.repository!==entry.repository||profile.identity.revision!==entry.revision)throw Error('Search artifact identity mismatch.');
+  if(entry.artifact_sha256&&artifacts.has(entry.artifact_sha256)){artifacts.get(entry.artifact_sha256).aliases.push({repository:entry.repository,revision:entry.revision,source_url:entry.source_url});continue;}
   await emit(entry.profile.file,bytes);
   const {layout_features,modules,...summary}=profile.summary;
-  const row={...entry,summary,aliases:[]};artifacts.set(entry.artifact_sha256,row);models.push(row);
+  const row={...entry,summary,aliases:[],evidence:{...entry.evidence}};
+  const observation=entry.evidence.observation_path;
+  if(observation?.startsWith(records.root+'/headers/')){
+   const proof=await readFile(observation),digest=sha(proof),file=`observations/${digest}.json.gz`;
+   if(!profile.provenance.some(p=>p.path===observation&&p.sha256===digest))throw Error('Header evidence binding mismatch');
+   await emit(file,proof);row.evidence.public_observation='/search/data/'+file;
+  }
+  if(entry.artifact_sha256)artifacts.set(entry.artifact_sha256,row);models.push(row);
  }
 }
 if(policy.conversion_pairs){
@@ -126,5 +133,5 @@ const raw=Buffer.from(JSON.stringify(data)),compressed=gzipSync(raw,{level:9}),f
 await emit(file,compressed);
 const catalog={schema:'deepbom.model_search_catalog.v1',method:SEARCH_METHOD,snapshot:policy.snapshot,index:{file,sha256:sha(compressed),decoded_sha256:sha(raw),bytes:compressed.length,decoded_bytes:raw.length},scope:data.scope,producer,sources};
 await emit('catalog.json',Buffer.from(JSON.stringify(catalog,null,2)+'\n'));
-for(const file of await readdir(output))if(file!=='profiles'&&!/^index-[\w.-]+\.json\.gz$/.test(file)&&!expected.has(file))throw Error(`Unexpected search data asset: ${file}`);
+for(const file of await readdir(output))if(!['profiles','observations'].includes(file)&&!/^index-[\w.-]+\.json\.gz$/.test(file)&&!expected.has(file))throw Error(`Unexpected search data asset: ${file}`);
 console.log(JSON.stringify({mode:check?'verified':'built',models:models.length,publishers:data.scope.indexed_publishers,index_bytes:compressed.length,decoded_index_bytes:raw.length,excluded,top:impact.slice(0,3).map(r=>({id:r.id,score:r.score}))}));

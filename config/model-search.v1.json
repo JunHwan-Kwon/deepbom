@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.model_search_selection.v1",
-  "snapshot": "2026-12-22-service-ux-v1",
+  "snapshot": "2026-12-22-multimodal-v1",
   "manifest": "corpus/major-model-evidence-2026-12-08.manifest.json",
   "hub_observations": "evidence/search/hub-2026-12-09-search-v1.json.gz",
   "observations": "evidence/models/observations/2026-12-08-expanded/catalog.json",
@@ -25,7 +25,9 @@
     "onnx-community",
     "onnxmodelzoo",
     "BritishWerewolf",
-    "litert-community"
+    "litert-community",
+    "lerobot",
+    "openvla"
   ],
   "declared_licenses": [
     "apache-2.0",
@@ -41,5 +43,6 @@
   "conversion_pairs": "evidence/search/conversion-pairs/2026-12-09-v4/index.json",
   "payload_updates": [
     "evidence/models/payload-checks/2026-12-11-search-completed-01/catalog.json"
-  ]
+  ],
+  "header_records": "evidence/search/header-records-2026-12-22-multimodal-v1.json"
 }

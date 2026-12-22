@@ -1,4 +1,4 @@
-DEEPBOM 2.9.2
+DEEPBOM 2.9.3
 
 Usage:
   deepbom audit <artifact-or-package> [options]

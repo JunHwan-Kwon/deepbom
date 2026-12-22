@@ -145,6 +145,7 @@ const CHECKS = [
   "scripts/check-model-search-graph.mjs",
   "scripts/build-model-search.mjs --check",
   "scripts/check-model-search-browser.mjs",
+  "scripts/check-major-model-evidence-browser.mjs",
   "scripts/check-operator-weight-evidence.mjs",
   "scripts/check-operator-weight-browser.mjs",
   "scripts/check-weight-pruning.mjs",

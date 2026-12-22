@@ -22,4 +22,4 @@ for (const [key, file] of Object.entries(set.files)) {
   if (file.endsWith(".cdx.json")) assertCycloneDx17(set.documents[REFERENCE_DOCUMENT_KEYS[key]], file);
 }
 const {record}=writeReferenceSet(set);
-console.log(`Wrote producer-bound reference ${record.directory} (${record.status}); historical references preserved.`);
+console.log(`Wrote producer-bound reference ${record.directory} (${record.status}); retention policy applied; retired digests and recovery locations indexed.`);

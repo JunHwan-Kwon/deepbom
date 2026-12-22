@@ -57,5 +57,35 @@ try{
   drop('slow.onnx');drop('latest.onnx');await new Promise(r=>setTimeout(r,500));File.prototype.slice=original;
  });
  await phase('ready');assert.equal(await page.locator('#selectedModelName').textContent(),'latest.onnx');
- assert.deepEqual(errors,[]);const report={status:'passed',base,browser:process.env.BROWSER==='webkit'?'webkit':'chromium',stable_action:true,explicit_run:true,replace_same_file:true,error_recovery:true,drop:true,viewports:[390,1366],errors};await writeFile(out+'/entry-browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
+ // Native disclosure and its controls must not compete for the same grid cells.
+ const examples=page.locator('.sample-model-control'),summary=examples.locator('summary');
+ for(const width of [320,390,820,1366])for(const theme of ['light','dark']){
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(value=>document.documentElement.dataset.theme=value,theme);
+  assert(!await page.locator('#sampleModelSelect').isVisible(),'Closed examples hide their controls');
+  await summary.focus();await page.keyboard.press('Enter');
+  await page.locator('#sampleModelSelect').selectOption('tflite-efficientdet-lite0-int8');
+  const selectors=['summary','label','#sampleModelSelect','#trySampleModel','#sampleModelFocus'];
+  const boxes=await Promise.all(selectors.map(selector=>examples.locator(selector).boundingBox()));
+  for(let i=0;i<boxes.length;i++){
+   const a=boxes[i];assert(a&&a.width>0&&a.height>0,`Visible example element: ${selectors[i]}`);
+   assert(a.x>=0&&a.x+a.width<=width+1,`Example controls fit at ${width}px (${theme})`);
+   for(let j=i+1;j<boxes.length;j++){
+    const b=boxes[j];assert(b,'Example control has a layout box');
+    const overlap=Math.min(a.x+a.width,b.x+b.width)-Math.max(a.x,b.x)>1&&Math.min(a.y+a.height,b.y+b.height)-Math.max(a.y,b.y)>1;
+    assert(!overlap,`Example ${selectors[i]} overlaps ${selectors[j]} at ${width}px (${theme})`);
+   }
+  }
+  assert(boxes[2].height>=44&&boxes[3].height>=44,'Example controls have touch-sized targets');
+  const overflow=await page.evaluate(()=>({width:innerWidth,scroll:document.documentElement.scrollWidth,items:[...document.querySelectorAll('body *')].filter(e=>{const b=e.getBoundingClientRect();return b.width>0&&b.right>innerWidth+1}).slice(0,12).map(e=>({tag:e.tagName,id:e.id,class:e.className,right:e.getBoundingClientRect().right}))}));
+  assert(overflow.scroll<=width+1,`No horizontal overflow (${theme}): ${JSON.stringify(overflow)}`);
+  await examples.screenshot({path:out+`/examples-${width}-${theme}.png`});
+  await summary.focus();await page.keyboard.press('Space');
+  assert(!await page.locator('#trySampleModel').isVisible(),'Keyboard closes example controls');
+ }
+ await page.setViewportSize({width:1366,height:900});
+ await summary.click();await page.locator('#sampleModelSelect').selectOption('onnx-mnist-8');
+ await page.locator('#trySampleModel').click();await phase('complete');
+ assert.match(await page.locator('#selectedModelName').textContent(),/mnist/i,'Example chooser still runs the selected model');
+ assert.deepEqual(errors,[]);const report={status:'passed',base,browser:process.env.BROWSER==='webkit'?'webkit':'chromium',stable_action:true,explicit_run:true,replace_same_file:true,error_recovery:true,drop:true,viewports:[320,390,820,1366],example_disclosure:true,errors};await writeFile(out+'/entry-browser.json',JSON.stringify(report,null,2));console.log(JSON.stringify(report));
 }finally{await browser.close();await new Promise(r=>server.close(r));}

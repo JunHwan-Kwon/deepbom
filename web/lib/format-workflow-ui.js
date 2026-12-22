@@ -248,7 +248,7 @@ export function syncFormatWorkflowVisibilityView({
     redesign: applicability.redesign,
     runtime: applicability.runtime,
     deepbom: applicability.protectedSourceAnalysis,
-    runtime_basin: applicability.tfliteResearch,
+    runtime_basin: applicability.runtime,
     offline_test: applicability.tfliteResearch && currentUser?.role === "admin",
     deployment_sensitivity: applicability.tfliteResearch,
     output: true,
@@ -267,7 +267,7 @@ export function syncFormatWorkflowVisibilityView({
   for (const tab of moduleTabs) {
     const module = tab.dataset.moduleTab;
     const research = ["deepbom", "runtime_basin", "offline_test", "deployment_sensitivity"].includes(module);
-    const applicable = !research || (module === "deepbom" ? applicability.protectedSourceAnalysis : applicability.tfliteResearch);
+    const applicable = !research || (module === "deepbom" ? applicability.protectedSourceAnalysis : module === "runtime_basin" ? applicability.runtime : applicability.tfliteResearch);
     tab.dataset.formatApplicable = String(applicable);
     const adminOnly = tab.dataset.moduleTab === "offline_test" && currentUser?.role !== "admin";
     tab.hidden = adminOnly;
@@ -312,7 +312,8 @@ function workflowApplicabilityReason(workspace, format) {
   if (workspace === "redesign") return "Structure editing requires a serialized operation graph. TFLite block-cost scenarios are a separate mode.";
   if (workspace === "runtime") return `${id} runtime execution is not available in the browser benchmark adapter; imported evidence remains available.`;
   if (workspace === "deepbom") return `${id} does not have a source-bound protected analysis adapter in this build.`;
-  if (["runtime_basin", "offline_test", "deployment_sensitivity"].includes(workspace)) {
+  if (workspace === "runtime_basin") return "Local input drift requires an executable TFLite or ONNX input contract.";
+  if (["offline_test", "deployment_sensitivity"].includes(workspace)) {
     return "This experimental deployment-function analysis is defined for the deployed TFLite execution path.";
   }
   return "This analysis tool is not applicable to the selected artifact class.";

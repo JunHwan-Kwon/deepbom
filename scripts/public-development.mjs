@@ -9,6 +9,9 @@ import { isCanonicalSourcePath, isPrivateSourcePath } from "./public-source-poli
 export const PUBLIC_CHECKS = Object.freeze([
   ["scripts/check-public-development.mjs"],
   ["scripts/check-conversion-review.mjs"],
+  ["scripts/check-model-atlas.mjs"],
+  ["scripts/check-input-drift.mjs"],
+  ["scripts/check-reference-example-retention.mjs"],
   ["scripts/check-development-tools.mjs"],
   ["scripts/check-web-imports.mjs"],
   ["scripts/generate-cli-docs.mjs", "--check"],

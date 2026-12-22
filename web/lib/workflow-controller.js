@@ -177,6 +177,8 @@ export function createWorkflowController({
     modelPlan.hidden = state === "idle" || hasAnalysis && !["selected", "running"].includes(state);
     workflowConsole.hidden = !hasAnalysis || ["idle", "selected", "running", "error", "locked"].includes(state);
     if (reviewSummaryPanel) reviewSummaryPanel.hidden = !(hasAnalysis && activeWorkspace === "input");
+    const driftShortcut=body.querySelector('#summaryInputDrift');
+    if(driftShortcut) driftShortcut.hidden=!(hasAnalysis && activeWorkspace==='input' && driftShortcut.dataset.available==='true');
     for (const id of ["evidenceContextDisclosure", "artifactIdentityDisclosure"]) {
       const item = body.querySelector(`#${id}`); if (item) item.hidden = !(hasAnalysis && activeWorkspace === "input");
     }

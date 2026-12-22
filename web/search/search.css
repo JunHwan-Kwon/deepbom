@@ -59,3 +59,5 @@ button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .cont
 /* Native WebKit selects otherwise keep the longest option's intrinsic width. */
 .score-basis{display:grid;justify-items:start;gap:8px;min-width:0;max-width:100%}
 .score-basis select{box-sizing:border-box;min-width:0;width:min(100%,32rem);max-width:100%}
+
+.model-inspection{margin-top:1.25rem}.model-inspection .inspection-state{color:var(--accent)}.model-inspection .inspection-downloads{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.model-inspection .controls{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.model-inspection p,.model-inspection a{overflow-wrap:anywhere}.model-table td:last-child button{display:block;margin-bottom:.5rem}#inspectionPanel{scroll-margin-top:1rem}.atlas-section-heading .actions{flex-wrap:wrap}

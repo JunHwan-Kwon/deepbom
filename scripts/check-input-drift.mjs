@@ -8,7 +8,7 @@ assert.equal(caps.perturbation,true); assert.equal(caps.deepbom,false); assert.e
 assert.equal(moduleAccessStatesFor(caps).runtime_basin.locked,false);
 assert.equal(moduleAccessStatesFor({},null).perturbation.locked,false);
 assert.equal(moduleAccessStatesFor({},null).runtime_basin.locked,false);
-for (const format of ['onnx','gguf','safetensors','coreml','executorch','hdf5','unknown']) assert.equal(inputDriftAvailability({format,inputs:[f32]}).ready,false);
+for (const format of ['gguf','safetensors','coreml','executorch','hdf5','unknown']) assert.equal(inputDriftAvailability({format,inputs:[f32]}).ready,false);
 assert.equal(inputDriftAvailability({format:'tflite',inputs:[f32]},false).ready,false);
 for (const input of [{...f32,dtype:'INT32'}, {...f32,shape:[-1,8,8,3]}, {...f32,shape:[1,1e9]}, {...f32,dtype:'UINT8'}]) assert.equal(inputDriftAvailability({format:'tflite',inputs:[input]}).ready,false);
 assert.equal(imageInputLayout(f32),'NHWC'); assert.equal(imageInputLayout({...f32,shape:[1,3,8,8]}),'NCHW'); assert.equal(imageInputLayout({...f32,shape:[1,48000]}),null);
@@ -40,3 +40,53 @@ assert.equal(timingVarianceSummary(10,100).status.tone,'info');
 
 for (const name of ['READ_VARIABLE','UNIDIRECTIONAL_SEQUENCE_LSTM','RANDOM_UNIFORM']) assert.equal(inputDriftAvailability({format:'tflite',inputs:[f32],ops:[{name}]}).ready,false);
 assert.equal(driftInputPair({dtype:'UINT8',shape:[1],scale_sample:[0.1],zero_point_sample:[255]}).contract.changed_values,0);
+
+const {outputRealValues,outputTop1,driftOutputText}=await import('../web/lib/drift-output.js');
+const output={dtype:'UINT8',scale_sample:[0.25],zero_point_sample:[128],quant_scales:1};
+assert.deepEqual([...outputRealValues([128,132],output,[1,2]).values],[0,1]);
+const perAxis={dtype:'INT8',scale_sample:[0.1,0.5],zero_point_sample:[0,1],quant_scales:2,quant_zero_points:2,quantized_dimension:1};
+assert.deepEqual([...outputRealValues([10,3,20,5],perAxis,[2,2]).values],[1,1,2,2]);
+assert.equal(outputRealValues([1,2],{...perAxis,quant_scales:10},[1,2]),null,'truncated samples cannot decode a tensor');
+assert.equal(outputRealValues([1,2],{...perAxis,quantized_dimension:4},[1,2]),null);
+assert.equal(outputRealValues([1],{...output,scale_sample:[0]},[1]),null);
+assert.equal(outputTop1([1,3],[4,2],[1,2]).changed,true);
+assert.equal(outputTop1([3,3],[4,2],[1,2]).changed,null);
+assert.equal(outputTop1([1,2,3,4],[4,3,2,1],[1,2,2,1]),null,'spatial output is not a class vector');
+assert.match(driftOutputText({rms:2.05,unit:'stored output code',real:{rms:.2,unit:'dequantized output value'}}),/dequantized/);
+assert.equal(inputDriftAvailability({format:'onnx',inputs:[f32]}).ready,true);
+assert.equal(inputDriftAvailability({format:'onnx',inputs:[f32],tensors:[{external_data:[{key:'location',value:'w.bin'}]}]}).ready,false);
+const {sharedDriftInputs,pairedDriftAvailability,runPairedInputDrift}=await import('../web/lib/paired-input-drift.js');
+const ref={format:'tflite',inputs:[{dtype:'FLOAT32',shape:[1,4],name:'x'}],outputs:[{dtype:'FLOAT32',shape:[1,2],name:'out'}]};
+const dep=structuredClone(ref);dep.inputs[0]={...ref.inputs[0],dtype:'UINT8',scale_sample:[.125],zero_point_sample:[128]};
+const shared=sharedDriftInputs(ref,dep);
+assert.deepEqual([...shared.reference[0].changed],[.125,-.125,.125,-.125]);
+assert.deepEqual([...shared.deployment[0].changed],[129,127,129,127]);
+const incompatible=structuredClone(ref);incompatible.inputs[0]={...dep.inputs[0],scale_sample:[.3]};
+assert.throws(()=>sharedDriftInputs(incompatible,dep),/grids/);
+assert.equal(pairedDriftAvailability(ref,{...dep,outputs:[]}).ready,false);
+await assert.rejects(runPairedInputDrift({confirmed:false}),/Confirm/);
+let pairedLoads=0,pairedDisposals=0;
+const fakeRuntime={ensure:async()=>{},loadCore:async()=>({Tensor:{fromTypedArray:(data)=>({data,delete(){}})},loadAndCompile:async()=>{
+ const side=pairedLoads++;return {getInputDetails:()=>[{dtype:side?'uint8':'float32',shape:[1,4]}],getOutputDetails:()=>[{name:'out',dtype:'float32',shape:[1,2]}],delete(){pairedDisposals++;},async run(inputs){const n=side?(inputs[0].data[0]-128)*.125:inputs[0].data[0];return [{data:async()=>Float32Array.from([1+n,2-n]),type:{layout:{dimensions:[1,2]}},delete(){}}];}};
+}})};
+const paired=await runPairedInputDrift({reference:{analysis:ref,modelBytes:new Uint8Array([1])},deployment:{analysis:dep,modelBytes:new Uint8Array([2])},runtime:fakeRuntime,sha256Hex:async()=> 'a'.repeat(64),confirmed:true});
+assert.equal(paired.drift_ratio,1);assert.equal(paired.output_difference.changed_input.rms,0);assert.equal(pairedDisposals,2);
+console.log('Real output units, complete per-axis scales, Top-1 ties, ONNX eligibility, shared float/quantized probes and paired runtime cleanup passed.');
+
+const {bindDriftBatchOne}=await import('../web/lib/paired-input-drift.js');
+const dynamic=structuredClone(ref);dynamic.format='onnx';
+for(const t of [...dynamic.inputs,...dynamic.outputs]){t.shape[0]=-1;t.type_proto={shapeDimensions:[{parameter:'batch'}]};}
+const bound=bindDriftBatchOne(dynamic);assert.equal(bound.inputs[0].shape[0],1);assert.equal(bound.outputs[0].shape[0],1);assert.equal(dynamic.inputs[0].shape[0],-1);
+assert.equal(bound.inputs[0].shape_binding.parameter,'batch');
+const unknown=structuredClone(dynamic);delete unknown.inputs[0].type_proto;assert.equal(bindDriftBatchOne(unknown).inputs[0].shape[0],-1);
+
+const {inputDriftRuntimeContract}=await import('../web/lib/input-drift.js');
+for(const external of [{external_data:[{key:'location',value:'weights.bin'}]},{data_location:'EXTERNAL'},{external_data_location:'weights.bin'}]) {
+ const raw={...ref,format:'onnx',ops:[],tensors:[{...external,values:[123]}]};
+ const contract=inputDriftRuntimeContract(raw);
+ assert.equal(inputDriftAvailability(contract).ready,false);
+ assert.match(inputDriftAvailability(contract).reason,/External ONNX/);
+ assert(!('values' in contract.tensors[0]),'Runtime contract excludes tensor payloads');
+}
+assert.equal(inputDriftAvailability(inputDriftRuntimeContract({...ref,ops:[{name:'LSTM'}]})).ready,false);
+console.log('Paired runtime projection preserves external-data and stateful exclusions without copying weights.');

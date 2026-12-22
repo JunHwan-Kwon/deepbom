@@ -29,3 +29,13 @@ html[data-search-mode=compare] #lineage{max-width:1000px;margin:24px auto}
 .procedure-warning{padding:12px;border-inline-start:3px solid var(--accent);background:var(--surface-tint);line-height:1.5}
 #lineageDetailLabel{display:block;margin:18px 0;font-weight:600}#lineageDetailLabel[hidden]{display:none}#lineageDetail{display:block;max-width:100%;margin-top:8px}#lineageConclusion{font-size:1.05rem}
 @media(max-width:600px){.procedure-results{padding:12px}.procedure-results table,.procedure-results tbody,.procedure-results tr,.procedure-results td,.procedure-results th{display:block;width:auto}.procedure-results thead{display:none}.procedure-results tr{padding:10px 0;border-bottom:1px solid var(--line)}.procedure-results :is(td,th){border:0;padding:5px 0}.procedure-results td::before{content:attr(data-label) ": ";font-weight:600}}
+
+#pairedDrift { margin-top: 2rem; padding: 1.25rem; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-tint); }
+#pairedDrift h3 { margin-top: 0; }
+#pairedDriftBinding { display: flex; align-items: flex-start; gap: .6rem; margin: 1rem 0; }
+#pairedDriftBinding input { margin-top: .3rem; accent-color: var(--accent); }
+#pairedDriftResult { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+#pairedDriftResult > p { grid-column: 1 / -1; margin: 0; }
+.paired-drift-card { padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
+.paired-drift-card h4 { margin: 0 0 .5rem; }
+@media(max-width: 600px) { #pairedDrift { padding: 1rem; } #pairedDriftResult { grid-template-columns: minmax(0,1fr); } }

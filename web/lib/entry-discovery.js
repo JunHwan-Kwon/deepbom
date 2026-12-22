@@ -56,7 +56,7 @@ async function render(){
      finally{downloading=false;bom.textContent='Download BOM';}
     };actions.append(bom);
    }
-   if(row.evidence&&row.evidence!==row.structure)actions.append(link('Inspection evidence',row.evidence));
+   if(row.evidence&&row.evidence!==row.structure)actions.append(link('Inspection & BOM','/search/#evidence='+encodeURIComponent(row.id)));
    if(row.href&&row.kind==='guide')actions.append(link('Read guide',row.href));
    if(row.href&&row.kind==='model')title.replaceChildren(link(row.title,row.href));
    item.append(title,details);

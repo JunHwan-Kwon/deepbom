@@ -54,3 +54,17 @@ export function procedureHeadline(outcomes){
  if(matches.length)return `Candidate records agree under ${matches.map(r=>r.label).join('; ')}.`;
  return outcomes.some(r=>r.outcome==='differences')?'No tested procedure matches all candidate records.':'Comparison incomplete: no procedure assessed all candidate records.';
 }
+
+// Presentation preference only: never reruns a procedure or changes its policy.
+// Compare equal inspection scope before discrepancy counts; an empty check cannot win.
+export function preferredProcedureIndex(outcomes) {
+  if (!outcomes.length) return -1;
+  const ranked = outcomes.map((row, index) => ({ row, index }));
+  const observed = row => BigInt(row.compared_values || '0') > 0n;
+  ranked.sort((a, b) => Number(b.row.outcome === 'agreement') - Number(a.row.outcome === 'agreement')
+    || Number(observed(b.row)) - Number(observed(a.row))
+    || a.row.unassessed - b.row.unassessed
+    || a.row.different - b.row.different
+    || a.index - b.index);
+  return ranked[0].index;
+}
