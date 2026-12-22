@@ -109,6 +109,11 @@ const issuedToken = typeof issueBody.access_url === "string"
   : "";
 
 const guestEnv = fixtureEnv(null);
+const anonymousAccess = await worker.fetch(new Request("https://deepbom.test/api/access/status"), guestEnv);
+const publicCapabilities = await anonymousAccess.json();
+expectEqual(publicCapabilities.allowed.perturbation, true, "Basic local input drift must be public in the API as well as the browser.");
+expectEqual(publicCapabilities.allowed.runtime_basin, false, "Extended backend research must remain gated.");
+expectEqual(publicCapabilities.allowed.deepbom, false, "Opening drift must not grant protected source analysis.");
 const activationResponse = await worker.fetch(new Request("https://deepbom.test/api/test/activate", {
   method: "POST",
   headers: { "content-type": "application/json" },

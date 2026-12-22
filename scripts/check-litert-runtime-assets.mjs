@@ -3,6 +3,8 @@ import { readFileSync } from "node:fs";
 import { readSwRuntimeCacheableSuffixes } from "./sw-utils.mjs";
 
 const loaderSource = readFileSync("web/lib/runtime-module-loader.js", "utf8");
+const packageVersion = JSON.parse(readFileSync("node_modules/@litertjs/core/package.json", "utf8")).version;
+if (!loaderSource.includes(`LITERT_CORE_VERSION = "${packageVersion}"`)) throw new Error("Recorded LiteRT runtime version differs from the installed package.");
 const packageSource = readFileSync("node_modules/@litertjs/core/dist/index.js", "utf8");
 const buildPagesSource = readFileSync("scripts/build-pages.mjs", "utf8");
 const runtimeAssets = new Set(readSwRuntimeCacheableSuffixes());

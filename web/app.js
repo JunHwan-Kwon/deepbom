@@ -1,3 +1,5 @@
+import { createInputDriftPanel } from "./lib/input-drift-panel.js";
+import { imageInputLayout } from "./lib/input-drift.js";
 import { showArtifactFailure } from './lib/artifact-error.js';
 import { setArtifactEntryPhase, syncArtifactEntryWorkflow, showExamplePreparation, renderArtifactPlan as renderModelPlan } from './lib/artifact-entry.js';
 import {renderReportHistoryList} from './lib/report-history-view.js';
@@ -1269,12 +1271,20 @@ const runtimeProfileModal = createRuntimeProfileModal({
   getAssignmentEvidence: () => runtimeAssignmentEvidence,
 });
 
+const inputDriftPanel = createInputDriftPanel({
+  getState: () => ({ analysis: current, bytes: currentModelBytes, payloadLoaded: currentModelPayloadLoaded }),
+  runtime: liteRtRuntime, sha256Hex,
+  onResult: value => { perturbationResult = value; },
+  onChange: () => updateModuleAccessState(),
+});
+
 function resetAdvancedResultState({
   includeDeepBom = true,
   includeRuntimeBenchmarks = true,
   includeBundleProgress = true,
   includeCalibrationValidation = true,
 } = {}) {
+  inputDriftPanel.reset();
   if (includeDeepBom) deepBomResult = null;
   perturbationResult = null;
   runtimeBasinResult = null;
@@ -1599,7 +1609,7 @@ installWorkspaceNavigation({
   explorerTabs,
   onWorkspace: navigateToWorkspace,
   onAudit: setActiveAuditTab,
-  onModule: setActiveModule,
+  onModule: id => MODULE_WORKSPACES.has(id) ? navigateToWorkspace(id) : setActiveModule(id),
   onLockedModule: openAccountPanelForCapability,
   onExplorer: switchExplorerTab,
 });
@@ -2134,7 +2144,10 @@ async function loadProtectedSourceAnalysis({ openModule = false } = {}) {
   }
 }
 
-perturbationPanelAction.addEventListener("click", async () => {
+document.getElementById("advancedDriftAction").addEventListener("click", async (event) => {
+  const action = event.currentTarget;
+  action.disabled = true;
+  inputDriftPanel.setExtendedBusy(true);
   perturbationPanelAction.disabled = true;
   perturbationPanelAction.setAttribute("aria-busy", "true");
   perturbationStatus.textContent = "Authorizing…";
@@ -2151,6 +2164,7 @@ perturbationPanelAction.addEventListener("click", async () => {
   } finally {
     perturbationPanelAction.disabled = !current || !modelSupportsCapability(current.format, "experimental_tflite_research");
     perturbationPanelAction.removeAttribute("aria-busy");
+    inputDriftPanel.setExtendedBusy(false);
   }
 });
 
@@ -3253,7 +3267,7 @@ function updateModuleAccessState() {
   const moduleResults = {
     deepbom: deepBomResult,
     perturbation: perturbationResult,
-    runtime_basin: combineModuleResults([perturbationResult, runtimeBasinResult]),
+    runtime_basin: runtimeBasinResult ? combineModuleResults([perturbationResult, runtimeBasinResult]) : perturbationResult,
     deployment_sensitivity: deployCurvatureResult,
   };
 
@@ -3305,17 +3319,7 @@ function updateModuleAccessState() {
           : "Open audit + reports";
   }
   if (requestDeepBomAccess) requestDeepBomAccess.hidden = deepBomAllowed;
-  const localAnalysisAllowed = perturbationAllowed || runtimeBasinAllowed;
-  updateResearchModulePanel(runtimeBasinPanelNote, perturbationPanelAction, localAnalysisAllowed, current, {
-    availableNote: "Runs perturbation drift and runtime basin checks locally in the browser.",
-    availableAction: "Run Drift Analysis",
-    requestNote: "Request Researcher access to run local analysis on this model.",
-    requestAction: "Request Researcher access",
-  });
-  if (perturbationPanelAction && current && !tfliteResearchReady) {
-    perturbationPanelAction.disabled = true;
-    perturbationPanelAction.title = `${modelFormatAdapter(current.format).label} supports static evidence export here; perturbation requires a loaded TFLite runtime artifact.`;
-  }
+  inputDriftPanel.sync();
   updateResearchModulePanel(deploymentSensitivityPanelNote, deploymentSensitivityPanelAction, deploymentSensitivityAllowed, current, {
     availableNote: "Runs deploy-domain finite-difference stability probes on the TFLite runtime path.",
     availableAction: "Run Deployment Sensitivity",
@@ -4894,7 +4898,7 @@ const REGULATORY_BUNDLE_RUNNERS = {
     const manifest = await ensureDeepBomAllowed();
     return runDeepBomAnalysis(manifest, { activateWorkflow: false });
   },
-  perturbation: () => runPerturbationAnalysis(),
+  perturbation: () => inputDriftPanel.run(),
   runtime_basin: () => runRuntimeBasinValidation(),
   deploy_curvature: () => runDeployCurvatureBasinAnalysis(),
 };
@@ -6789,7 +6793,9 @@ async function runPerturbationAnalysis() {
       : [];
     // Ensure SHA-256 is computed before perturbationResult is assembled (lazy cache)
     if (!current.model_sha256) current.model_sha256 = await sha256Hex(currentModelBytes);
-    const { patterns: haarPatterns, extended: haarExtended, kernelHaar, alignment: haarAlignment, activationHaar } = await runHaarPatternSweep(baseline.outputs);
+    const imageInput = imageInputLayout(current?.inputs?.[0]);
+    const { patterns: haarPatterns, extended: haarExtended, kernelHaar, alignment: haarAlignment, activationHaar } = imageInput
+      ? await runHaarPatternSweep(baseline.outputs) : { patterns: [], extended: null };
     const haarProfile = haarSensitivityProfile(haarPatterns);
     const haarMostSensitive = haarPatterns.filter((r) => !r.error).reduce((a, b) => (Number(b.drift?.rms || 0) > Number(a.drift?.rms || 0) ? b : a), haarPatterns[0] || {});
     const worstLayer = maxBy(layerRobustness, (item) => severityRank(item.drift?.severity) * 1e9 + Number(item.drift?.max_abs || 0));
@@ -6877,7 +6883,7 @@ async function runPerturbationAnalysis() {
     perturbationStatus.textContent = drift.top1Flip ? "Rank changed" : "Complete";
     perturbationGrid.replaceChildren(
       deepBomMetric("Backend", "WASM", `Compile ${baseline.compileMs.toFixed(2)} ms / baseline run ${baseline.runMs.toFixed(2)} ms / perturbed run ${perturbed.runMs.toFixed(2)} ms.`, statusInfo("Single-run timing only; use Runtime Benchmark p50/p90/p95 for latency decisions.")),
-      deepBomMetric("Run Variance", variance.label, variance.detail, variance.status),
+      deepBomMetric("Single-run timing", `${baseline.runMs.toFixed(1)} / ${perturbed.runMs.toFixed(1)} ms`, "Baseline / changed input. One run each; no variance was measured.", statusInfo()),
       deepBomMetric("RMS Drift", `${formatDrift(drift.rms)} ${profile.unit}`, "Root-mean-square output change after local input perturbation.", statusForRmsDrift(drift.rms, profile, drift.leftRms)),
       deepBomMetric("Mean Abs Drift", `${formatDrift(drift.meanAbs)} ${profile.unit}`, "Average absolute output change across all returned output tensors.", statusForRmsDrift(drift.meanAbs, profile, drift.leftRms)),
       deepBomMetric("Max Abs Drift", `${formatDrift(drift.maxAbs)} ${profile.unit}`, "Largest absolute output change observed in the returned tensors.", statusForMaxDrift(drift.maxAbs, profile, drift.leftRms)),
@@ -6885,16 +6891,17 @@ async function runPerturbationAnalysis() {
       deepBomMetric("Top-1 Flip", drift.top1Flip ? "Yes" : "No", "Whether argmax of the first output tensor changed under perturbation.", statusForTop1Flip(drift.top1Flip)),
       deepBomMetric("Weight Perturbation", weightProbe ? `${formatDrift(weightProbe.drift.maxAbs)} ${profile.unit}` : "N/A", weightProbe ? `${weightProbe.touchedTensors} tensor(s), ${formatNumber(weightProbe.touchedValues)} value(s) touched in a local model-byte copy.` : "No supported constant weight buffer was detected for local mutation.", weightProbe ? driftSeverity(weightProbe.drift, profile) : statusInfo("Unavailable when the deployment artifact does not expose supported constant buffers.")),
       deepBomMetric("Layer Robustness", worstLayer ? `${worstLayer.op} / ${worstLayer.drift.severity}` : "N/A", worstLayer ? `Worst sampled layer max drift ${formatDrift(worstLayer.drift.max_abs)} ${profile.unit}; ${layerRobustness.length} layer(s) swept.` : "No layer-wise weight sweep was executable for this artifact.", worstLayer ? statusFromSeverityLabel(worstLayer.drift.severity) : statusInfo("Layer sweep requires supported constant weight buffers.")),
-      deepBomMetric("Haar Sweep", haarMostSensitive.label ? `${haarMostSensitive.label} / ${formatDrift(haarMostSensitive.drift?.rms)} ${profile.unit}` : "N/A", `${haarPatterns.filter((r) => !r.error).length}/${HAAR_PATTERN_SPECS.length} patterns (legacy bank + multi-scale LH/HL/HH × 5 scales) vs zero-fill baseline. Most sensitive: ${haarMostSensitive.label || "—"}. Extended: translation 3×3, rotation, phase sweep, amplitude sweep, polarity pairs.`, statusInfo("Spatial frequency and orientation sensitivity profile. Includes full multi-scale Haar wavelet bank (2–32px), translation stability, rotation invariance, phase jitter, and polarity asymmetry probes.")),
+      ...(imageInput ? [deepBomMetric("Haar Sweep", haarMostSensitive.label ? `${haarMostSensitive.label} / ${formatDrift(haarMostSensitive.drift?.rms)} ${profile.unit}` : "N/A", `${haarPatterns.filter((r) => !r.error).length}/${HAAR_PATTERN_SPECS.length} patterns (legacy bank + multi-scale LH/HL/HH × 5 scales) vs zero-fill baseline. Most sensitive: ${haarMostSensitive.label || "—"}. Extended: translation 3×3, rotation, phase sweep, amplitude sweep, polarity pairs.`, statusInfo("Spatial frequency and orientation sensitivity profile. Includes full multi-scale Haar wavelet bank (2–32px), translation stability, rotation invariance, phase jitter, and polarity asymmetry probes.")),
       deepBomMetric("Freq Profile", haarProfile.frequency_trend || "N/A", haarProfile.freq_ratio_fine_coarse !== null ? `2px/16px ratio: ${haarProfile.freq_ratio_fine_coarse}×. Peak: ${haarProfile.peak_checker_label || "2px"} checker. ${haarProfile.orientation_bias || ""}.` : "Frequency ratio unavailable.", statusInfo("high_freq_sensitive/mid_high_freq_peak: fine patterns dominate. broadband: flat. mid_low_freq_peak/low_freq_sensitive: coarse patterns dominate. Peak checker shows actual maximum-response scale.")),
-      deepBomMetric("Position Sensitivity", haarProfile.position_sensitivity || "N/A", "Compares diagonal Haar pattern vs vertically/horizontally stride-shifted variants to detect translation-invariance.", statusInfo("translation_invariant is expected for well-regularized CNNs; position_sensitive indicates sensitivity to input position (architecture or input-distribution effect — not a definitive training inference).")),
+      deepBomMetric("Position Sensitivity", haarProfile.position_sensitivity || "N/A", "Compares diagonal Haar pattern vs vertically/horizontally stride-shifted variants to detect translation-invariance.", statusInfo("translation_invariant is expected for well-regularized CNNs; position_sensitive indicates sensitivity to input position (architecture or input-distribution effect — not a definitive training inference)."))] : []),
     );
     perturbationGrid.querySelectorAll(".deepbom-metric").forEach((card, i) => {
       card.classList.add("filling");
       card.style.animationDelay = `${i * 35}ms`;
       card.addEventListener("animationend", () => { card.classList.remove("filling"); card.style.animationDelay = ""; }, { once: true });
     });
-    renderHaarSweepPanel(haarPatterns, haarProfile, profile, haarExtended, kernelHaar, haarAlignment, activationHaar);
+    if (imageInput) renderHaarSweepPanel(haarPatterns, haarProfile, profile, haarExtended, kernelHaar, haarAlignment, activationHaar);
+    else haarSweepPanel.hidden = true;
     renderLossLandscapePanel(lossLandscape);
     renderLossTomoPanel(lossTomo);
     renderPerturbationProtocols(drift, baseline, perturbed, weightProbe, layerRobustness, haarPatterns);

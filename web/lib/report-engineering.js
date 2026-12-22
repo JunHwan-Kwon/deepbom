@@ -1,3 +1,4 @@
+import { inputDriftSummary } from "./input-drift.js";
 import { artifactIrOperators, artifactIrValues } from "./artifact-ir-selectors.js";
 import { modelQuantizationStatus, predictedPartitionBoundaryInventory, quantizationScopeSummary, quantStateLabel, xnnpackLabel } from "./analysis.js";
 import { formatBytes, formatDrift, formatExactInteger, formatNumber, formatPercent, formatPercentRange, formatUs, padOp, score100, sumNumbers, formatSignedCount as signedCount } from "./format.js";
@@ -2755,7 +2756,7 @@ export function buildEngineeringReportArtifacts(analysis, {
     "## Research Module Evidence",
     markdownTable(["Module", "Status", "Key point"], [
       ["Experimental artifact composites", deepBomResult?.status || (deepBomResult ? "complete" : "not run"), deepBomResult ? (deepBomResult.score_assessment?.status === "ASSESSED" ? `artifact=${score100(deepBomResult.basin_proxy_score)} topology=${score100(deepBomResult.topology_stress_score)}; unvalidated fixed weighting` : `NOT_ASSESSABLE: ${deepBomResult.score_assessment?.reason || "required score inputs unavailable"}`) : "No experimental artifact-composite result."],
-      ["Research Perturbation", perturbationResult?.status || "not run", perturbationResult?.drift ? `max drift=${formatDrift(perturbationResult.drift.max_abs)} ${perturbationResult.output_profile?.unit || ""}` : "No perturbation result."],
+      ["Research Perturbation", perturbationResult?.status || "not run", inputDriftSummary(perturbationResult) || (perturbationResult?.drift ? `max drift=${formatDrift(perturbationResult.drift.max_abs)} ${perturbationResult.output_profile?.unit || ""}` : "No perturbation result." )],
       [RUNTIME_COMPATIBILITY_EVIDENCE_LABEL, runtimeBasinResult?.status || "not run", runtimeBasinResult?.max_drift ? `max backend drift=${formatDrift(runtimeBasinResult.max_drift.max_abs)} ${runtimeBasinResult.output_profile?.unit || ""}` : "No backend drift result."],
       ["Research Deployment Sensitivity", deployCurvatureResult?.status || "not run", deployCurvatureResult?.basin ? `experimental composite=${Number(deployCurvatureResult.basin.score || 0).toFixed(1)} / 100; no validated decision threshold` : "No deployment-sensitivity result."],
     ]),

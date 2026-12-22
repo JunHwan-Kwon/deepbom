@@ -1,3 +1,6 @@
+// Browser-local, two-run input observations are public; extended research stays gated.
+export const PUBLIC_LOCAL_CAPABILITIES = Object.freeze({ perturbation: true });
+
 export const ACCESS_PROFILES = Object.freeze(["anonymous", "verified", "research", "medical_ai", "admin"]);
 
 const PROFILE_RANK = Object.freeze(Object.fromEntries(ACCESS_PROFILES.map((profile, index) => [profile, index])));

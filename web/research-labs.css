@@ -1628,3 +1628,10 @@
   .preprocess-lab-definition dd { padding-bottom: 4px; }
   .preprocess-lab-canvas { min-height: 300px; object-fit: contain; }
 }
+
+/* Public drift results stay beside the action that produced them. */
+.input-drift-result { margin-block: 1rem; min-width: 0; }
+.input-drift-result pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 20rem; overflow: auto; font-size: .85rem; }
+#advancedDriftControls { margin-top: 1rem; }
+#advancedDriftControls summary { cursor: pointer; }
+#inputDriftStatus:empty { display: none; }

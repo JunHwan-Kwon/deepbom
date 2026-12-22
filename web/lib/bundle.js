@@ -15,10 +15,10 @@ export const REGULATORY_BUNDLE_MODULE_SPECS = [
   {
     capability: "perturbation",
     id: "perturbation",
-    workspace: "deepbom",
-    label: "Perturbation",
+    workspace: "runtime_basin",
+    label: "Input drift",
     path: "research/perturbation_analysis.json",
-    detail: "Research-stage input/output drift plus artifact-supported weight and layer sensitivity JSON.",
+    detail: "Two-run local input drift observations with per-output units and a bound input protocol.",
     queuedDetail: "Waiting to run local perturbation probes.",
   },
   {

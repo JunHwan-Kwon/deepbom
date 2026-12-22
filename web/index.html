@@ -938,12 +938,21 @@
                 <div class="module-panel-head">
                   <div>
                     <span>Research analysis <em class="maturity-badge maturity-research">Research preview</em></span>
-                    <h3>Drift Analysis: perturbation drift and backend consistency checks.</h3>
-                    <p id="runtimeBasinPanelNote">Runs input/output drift probes, backend availability checks, and bounded output comparisons locally in the browser.</p>
+                    <h3>How sensitive are this file’s outputs to a small input change?</h3>
+                    <p id="runtimeBasinPanelNote">Two local TFLite runs. No sign-in or model upload. First use also loads the runtime; duration depends on this model and device.</p>
                   </div>
-                  <button class="secondary-action" id="perturbationPanelAction" type="button">Locked</button>
+                  <button id="perturbationPanelAction" type="button" disabled>Run input drift</button>
+                  <button class="secondary-action" id="inputDriftCancel" type="button" hidden>Stop after current run</button>
                   <button id="modelViewerBtn" class="secondary-action" type="button" hidden>Artifact Viewer</button>
                 </div>
+                <p id="inputDriftStatus" role="status" aria-live="polite"></p>
+                <section id="inputDriftResult" class="input-drift-result" hidden></section>
+                <button class="secondary-action" id="inputDriftDownload" type="button" hidden>Download input drift record</button>
+                <details id="advancedDriftControls" hidden>
+                  <summary>Extended research checks</summary>
+                  <p>Weight and layer probes, image patterns where applicable, and backend consistency checks run separately. These longer research checks retain module access controls.</p>
+                  <button class="secondary-action" id="advancedDriftAction" type="button">Run extended checks</button>
+                </details>
                 <p id="perturbationPanelNote" hidden></p>
               </section>
               <section class="module-run-panel" data-module-run-panel="offline_test" data-analysis-depth="deep">
@@ -1006,7 +1015,6 @@
             </div>
           </section>
           <section class="module-panel" data-module-panel="runtime_basin" data-analysis-depth="deep">
-            <div class="module-result-placeholder">No local analysis results yet. Run Drift Analysis from the Explorer controls above.</div>
             <div class="deepbom-panel" id="perturbationResultPanel" hidden>
               <div class="section-head">
                 <div>

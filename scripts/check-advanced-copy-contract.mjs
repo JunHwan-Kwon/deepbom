@@ -57,7 +57,7 @@ expect(deepBomWorkspaceSource.includes("Open Kernel Inspector") && deepBomWorksp
 
 expectEqual(moduleWorkflowDescription("deepbom"), "Artifact descriptors", "DEEPBOM workflow description should be capability-oriented.");
 expectEqual(moduleWorkflowDescription("perturbation"), "Input/output drift", "Perturbation workflow description should avoid version branding.");
-expectEqual(moduleWorkflowDescription("runtime_basin"), "Backend drift", "Runtime basin workflow description should describe the check.");
+expectEqual(moduleWorkflowDescription("runtime_basin"), "Input drift", "Runtime basin workflow description should describe the check.");
 expectEqual(moduleWorkflowDescription("deployment_sensitivity"), "Finite-difference observations", "Deployment Sensitivity workflow description should describe research-stage evidence.");
 
 expectEqual(authorizedStates.engineering_report.label, "Report", "Engineering Report should remain an open report surface.");

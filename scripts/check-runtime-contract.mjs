@@ -1,3 +1,4 @@
+import "./check-input-drift.mjs";
 import {
   availableBrowserBackends,
   backendCandidates,

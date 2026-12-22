@@ -1151,6 +1151,13 @@ export function perturbationStatsFromMode(mode) {
 }
 
 export function compareOutputArrays(left, right) {
+  if (!left?.length || left.length !== right?.length) throw new Error("Output tensor counts differ or are empty.");
+  for (let i = 0; i < left.length; i++) {
+    if (!left[i]?.length || left[i].length !== right[i]?.length) throw new Error("Output tensor lengths differ or are empty.");
+    for (let j = 0; j < left[i].length; j++) {
+      if (!Number.isFinite(Number(left[i][j])) || !Number.isFinite(Number(right[i][j]))) throw new Error("Non-finite output values cannot produce drift evidence.");
+    }
+  }
   let count = 0;
   let sumAbs = 0;
   let sumSq = 0;
@@ -1158,10 +1165,10 @@ export function compareOutputArrays(left, right) {
   let dot = 0;
   let leftNorm = 0;
   let rightNorm = 0;
-  for (let i = 0; i < Math.min(left.length, right.length); i++) {
+  for (let i = 0; i < left.length; i++) {
     const a = left[i];
     const b = right[i];
-    const n = Math.min(a.length, b.length);
+    const n = a.length;
     for (let j = 0; j < n; j++) {
       const av = Number(a[j]);
       const bv = Number(b[j]);
@@ -1578,11 +1585,5 @@ export function timingVarianceSummary(baselineMs, perturbedMs) {
   const denom = Math.max(base, next, 1e-9);
   const ratio = Math.abs(delta) / denom;
   const label = `${delta >= 0 ? "+" : ""}${delta.toFixed(2)} ms (${(ratio * 100).toFixed(1)}%)`;
-  const detail = delta < 0
-    ? "Perturbed single-run timing was faster than baseline. This is normal browser/runtime variance; cold vs warm compile/runtime cache can also change module-to-module timings unless repeated p50/p90/p95 data confirms it."
-    : "Perturbed single-run timing was slower than baseline. Treat as variance; cold vs warm compile/runtime cache can also change module-to-module timings unless repeated p50/p90/p95 data confirms it.";
-  if (ratio <= 0.15) {
-    return { label, detail, status: { tone: "info", label: "variance", criteria: "single-run timing delta <= 15% is treated as runtime/browser variance." } };
-  }
-  return { label, detail, status: { tone: "warn", label: "watch", criteria: "single-run timing delta > 15%; rerun Runtime Benchmark p50/p90/p95 before making latency claims." } };
+  return { label, detail: "Baseline and perturbed inputs were each executed once. This timing difference does not estimate variance or a latency distribution.", status: { tone: "info", label: "single runs", criteria: "Use repeated Runtime Benchmark samples for latency statistics." } };
 }

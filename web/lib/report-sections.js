@@ -1,3 +1,4 @@
+import { inputDriftSummary } from "./input-drift.js";
 import { artifactIrOperators } from "./artifact-ir-selectors.js";
 import { formatBytes, formatDrift, formatNumber, formatPercent, maxBy, padOp, score100 } from "./format.js";
 import { RUNTIME_COMPATIBILITY_EVIDENCE_LABEL } from "./report-metadata.js";
@@ -603,7 +604,7 @@ export function weightIndicatorMarkdown({
 } = {}) {
   return markdownTable(["Indicator", "Evidence", "Result", "Boundary"], [
     ["Experimental artifact composites", "PROXY", deepBomResult ? (deepBomResult.score_assessment?.status === "ASSESSED" ? `artifact=${score100(deepBomResult.basin_proxy_score)}, topology=${score100(deepBomResult.topology_stress_score)}` : `NOT_ASSESSABLE: ${deepBomResult.score_assessment?.reason || "required score inputs unavailable"}`) : "not run", "Unvalidated fixed-weight summaries; no accuracy, latency, robustness, or release threshold."],
-    ["Input perturbation drift", "MEASURED_SYNTHETIC", perturbationResult?.drift ? `max=${formatDrift(perturbationResult.drift.max_abs)} ${perturbationResult.output_profile?.unit || ""}` : "not run", "Synthetic/prepared local inputs only."],
+    ["Input perturbation drift", "MEASURED_SYNTHETIC", inputDriftSummary(perturbationResult) || (perturbationResult?.drift ? `max=${formatDrift(perturbationResult.drift.max_abs)} ${perturbationResult.output_profile?.unit || ""}` : "not run"), "Synthetic/prepared local inputs only."],
     ["Weight perturbation", "MEASURED_SYNTHETIC", perturbationResult?.weight_perturbation ? `${perturbationResult.weight_perturbation.touched_tensors} tensor(s)` : "not available/not run", "Local model-byte copy; raw weights not exported."],
     ["Experimental deployment-sensitivity composite", "PROXY", deployCurvatureResult?.basin ? `${Number(deployCurvatureResult.basin.score || 0).toFixed(1)} / 100` : "not run", "Composite is unvalidated; raw finite-difference components are MEASURED_SYNTHETIC, not Hessian/PAC-Bayes."],
   ]);

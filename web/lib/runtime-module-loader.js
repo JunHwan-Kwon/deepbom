@@ -1,3 +1,4 @@
+export const LITERT_CORE_VERSION = "2.5.2";
 const LITERT_WASM_BASE_URL = "../node_modules/@litertjs/core/wasm/";
 
 let liteRtCorePromise = null;
@@ -58,5 +59,5 @@ export function createLiteRtRuntimeLoader({
     }
   }
 
-  return Object.freeze({ ensure, loadCore: loadLiteRtCore });
+  return Object.freeze({ ensure, loadCore: loadLiteRtCore, version: LITERT_CORE_VERSION, get mode() { return loadedMode; } });
 }

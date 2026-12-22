@@ -250,6 +250,8 @@ const APP_ASSETS = [
   "./workers/deepbom-analysis-worker.js",
   "./lib/audit-ui.js",
   "./lib/auth-labels.js",
+  "./lib/input-drift.js",
+  "./lib/input-drift-panel.js",
   "./lib/access-policy.js",
   "./lib/auth-ui.js",
   "./lib/benchmark-ui.js",

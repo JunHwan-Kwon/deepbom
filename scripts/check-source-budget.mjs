@@ -51,7 +51,7 @@ import {
 // Shared search cards and identity-bound inspection facts: +8 KiB runtime, +40 KiB generated, +8 KiB tooling, +4 KiB checks; per-file limits unchanged.
 // Shared conversion review and focused comparison UI add 32 KiB; downloaded JSON receipts are counted under documentation. Per-file caps stay unchanged.
 // Storage-planned multi-procedure comparison and review export: +16 KiB runtime; numerical core and per-file caps unchanged.
-const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 14992);
+const handwrittenRuntimeBudgetKiB = Number(process.env.HANDWRITTEN_RUNTIME_SOURCE_BUDGET_KIB || process.env.SOURCE_BUDGET_KIB || 15008);
 // Schema-derived 1,900-field catalog adds about 1.8 MiB of generated, hash-pinned data.
 // Handwritten runtime and per-file ceilings remain unchanged.
 // Pinned offline BOM validators and the separate input support axis add ~1.7 MiB.
@@ -113,7 +113,7 @@ const docsSourceBudgetKiB = Number(process.env.DOCS_SOURCE_BUDGET_KIB || 15476);
 // Reserve 4 KiB for analyzed-control themes and cross-version worker regressions.
 // Shared review and source-category regression checks: +8 KiB verification.
 // Procedure applicability, complete/partial outcomes and per-procedure browser export regressions: +8 KiB.
-const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4932);
+const verificationSourceBudgetKiB = Number(process.env.VERIFICATION_SOURCE_BUDGET_KIB || 4944);
 // Includes the reproducible Provenance IR schema generator.
 // Includes the shared scalar registry/generator and reviewed duplicate exceptions.
 // Retains the four measured 2.0.0 delivery observations alongside prior releases.

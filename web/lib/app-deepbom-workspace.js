@@ -195,47 +195,14 @@ function renderDeepBomSkeleton() {
 }
 
 function renderDriftSkeleton() {
-  function skelCard(label, hint) {
-    const card = document.createElement("div");
-    card.className = "deepbom-metric skeleton";
-    const lbl = document.createElement("span"); lbl.textContent = label;
-    const val = document.createElement("strong");
-    const sv = document.createElement("span"); sv.className = "skel-val";
-    val.append(sv);
-    const p = document.createElement("p"); p.textContent = hint;
-    card.append(lbl, val, p);
-    return card;
-  }
-
-  // Perturbation panel skeleton
-  perturbationResultPanel.hidden = false;
-  perturbationStatus.textContent = "Ready";
-  perturbationNotes.textContent = "Click Run Drift Analysis to probe input/output sensitivity and weight perturbation response.";
-  perturbationGrid.replaceChildren(
-    skelCard("RMS Drift", "Root-mean-square output change after local input perturbation."),
-    skelCard("Max Abs Drift", "Largest absolute output change observed under perturbation."),
-    skelCard("Cosine Distance", "1 − cosine similarity across flattened outputs."),
-    skelCard("Top-1 Flip", "Whether argmax of the first output tensor changed under perturbation."),
-    skelCard("Weight Perturbation", "Max drift when weight bytes are locally mutated."),
-    skelCard("Layer Robustness", "Worst-case layer under per-layer weight perturbation sweep."),
-    skelCard("Haar Sweep", "Spatial frequency sensitivity across standard Haar patterns."),
-    skelCard("Freq Profile", "Coarse vs fine frequency dominance in model sensitivity."),
-    skelCard("Position Sensitivity", "Translation-invariance vs position-sensitivity from stride-shifted patterns."),
-    skelCard("Run Variance", "Timing stability between baseline and perturbed local runs."),
-  );
-
-  // Backend consistency panel skeleton
-  runtimeBasinResultPanel.hidden = false;
-  runtimeBasinStatus.textContent = "Ready";
-  runtimeBasinNotes.textContent = "Click Run Drift Analysis to check backend availability and cross-backend output drift.";
-  runtimeBasinGrid.replaceChildren(
-    skelCard("Backends OK", "How many browser runtime backends completed successfully."),
-    skelCard("Reference", "First successful backend used as the drift reference."),
-    skelCard("Max Backend Drift", "Largest absolute drift vs the reference backend across all paths."),
-    skelCard("Mean Run", "Average single local run time across successful backends."),
-    skelCard("Failures", "Number of backends that did not complete."),
-    skelCard("Backend Caveat", "Per-backend interpretation note (slow path, dtype mismatch, etc)."),
-  );
+  perturbationResultPanel.hidden = true;
+  runtimeBasinResultPanel.hidden = true;
+  perturbationGrid.replaceChildren();
+  runtimeBasinGrid.replaceChildren();
+  perturbationStatus.textContent = "Not run";
+  runtimeBasinStatus.textContent = "Not run";
+  perturbationNotes.textContent = "";
+  runtimeBasinNotes.textContent = "";
 }
 
 function renderDeploymentSensitivitySkeleton() {

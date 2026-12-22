@@ -6,7 +6,7 @@ export const DOCUMENTATION_GROUPS = [
 const page = (path, title, group, description, keywords = '') => ({ path: `/guides/${path}`, title, group, description, keywords });
 export const DOCUMENTATION_PAGES = [
   page('', 'Documentation', 'start', 'Choose a reading path, inspect evidence, or look up a contract.', '문서 가이드 시작 독스'),
-  page('quickstart/', 'Quickstart', 'start', 'Inspect one artifact, read the result and export a BOM.', 'install first sample 설치 시작'),
+  page('quickstart/', 'Quickstart', 'start', 'Inspect one artifact, read the result and export a BOM.', 'install first sample perturbation drift sensitivity local runtime 로그인 섭동 설치 시작'),
   page('inspectors/', 'Inspection reference', 'start', 'Generated format maturity, implementation sources and reproducible checks.', 'scanner 검사 지원 형식'),
   page('receipts/', 'Receipts & downloads', 'start', 'Interpret coverage and reuse Standard or Extended model BOMs.', 'receipt 영수증 에비던스 다운로드 가중치'),
   page('reference/formats/', 'Formats & extraction', 'start', 'What each artifact exposes, package closure and explicit extraction limits.', '형식 지원 추출 모델 파일 metadata 메타데이터'),

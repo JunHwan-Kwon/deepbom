@@ -1,5 +1,5 @@
 import { humanStatusLabel } from "./format.js";
-import { accessProfileForUser } from "./access-policy.js";
+import { accessProfileForUser, PUBLIC_LOCAL_CAPABILITIES } from "./access-policy.js";
 
 // Stable API access IDs map to the neutral module descriptions shown in the request form.
 export const ACCESS_REQUEST_PROFILES = {
@@ -11,7 +11,7 @@ export const ACCESS_REQUEST_PROFILES = {
     capability: "research_access",
     features: [
       "Artifact Geometry: experimental deploy-artifact composites and their deterministic components",
-      "Perturbation: local input/output drift and weight sensitivity",
+      "Extended perturbation: weight, layer and image-pattern sensitivity",
       "Backend Consistency: backend availability and output drift",
       "Deployment Sensitivity: finite-difference deployment-function observations",
     ],
@@ -104,7 +104,7 @@ export function capabilitiesForUser(user, accessGrantState = null) {
     export: true,
     raw_export: true,
     deepbom: Boolean(signedIn && (admin || allowed.deepbom === true)),
-    perturbation: Boolean(signedIn && (admin || allowed.perturbation === true)),
+    perturbation: PUBLIC_LOCAL_CAPABILITIES.perturbation,
     runtime_basin: Boolean(signedIn && (admin || allowed.runtime_basin === true)),
     deployment_sensitivity: Boolean(signedIn && (admin || allowed.deployment_sensitivity === true)),
     regulatory_report: true,
@@ -122,6 +122,7 @@ export function bundleUserIdentityForUser(user) {
 }
 
 export function moduleAccessStatesFor(capabilities = {}, user = null) {
+  capabilities = { ...capabilities, ...PUBLIC_LOCAL_CAPABILITIES };
   return {
     static: { label: "Open", className: "available", locked: false },
     engineering_report: { label: "Report", className: "available", locked: false },
@@ -136,7 +137,7 @@ export function moduleAccessStatesFor(capabilities = {}, user = null) {
       : user
         ? { label: "Module access", className: "locked", locked: true }
         : { label: "Sign in", className: "locked", locked: true },
-    runtime_basin: capabilities.runtime_basin
+    runtime_basin: capabilities.perturbation || capabilities.runtime_basin
       ? { label: "Run", className: "available", locked: false }
       : user
         ? { label: "Module access", className: "locked", locked: true }
@@ -166,7 +167,7 @@ export function moduleWorkflowDescription(moduleId, fallback = "") {
   return {
     deepbom: "Artifact descriptors",
     perturbation: "Input/output drift",
-    runtime_basin: "Backend drift",
+    runtime_basin: "Input drift",
     deployment_sensitivity: "Finite-difference observations",
   }[moduleId] || fallback;
 }
