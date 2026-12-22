@@ -65,6 +65,7 @@ try{
   assert(!await page.locator('#sampleModelSelect').isVisible(),'Closed examples hide their controls');
   await summary.focus();await page.keyboard.press('Enter');
   await page.locator('#sampleModelSelect').selectOption('tflite-efficientdet-lite0-int8');
+  assert((await page.locator('#sampleModelFocus').innerText()).includes(await page.locator('#sampleModelSelect option:checked').textContent()),'Full selected model name remains readable below the native select');
   const selectors=['summary','label','#sampleModelSelect','#trySampleModel','#sampleModelFocus'];
   const boxes=await Promise.all(selectors.map(selector=>examples.locator(selector).boundingBox()));
   for(let i=0;i<boxes.length;i++){

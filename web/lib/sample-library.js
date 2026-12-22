@@ -173,7 +173,7 @@ export function installPublicSampleLibrary({ models, select, focus, glance, grid
 
   const sync = () => {
     const selected = publicSampleModel(select.value);
-    if (focus) focus.textContent = selected ? "Hash-pinned identity is verified before analysis." : "";
+    if (focus) focus.textContent = selected ? `${selected.label}. Hash-pinned identity is verified before analysis.` : "";
     renderEvidenceGlance(glance, selected);
     for (const [id, row] of rows) {
       const active = id === selected?.id;

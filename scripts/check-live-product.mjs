@@ -58,6 +58,9 @@ try {
   assert.deepEqual(firstPaint.placeholderPanelsVisible, []);
   assert.equal(firstPaint.blockingAgreementPresent, false);
   await acceptPrivacy(page);
+  assert.equal(await page.locator("#sampleModelSelect").isVisible(), false);
+  await page.locator(".sample-model-control > summary").click();
+  await page.locator("#sampleModelSelect").waitFor({ state: "visible" });
   for (const width of [1440, 1180, 1024, 821, 820, 768, 620, 390, 360]) {
     await page.setViewportSize({ width, height: 1000 });
     await assertPrimaryControlsFit(page, `${width}px`);
@@ -82,7 +85,7 @@ try {
   assert.match(summary.heading, /artifact defect/i);
   assert.deepEqual(summary.countLabels, ["Artifact defects", "Cautions", "Evidence needed"]);
   assert.match(summary.coverage, /Evidence capabilities:/);
-  const reproduction = summary.reproduction.match(/^npx -y (\S+) audit "<artifact-path>" .*--expected-sha256 [a-f0-9]{64} --summary$/);
+  const reproduction = summary.reproduction.match(/^npx -y (\S+) audit (['"])<artifact-path>\2 (?:--target \S+ )?--expected-sha256 [a-f0-9]{64} --summary$/);
   assert(reproduction, "Reproduction command must retain the artifact digest and target.");
   assert([
     `deepbom@${ANALYZER_SEMANTIC_VERSION}`,
@@ -163,6 +166,8 @@ try {
   const mobilePage = await mobile.newPage();
   await mobilePage.goto(baseUrl.href, { waitUntil: "domcontentloaded", timeout: 120_000 });
   await acceptPrivacy(mobilePage);
+  await mobilePage.locator(".sample-model-control > summary").click();
+  await mobilePage.locator("#sampleModelSelect").waitFor({ state: "visible" });
   await assertPrimaryControlsFit(mobilePage, "mobile");
   await mobilePage.selectOption("#sampleModelSelect", { index: 0 });
   await mobilePage.click("#trySampleModel");
@@ -230,8 +235,9 @@ async function assertPrimaryControlsFit(page, viewportLabel) {
     `${viewportLabel}: verified-example select is clipped: ${JSON.stringify(layout)}`);
   assert(layout.button.left >= layout.sample.left - tolerance && layout.button.right <= layout.sample.right + tolerance,
     `${viewportLabel}: verified-example button is clipped: ${JSON.stringify(layout)}`);
-  assert(layout.selectScrollWidth <= layout.selectClientWidth + tolerance,
-    `${viewportLabel}: selected example text is truncated (${layout.selectClientWidth}px < ${layout.selectScrollWidth}px).`);
+  const label = await page.locator("#sampleModelSelect").evaluate(node => node.selectedOptions[0].textContent);
+  assert((await page.locator("#sampleModelFocus").innerText()).includes(label), `${viewportLabel}: complete example name is available below the native select.`);
+  assert(await page.locator("#sampleModelFocus").evaluate(node => node.scrollWidth <= node.clientWidth + 1), `${viewportLabel}: complete example name wraps without clipping.`);
 }
 
 async function clickAfterScroll(page, selector) {
