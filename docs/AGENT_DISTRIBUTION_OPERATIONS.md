@@ -54,7 +54,7 @@ substitute for MCP registration, review, or approval.
 
 ## Claude Desktop validation
 
-1. Download `deepbom-2.9.2.mcpb` from the `channels-v2.9.2` GitHub Release.
+1. Download `deepbom-2.9.3.mcpb` from the `channels-v2.9.3` GitHub Release.
 2. Install it in Claude Desktop and select a dedicated, non-sensitive model
    directory as the only allowed root.
 3. Confirm all four local MCP tools, execute the Claude indirect cases, and
@@ -105,10 +105,10 @@ submission form. Directory approval must be recorded only after readback.
 Preview, then apply the managed Skill:
 
 ```bash
-npx -y deepbom@2.9.2 integrate codex
-npx -y deepbom@2.9.2 integrate codex --apply
-npx -y deepbom@2.9.2 integrate claude-code
-npx -y deepbom@2.9.2 integrate claude-code --apply
+npx -y deepbom@2.9.3 integrate codex
+npx -y deepbom@2.9.3 integrate codex --apply
+npx -y deepbom@2.9.3 integrate claude-code
+npx -y deepbom@2.9.3 integrate claude-code --apply
 ```
 
 Open a new session and use the brandless cases. The Skill's verifier must prefer
