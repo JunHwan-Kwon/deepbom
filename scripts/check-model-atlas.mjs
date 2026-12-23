@@ -45,6 +45,7 @@ for(const model of index.models){
  assert(components.groups.every(g=>g.count>0));
  if(!profile.graph){
   tensorProfiles++;
+  assert(components.groups.every(g=>g.descriptor.includes(BigInt(g.elements).toLocaleString()+' stored values')));
   assert.equal(components.groups.reduce((sum,g)=>sum+g.count,0),profile.tensors.length);
   assert.equal(components.groups.reduce((sum,g)=>sum+BigInt(g.elements),0n),profile.tensors.reduce((sum,t)=>sum+BigInt(t.elements),0n));
   if(model.repository==='Qwen/Qwen3.5-0.8B'){
@@ -54,6 +55,8 @@ for(const model of index.models){
   }
  }else{
   graphProfiles++;
+  assert.equal(components.composition.reduce((sum,[,n])=>sum+n,0),components.retained);
+  if(model.repository==='BritishWerewolf/U-2-Netp')assert.equal(components.groups[0].family,'convolution');
   if(model.repository==='google/tflite-mobilenet-v2-int8'){assert.equal(components.groups[0].label,components.groups[1].label);assert.notEqual(components.groups[0].context,components.groups[1].context,'Identical short labels retain the differing two-hop contexts');}
   const frequencies=new Map();for(const key of model.summary.graph.width_independent)frequencies.set(key,(frequencies.get(key)||0)+1);
   for(const g of components.groups){assert.equal(frequencies.get(g.id),g.count,'Component occurrences must match indexed retrieval features');assert.equal(g.locations.length,g.count);assert.match(g.context,/Upstream: .*Downstream:/);}

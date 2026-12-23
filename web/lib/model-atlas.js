@@ -1,5 +1,6 @@
 import {explainGraphSearch, SKELETON_METHOD} from './model-search-graph.js';
 import {tensorCoordinate, rankSearch} from './model-search.js';
+import {operatorFamily} from './operator-family.js';
 import {searchScore} from './search-presentation.js';
 
 // Navigation groups are not inferred ancestors. Keep their source on each node.
@@ -90,13 +91,14 @@ function tensorComponents(profile) {
     const name = tensor.name;
     const block = name.match(/^(.*?(?:block|blocks|layers|layer|blk|h)\.\d+)(?:\.|$)/);
     const key = block?.[1] || name.split('.').slice(0,-1).slice(0,2).join('.') || '(root)';
-    if (!groups.has(key)) groups.set(key,{id:key, label:key.replace(/^model\./,''), unit:'named tensors', count:0, elements:0n, features:new Map(), examples:[]});
+    if (!groups.has(key)) groups.set(key,{id:key, label:key.replace(/^model\./,''), unit:'named tensors', count:0, elements:0n, features:new Map(), names:new Set(), dtypes:new Set(), examples:[]});
     const g = groups.get(key), feature = JSON.stringify([coordinate.template,tensor.shape]);
     g.count++; g.elements += BigInt(tensor.elements);
+    g.names.add(name.slice(key==='(root)'?0:key.length+1).split('.')[0]);g.dtypes.add(tensor.dtype);
     g.features.set(feature,(g.features.get(feature)||0)+1);
     if (g.examples.length<5) g.examples.push({name:tensor.name,shape:tensor.shape,dtype:tensor.dtype});
   }
-  return [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true})).map(g=>({...g,elements:String(g.elements),features:[...g.features]}));
+  return [...groups.values()].sort((a,b)=>a.label.localeCompare(b.label,undefined,{numeric:true})).map(({names,dtypes,...g})=>({...g,descriptor:`${[...names].sort().join(' · ')} | ${[...dtypes].sort().join(' / ')} | ${g.elements.toLocaleString()} stored values`,elements:String(g.elements),features:[...g.features]}));
 }
 
 function patternContext(op, operators) {
@@ -113,13 +115,18 @@ export function modelComponents(profile, corpus=null) {
     count:profile.tensors.length, groups:tensorComponents(profile)};
   const trace = explainGraphSearch(profile.graph, profile.graph, {basis:'skeleton',corpus});
   const operators = new Map(trace.query.map(op=>[op.id,op]));
-  return {kind:'graph', label:'Compute neighborhoods', method:SKELETON_METHOD,
-    boundary:'Each node is a two-hop compute-neighborhood pattern under the Search skeleton metric. Occurrences overlap; they are not inferred architecture blocks.',
+  const composition=new Map(),design=new Map();for(const op of trace.query){
+    composition.set(op.op,(composition.get(op.op)||0)+1);
+    for(const p of op.properties||[])if(['kernel','stride'].includes(p.field)){const key=`${op.op} · ${p.field} ${p.value}`;design.set(key,(design.get(key)||0)+1);}
+  }
+  return {kind:'graph', label:'Repeated compute patterns', method:SKELETON_METHOD,
+    design:[...design].sort(([a],[b])=>a.localeCompare(b)), composition:[...composition].sort((a,b)=>b[1]-a[1]), retained:trace.query.length,
+    boundary:'Cards show two-hop compute patterns. Occurrences overlap; they are not distinct architecture blocks. Bar length shows occurrence count relative to the most frequent pattern.',
     count:profile.graph.nodes.length, groups:trace.rows.filter(row=>row.radius===2).sort((a,b)=>b.query.length-a.query.length||a.key.localeCompare(b.key)).map(row=>({
-      id:row.key, label:row.label, context:patternContext(operators.get(row.query[0]),operators), descriptor:(operators.get(row.query[0])?.properties || []).filter(p=>['kernel','stride','padding'].includes(p.field)).map(p=>p.field+' '+p.value).join(' · '), count:row.query.length, unit:'occurrences',
+      id:row.key, label:row.label, context:patternContext(operators.get(row.query[0]),operators), descriptor:(operators.get(row.query[0])?.properties || []).filter(p=>['kernel','stride','padding'].includes(p.field)).map(p=>p.field+' '+p.value).join(' · '), family:operatorFamily(operators.get(row.query[0])?.op), count:row.query.length, unit:'occurrences',
       locations:row.query, features:[[row.key,row.query.length]],
       examples:row.query.slice(0,5).map(id=>({id,op:operators.get(id)?.op,properties:operators.get(id)?.properties || []})),
-    }))};
+    })).sort((a,b)=>['convolution','matrix','reduction'].includes(b.family)-['convolution','matrix','reduction'].includes(a.family)||b.count-a.count||a.id.localeCompare(b.id))};
 }
 
 export function componentPeers(component, kind, models, excludeId) {

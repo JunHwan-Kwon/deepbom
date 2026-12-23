@@ -420,6 +420,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-270e4fa08a4be7169b9347422f9e446dae3a3afea2e4d72dcdde34e4b492e180",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "dcaf44d42fc1d1090c6a5c12af4617382a77762eff6372ea01d779ff63306a0f",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "8675b1db12f8fc6f23a07ede897fb55e70dfc882b70f982907a9920f539da379",
+        "deepbom_interface_contracts.json": "261e5614aee6ffe782c61c17bbada00f494638339a6549384824f3ee37e04507",
+        "deepbom_missing_provenance_fields.json": "69588296d783673f0132892a05c2b73997da06d0eeb87c1552ac2ccc1d0e686b",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "23a346bb5ac3ced87396e2708efb29486e817c39079e5b788cdc4c88b50cde41",
+        "deepbom_runtime_requirements.json": "bf6c7c13cc93705a034baae01394f1220194b483999e16930f4db00615eeea63",
+        "producer.json": "6ff23b8d8647945e7cfb3668ff3e6d81e75f7545b0b0fc19d97e68cd6650bf8d"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-270e4fa08a4be7169b9347422f9e446dae3a3afea2e4d72dcdde34e4b492e180.json.gz",
+        "sha256": "5dd6c6f73e28ae998daebfad88fa51f4de585a050f0756e57b8351bab76fbc76",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-27496e848aa6aa92841a28b66cd35065edf4e9451aa83b8d46c04f0b9d7847b6",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "497f51b43a12b1519e603479cc703b7a339a2ab00c6d928c950c4b33997ed70a",
@@ -1982,6 +2002,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-9aaeda713f6686ecc54165a4b6259c26bf7fb9c01839a950f0fda4ee80a18163",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "17586fe8ebe0818b53b2c1cd797759e04c84b02d260e34dd12ee86d3d2b0d4a8",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "cfa8a2affc8a74b5aac98015cc7d635da893d8e39221ad9c32f23c2db34777b1",
+        "deepbom_interface_contracts.json": "eff4c255fedb495c7f5b86efd1cdef1d7424c7c2870fbe9b00d3e9b90e3356bc",
+        "deepbom_missing_provenance_fields.json": "6c677a44d852c40f336c8a5a86f489d204a96a68b16371606274df89fea9a3c1",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "eae50191732fbfb4d8fdbd51dd83a893690928fe05efa5b841b50456aeee2729",
+        "deepbom_runtime_requirements.json": "f44b1ab5d5543af10e91ae9671e18dcb201f8e088139876a16472b02479aade9",
+        "producer.json": "44590ec96138874a1fcd592162993e3cce75781937f7e6071e0fd40901e27d62"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-9aaeda713f6686ecc54165a4b6259c26bf7fb9c01839a950f0fda4ee80a18163.json.gz",
+        "sha256": "e42418a626b2c4cb4e2158fa751b586b0dac4495f60482c0207c8c8cf6e892f2",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-9bfa46594663dd35f16ec78b0857d50cbf352bccab0caaf9d4e9bba56a476249",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "4dc291c512cf88c7ce626797be6fc8d8f37a677e0fd24ecb9eec9f02d8cb80a2",
@@ -3099,10 +3139,9 @@
         "producer.json": "42f26f01cb82c84137b6e5c829042c5cb377e12260316be20b1ca522e56f8f94"
       },
       "recovery": {
-        "kind": "local_recovery_bundle",
-        "file": "mobilenet-v2-quant-ec8d39f7e70ab97932d700a80d589d9d948647d21ec4ffb07e01ee1be55224c8.json.gz",
-        "sha256": "11d2f01b7d9b2aa768bc69ea504ddf50100f43fc72c2bd3964dc43c4af17ac83",
-        "published": false
+        "kind": "git",
+        "commit": "c8dd178a2baf5bc52956ccdfcc4878246d8125d4",
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-ec8d39f7e70ab97932d700a80d589d9d948647d21ec4ffb07e01ee1be55224c8"
       }
     },
     {

@@ -9,7 +9,7 @@ const server=createStaticTestServer(resolve('dist'),{directoryIndexes:true});awa
 const base=process.env.LIVE_URL||'http://127.0.0.1:'+server.address().port;
 const engine=process.env.DEEPBOM_ATLAS_BROWSER==='webkit'?webkit:chromium;
 const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox']}:{} ),...(process.env.DEEPBOM_ATLAS_EXECUTABLE?{executablePath:process.env.DEEPBOM_ATLAS_EXECUTABLE}:{})});
-const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block',extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage(),errors=[],requests=[];
+const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block',reducedMotion:'reduce',extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage(),errors=[],requests=[];
 await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
 page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>requests.push({url:r.url(),method:r.method()}));
 const loaded=()=>page.waitForFunction(()=>document.querySelector('#modelAtlas')?.getAttribute('aria-busy')==='false');
@@ -66,8 +66,9 @@ try{
  await page.locator('.atlas-node[role=button] .atlas-label').click();await loaded();
  assert.match(await page.locator('.atlas-panel h3').textContent(),/U-2-Netp/);await shot('atlas-unet-connections');
  await page.getByRole('button',{name:'Explore internal structure',exact:true}).click();
- assert.equal(await page.locator('.atlas-component .atlas-node-label').count(),8);
- assert.match(await page.locator('.atlas-component .atlas-node-label').first().textContent(),/1\. .*→/);
+ assert.equal(await page.locator('.atlas-component-list button').count(),8);
+ assert.match(await page.locator('.atlas-component-list button').first().textContent(),/Conv[\s\S]*kernel/);
+ assert(await page.locator('.atlas-svg').isHidden());
  await shot('atlas-unet-inside');
  await page.getByRole('button',{name:'Models',exact:true}).click();
 
@@ -80,11 +81,12 @@ try{
  await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');await page.locator('.atlas-example-list button').first().click();await loaded();
  const graphId=await page.locator('#modelAtlas').getAttribute('data-selected-model'),sharedURL=page.url();assert(sharedURL.includes('#atlas='));
  assert(await page.locator('.atlas-edge[data-kind=structure]').count()>0);await shot('atlas-graph');
+ assert(await page.locator('.atlas-edge[data-kind=structure]').evaluateAll(edges=>edges.every(e=>Number(e.dataset.score)/100===Number(e.style.getPropertyValue('--strength'))&&getComputedStyle(e).stroke!=='none')));
  const peer=page.locator('.atlas-related[data-peer-id]').first(),peerId=await peer.getAttribute('data-peer-id'),score=Number(await peer.getAttribute('data-score'));
  await page.getByRole('button',{name:'Explore internal structure',exact:true}).click();assert.equal(await page.locator('.atlas-component-list button').count(),8);
  const firstComponent=await page.locator('.atlas-component').first().getAttribute('data-component-id');
  await page.getByRole('button',{name:'Next groups',exact:true}).click();assert.notEqual(await page.locator('.atlas-component').first().getAttribute('data-component-id'),firstComponent);
- await page.getByRole('button',{name:'Previous groups',exact:true}).click();await page.locator('.atlas-component-list button').first().click();await page.waitForSelector('[data-peer-id].atlas-component');
+ await page.getByRole('button',{name:'Previous groups',exact:true}).click();await page.locator('.atlas-component-list button').first().click();await page.waitForSelector('.atlas-shared button');
  assert.match(await page.locator('.atlas-shared').textContent(),/occurrences/);await shot('atlas-shared');
  await page.getByRole('button',{name:'Models',exact:true}).click();await page.locator('.atlas-related[data-peer-id]').first().click();
  await page.waitForFunction(()=>document.querySelector('#comparisonPanel')?.hidden===false&&!document.querySelector('#localFiles').disabled,{timeout:90000});
@@ -97,9 +99,8 @@ try{
  // Tensor inventories retain their own source namespaces; graph edges are not invented.
  await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');await page.locator('.atlas-example-list button').nth(1).click();await loaded();
  await page.getByRole('button',{name:'Inside model',exact:true}).click();assert.match(await page.locator('.atlas-panel').textContent(),/Named tensor groups/);
- assert.match(await page.locator('.atlas-panel').textContent(),/language_model\.layers/);await page.locator('.atlas-component-list button').first().click();await page.waitForSelector('[data-peer-id].atlas-component');
+ assert.match(await page.locator('.atlas-board').textContent(),/language_model\.layers[\s\S]*BF16[\s\S]*stored values/);await page.locator('.atlas-component-list button').first().click();await page.waitForSelector('.atlas-shared button');
  assert.match(await page.locator('.atlas-shared').textContent(),/records/);await shot('atlas-tensor-parts');
- const peerNode=page.locator('.atlas-component[data-peer-id]').nth(1);if(await peerNode.count()){await peerNode.click();await loaded();assert.match(await page.locator('.atlas-panel').textContent(),/Declared parent/);assert(await page.locator('.atlas-edge[data-kind=declared]').count()>0);}
  // Theme contrast, narrow layout and actual touch-sized equivalent controls.
  for(const width of [320,390,768,1440]){
   await page.setViewportSize({width,height:900});
@@ -122,9 +123,15 @@ try{
  await page.goto(base+'/search/');await page.waitForSelector('.atlas-example-list');
  await page.getByRole('searchbox',{name:'Find a model in the atlas'}).fill('smolvla');
  await page.locator('.atlas-node[role=button] .atlas-label').click();await loaded();
- assert.match(await page.locator('.atlas-panel').textContent(),/Declared parent/);
+ assert.match(await page.locator('.atlas-panel').textContent(),/Publisher-declared lineage/);
  assert.match(await page.locator('.atlas-panel').textContent(),/SmolVLM2-500M-Video-Instruct/);
  assert(await page.locator('.atlas-edge[data-kind=declared]').count()>0);
+ await page.getByRole('button',{name:'Lineage',exact:true}).click();
+ assert.match(await page.locator('.atlas-tree').textContent(),/Declared bases[\s\S]*SmolVLM2[\s\S]*Selected model[\s\S]*smolvla/);
+ assert.match(await page.locator('.atlas-tree').textContent(),/Parent file \/ revision unspecified/);
+ for(const width of [390,1440]){await page.setViewportSize({width,height:1000});for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await noOverflow();await shot('lineage-'+theme+'-'+width);}}
+ await page.locator('.atlas-tree section').first().getByRole('button').first().click();await loaded();
+ assert.match(await page.locator('.atlas-tree').textContent(),/Declared derivatives[\s\S]*smolvla/);
  await page.getByRole('button',{name:'Explore internal structure',exact:true}).click();
  assert.match(await page.locator('.atlas-panel').textContent(),/Named tensor groups/);await shot('atlas-vla');
  await page.goto(base+'/search/?mode=compare');assert.equal(await page.locator('#atlasSection').isVisible(),false);
