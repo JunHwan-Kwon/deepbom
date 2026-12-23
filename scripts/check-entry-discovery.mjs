@@ -92,13 +92,23 @@ try {
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Entry layout overflow at '+width);}
  await page.screenshot({path:'/tmp/deepbom-entry-final.png'});
  await page.locator('#modelNameSearch').fill('');await page.locator('.advanced-artifact-inputs > summary').click();assert(await page.locator('#huggingFacePicker').isVisible());assert(await page.locator('#artifactBundleInput').count()===1);
- for(const route of ['/search/','/evaluate/models/','/for-agents/',...(built?['/guides/quickstart/']:[])]){
+ for(const route of ['/about/','/search/','/evaluate/models/','/for-agents/',...(built?['/guides/quickstart/']:[])]){
   await page.goto(origin+route);await page.locator('#themeToggle').waitFor();
-  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.slice(0,5).map(e=>e.textContent.trim())),['Workspace','Search','Get started','Docs']);
+  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.slice(0,5).map(e=>e.textContent.trim())),['Workspace','About','Get started','Docs']);
   const before=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
   await page.locator('#themeToggle').click();const after=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.notEqual(before,after,'Theme paints on '+route);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width);}
  }
+ // About has readable content and working native disclosures without the analyzer.
+ await page.goto(origin+'/about/');
+ assert.equal(await page.locator('h1').textContent(),'Model evidence for deployment decisions.');
+ assert.equal(await page.locator('nav[aria-label="Main navigation"] [aria-current="page"]').textContent(),'About');
+ for(const question of await page.locator('.product-about-question summary').all()){
+  await question.focus();await page.keyboard.press('Enter');assert(await question.locator('..').locator('p').isVisible());
+ }
+ await page.screenshot({path:'/tmp/deepbom-about-final.png',fullPage:true});
+ assert.equal(await page.locator('script[src$="bootstrap.js"]').count(),0);
+ const old=await context.newPage();await old.goto(origin+'/web/#use-cases');await old.waitForURL('**/about/#use-cases');await old.close();
  if(built){
   await page.goto(origin+'/evaluate/models/?q=MiniMax-M3.1-Flash&standard=spdx-2.3&variant=extended');
   const button=page.locator('#inspectionDetails .inspection-downloads button').filter({hasText:'Download BOM'}).first();await button.waitFor();
@@ -110,7 +120,7 @@ try {
   assert(!requests.some(url=>url.includes('spdx-2.3.extended.json')),'Size is shown without fetching the BOM');
   await page.getByRole('combobox',{name:'BOM content',exact:true}).selectOption('standard');assert.match(await button.textContent(),/KB/);
  }
- const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),staticPage=await nojs.newPage();await staticPage.goto(origin+'/evaluate/models/');assert.equal(await staticPage.locator('#modelRows tr').count(),6);assert.match(await staticPage.locator('#inspectionSnapshot').textContent(),/2026-12-09/);await nojs.close();
+ const nojs=await browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:844}}),staticPage=await nojs.newPage();await staticPage.goto(origin+'/evaluate/models/');assert.equal(await staticPage.locator('#modelRows tr').count(),6);assert.match(await staticPage.locator('#inspectionSnapshot').textContent(),/2026-12-09/);await staticPage.goto(origin+'/about/');assert.equal(await staticPage.locator('.product-use-case').count(),4);assert(await staticPage.getByRole('heading',{name:'Privacy and data handling',exact:true}).isVisible());await nojs.close();
  const early=await context.newPage();let resume;const gate=new Promise(r=>resume=r);
  await early.route('**/bootstrap.js',async route=>{await gate;return route.continue();});
  await early.goto(origin+'/web/',{waitUntil:'commit'});await early.locator('#modelNameSearch').fill('qwen');resume();

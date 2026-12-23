@@ -3,6 +3,7 @@ import { DOCUMENTATION_PAGES } from "../web/guides/docs-catalog.js";
 import { readFileSync } from "node:fs";
 
 const html = readFileSync("web/index.html", "utf8");
+const aboutHtml = readFileSync("web/about/index.html", "utf8");
 const manifest = JSON.parse(readFileSync("web/manifest.webmanifest", "utf8"));
 const buildPages = readFileSync("scripts/build-pages.mjs", "utf8");
 const styles = readFileSync("web/styles.css", "utf8");
@@ -44,6 +45,7 @@ function linkedData(source, label) {
 }
 
 const rootNodes = linkedData(html, "web/index.html");
+const aboutNodes = linkedData(aboutHtml, "web/about/index.html");
 const agentNodes = linkedData(agentPage, "web/for-agents/index.html");
 const application = rootNodes.find((node) => node["@type"] === "SoftwareApplication") || {};
 const briefNodes = Object.fromEntries(
@@ -60,9 +62,9 @@ for (const [condition, message] of [
   [manifest.name.includes("Deployment Artifact Evidence Analyzer"), "PWA name uses the artifact-evidence identity"],
   [!html.includes('"@type": "Offer"') && !html.includes('"price"') && !html.includes('"priceCurrency"'), "public metadata contains no commercial offer or price"],
   [!/(pricing|subscription|purchase|member exports|paid access|commercial tier)/i.test(html), "public shell contains no pricing or commercial access-tier language"],
-  [html.includes("editable HTML engineering report") && !html.includes("Markdown engineering report"), "public metadata matches the editable HTML Engineering Report export"],
-  [html.includes("p50/p90/p95/p99 statistics"), "public benchmark metadata lists every reported percentile"],
-  [html.includes("Optional browser-observed runtime benchmark") && html.includes("reported separately from CLI and artifact-only static evidence"),
+  [aboutHtml.includes("editable HTML engineering report") && !aboutHtml.includes("Markdown engineering report"), "public metadata matches the editable HTML Engineering Report export"],
+  [aboutHtml.includes("p50/p90/p95/p99 statistics"), "public benchmark metadata lists every reported percentile"],
+  [aboutHtml.includes("Optional browser-observed runtime benchmark") && aboutHtml.includes("reported separately from CLI and artifact-only static evidence"),
     "browser-observed benchmark metadata is separated from static agent and CLI evidence"],
   [buildPages.includes('"Sitemap: https://deepbom.org/sitemap.xml"'), "generated robots file advertises the canonical sitemap"],
   [buildPages.includes('"    <loc>https://deepbom.org/</loc>"') && buildPages.includes('"    <loc>https://deepbom.org/verify</loc>"'), "generated sitemap lists the canonical app and report verifier"],
@@ -98,10 +100,11 @@ for (const [condition, message] of [
   [Array.isArray(application.sameAs) && application.sameAs.some((url) => url.includes("github.com/"))
     && application.sameAs.some((url) => url.includes("doi.org/")), "application entity links its repository and DOI through sameAs"],
   [typeof application.license === "string" && application.license.length > 0, "application entity declares a license"],
-  [rootNodes.some((node) => node["@type"] === "FAQPage" && Array.isArray(node.mainEntity) && node.mainEntity.length >= 4),
+  [aboutNodes.some((node) => node["@type"] === "FAQPage" && Array.isArray(node.mainEntity) && node.mainEntity.length >= 4),
     "FAQ linked data carries at least four answered questions"],
-  [html.includes('class="product-about"') && !html.includes('class="seo-footer"') && !styles.includes(".seo-footer"),
+  [aboutHtml.includes('class="product-about about-page"') && !html.includes('class="seo-footer"') && !styles.includes(".seo-footer"),
     "product information is available to visitors rather than hidden in a crawler-only footer"],
+  [aboutHtml.includes('rel="canonical" href="https://deepbom.org/about/"') && !rootNodes.some(node => node["@type"] === "FAQPage"), "About owns its visible FAQ and canonical URL"],
   [agentPage.includes('rel="canonical" href="https://deepbom.org/for-agents/"'), "agent guide has a canonical URL"],
   [agentPage.includes("Remote MCP connectors provide a control plane") && agentPage.includes("without sending model bytes to DEEPBOM") && agentPage.includes("browser-sandbox integration"),
     "agent guide distinguishes local execution from the ChatGPT browser-sandbox path"],
@@ -151,9 +154,9 @@ for (const [condition, message] of [
 // Each structured answer must have the same readable HTML counterpart.
 const readableText = (text) => text.replace(/<[^>]*>/g, "").replaceAll("&amp;", "&")
   .replaceAll("&#x27;", "'").replaceAll("&#39;", "'").replaceAll("&quot;", '"').replace(/\s+/g, " ").trim();
-const visibleFaq = [...html.matchAll(/<details class="product-about-question"><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs)]
+const visibleFaq = [...aboutHtml.matchAll(/<details class="product-about-question"><summary>(.*?)<\/summary><p>(.*?)<\/p><\/details>/gs)]
   .map((match) => ({ question: readableText(match[1]), answer: readableText(match[2]) }));
-const schemaFaq = rootNodes.find((node) => node["@type"] === "FAQPage")?.mainEntity || [];
+const schemaFaq = aboutNodes.find((node) => node["@type"] === "FAQPage")?.mainEntity || [];
 if (visibleFaq.length !== schemaFaq.length || schemaFaq.some((entry, index) =>
   entry.name !== visibleFaq[index]?.question || entry.acceptedAnswer?.text !== visibleFaq[index]?.answer)) {
   errors.push("FAQ structured data must match the user-readable questions and answers");

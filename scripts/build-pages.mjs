@@ -67,6 +67,8 @@ await rm(path.join(root, "pkg", ".gitignore"), { force: true });
 await rm(path.join(root, ...protectedDeepBomPackage, ".gitignore"), { force: true });
 
 await copyDir(path.join(root, "web"), path.join(dist, "web"));
+await copyDir(path.join(root, "web", "about"), path.join(dist, "about"));
+await rm(path.join(dist, "web", "about"), { recursive: true, force: true });
 await copyDir(path.join(root, "web", "search"), path.join(dist, "search"));
 await rm(path.join(dist, "web", "search"), { recursive: true, force: true });
 await copyDir(path.join(root, "web", "evaluate"), path.join(dist, "evaluate"));
@@ -236,6 +238,9 @@ await writeFile(path.join(dist, "llms.txt"), [
   "The remote MCP control plane serves tool metadata and validates the bounded",
   "result; it does not fetch or retain model bytes.",
   "",
+  "About, capabilities and privacy: https://deepbom.org/about/",
+  "Start at https://deepbom.org/ to search public evidence or inspect your own file.",
+  "",
   "## Use cases",
   "",
   "Deployment review, optimization review, and release comparison share the same",
@@ -341,6 +346,10 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "  <url>",
   "    <loc>https://deepbom.org/</loc>",
   ...sitemapLastmod("web/index.html", { cwd: root }),
+  "  </url>",
+  "  <url>",
+  "    <loc>https://deepbom.org/about/</loc>",
+  ...sitemapLastmod("web/about/index.html", { cwd: root }),
   "  </url>",
   "  <url>",
   "    <loc>https://deepbom.org/search/</loc>",

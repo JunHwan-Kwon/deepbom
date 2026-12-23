@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="deepbom-release" content="2.9.3">
+<title>About DEEPBOM | Model evidence for deployment decisions</title>
+<meta name="description" content="Learn how DEEPBOM inspects model artifacts, compares releases and exports evidence. Explore deployment use cases, capabilities, privacy and evidence limits.">
+<link rel="canonical" href="https://deepbom.org/about/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://deepbom.org/about/">
+<meta property="og:title" content="About DEEPBOM | Model evidence for deployment decisions">
+<meta property="og:description" content="Model inspection, release comparison and evidence for deployment decisions. Capabilities, use cases and data handling.">
+<meta property="og:image" content="https://deepbom.org/web/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/evaluate/evaluation.css">
+<link rel="stylesheet" href="/web/about.css">
+<script src="/web/lib/theme-ui.js"></script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": "https://deepbom.org/about/",
+      "url": "https://deepbom.org/about/",
+      "name": "About DEEPBOM \u2014 Model evidence for deployment decisions",
+      "about": {
+        "@id": "https://deepbom.org/#app"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://deepbom.org/about/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is DEEPBOM?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does static analysis execute model code?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The static audit reads serialized model artifacts without executing model code. Optional browser runtime benchmarks are separate, explicit actions, and their measurements are reported separately from static evidence."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the web analyzer upload my model?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Static analysis in the web workspace runs on your device. The selected model bytes are not uploaded to DEEPBOM. Optional telemetry requires consent. AI assistant connections have separate data paths; an attachment shared with ChatGPT has already been shared with that host."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What can I export, and what does the evidence establish?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The web workspace provides evidence JSON, CycloneDX and SPDX exports, plus supported SVG, PNG and model-view bundles. The available views depend on the artifact. Static evidence does not establish measured runtime performance, model accuracy, clinical validity or regulatory compliance."
+          }
+        }
+      ]
+    }
+  ]
+}</script>
+</head><body>
+<a class="about-skip" href="#about-title">Skip to About DEEPBOM</a>
+<header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/" aria-current="page">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a></nav><button id="themeToggle" class="theme-toggle" type="button"><span id="themeToggleLabel">Theme</span></button></header>
+<main class="product-about about-page">
+      <div class="product-about-intro">
+        <p class="product-about-kicker">About DEEPBOM</p>
+        <h1 id="about-title">Model evidence for deployment decisions.</h1>
+        <p>Inspect the model artifact, review changes, and preserve the evidence behind deployment decisions. Work across server, edge and on-device environments with the browser analyzer, desktop app, CLI, or AI connection.</p>
+        <nav class="product-about-links" aria-label="Learn model inspection">
+          <a href="/get-started/">Install or connect DEEPBOM</a>
+          <a href="/guides/">Documentation: concepts, contracts and guides</a>
+          <a href="/guides/cli/">CLI commands and examples</a>
+          <a href="/guides/evidence-ir/compatibility/">Evidence IR compatibility explorer</a>
+          <a href="/guides/inspect-onnx-quantization/">Inspect ONNX quantization</a>
+          <a href="/guides/inspect-gguf-tensor-encodings/">Read GGUF tensor encodings</a>
+          <a href="/guides/compare-model-artifacts/">Compare two model artifacts</a>
+        </nav>
+      </div>
+      <section id="faq" class="product-about-faq" aria-label="Frequently asked questions">
+        <details class="product-about-question"><summary>What is DEEPBOM?</summary><p>DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format.</p></details>
+        <details class="product-about-question"><summary>Does static analysis execute model code?</summary><p>The static audit reads serialized model artifacts without executing model code. Optional browser runtime benchmarks are separate, explicit actions, and their measurements are reported separately from static evidence.</p></details>
+        <details class="product-about-question"><summary>Does the web analyzer upload my model?</summary><p>Static analysis in the web workspace runs on your device. The selected model bytes are not uploaded to DEEPBOM. Optional telemetry requires consent. AI assistant connections have separate data paths; an attachment shared with ChatGPT has already been shared with that host.</p></details>
+        <details class="product-about-question"><summary>What can I export, and what does the evidence establish?</summary><p>The web workspace provides evidence JSON, CycloneDX and SPDX exports, plus supported SVG, PNG and model-view bundles. The available views depend on the artifact. Static evidence does not establish measured runtime performance, model accuracy, clinical validity or regulatory compliance.</p></details>
+      </section>
+      <section class="product-use-cases" id="use-cases" aria-labelledby="use-cases-title">
+        <p class="product-about-kicker">Use cases</p>
+        <h2 id="use-cases-title">Evidence for each deployment decision.</h2>
+        <div class="product-use-case-grid">
+          <article class="product-use-case" id="use-case-deployment">
+            <h3>Deployment review</h3>
+            <p>Inspect model structure, input and output contracts, and quantization before selecting a runtime. Keep static eligibility separate from observed execution.</p>
+            <a href="/guides/inspect-onnx-quantization/">Inspect a deployment artifact</a>
+          </article>
+          <article class="product-use-case" id="use-case-optimization">
+            <h3>Optimization review</h3>
+            <p>Examine weights, sparsity and available numerical evidence to identify candidates for further testing. Assess changes with the model's intended inputs and outputs.</p>
+            <a href="/guides/numerical-evidence/">Explore numerical evidence</a>
+          </article>
+          <article class="product-use-case" id="use-case-comparison">
+            <h3>Release comparison</h3>
+            <p>Compare a baseline and candidate artifact. Trace changes in structure, tensor storage and interfaces, and preserve the identity and scope of each result.</p>
+            <a href="/guides/compare-model-artifacts/">Compare model artifacts</a>
+          </article>
+          <article class="product-use-case" id="use-case-samd">
+            <h3>SaMD development</h3>
+            <p>Use model identity, conversion records and technical findings in development and change reviews for Software as a Medical Device. Clinical validation remains a separate evaluation.</p>
+            <a href="/evaluate/regulatory/#samd-deployment">Explore the SaMD use case</a>
+          </article>
+        </div>
+      </section>
+      <section class="product-about-scope" id="capabilities" aria-labelledby="capabilities-title">
+        <h2 id="capabilities-title">Analysis capabilities, implementation and evidence limits</h2>
+      <h3>Key capabilities</h3>
+      <ul>
+        <li><strong>INT8 quantization audit:</strong> identifies static anomalies and contract discontinuities (per-channel scale/zero-point anomalies and serialized activation precision boundaries) that may increase the risk of numerical or task-level regression and warrant reference-data testing. Boundary-operator counts are not presented as runtime float-island counts.</li>
+        <li><strong>XNNPACK partition prediction:</strong> uses a pinned static rulepack to predict partition boundaries and transition-cost signals for TFLite. Runtime assignment and tensor-copy materialization require target profiling.</li>
+        <li><strong>Roofline model:</strong> classifies each op into low/mixed/high-intensity static posture bands against configurable target profiles (Cortex-A55, Cortex-A72, AVX2, WASM SIMD).</li>
+        <li><strong>Artifact perturbation observations:</strong> evaluates RMS synthetic-output drift over filter-normalized 2D weight perturbations. The result discloses the deterministic input basis, scalar functional, seeds, radius, centered finite-difference stencil, included constant policy, and quantized-weight dequantization policy. It is not a training-loss or generalization certificate.</li>
+        <li><strong>Multi-projection geometry summary:</strong> K independently seeded 2D slices summarize directional variation around the artifact parameters. Raw directional λ_max CV is reported without converting it into a validated reliability or isotropy score; no 3D reconstruction is claimed.</li>
+        <li><strong>Haar wavelet decomposition:</strong> LL/LH/HL/HH energy fractions describe the spatial-frequency composition of stored convolutional kernels and synthetic or observed activation maps. Sensitivity or robustness interpretation requires separate perturbation and output evidence.</li>
+        <li><strong>Artifact Viewer:</strong> sidebar layer navigator with per-layer filter spatial visualization, on-demand per-layer perturbation surface, and L2-per-channel bar chart.</li>
+        <li><strong>Optional browser-observed runtime benchmark:</strong> measures inference latency on available WASM, WebGPU, or WebNN backends for supported models with warmup isolation, p50/p90/p95/p99 statistics, explicit p99 sample-strength disclosure, and jitter. These browser observations are reported separately from CLI and artifact-only static evidence.</li>
+        <li><strong>Engineering report export:</strong> editable HTML engineering report, raw JSON, roofline CSV, and model BOMs in CycloneDX and SPDX formats.</li>
+      </ul>
+      <h3 id="citation">How to cite</h3>
+      <p>Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. <a href="https://doi.org/10.5281/zenodo.21834508" rel="noopener" target="_blank">https://doi.org/10.5281/zenodo.21834508</a>. The analyzed release version is recorded separately in every generated evidence document.</p>
+      <h3>Practical inspection guides</h3>
+      <ul>
+        <li><a href="/guides/inspect-onnx-quantization/">Inspect ONNX quantization without running the model</a></li>
+        <li><a href="/guides/inspect-gguf-tensor-encodings/">Inspect mixed GGUF tensor encodings and storage</a></li>
+        <li><a href="/guides/compare-model-artifacts/">Compare deployment artifacts before release</a></li>
+      </ul>
+      <h3>Privacy and data handling</h3>
+      <p>Analysis runs locally in the browser using Rust/WebAssembly and format-specific JavaScript runtimes. Local inspection and export do not upload model bytes to DEEPBOM. Optional sharing, signed reports and AI connections have separate data paths, described in the <a href="/privacy">privacy policy</a>. De-identified structural telemetry is sent only after explicit opt-in and can be disabled at any time; structural patterns may still be distinctive. Synthetic Device Benchmark is a separate explicit queue path: a registered device agent receives a zero-weight reconstruction from consented structure metadata, not the original artifact or weights.</p>
+      <h3>Technical implementation</h3>
+      <p>The TFLite analysis core is written in Rust and compiled to WebAssembly via wasm-pack. ONNX graph parsing and static shape/MAC assessment are implemented in browser JavaScript, while ONNX inference uses ONNX Runtime Web's WebAssembly backend. Viewer rendering and local exports run in the browser. Local analysis and supported browser perturbation checks do not require an account. Saved requests and controlled device services use separate access controls.</p>
+      <h3>Research context</h3>
+      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p>
+      </section>
+      <nav class="product-about-links product-about-resources" aria-label="Project information"><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a><a href="/evaluate/">Evaluation briefs</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
+</main>
+<footer class="brief-header"><a href="/">Search or inspect a model</a><a href="/about/#citation">Citation</a></footer>
+</body></html>

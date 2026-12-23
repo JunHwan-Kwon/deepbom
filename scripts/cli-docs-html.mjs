@@ -49,7 +49,7 @@ export function renderCliReferenceHtml(help, capabilities, { agentTextSupported 
 <script src="/web/lib/theme-ui.js"></script></head>
 <body class="cli-book">
   <a class="book-skip" href="#main">Skip to reference</a>
-  <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/search/">Search</a><a href="/get-started/">Get started</a><a href="/guides/" aria-current="location">Docs</a></nav></header>
+  <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/" aria-current="location">Docs</a></nav></header>
   <div class="book-layout">
     <aside class="book-sidebar"><p class="eyebrow">CLI ${version}</p><nav aria-label="Reference sections"><a href="#commands">Command index</a><a href="#help">Complete help &amp; options</a><a href="#machine">Machine discovery</a><a href="../">← Practical handbook</a><a href="/get-started/#cli">Installation methods</a></nav></aside>
     <main class="book-main" id="main">

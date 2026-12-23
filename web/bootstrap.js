@@ -1,5 +1,6 @@
 import { mountArtifactEntry, setArtifactEntryPhase } from './lib/artifact-entry.js';
 mountArtifactEntry();
+if (/^#(?:about-title|faq|use-cases|use-case-(?:deployment|optimization|comparison|samd))$/.test(location.hash)) location.replace("/about/" + location.hash);
 
 let appPromise = null;
 let appLoaded = false;

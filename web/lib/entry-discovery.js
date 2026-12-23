@@ -17,7 +17,7 @@ async function load(){
 }
 async function render(){
  state.write();
- const value=input.value.trim(),term=value.toLocaleLowerCase();root.hidden=!term;status.textContent='';
+ const value=input.value.trim(),term=value.toLocaleLowerCase();root.hidden=!term;document.body.dataset.publicQuery=String(Boolean(term));status.textContent='';
  if(!term){root.replaceChildren();return;}
  status.textContent=loaded?'':'Loading the public model catalog…';
  try{await load();if(value!==input.value.trim())return;
@@ -70,7 +70,7 @@ async function render(){
    }
   }
   status.textContent=heading.textContent+'. '+(unknown.length?`${unknown.length} ${unknown.length===1?'record remains':'records remain'} unassessed for the requested conditions.`:intent.kind==='identity'&&!rows.length?'No exact file hash is indexed. This catalog is finite; select the file to inspect its structure.':rows.length>12?'Showing the first 12 results. Refine the name to narrow the list.':rows.length?'Search runs locally; its URL can be shared. BOM links refer to the displayed revision.':'No matching public record. Try a broader name or select your local model file.');
- }catch{if(value!==input.value.trim())return;status.textContent='Could not load the public catalog. Try again, or open Search from the navigation.';}
+ }catch{if(value!==input.value.trim())return;status.textContent='Could not load the public catalog. Try again, or open the model library below.';}
 }
 input?.addEventListener('input',render);form?.addEventListener('submit',event=>{event.preventDefault();render();});
 if(new URL(location.href).searchParams.has('q'))state.restore();else render();

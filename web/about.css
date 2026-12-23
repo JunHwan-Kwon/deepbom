@@ -1,0 +1,22 @@
+/* About reuses the site palette and header from evaluation.css. */
+.about-page{width:min(1120px,100%);margin:0 auto;padding:40px 24px 64px;color:var(--ink-soft);font-size:16px;line-height:1.7}
+.about-page h1{font:500 clamp(32px,5vw,52px)/1.15 var(--display-serif);max-width:22ch;margin:16px 0 24px;color:var(--ink)}
+.about-page h2{margin:8px 0 16px;color:var(--ink);font:500 30px/1.2 var(--display-serif)}
+.about-page h3{margin-top:32px;color:var(--ink)}
+.product-about-kicker{margin:0;color:var(--accent);font:600 12px var(--ui-sans);letter-spacing:.06em;text-transform:uppercase}
+.product-about-intro>p:not(.product-about-kicker){font-size:19px}
+.about-page p{max-width:76ch;overflow-wrap:anywhere}
+.product-about-links{display:flex;flex-wrap:wrap;gap:0 20px}
+.product-about-links a,.product-use-case>a{display:inline-flex;align-items:center;min-height:44px;font-size:14px}
+.product-about-faq{margin:32px 0 48px;max-width:76ch}
+.product-about-question{border-bottom:1px solid var(--line)}
+.product-about-question summary{min-height:44px;padding:12px 0;cursor:pointer;color:var(--ink);font-weight:600}
+.product-about-question summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.product-about-question p{margin:0 0 20px}
+.product-use-cases,.product-about-scope,.product-about-resources{border-top:1px solid var(--line);padding-top:24px;scroll-margin-top:24px}
+.product-use-case-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:24px 0 40px}
+.product-use-case{min-width:0;display:flex;flex-direction:column;padding:24px;border:1px solid var(--line);border-radius:12px;background:var(--surface);scroll-margin-top:24px}
+.product-use-case h3{margin:0;font-size:18px}.product-use-case p{margin:12px 0 16px}.product-use-case>a{margin-top:auto}
+.product-about-scope li{max-width:90ch;margin-bottom:16px}
+.about-skip{position:absolute;left:-9999px}.about-skip:focus{left:12px;top:12px;background:var(--surface);padding:12px;z-index:10}
+@media(max-width:620px){.about-page{padding:24px 16px}.product-use-case-grid{grid-template-columns:1fr}.product-about-intro>p:not(.product-about-kicker){font-size:16px}}

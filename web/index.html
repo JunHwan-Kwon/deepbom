@@ -8,7 +8,7 @@
 
     <!-- Primary SEO -->
     <title>DEEPBOM | Model Evidence for AI Deployment</title>
-    <meta name="description" content="Check what changed between a reference model and its deployment file, with evidence you can review and export." />
+    <meta name="description" content="Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM." />
     <meta name="author" content="Jun-Hwan Kwon, Ph.D., Yonsei University College of Medicine" />
     <meta name="citation_title" content="DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts" />
     <meta name="citation_author" content="Kwon, Jun-Hwan" />
@@ -21,7 +21,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://deepbom.org/" />
     <meta property="og:title" content="DEEPBOM | Model Evidence for AI Deployment" />
-    <meta property="og:description" content="Check what changed between a reference model and its deployment file, with evidence you can review and export." />
+    <meta property="og:description" content="Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM." />
     <meta property="og:site_name" content="DEEPBOM" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://deepbom.org/web/og-image.png" />
@@ -32,143 +32,105 @@
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="DEEPBOM | Model Evidence for AI Deployment" />
-    <meta name="twitter:description" content="Check what changed between a reference model and its deployment file, with evidence you can review and export." />
+    <meta name="twitter:description" content="Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM." />
     <meta name="twitter:image" content="https://deepbom.org/web/og-image.png" />
 
-    <!-- Structured data: SoftwareApplication + FAQPage + WebSite -->
+    <!-- Application identity; answered FAQ lives on the About page. -->
     <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
     {
-      "@context": "https://schema.org",
-      "@graph": [
-        {
-          "@type": "SoftwareApplication",
-          "@id": "https://deepbom.org/#app",
-          "name": "DEEPBOM",
-          "alternateName": [
-            "deepbom",
-            "DEEPBOM Artifact Evidence",
-            "DEEPBOM AI Model Analyzer"
-          ],
-          "applicationCategory": "DeveloperApplication",
-          "applicationSubCategory": "Machine Learning Tool",
-          "operatingSystem": "Web Browser",
-          "url": "https://deepbom.org/",
-          "softwareVersion": "2.9.3",
-          "identifier": "https://doi.org/10.5281/zenodo.21834508",
-          "sameAs": [
-            "https://github.com/JunHwan-Kwon/deepbom",
-            "https://doi.org/10.5281/zenodo.21834508",
-            "https://zenodo.org/records/21834508"
-          ],
-          "codeRepository": "https://github.com/JunHwan-Kwon/deepbom",
-          "license": "https://deepbom.org/terms",
-          "datePublished": "2026-08-07",
-          "screenshot": "https://deepbom.org/web/og-image.png",
-          "citation": "Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. https://doi.org/10.5281/zenodo.21834508",
-          "description": "Check what changed between a reference model and its deployment file, with evidence you can review and export.",
-          "featureList": [
-            "TFLite FlatBuffer static analysis",
-            "ONNX model analysis",
-            "INT8 activation precision boundary detection",
-            "Per-channel scale and zero-point audit",
-            "Weight histogram per tensor",
-            "Low-norm filter heuristic (L2 below 2% of layer maximum)",
-            "Static XNNPACK partition prediction and transition-cost estimation",
-            "Cross-target deployment frontier with robust hotspots and source-backed ONNX EP portability candidates",
-            "Roofline model — MACs vs. memory bandwidth per op",
-            "Synthetic-output perturbation geometry — 2D output-drift slices with Li et al. 2018 filter normalization",
-            "Multi-projection geometry summary — independently seeded 2D slices",
-            "Projected curvature descriptors — λ_max and trace via centered finite differences",
-            "Directional λ_max coefficient of variation across assessed slices",
-            "Haar wavelet frequency decomposition — LL/LH/HL/HH energy per kernel",
-            "Activation Haar decomposition — frequency signature of activation maps",
-            "Artifact Viewer — sidebar layer list, filter spatial canvas, per-layer perturbation surface",
-            "Optional browser-observed runtime benchmark — reported separately from static artifact evidence",
-            "Engineering report export — editable HTML, JSON, CycloneDX ML-BOM",
-            "Zero model upload — analysis remains in browser memory"
-          ],
-          "author": {
-            "@type": "Person",
-            "@id": "https://deepbom.org/#author",
-            "name": "Jun-Hwan Kwon, Ph.D.",
-            "jobTitle": "Research Assistant Professor",
-            "affiliation": {
-              "@type": "Organization",
-              "name": "Anesthesia and Pain Research Institute, Yonsei University College of Medicine",
-              "address": {
-                "@type": "PostalAddress",
-                "addressCountry": "KR"
-              }
-            },
-            "identifier": {
-              "@type": "PropertyValue",
-              "propertyID": "ORCID",
-              "value": "0000-0002-6464-3895"
-            },
-            "sameAs": [
-              "https://orcid.org/0000-0002-6464-3895",
-              "https://www.linkedin.com/in/jun-hwan-kwon"
-            ],
-            "url": "https://deepbom.org/"
-          },
-          "creator": {
-            "@id": "https://deepbom.org/#author"
-          },
-          "keywords": "AI deployment, model evidence, SaMD development, TFLite, ONNX, GGUF, SafeTensors, Core ML, ExecuTorch, quantization, WebAssembly, XNNPACK",
-          "inLanguage": "en",
-          "isAccessibleForFree": true
+      "@type": "SoftwareApplication",
+      "@id": "https://deepbom.org/#app",
+      "name": "DEEPBOM",
+      "alternateName": [
+        "deepbom",
+        "DEEPBOM Artifact Evidence",
+        "DEEPBOM AI Model Analyzer"
+      ],
+      "applicationCategory": "DeveloperApplication",
+      "applicationSubCategory": "Machine Learning Tool",
+      "operatingSystem": "Web Browser",
+      "url": "https://deepbom.org/",
+      "softwareVersion": "2.9.3",
+      "identifier": "https://doi.org/10.5281/zenodo.21834508",
+      "sameAs": [
+        "https://github.com/JunHwan-Kwon/deepbom",
+        "https://doi.org/10.5281/zenodo.21834508",
+        "https://zenodo.org/records/21834508"
+      ],
+      "codeRepository": "https://github.com/JunHwan-Kwon/deepbom",
+      "license": "https://deepbom.org/terms",
+      "datePublished": "2026-08-07",
+      "screenshot": "https://deepbom.org/web/og-image.png",
+      "citation": "Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. https://doi.org/10.5281/zenodo.21834508",
+      "description": "Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM.",
+      "featureList": [
+        "TFLite FlatBuffer static analysis",
+        "ONNX model analysis",
+        "INT8 activation precision boundary detection",
+        "Per-channel scale and zero-point audit",
+        "Weight histogram per tensor",
+        "Low-norm filter heuristic (L2 below 2% of layer maximum)",
+        "Static XNNPACK partition prediction and transition-cost estimation",
+        "Cross-target deployment frontier with robust hotspots and source-backed ONNX EP portability candidates",
+        "Roofline model \u2014 MACs vs. memory bandwidth per op",
+        "Synthetic-output perturbation geometry \u2014 2D output-drift slices with Li et al. 2018 filter normalization",
+        "Multi-projection geometry summary \u2014 independently seeded 2D slices",
+        "Projected curvature descriptors \u2014 \u03bb_max and trace via centered finite differences",
+        "Directional \u03bb_max coefficient of variation across assessed slices",
+        "Haar wavelet frequency decomposition \u2014 LL/LH/HL/HH energy per kernel",
+        "Activation Haar decomposition \u2014 frequency signature of activation maps",
+        "Artifact Viewer \u2014 sidebar layer list, filter spatial canvas, per-layer perturbation surface",
+        "Optional browser-observed runtime benchmark \u2014 reported separately from static artifact evidence",
+        "Engineering report export \u2014 editable HTML, JSON, CycloneDX ML-BOM",
+        "Zero model upload \u2014 analysis remains in browser memory"
+      ],
+      "author": {
+        "@type": "Person",
+        "@id": "https://deepbom.org/#author",
+        "name": "Jun-Hwan Kwon, Ph.D.",
+        "jobTitle": "Research Assistant Professor",
+        "affiliation": {
+          "@type": "Organization",
+          "name": "Anesthesia and Pain Research Institute, Yonsei University College of Medicine",
+          "address": {
+            "@type": "PostalAddress",
+            "addressCountry": "KR"
+          }
         },
-        {
-          "@type": "WebSite",
-          "@id": "https://deepbom.org/#website",
-          "url": "https://deepbom.org/",
-          "name": "DEEPBOM",
-          "description": "Model analysis and evidence for AI deployment, with format-specific analysis depth and explicit claim boundaries",
-          "publisher": {
-            "@id": "https://deepbom.org/#author"
-          },
-          "alternateName": "DEEPBOM AI Model Analyzer"
+        "identifier": {
+          "@type": "PropertyValue",
+          "propertyID": "ORCID",
+          "value": "0000-0002-6464-3895"
         },
-        {
-          "@type": "FAQPage",
-          "@id": "https://deepbom.org/#faq",
-          "mainEntity": [
-            {
-              "@type": "Question",
-              "name": "What is DEEPBOM?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Does static analysis execute model code?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "The static audit reads serialized model artifacts without executing model code. Optional browser runtime benchmarks are separate, explicit actions, and their measurements are reported separately from static evidence."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "Does the web analyzer upload my model?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "Static analysis in the web workspace runs on your device. The selected model bytes are not uploaded to DEEPBOM. Optional telemetry requires consent. AI assistant connections have separate data paths; an attachment shared with ChatGPT has already been shared with that host."
-              }
-            },
-            {
-              "@type": "Question",
-              "name": "What can I export, and what does the evidence establish?",
-              "acceptedAnswer": {
-                "@type": "Answer",
-                "text": "The web workspace provides evidence JSON, CycloneDX and SPDX exports, plus supported SVG, PNG and model-view bundles. The available views depend on the artifact. Static evidence does not establish measured runtime performance, model accuracy, clinical validity or regulatory compliance."
-              }
-            }
-          ]
-        }
-      ]
+        "sameAs": [
+          "https://orcid.org/0000-0002-6464-3895",
+          "https://www.linkedin.com/in/jun-hwan-kwon"
+        ],
+        "url": "https://deepbom.org/"
+      },
+      "creator": {
+        "@id": "https://deepbom.org/#author"
+      },
+      "keywords": "AI deployment, model evidence, SaMD development, TFLite, ONNX, GGUF, SafeTensors, Core ML, ExecuTorch, quantization, WebAssembly, XNNPACK",
+      "inLanguage": "en",
+      "isAccessibleForFree": true
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://deepbom.org/#website",
+      "url": "https://deepbom.org/",
+      "name": "DEEPBOM",
+      "description": "Model analysis and evidence for AI deployment, with format-specific analysis depth and explicit claim boundaries",
+      "publisher": {
+        "@id": "https://deepbom.org/#author"
+      },
+      "alternateName": "DEEPBOM AI Model Analyzer"
     }
+  ]
+}
     </script>
 
     <link rel="manifest" href="./manifest.webmanifest" />
@@ -204,11 +166,10 @@
         <p class="eyebrow">AI DEPLOYMENT</p>
         <h1>DEEPBOM</h1>
         <p class="product-deck">Inspect a model. Understand the evidence. Export a BOM.</p>
-        <nav class="product-use-case-nav" aria-label="Use cases"><a href="/#use-cases">Explore use cases</a><a href="/#use-case-samd">SaMD development</a></nav>
 
       </div>
       <div class="topbar-meta">
-        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a href="/search/">Search</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Docs</a></nav>
+        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a href="/about/">About</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Docs</a></nav>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Use dark theme" title="Use dark theme">
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span id="themeToggleLabel">Dark</span>
@@ -418,17 +379,13 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Check what changed between a reference model and its deployment file, with evidence you can review and export.</p><p id="entrySearchHelp">Drop your model, paste a SHA-256 or Hugging Face link, or search by name and properties.</p></div>
-            <form id="modelSearchForm" role="search" aria-label="Find public models and documentation">
+            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Search public models. Inspect your own.</p><p id="entrySearchHelp">Search a name, properties, SHA-256 or Hugging Face link. Drop your file here to analyze it.</p></div>
+            <form id="modelSearchForm" role="search" aria-label="Search models or inspect a local file">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
                 <div class="entry-search-fields">
-                  <input id="modelNameSearch" type="search" placeholder="Search models or properties" aria-describedby="entrySearchHelp" autocomplete="off" maxlength="160">
+                  <input id="modelNameSearch" type="search" placeholder="Search models" aria-describedby="entrySearchHelp" autocomplete="off" maxlength="160">
                   <button type="submit" aria-label="Search catalog">Search</button>
-                </div>
-                <div class="entry-file" aria-label="Selected model">
-                  <svg class="entry-file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-                  <div><strong id="selectedModelName">Unselected</strong><p id="selectedModelMeta">Choose a local model file.</p></div>
                 </div>
                 <div class="entry-primary-slot">
                   <a class="entry-compare-action" href="/search/?mode=compare#lineage">Compare two files</a>
@@ -438,6 +395,10 @@
                   </label>
                   <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze model</button>
                 </div>
+                <div class="entry-file" aria-label="Selected model">
+                  <svg class="entry-file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+                  <div><strong id="selectedModelName">Unselected</strong><p id="selectedModelMeta">Choose a local model file.</p></div>
+                </div>
                 <div class="entry-feedback"><span id="entryStateLabel" role="status" aria-live="polite">Drop a model here or search the public catalog.</span><button id="changeModelFile" type="button">Change file</button></div>
                 <details id="artifactErrorDetails" hidden><summary>Technical details</summary><pre></pre></details>
                 <section class="model-plan" id="modelPlan" aria-label="Analysis status" hidden>
@@ -446,14 +407,14 @@
                 </section>
               </div>
             </form>
-            <p class="start-boundary">Get file identity, similar public structures, deployment findings and a downloadable BOM. Local files stay on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Run an example:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
+          <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+            <p class="start-boundary">For your file: identity, similar models, deployment findings and a BOM. Analysis stays on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Run an example:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
             <p id="artifactContextCopy">Drop a supported file into this panel, or select it below.</p>
 
           </div>
-          <p class="entry-catalog-link"><a href="/models/">Browse public model evidence</a></p>
+          <p class="entry-catalog-link"><a href="/search/">Explore the model map &amp; library</a> · <a href="/about/">What can DEEPBOM tell me?</a></p>
           <p class="entry-collections">Explore: <a href="/?q=classification">Classification</a> · <a href="/?q=object%20detection">Detection</a> · <a href="/?q=segmentation">Segmentation</a> · <a href="/?q=whisper">Speech</a> · <a href="/?q=gguf">GGUF</a></p><details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
-          <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
           <div class="upload-controls">
             <select id="targetSelect" hidden aria-hidden="true"></select>
 
@@ -566,7 +527,6 @@
           <div class="target-switcher-bar accelerator-switcher-bar" id="acceleratorSwitcherBar" aria-label="Source-backed accelerator eligibility profiles" hidden></div>
         </section>
 
-            <nav class="start-paths" aria-label="Ways to use DEEPBOM"><a href="/evaluate/models/">Download a model BOM</a><a href="/get-started/">Desktop, CLI &amp; AI tools</a><a href="/guides/quickstart/">Quickstart</a></nav>
         <section class="web-usage-controls" id="webUsageControls" aria-label="Optional usage statistics"></section>
         <details class="format-capability-panel" id="formatCapabilityPanel">
           <summary>
@@ -2197,121 +2157,13 @@
     <script type="module" src="./lib/citation-ui.js"></script>
     <script type="module" src="./bootstrap.js"></script>
 
-    <footer class="product-about" aria-labelledby="about-title">
-      <div class="product-about-intro">
-        <p class="product-about-kicker">About DEEPBOM</p>
-        <h2 id="about-title">Model evidence for deployment decisions.</h2>
-        <p>Inspect the model artifact, review changes, and preserve the evidence behind deployment decisions. Work across server, edge and on-device environments with the browser analyzer, desktop app, CLI, or AI connection.</p>
-        <nav class="product-about-links" aria-label="Learn model inspection">
-          <a href="/get-started/">Install or connect DEEPBOM</a>
-          <a href="/guides/">Documentation: concepts, contracts and guides</a>
-          <a href="/guides/cli/">CLI commands and examples</a>
-          <a href="/guides/evidence-ir/compatibility/">Evidence IR compatibility explorer</a>
-          <a href="/guides/inspect-onnx-quantization/">Inspect ONNX quantization</a>
-          <a href="/guides/inspect-gguf-tensor-encodings/">Read GGUF tensor encodings</a>
-          <a href="/guides/compare-model-artifacts/">Compare two model artifacts</a>
-        </nav>
-      </div>
-      <section class="product-about-faq" aria-label="Frequently asked questions">
-        <details class="product-about-question"><summary>What is DEEPBOM?</summary><p>DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format.</p></details>
-        <details class="product-about-question"><summary>Does static analysis execute model code?</summary><p>The static audit reads serialized model artifacts without executing model code. Optional browser runtime benchmarks are separate, explicit actions, and their measurements are reported separately from static evidence.</p></details>
-        <details class="product-about-question"><summary>Does the web analyzer upload my model?</summary><p>Static analysis in the web workspace runs on your device. The selected model bytes are not uploaded to DEEPBOM. Optional telemetry requires consent. AI assistant connections have separate data paths; an attachment shared with ChatGPT has already been shared with that host.</p></details>
-        <details class="product-about-question"><summary>What can I export, and what does the evidence establish?</summary><p>The web workspace provides evidence JSON, CycloneDX and SPDX exports, plus supported SVG, PNG and model-view bundles. The available views depend on the artifact. Static evidence does not establish measured runtime performance, model accuracy, clinical validity or regulatory compliance.</p></details>
-      </section>
-      <section class="product-use-cases" id="use-cases" aria-labelledby="use-cases-title">
-        <p class="product-about-kicker">Use cases</p>
-        <h2 id="use-cases-title">Evidence for each deployment decision.</h2>
-        <div class="product-use-case-grid">
-          <article class="product-use-case" id="use-case-deployment">
-            <h3>Deployment review</h3>
-            <p>Inspect model structure, input and output contracts, and quantization before selecting a runtime. Keep static eligibility separate from observed execution.</p>
-            <a href="/guides/inspect-onnx-quantization/">Inspect a deployment artifact</a>
-          </article>
-          <article class="product-use-case" id="use-case-optimization">
-            <h3>Optimization review</h3>
-            <p>Examine weights, sparsity and available numerical evidence to identify candidates for further testing. Assess changes with the model's intended inputs and outputs.</p>
-            <a href="/guides/numerical-evidence/">Explore numerical evidence</a>
-          </article>
-          <article class="product-use-case" id="use-case-comparison">
-            <h3>Release comparison</h3>
-            <p>Compare a baseline and candidate artifact. Trace changes in structure, tensor storage and interfaces, and preserve the identity and scope of each result.</p>
-            <a href="/guides/compare-model-artifacts/">Compare model artifacts</a>
-          </article>
-          <article class="product-use-case" id="use-case-samd">
-            <h3>SaMD development</h3>
-            <p>Use model identity, conversion records and technical findings in development and change reviews for Software as a Medical Device. Clinical validation remains a separate evaluation.</p>
-            <a href="/evaluate/regulatory/#samd-deployment">Explore the SaMD use case</a>
-          </article>
-        </div>
-      </section>
-      <details class="product-about-scope">
-        <summary>Analysis capabilities, implementation and evidence limits</summary>
-      <h3>Key capabilities</h3>
-      <ul>
-        <li><strong>INT8 quantization audit:</strong> identifies static anomalies and contract discontinuities (per-channel scale/zero-point anomalies and serialized activation precision boundaries) that may increase the risk of numerical or task-level regression and warrant reference-data testing. Boundary-operator counts are not presented as runtime float-island counts.</li>
-        <li><strong>XNNPACK partition prediction:</strong> uses a pinned static rulepack to predict partition boundaries and transition-cost signals for TFLite. Runtime assignment and tensor-copy materialization require target profiling.</li>
-        <li><strong>Roofline model:</strong> classifies each op into low/mixed/high-intensity static posture bands against configurable target profiles (Cortex-A55, Cortex-A72, AVX2, WASM SIMD).</li>
-        <li><strong>Artifact perturbation observations:</strong> evaluates RMS synthetic-output drift over filter-normalized 2D weight perturbations. The result discloses the deterministic input basis, scalar functional, seeds, radius, centered finite-difference stencil, included constant policy, and quantized-weight dequantization policy. It is not a training-loss or generalization certificate.</li>
-        <li><strong>Multi-projection geometry summary:</strong> K independently seeded 2D slices summarize directional variation around the artifact parameters. Raw directional λ_max CV is reported without converting it into a validated reliability or isotropy score; no 3D reconstruction is claimed.</li>
-        <li><strong>Haar wavelet decomposition:</strong> LL/LH/HL/HH energy fractions describe the spatial-frequency composition of stored convolutional kernels and synthetic or observed activation maps. Sensitivity or robustness interpretation requires separate perturbation and output evidence.</li>
-        <li><strong>Artifact Viewer:</strong> sidebar layer navigator with per-layer filter spatial visualization, on-demand per-layer perturbation surface, and L2-per-channel bar chart.</li>
-        <li><strong>Optional browser-observed runtime benchmark:</strong> measures WASM, WebGPU, and WebNN inference latency with warmup isolation, p50/p90/p95/p99 statistics, explicit p99 sample-strength disclosure, and jitter. These browser observations are reported separately from CLI and artifact-only static evidence.</li>
-        <li><strong>Engineering report export:</strong> editable HTML engineering report, raw JSON, roofline CSV, and ML-BOM in CycloneDX format.</li>
-      </ul>
-      <h3>How to cite</h3>
-      <p>Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. <a href="https://doi.org/10.5281/zenodo.21834508" rel="noopener" target="_blank">https://doi.org/10.5281/zenodo.21834508</a>. The analyzed release version is recorded separately in every generated evidence document.</p>
-      <h3>Practical inspection guides</h3>
-      <ul>
-        <li><a href="/guides/inspect-onnx-quantization/">Inspect ONNX quantization without running the model</a></li>
-        <li><a href="/guides/inspect-gguf-tensor-encodings/">Inspect mixed GGUF tensor encodings and storage</a></li>
-        <li><a href="/guides/compare-model-artifacts/">Compare deployment artifacts before release</a></li>
-      </ul>
-      <h3>Privacy and data handling</h3>
-      <p>Analysis runs locally in the browser using Rust/WebAssembly and format-specific JavaScript runtimes. Artifact bytes, tensor values, inputs, outputs, and reports are never uploaded. De-identified structural telemetry is sent only after explicit opt-in and can be disabled at any time; structural patterns may still be distinctive. Synthetic Device Benchmark is a separate explicit queue path: a registered device agent receives a zero-weight reconstruction from consented structure metadata, not the original artifact or weights.</p>
-      <h3>Technical implementation</h3>
-      <p>The TFLite analysis core is written in Rust and compiled to WebAssembly via wasm-pack. ONNX graph parsing and static shape/MAC assessment are implemented in browser JavaScript, while ONNX inference uses ONNX Runtime Web's WebAssembly backend. Viewer rendering and local exports run in the browser. Optional research modules and saved requests use separate access controls; the core audit and local evidence exports do not require an account.</p>
-      <h3>Research context</h3>
-      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p>
-      </details>
-      <nav class="product-about-links product-about-resources" aria-label="Project information"><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a><a href="/evaluate/">Evaluation briefs</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
-      <details class="project-credits"><summary>Project author, citation and build</summary>
-        <address class="author-block">
-          <div class="author-identity">
-            <span class="author-kicker">Developed by</span>
-            <strong>Jun-Hwan Kwon, Ph.D.</strong>
-          </div>
-          <div class="author-affiliation-block" aria-label="Author affiliation">
-            <span class="author-role">Research Assistant Professor</span>
-            <span class="author-affiliation">Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea</span>
-            <a
-              class="author-social-link"
-              href="https://www.linkedin.com/in/jun-hwan-kwon"
-              rel="me noopener"
-              target="_blank"
-              title="Jun-Hwan Kwon on LinkedIn"
-              aria-label="Jun-Hwan Kwon on LinkedIn"
-            ><span class="linkedin-mark" aria-hidden="true">in</span><span>LinkedIn</span></a>
-          </div>
-          <div class="author-details">
-            <div class="author-details-body">
-              <div class="citation-reference" aria-label="DEEPBOM citation">
-                <span class="citation-label">Citation</span>
-                <a class="citation-doi" href="https://doi.org/10.5281/zenodo.21834508" rel="noopener" target="_blank">doi:10.5281/zenodo.21834508</a>
-                <button
-                  class="citation-copy-button"
-                  id="copyCitationBtn"
-                  type="button"
-                  title="Copy the recommended DEEPBOM citation"
-                  aria-label="Copy the recommended DEEPBOM citation"
-                >Copy citation</button>
-              </div>
-              <a href="https://orcid.org/0000-0002-6464-3895" rel="me noopener" target="_blank">ORCID 0000-0002-6464-3895</a>
-              <a href="#contact" id="authorEmailLink" rel="nofollow">contact</a>
-              <span class="application-build" id="applicationBuild" hidden></span>
-              <span class="author-disclaimer">Independently developed research software. Institutional affiliation is provided for author identification and does not imply institutional endorsement.</span>
-            </div>
-          </div>
-        </address>
+    <footer class="product-about workspace-footer" aria-label="Project information">
+      <nav class="product-about-links"><a href="/about/">About DEEPBOM</a><a href="/privacy">Privacy</a><a href="/support">Support</a><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a></nav>
+            <nav class="start-paths" aria-label="Ways to use DEEPBOM"><a href="/search/">Download a model BOM</a><a href="/get-started/">Desktop, CLI &amp; AI tools</a><a href="/guides/quickstart/">Quickstart</a></nav>
+      <details class="project-credits"><summary>Version and citation</summary>
+        <a href="/about/#citation">Citation and research context</a>
+        <button class="citation-copy-button" id="copyCitationBtn" type="button" aria-label="Copy the recommended DEEPBOM citation">Copy citation</button>
+        <span class="application-build" id="applicationBuild" hidden></span>
       </details>
     </footer>
   </body>

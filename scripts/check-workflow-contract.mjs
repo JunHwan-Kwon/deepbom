@@ -119,7 +119,7 @@ function checkDefaultPage() {
   if (!/id="applicationBuild"\s+hidden/.test(html)) {
     errors.push(`${label}: build provenance must stay hidden until concrete identity values are hydrated.`);
   }
-  if (!html.includes('class="author-details"') || !html.includes('id="reviewSummaryPanel"')) {
+  if ((!html.includes('class="author-details"') && !html.includes('href="/about/#citation"')) || !html.includes('id="reviewSummaryPanel"')) {
     errors.push(`${label}: mobile provenance and the post-audit evidence summary must preserve their complete content.`);
   }
   if (!html.includes('class="medical-context-summary"') || !html.includes('class="medical-context-detail"')) {

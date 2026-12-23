@@ -38,6 +38,19 @@ try{
  await page.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');await phase('ready');await page.locator('#runAudit').click();await phase('complete');
  assert.equal(await page.getAttribute('body','data-workflow-state'),'audited');assert(await page.locator('#workflowConsole').isVisible());assert(await page.locator('#changeModelFile').isEnabled());assert(!await page.locator('#fileInput').isDisabled());
  await page.locator('#artifactEntry').scrollIntoViewIfNeeded();await page.screenshot({path:out+'/complete.png'});
+ // Public search and an analyzed local file share the entry without resetting either.
+ assert(await page.locator('#modelNameSearch').isVisible());
+ await page.locator('#modelNameSearch').fill('classification int8');
+ await page.locator('#homeSearchResults article').first().waitFor();
+ assert.equal(await page.getAttribute('body','data-workflow-state'),'audited');
+ assert.match(await page.locator('#selectedModelName').textContent(),/mnist/);
+ assert(await page.locator('#runAudit').isVisible());
+ assert(await page.locator('#homeSearchStatus').isVisible());
+ await page.locator('#modelNameSearch').press('Enter');
+ assert.equal(await page.getAttribute('#artifactEntry','data-phase'),'complete','Enter searches, without rerunning the local model');
+ await page.locator('#modelNameSearch').fill('');
+ assert(!await page.locator('#homeSearchResults').isVisible());
+
  await page.locator('[data-review-summary-action="bom"]').click();await page.locator('#downloadCycloneDxEvidence').waitFor();
  assert(await page.locator('#bomExportVariant').isVisible(),'Summary opens BOM choices directly');
  assert(await page.evaluate(()=>document.querySelector('.product-about').contains(document.querySelector('.start-paths'))),'Resource links stay out of export panels');
