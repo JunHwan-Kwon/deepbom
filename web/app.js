@@ -1346,16 +1346,6 @@ function loadTfliteAnalyzer() {
   return wasmReady;
 }
 
-{
-  const link = document.getElementById("authorEmailLink");
-  if (link) {
-    const user = ["kjh", "0442"].join("");
-    const host = ["yuhs", "ac"].join(".");
-    link.href = `mailto:${user}@${host}`;
-    link.textContent = `${user}@${host}`;
-  }
-}
-
 const huggingFacePicker = installHuggingFacePicker({
   root: document.getElementById("huggingFacePicker"),
   onArtifact: async loaded => {
