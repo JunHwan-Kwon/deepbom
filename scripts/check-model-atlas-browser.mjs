@@ -16,6 +16,45 @@ const loaded=()=>page.waitForFunction(()=>document.querySelector('#modelAtlas')?
 const noOverflow=async()=>assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
 const shot=async name=>{if(out)await page.locator('#atlasSection').screenshot({path:out+'/'+name+'.png'});};
 try{
+ // Home hosts the same atlas without loading the analyzer or model weights.
+ await context.route('**/search/data/catalog.json',route=>route.fulfill({status:503,body:'Unavailable'}),{times:1});
+ await page.goto(base+'/');await page.locator('#atlasSection').scrollIntoViewIfNeeded();
+ await page.getByRole('button',{name:'Retry model map',exact:true}).click();
+ await page.waitForSelector('.atlas-node',{timeout:90000});
+ assert.equal(await page.locator('.atlas-node').count(),catalog.scope.indexed_models);
+ assert.equal(await page.locator('.atlas-toolbar input').isVisible(),false,'Home uses one search input');
+ assert.match(await page.locator('.project-author').textContent(),/Jun-Hwan Kwon, Ph.D.[\s\S]*Yonsei University/);
+ assert.equal(await page.locator('.project-author').evaluate(n=>Boolean(n.closest('details'))),false);
+ await shot('home-map');
+ await page.locator('#modelNameSearch').fill('google/tflite-mobilenet');
+ await page.waitForFunction(()=>document.querySelectorAll('#homeSearchResults article').length===1);
+ assert.equal(await page.locator('.atlas-node[role=button]').count(),1);
+ await page.getByRole('button',{name:'Show on map',exact:true}).click();await loaded();
+ const homeId=await page.locator('#modelAtlas').getAttribute('data-selected-model'),homeURL=page.url();
+ assert(homeURL.includes('#atlas='));assert(await page.locator('.atlas-edge').count()>0);
+ await page.locator('.atlas-node[role=button] .atlas-label').first().click();await loaded();await page.locator('#modelNameSearch').fill('whisper');await page.goBack();await loaded();
+ assert.equal(await page.locator('#modelAtlas').getAttribute('data-selected-model'),homeId,'History restores the selected model even when its query changes');
+ await page.getByRole('button',{name:'Inside model',exact:true}).click();
+ assert(await page.locator('.atlas-component').count()>0);
+ await page.locator('#modelNameSearch').fill('smolvla');
+ await page.waitForFunction(()=>document.querySelector('#homeSearchResults')?.textContent.includes('lerobot/smolvla'));
+ assert.equal(await page.locator('.atlas-component').count(),0,'New home query leaves the previous internal view');
+ await page.getByRole('button',{name:'Show on map',exact:true}).click();await loaded();
+ assert.match(await page.locator('.atlas-panel').textContent(),/SmolVLM2-500M-Video-Instruct/);
+ assert(!requests.some(r=>new URL(r.url).pathname==='/web/app.js'),'Map browsing never starts a local analysis');
+ await page.goto(homeURL);await loaded();
+ assert.equal(await page.locator('#modelAtlas').getAttribute('data-selected-model'),homeId);
+ const homePeer=await page.locator('.atlas-related[data-peer-id]').first().getAttribute('data-peer-id');
+ await page.locator('.atlas-related[data-peer-id]').first().click();
+ await page.waitForFunction(()=>document.querySelector('#comparisonPanel')?.hidden===false&&!document.querySelector('#localFiles').disabled,null,{timeout:90000});
+ assert(page.url().includes(encodeURIComponent(homePeer)));assert.equal(await page.locator('#scoreBasis').inputValue(),'skeleton');
+ await page.goBack();await loaded();assert.equal(await page.locator('#modelAtlas').getAttribute('data-selected-model'),homeId);
+ for(const width of [320,390,1440]){
+  await page.setViewportSize({width,height:1000});
+  for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await noOverflow();await shot('home-'+theme+'-'+width);}
+ }
+ await page.setViewportSize({width:1440,height:1000});
+ await page.evaluate(()=>document.documentElement.dataset.theme='light');
  await page.goto(base+'/search/');await page.waitForSelector('.atlas-node',{timeout:90000});
  assert.equal(await page.locator('.atlas-node').count(),catalog.scope.indexed_models);
  assert.equal(await page.locator('.atlas-edge').count(),0,'No fabricated all-to-all ancestry');

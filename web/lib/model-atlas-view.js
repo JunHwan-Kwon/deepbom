@@ -256,5 +256,5 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   }
   compactMedia.addEventListener('change',render);
   render();
-  return {select,filter(value){term=value.trim().toLowerCase();search.value=value;render();},selected:()=>selected,destroy(){disposed=true;serial++;componentSerial++;compactMedia.removeEventListener('change',render);root.replaceChildren();}};
+  return {select,filter(value){serial++;componentSerial++;selected=null;detail=null;component=null;view='models';insideMode.disabled=true;delete root.dataset.selectedModel;root.setAttribute('aria-busy','false');term=value.trim().toLowerCase();search.value=value;render();},selected:()=>selected,destroy(){disposed=true;serial++;componentSerial++;compactMedia.removeEventListener('change',render);root.replaceChildren();}};
 }

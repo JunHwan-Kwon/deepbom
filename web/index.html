@@ -154,6 +154,7 @@
     <link rel="stylesheet" href="./research-theme.css" />
     <link rel="stylesheet" href="./weight-workspace.css" />
   <link rel="stylesheet" href="/web/service-workspace.css">
+  <link rel="stylesheet" href="/search/atlas.css">
 <link rel="stylesheet" href="/web/operator-family.css">
 </head>
   <!-- The application module is interaction-loaded, so the first paint has to
@@ -407,13 +408,13 @@
                 </section>
               </div>
             </form>
-          <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+
             <p class="start-boundary">For your file: identity, similar models, deployment findings and a BOM. Analysis stays on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Run an example:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
             <p id="artifactContextCopy">Drop a supported file into this panel, or select it below.</p>
 
           </div>
-          <p class="entry-catalog-link"><a href="/search/">Explore the model map &amp; library</a> · <a href="/about/">What can DEEPBOM tell me?</a></p>
+          <p class="entry-catalog-link"><a href="#atlasSection">Explore the model map</a> · <a href="/about/">What can DEEPBOM tell me?</a></p>
           <p class="entry-collections">Explore: <a href="/?q=classification">Classification</a> · <a href="/?q=object%20detection">Detection</a> · <a href="/?q=segmentation">Segmentation</a> · <a href="/?q=whisper">Speech</a> · <a href="/?q=gguf">GGUF</a></p><details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
           <div class="upload-controls">
             <select id="targetSelect" hidden aria-hidden="true"></select>
@@ -527,6 +528,8 @@
           <div class="target-switcher-bar accelerator-switcher-bar" id="acceleratorSwitcherBar" aria-label="Source-backed accelerator eligibility profiles" hidden></div>
         </section>
 
+        <section id="atlasSection" class="home-atlas" aria-labelledby="atlasTitle"><div class="atlas-section-heading"><h2 id="atlasTitle">A map of model evidence</h2><a href="/search/#catalog">Full model library →</a></div><div id="modelAtlas"><p role="status">Loading the model map…</p></div></section>
+        <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
         <section class="web-usage-controls" id="webUsageControls" aria-label="Optional usage statistics"></section>
         <details class="format-capability-panel" id="formatCapabilityPanel">
           <summary>
@@ -2158,6 +2161,7 @@
     <script type="module" src="./bootstrap.js"></script>
 
     <footer class="product-about workspace-footer" aria-label="Project information">
+      <div class="project-author"><p>Developed by <strong>Jun-Hwan Kwon, Ph.D.</strong></p><p>Research Assistant Professor · Anesthesia and Pain Research Institute<br>Yonsei University College of Medicine, Republic of Korea</p><a href="/about/#research">Research context and project details →</a></div>
       <nav class="product-about-links"><a href="/about/">About DEEPBOM</a><a href="/privacy">Privacy</a><a href="/support">Support</a><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a></nav>
             <nav class="start-paths" aria-label="Ways to use DEEPBOM"><a href="/search/">Download a model BOM</a><a href="/get-started/">Desktop, CLI &amp; AI tools</a><a href="/guides/quickstart/">Quickstart</a></nav>
       <details class="project-credits"><summary>Version and citation</summary>

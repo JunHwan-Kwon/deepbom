@@ -2,22 +2,21 @@ import {entrySearchState} from './entry-search-state.js';
 import {matchingTasks} from './model-task.js';
 import {appendModelFacts} from './entry-model-card.js';
 import {parseModelQuery,matchModelEntry,suggestModelQueries} from './model-query.js';
-let mounted = false;
+let mounted = null;
 export function mountEntryDiscovery() {
-if (mounted || typeof document === "undefined") return;
+if (mounted || typeof document === "undefined") return mounted;
 const input=document.getElementById('modelNameSearch'),form=document.getElementById('modelSearchForm'),root=document.getElementById('homeSearchResults'),status=document.getElementById('homeSearchStatus');
 if (!input || !form || !root || !status) return;
-mounted = true;
-let entries=[],loaded=false,loading=null,declaredOnly=false;
+let entries=[],loaded=false,loading=null,declaredOnly=false,atlas=null,atlasLoading=null;
 const state=entrySearchState(input,{render,setDeclared:value=>{declaredOnly=value;},getDeclared:()=>declaredOnly});
 const node=(tag,text)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;return n;};
 const link=(label,url)=>{const a=node('a',label);a.href=url;return a;};
 async function load(){
- if(loaded)return;loading??=fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)}).then(async response=>{if(!response.ok)throw Error('Public catalog unavailable.');const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error('Unsupported catalog.');entries=data.entries;loaded=true;}).catch(error=>{loading=null;throw error;});return loading;
+ if(loaded)return loading;loading??=fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)}).then(async response=>{if(!response.ok)throw Error('Public catalog unavailable.');const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error('Unsupported catalog.');entries=data.entries;loaded=true;return data;}).catch(error=>{loading=null;throw error;});return loading;
 }
 async function render(){
  state.write();
- const value=input.value.trim(),term=value.toLocaleLowerCase();root.hidden=!term;document.body.dataset.publicQuery=String(Boolean(term));status.textContent='';
+ const value=input.value.trim(),term=value.toLocaleLowerCase();atlas?.filter(value);root.hidden=!term;document.body.dataset.publicQuery=String(Boolean(term));status.textContent='';
  if(!term){root.replaceChildren();return;}
  status.textContent=loaded?'':'Loading the public model catalog…';
  try{await load();if(value!==input.value.trim())return;
@@ -42,6 +41,7 @@ async function render(){
   if(intent.kind==='hub'){const action=node('button','Choose files from this Hugging Face repository');action.type='button';action.onclick=()=>{const field=document.getElementById('huggingFaceUrl');for(const d of document.querySelectorAll('.advanced-artifact-inputs,#huggingFacePicker'))d.open=true;field.value=intent.url;field.dispatchEvent(new Event('input',{bubbles:true}));field.focus();field.scrollIntoView({block:'center'});};root.append(action,node('p','Opening the file picker does not download model weights. Select a file and review its size before downloading.'));}
   for(const row of rows.slice(0,12)){
    const item=node('article'),title=node('h4',row.title),details=node('p',row.kind==='guide'?row.description:`${({weights:'Format not recorded',safetensors:'SafeTensors',gguf:'GGUF',onnx:'ONNX',tflite:'TFLite'})[row.format]||row.format} · revision ${row.revision.slice(0,12)}`),actions=node('nav');actions.setAttribute('aria-label',`${row.title} actions`);
+   if(row.structure){const show=node('button','Show on map');show.type='button';show.onclick=async()=>{await mounted.map();await atlas?.select(row.id);document.getElementById('atlasSection').scrollIntoView({block:'start'});};actions.append(show);}
    if(row.structure)actions.append(link(row.facts?.operator_count==null?'Compare tensors':'Compare structure',row.structure));
    if(row.bom){
     const bom=link('Download BOM',row.bom);let downloading=false;
@@ -72,7 +72,13 @@ async function render(){
   status.textContent=heading.textContent+'. '+(unknown.length?`${unknown.length} ${unknown.length===1?'record remains':'records remain'} unassessed for the requested conditions.`:intent.kind==='identity'&&!rows.length?'No exact file hash is indexed. This catalog is finite; select the file to inspect its structure.':rows.length>12?'Showing the first 12 results. Refine the name to narrow the list.':rows.length?'Search runs locally; its URL can be shared. BOM links refer to the displayed revision.':'No matching public record. Try a broader name or select your local model file.');
  }catch{if(value!==input.value.trim())return;status.textContent='Could not load the public catalog. Try again, or open the model library below.';}
 }
+mounted={map(){
+ atlasLoading??=import('./home-model-atlas.js').then(m=>m.mountHomeAtlas({load,reset:()=>{atlas=null;atlasLoading=null;mounted.map();},searchRecords:term=>{
+  const intent=parseModelQuery(term);if(declaredOnly)for(const f of intent.filters)if(f.key==='tasks')f.basis='declared';
+  return entries.filter(e=>e.kind==='model'&&matchModelEntry(e,intent)==='match');
+ }})).then(view=>atlas=view).catch(()=>{atlasLoading=null;if(!document.querySelector('#modelAtlas button'))document.getElementById('modelAtlas').textContent='The model map could not load. Reload this page or open the full model library.';});return atlasLoading;
+}};
 input?.addEventListener('input',render);form?.addEventListener('submit',event=>{event.preventDefault();render();});
 if(new URL(location.href).searchParams.has('q'))state.restore();else render();
-
+return mounted;
 }

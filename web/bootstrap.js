@@ -154,13 +154,18 @@ if (hasPendingReloadRecovery()) requestApplication();
 // Name search loads its small, local-only index without starting the analyzer.
 const entrySearch = () => import("./lib/entry-discovery.js").then(module => module.mountEntryDiscovery()).catch(() => {
   const status = document.getElementById("homeSearchStatus");
-  if (status) status.textContent = "Search could not load. Retry or open Search from the navigation.";
+  if (status) status.textContent = "Search could not load. Retry or open the model library.";
 });
 const modelSearchInput=document.getElementById("modelNameSearch");
 modelSearchInput?.addEventListener("focus", entrySearch);
 modelSearchInput?.addEventListener("input", entrySearch);
 if(modelSearchInput&&(document.activeElement===modelSearchInput||modelSearchInput.value||new URL(location.href).searchParams.has('q')))entrySearch();
 document.getElementById("modelSearchForm")?.addEventListener("submit", event => { event.preventDefault(); entrySearch(); });
+
+const atlasSection=document.getElementById('atlasSection');
+const entryMap=()=>import('./lib/entry-discovery.js').then(m=>m.mountEntryDiscovery().map());
+if(atlasSection){const observer=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){observer.disconnect();entryMap();}});observer.observe(atlasSection);}
+if(new URLSearchParams(location.hash.slice(1)).has('atlas'))entryMap();
 
 // Reuse the same staging and sample verification paths for the unified entry.
 document.addEventListener('click',async event=>{

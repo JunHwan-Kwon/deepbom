@@ -9,6 +9,9 @@ await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.
 const browser=await (process.env.BROWSER==='webkit'?webkit:chromium).launch({headless:true,args:process.env.BROWSER==='webkit'?[]:['--no-sandbox'],...(process.env.BROWSER==='webkit'&&process.env.WEBKIT_EXECUTABLE?{executablePath:process.env.WEBKIT_EXECUTABLE}:{})});const context=await browser.newContext({viewport:{width:390,height:844},serviceWorkers:'block'}),page=await context.newPage(),requests=[],errors=[];
 context.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(e.message));
 await context.route('**/*',r=>new URL(r.request().url()).origin===origin?r.continue():r.abort());
+// Isolate the text-catalog retry from the independently tested map loader.
+let releaseMap;const mapGate=new Promise(resolve=>{releaseMap=resolve;});
+await context.route('**/web/lib/home-model-atlas.js',async route=>{await mapGate;return route.continue();});
 try {
  await page.goto(origin+'/web/');
  assert.equal(await page.locator('#homeSearchStatus').evaluate(e=>getComputedStyle(e).display),'block','Live result status must exist before results arrive');
@@ -25,7 +28,7 @@ try {
  await page.locator('#modelNameSearch').fill('classification');await page.waitForFunction(()=>document.getElementById('homeSearchStatus').textContent.includes('Could not load'));
  await page.locator('#modelNameSearch').fill('classification int8');await page.waitForFunction(()=>document.getElementById('homeSearchStatus').textContent.includes('Loading'));
  await page.locator('#modelNameSearch').fill('license:mit');await page.waitForFunction(()=>document.getElementById('homeSearchResults').textContent.includes('declared license: mit'));
- assert.doesNotMatch(await page.locator('#homeSearchResults').textContent(),/Conditions: declared task/);assert.equal(catalogRequests,2,'Concurrent searches share one catalog request');
+ assert.doesNotMatch(await page.locator('#homeSearchResults').textContent(),/Conditions: declared task/);assert.equal(catalogRequests,2,'Concurrent searches share one catalog request');releaseMap();
  await page.locator('#modelNameSearch').fill('int8 <5mb depthwise');await page.locator('#homeSearchResults article').first().waitFor();assert.match(await page.locator('#homeSearchResults').textContent(),/tflite-mobilenet/);
  await page.locator('#modelNameSearch').fill('int8 nnapi');await page.waitForFunction(()=>document.querySelector('#homeSearchResults').textContent.includes('lack evidence'));assert.equal(await page.locator('#homeSearchResults article').count(),0);
  const entries=JSON.parse(readFileSync('web/data/discovery.json')).entries,record=entries.find(e=>e.artifact_sha256&&e.title.includes('mobilenet'));

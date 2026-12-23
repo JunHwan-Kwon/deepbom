@@ -3,6 +3,7 @@ export function entrySearchState(input,{render,setDeclared,getDeclared}){
  const save=()=>history.replaceState({...history.state,entrySearch:{q:input.value,y:scrollY}},'');
  const write=()=>{
   const url=new URL(location.href),q=input.value.trim();
+  if(q!==(url.searchParams.get('q')||'')&&new URLSearchParams(url.hash.slice(1)).has('atlas'))url.hash='';
   if(q)url.searchParams.set('q',q);else url.searchParams.delete('q');
   if(getDeclared())url.searchParams.set('task_source','declared');else url.searchParams.delete('task_source');
   if(url.href!==location.href)history.replaceState({...history.state,entrySearch:null},'',url);

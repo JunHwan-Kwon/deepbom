@@ -208,3 +208,8 @@ body[data-public-query=true] :is(.entry-examples,.entry-preview,.entry-collectio
 
 #artifactEntry[data-phase=empty] .entry-feedback{display:none}
 .entry-catalog-link{text-align:center;font:14px/1.6 var(--ui-sans)}
+
+.home-atlas{width:100%;min-width:0;font-family:var(--ui-sans);color:var(--ink)}
+.home-atlas .atlas-toolbar{justify-content:flex-end}.home-atlas .atlas-toolbar label{display:none}
+#homeSearchResults,#homeSearchStatus{width:min(100%,900px);margin-inline:auto;box-sizing:border-box}
+.project-author{margin-bottom:20px;max-width:70ch}.project-author p{margin:0 0 8px}.project-author strong{color:var(--ink);font-size:18px}

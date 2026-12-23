@@ -1,3 +1,4 @@
+import {createSearchWorkerClient} from '/web/lib/search-worker-client.js';
 import {loadModelInspections,inspectionLabel,mountModelInspection} from '/web/lib/model-inspection-view.js';
 import {modelPagePath} from '/web/lib/model-presentation.js';
 import {tasksForEntry} from '/web/lib/model-task.js';
@@ -11,16 +12,10 @@ const text=(tag,value,className)=>{const node=document.createElement(tag);if(val
 const link=(label,url)=>{const node=text('a',label);node.href=url;return node;};
 let pendingHash=null,drainingHash=false;
 let atlasView,relationshipView,answerFacts=new Map(),scoreExamples=[],libraryModels=[],inspectionStore=null;
-let worker,sequence=0,pending=new Map(),models=[],modelMap=new Map(),catalog,query=null,queryId=null,ranked=new Map(),comparison=null,candidateId=null,modelOffset=0,tensorOffset=0,busy=false;
+let client,models=[],modelMap=new Map(),catalog,query=null,queryId=null,ranked=new Map(),comparison=null,candidateId=null,modelOffset=0,tensorOffset=0,busy=false;
 function status(message,error=false){$('status').textContent=message;$('status').dataset.error=String(error);if($('comparisonTransfer')?.dataset.state==='inspecting')$('transferDetail').textContent=message;}
-function createWorker(){
- worker?.terminate();for(const {reject,timer} of pending.values()){clearTimeout(timer);reject(Error('Search was restarted.'));}pending.clear();
- worker=new Worker(new URL('./search-worker.js',import.meta.url),{type:'module',name:'deepbom-model-search'});
- worker.onmessage=({data})=>{const request=pending.get(data.id);if(!request)return;if(data.type==='status'){status(data.message);return;}
-  clearTimeout(request.timer);pending.delete(data.id);if(data.type==='error')request.reject(Error(data.message));else request.resolve(data.result);};
- worker.onerror=event=>{for(const {reject,timer} of pending.values()){clearTimeout(timer);reject(Error(event.message||'Search worker failed.'));}pending.clear();$('retry').hidden=false;};
-}
-function request(operation,payload={}){return new Promise((resolve,reject)=>{const id=++sequence;const timer=setTimeout(()=>{pending.delete(id);reject(Error('Search timed out. Retry loading to restart the worker.'));$('retry').hidden=false;},180000);pending.set(id,{resolve,reject,timer});worker.postMessage({id,operation,payload});});}
+function createWorker(){client?.close();client=createSearchWorkerClient({onStatus:status,onFailure:()=>{$('retry').hidden=false;}});}
+const request=(operation,payload)=>client.request(operation,payload);
 function libraryUrl(hash=location.hash,{push=false}={}){
  const url=new URL(location.href);url.hash=hash;
  for(const [key,id,fallback]of [['q','filter',''],['publisher','publisher',''],['inspection','inspectionFilter',''],['sort','sort',query?'similarity':'name']]){
