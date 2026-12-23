@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v659";
+const CACHE_NAME = "tflite-wasm-static-audit-v660";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/home-model-atlas.js",

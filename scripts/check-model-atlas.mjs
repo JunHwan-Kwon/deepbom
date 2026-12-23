@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
-import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel} from '../web/lib/model-atlas.js';
+import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel,globeSummary} from '../web/lib/model-atlas.js';
 import {rankSearch} from '../web/lib/model-search.js';
 import {searchScore} from '../web/lib/search-presentation.js';
 import {SKELETON_METHOD} from '../web/lib/model-search-graph.js';
@@ -67,6 +67,9 @@ for(const model of index.models){
  if(profile.graph){const changed=index.models.map(m=>({...m,summary:{...m.summary,graph:m.summary.graph?{...m.summary.graph,width_independent_method:'obsolete'}:null}}));assert.equal(componentPeers(first,'graph',changed,model.id).length,0,'Never compare fingerprints from different method versions');}
  // Map ranking must have exactly the semantics of the existing Search score.
  const detail=inspectAtlasModel(profile,model,index,components),ranked=new Map(rankSearch(profile.summary,index.models,index.graph_corpus).map(r=>[r.id,r.comparison]));
+ const globe=detail.globe_summary;assert.equal(globe.selected_file_count,Array.isArray(profile.scope?.selected_files)?profile.scope.selected_files.length:null);assert.equal(globe.dtypes.reduce((n,[,c])=>n+c,0),globe.tensor_count);assert.equal(globe.logical_bytes===null,globe.unknown_size_tensors>0);
+ if(model.repository==='google/tflite-mobilenet-v2-int8'){assert.equal(globe.tensor_count,107);assert.equal(globe.logical_bytes,'3543276');assert.equal(globe.basis,'serialized_constants');}
+ if(model.repository==='Qwen/Qwen3.5-0.8B')assert.equal(globe.logical_bytes,'1746882752');
  assert(detail.neighbors.length<=6);assert(detail.components.groups.every(g=>!('features'in g)));
  if(model.task)assert.equal(detail.task_evidence[0].declared_task,model.task,'Preserve the source task declaration');
  if(/^google\/tflite-(mobilenet-v2|efficientnet-lite0)-int8$/.test(model.repository)){assert.equal(detail.task_evidence[0].task,'image-classification');assert.equal(detail.task_evidence[0].basis,'inferred');assert.equal(detail.task_evidence[0].rule,'image-input-score-vector.v1');}
@@ -74,4 +77,11 @@ for(const model of index.models){
 }
 assert.equal(graphProfiles+tensorProfiles,index.models.length);
 assert.equal(SKELETON_METHOD,'deepbom.compute_neighborhoods.v4');
+
+const inventory=tensors=>globeSummary({tensors}),packed=inventory([{shape:[],dtype:'F32'},{shape:[3],dtype:'INT4'}]);assert.equal(packed.logical_bytes,'6');
+for(const t of [{shape:[0,null],dtype:'F32'},{shape:[3],dtype:'Q4_K'}])assert.equal(inventory([t]).logical_bytes,null);
+const constant={tensor:'w',initializer:true,shape:[2],dtype:'F32'},g=inputs=>globeSummary({graph:{nodes:[{inputs}]}});assert.equal(g([constant,constant]).tensor_count,1);assert.equal(g([constant,{...constant,dtype:'F16'}]).logical_bytes,null);
+
+assert.equal(inventory([]).selected_file_count,null);assert.equal(globeSummary({tensors:[],scope:{selected_files:[]}}).selected_file_count,0);
+
 console.log(JSON.stringify({status:'passed',models:index.models.length,graphProfiles,tensorProfiles,groups,declarations:atlas.declarations.length,fileBoundComparisons:atlas.comparisons.length}));

@@ -3,6 +3,7 @@ import {tensorCoordinate, rankSearch} from './model-search.js';
 import {operatorFamily} from './operator-family.js';
 import {searchScore} from './search-presentation.js';
 import {taskEvidenceForGraph} from './model-task.js';
+import {scalarDtypeBits} from './tensor-size.js';
 
 // Navigation groups are not inferred ancestors. Keep their source on each node.
 export const ATLAS_GROUPS = Object.freeze([
@@ -147,13 +148,33 @@ export function componentPeers(component, kind, models, excludeId) {
   return rows.sort((a,b)=>b.coverage-a.coverage||a.label.localeCompare(b.label));
 }
 
+export function globeSummary(profile) {
+  const constants=new Map();
+  if(profile.graph)for(const n of profile.graph.nodes)for(const t of n.inputs)if(t.initializer){
+    const prior=constants.get(t.tensor);
+    constants.set(t.tensor,prior&&JSON.stringify([prior.shape,prior.dtype])!==JSON.stringify([t.shape,t.dtype])?{shape:null,dtype:'UNKNOWN'}:t);
+  }
+  const tensors=profile.graph?[...constants.values()]:[...profile.tensors,...(profile.excluded_tensors||[])],dtypes=new Map();
+  let values=0n,bytes=0n,unknown=0,unknownShape=false;
+  for(const t of tensors){
+    const dtype=t.dtype||'UNKNOWN',shape=t.shape,bits=scalarDtypeBits(dtype);
+    dtypes.set(dtype,(dtypes.get(dtype)||0)+1);
+    if(!Array.isArray(shape)||[...shape].some(d=>!Number.isSafeInteger(d)||d<0)){unknown++;unknownShape=true;continue;}
+    const count=shape.reduce((n,d)=>n*BigInt(d),1n);values+=count;
+    if(bits)bytes+=(count*BigInt(bits)+7n)/8n;else unknown++;
+  }
+  return {basis:profile.graph?'serialized_constants':'named_tensors',tensor_count:tensors.length,selected_file_count:Array.isArray(profile.scope?.selected_files)?profile.scope.selected_files.length:null,
+    elements:unknownShape?null:String(values),dtypes:[...dtypes].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])),logical_bytes:unknown?null:String(bytes),unknown_size_tensors:unknown,
+    boundary:(profile.graph?'Initializer inputs include bias and shape constants. ':'Tensor inventory includes unknown shapes. ')+ 'Logical bytes exclude file headers and runtime memory.'};
+}
+
 export function inspectAtlasModel(profile, model, index, components=modelComponents(profile,index.graph_corpus)) {
   const basis = profile.graph ? 'skeleton' : 'tensor';
   const neighbors = rankSearch(profile.summary,index.models,index.graph_corpus)
     .filter(r=>r.id!==model.id).map(r=>({id:r.id,...searchScore(r.comparison,basis)}))
     .filter(r=>r.value>0).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)).slice(0,6)
     .map(({id,value,label,metric})=>({id,score:value,label,query_coverage:metric?.query_coverage,candidate_coverage:metric?.candidate_coverage}));
-  return {id:model.id, identity:profile.identity, basis, neighbors,
+  return {id:model.id, identity:profile.identity, basis, neighbors, globe_summary:globeSummary(profile),
     task_evidence:taskEvidenceForGraph(profile.graph,model.task?[{task:model.task,field:model.evidence?.source_descriptor?.task_field||'pipeline_tag',source:model.evidence?.source_descriptor?.task_source?.url||model.hub?.source_url||model.source_url}]:[]),
     components:{...components,groups:components.groups.map(({features,...g})=>g)}};
 }
