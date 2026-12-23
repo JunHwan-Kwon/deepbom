@@ -61,6 +61,8 @@ await updateRegex("web/lib/app-config.js", /^export const ANALYZER_SEMANTIC_VERS
   `export const ANALYZER_SEMANTIC_VERSION = "${contract.displayVersion}";`);
 await updateRegex("web/index.html", /<meta name="deepbom-release" content="[^"]+"\s*\/>/,
   `<meta name="deepbom-release" content="${contract.displayVersion}" />`);
+await updateRegex("web/about/index.html", /<meta name="deepbom-release" content="[^"]+"\s*\/?>/,
+  `<meta name="deepbom-release" content="${contract.displayVersion}">`);
 await updateRegex("web/index.html", /"softwareVersion":\s*"[^"]+"/,
   `"softwareVersion": "${contract.displayVersion}"`);
 await updateRegex("web/for-agents/index.html", /deepbom@(?:&lt;verified-version&gt;|\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)/g,
