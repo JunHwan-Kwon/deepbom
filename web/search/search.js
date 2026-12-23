@@ -4,7 +4,7 @@ import {modelPagePath} from '/web/lib/model-presentation.js';
 import {tasksForEntry} from '/web/lib/model-task.js';
 import {renderSearchFeatures} from '/web/lib/search-feature-view.js';
 import {parseModelQuery,matchModelEntry} from '/web/lib/model-query.js';
-import {mountModelAtlas} from '/web/lib/model-atlas-view.js';
+import {mountModelAtlas,atlasLocation,writeAtlasLocation} from '/web/lib/model-atlas-view.js';
 import {mountRelationshipMap} from '/web/lib/model-relationships.js';
 import {searchScore, pairReceipts, comparisonListState} from '/web/lib/search-presentation.js';
 const $=id=>document.getElementById(id),fmt=value=>Number(value).toLocaleString('en-US'),pct=value=>value==null?'Not assessed':`${value.toFixed(2)}%`;
@@ -119,7 +119,7 @@ async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
   if(pendingHash===null)libraryUrl(navigationHash??(queryId?`model=${encodeURIComponent(queryId)}`:''),{push:true});renderRelationships();status(query.summary.graph?.node_count?'Comparison ready. Choose a public model to inspect shared graph features.':'Comparison ready. Choose a public model to compare tensor names and shapes.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);renderCatalog();}
 }
-async function chooseCandidate(id){
+async function chooseCandidate(id,{push=true}={}){
  if(busy||!query)return false;setBusy(true);status('Checking the candidate receipt and aligning all recorded tensors…');
  try{
   comparison=await request('compare',{id});candidateId=id;$('comparisonPanel').hidden=false;
@@ -137,7 +137,7 @@ async function chooseCandidate(id){
   $('moduleFilter').replaceChildren(new Option('All modules',''),...comparison.modules.map(m=>new Option(`${m.name} · ${pct(m.similarity)} · ${m.matched_tensors} matches`,m.name)));
   $('moduleRows').replaceChildren(...comparison.modules.map(m=>{const row=text('tr'),cell=text('td'),button=text('button',m.name);button.type='button';button.onclick=()=>{$('tensorDetails').open=true;$('moduleFilter').value=m.name;tensorOffset=0;renderTensorRows();$('moduleFilter').focus();};cell.append(button);row.append(cell,...[`${m.query_tensors} / ${m.candidate_tensors}`,m.matched_tensors,pct(m.similarity),`${m.equal_payload} / ${m.compared_payload}`].map(v=>text('td',v)));return row;}));
   tensorOffset=0;$('tensorFilter').value='';await renderTensorRows();
-  if(queryId)libraryUrl(`model=${encodeURIComponent(queryId)}&compare=${encodeURIComponent(id)}&metric=${$('scoreBasis').value}`,{push:true});
+  if(queryId)libraryUrl(`model=${encodeURIComponent(queryId)}&compare=${encodeURIComponent(id)}&metric=${$('scoreBasis').value}`,{push});
   status('All recorded tensors are retained. Name-based alignment and graph retrieval are separate; the download contains every row.');$('comparisonTitle').focus({preventScroll:true});$('comparisonPanel').scrollIntoView({behavior:'smooth',block:'start'});return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);}
 }
@@ -216,7 +216,7 @@ query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('query
   restoreFilters();for(const id of ['filter','publisher','sort'])$(id).disabled=false;status('Catalog ready. Select a public model or choose your own local file.');
   setBusy(false);renderCatalog();renderRelationships();
   atlasView=mountModelAtlas($('modelAtlas'),{atlas:result.atlas,request,
-   onSelect:id=>{if(!busy)libraryUrl(id?'atlas='+encodeURIComponent(id):'catalog',{push:true});},
+   onSelect:(id,state,options)=>{if(!busy){writeAtlasLocation(id,state,options);if(!id){$('filter').value=state.term;renderCatalog();}}},onTravel:delta=>history.go(delta),
    searchRecords:term=>[...answerFacts.values()].filter(e=>matchModelEntry(e,parseModelQuery(term))==='match'),onSearch:term=>{$('filter').value=term;$('filter').dispatchEvent(new Event('input'));},
    onEvidence:id=>openEvidence(id),inspectionSummary:id=>inspectionLabel(inspectionStore?.get(answerFacts.get(id)||{}),true),
    onQuery:id=>openAtlasComparison(id),onCompare:(id,peer)=>openAtlasComparison(id,peer)});
@@ -227,9 +227,9 @@ async function openAtlasComparison(id,peer=null){
  if(busy)throw Error('Another comparison is still running. Please wait for it to finish.');
  const ok=await chooseQuery({id},{reveal:!peer});if(!ok)throw Error('The comparison could not load. Try again.');
  $('scoreBasis').value=query.summary.graph?'skeleton':'tensor';$('scoreBasis').onchange();
- if(peer&&!await chooseCandidate(peer))throw Error('The candidate comparison could not load. Try again.');
+ if(peer&&!await chooseCandidate(peer,{push:false}))throw Error('The candidate comparison could not load. Try again.');
 }
-async function applyHash(hash=location.hash){if(!hash||hash==='#catalog'){if(query||comparison)await clearQuery({navigate:false});$('inspectionPanel').hidden=true;restoreFilters();renderCatalog();if(!hash&&!$('filter').value&&new URLSearchParams(location.search).get('mode')!=='compare'){const example=models.find(m=>m.repository==='google/tflite-mobilenet-v2-int8');if(example)await atlasView.select(example.id,{navigate:false});}return;}const params=new URLSearchParams(hash.slice(1)),id=params.get('model'),candidate=params.get('compare'),atlasId=params.get('atlas'),evidenceId=params.get('evidence');if(evidenceId&&answerFacts.has(evidenceId)){openEvidence(evidenceId,{navigate:false});return;}if(atlasId&&modelMap.has(atlasId)){await atlasView.select(atlasId,{navigate:false});return;}if(id&&modelMap.has(id)){await chooseQuery({id},{navigationHash:hash});const metric=params.get('metric');if(['family','skeleton','raw','tensor'].includes(metric)){$('scoreBasis').value=metric;$('scoreBasis').onchange();}if(pendingHash===null&&queryId===id&&candidate&&modelMap.has(candidate))await chooseCandidate(candidate);}}
+async function applyHash(hash=location.hash){if(!hash||hash.startsWith('#catalog')){if(query||comparison)await clearQuery({navigate:false});$('inspectionPanel').hidden=true;restoreFilters();renderCatalog();if(hash.startsWith('#catalog'))await atlasView.restore(atlasLocation(hash));if(!hash&&!$('filter').value&&new URLSearchParams(location.search).get('mode')!=='compare'){const example=models.find(m=>m.repository==='google/tflite-mobilenet-v2-int8');if(example)await atlasView.select(example.id,{navigate:false});}return;}const params=new URLSearchParams(hash.slice(1)),id=params.get('model'),candidate=params.get('compare'),atlasId=params.get('atlas'),evidenceId=params.get('evidence');if(evidenceId&&answerFacts.has(evidenceId)){openEvidence(evidenceId,{navigate:false});return;}if(atlasId&&modelMap.has(atlasId)){if(query||comparison)await clearQuery({navigate:false});$('inspectionPanel').hidden=true;await atlasView.restore(atlasLocation(hash));return;}if(id&&modelMap.has(id)){await chooseQuery({id},{navigationHash:hash});const metric=params.get('metric');if(['family','skeleton','raw','tensor'].includes(metric)){$('scoreBasis').value=metric;$('scoreBasis').onchange();}if(pendingHash===null&&queryId===id&&candidate&&modelMap.has(candidate))await chooseCandidate(candidate);}}
 async function drainHash(){
  if(busy||drainingHash)return;drainingHash=true;
  try{while(pendingHash!==null&&!busy){const hash=pendingHash;pendingHash=null;await applyHash(hash);}}

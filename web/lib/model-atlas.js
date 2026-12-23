@@ -123,7 +123,7 @@ export function modelComponents(profile, corpus=null) {
   }
   return {kind:'graph', label:'Repeated compute patterns', method:SKELETON_METHOD,
     design:[...design].sort(([a],[b])=>a.localeCompare(b)), composition:[...composition].sort((a,b)=>b[1]-a[1]), retained:trace.query.length,
-    boundary:'Cards show two-hop compute patterns. Occurrences overlap; they are not distinct architecture blocks. Bar length shows occurrence count relative to the most frequent pattern.',
+    boundary:'Two-hop compute patterns may overlap; they are not distinct architecture blocks.',
     count:profile.graph.nodes.length, groups:trace.rows.filter(row=>row.radius===2).sort((a,b)=>b.query.length-a.query.length||a.key.localeCompare(b.key)).map(row=>({
       id:row.key, label:row.label, context:patternContext(operators.get(row.query[0]),operators), descriptor:(operators.get(row.query[0])?.properties || []).filter(p=>['kernel','stride','padding'].includes(p.field)).map(p=>p.field+' '+p.value).join(' · '), family:operatorFamily(operators.get(row.query[0])?.op), count:row.query.length, unit:'occurrences',
       locations:row.query, features:[[row.key,row.query.length]],
