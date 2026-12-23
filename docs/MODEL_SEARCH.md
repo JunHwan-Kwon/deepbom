@@ -16,6 +16,8 @@ Task filters accept `classifier`, `image classification`, and `detector` aliases
 
 ## Interactive model atlas
 
+The selected model opens in a rotatable sphere. Position and depth are navigation coordinates, not a learned embedding or similarity distance. Colors identify groups; line strength uses recorded scores. Internal groups link to models sharing those recorded features. The same evidence remains accessible through native controls, with reduced-motion support.
+
 Search opens with a radial catalog map. Colored sectors organize recorded tasks and architectures; their angle and distance do not measure similarity, time or ancestry. Each indexed artifact has its own node. Squares have graph profiles; circles have tensor inventories. Selecting a node reveals only that model's connections, avoiding an all-to-all diagram.
 
 The map separates publisher parent declarations, file-bound weight-comparison receipts, and structural retrieval. Declarations can name a repository absent from the catalog and do not pin its parent revision. Recorded comparisons are attached only when both artifact hashes match. Neighbor labels show the same versioned skeleton or tensor score as detailed Search. Line width and color strength increase continuously with that score; hue identifies the neighbor’s task/architecture group. Shared links retain the selected metric.
@@ -42,7 +44,7 @@ The strict serialized score requires exact descriptors within two hops and can b
 
 Graph correspondence starts from unique neighborhoods and extends through matching ports. It never pairs zero-valued weights by nearest value. Repeated unresolved branches remain unpaired. Regions identify serialized operator positions; the UI does not invent backbone/head names or say that equal weights were frozen during training.
 
-The compute-skeleton view retains a transformation ledger. It removes Q/DQ/Identity adapters and collapses eligible inference Conv-BN patterns for retrieval. Actual Conv-BN parameter folding is checked by the separate numerical verifier. Reshape and Transpose remain visible. Raw observations are downloadable. TFLite option coverage is partial, so it cannot receive an exact serialized-main-graph claim.
+The compute-skeleton view retains a transformation ledger. Version 4 canonicalizes the two input ports of standard Add/Mul and source-normalized QLinearAdd/QLinearMul for retrieval; subtraction, division, custom operators and raw graph ports remain ordered. This removes serialization-order differences without treating different convolution padding as equivalent. It removes Q/DQ/Identity adapters and collapses eligible inference Conv-BN patterns for retrieval. Actual Conv-BN parameter folding is checked by the separate numerical verifier. Reshape and Transpose remain visible. Raw observations are downloadable. TFLite option coverage is partial, so it cannot receive an exact serialized-main-graph claim.
 
 ## Ranking and coverage
 

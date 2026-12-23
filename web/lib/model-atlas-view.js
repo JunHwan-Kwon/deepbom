@@ -1,3 +1,4 @@
+import {modelOrbit} from './model-atlas-orbit.js';
 import {radialAtlasLayout} from './model-atlas.js';
 import {modelPagePath} from './model-presentation.js';
 
@@ -15,7 +16,7 @@ const arc=(start,end,radius)=>{const a=pos(start,radius),b=pos(end,radius);retur
 export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=()=>{},onEvidence=null,inspectionSummary=null,searchRecords=null,onSearch=()=>{}}) {
   const layout=radialAtlasLayout(atlas),nodes=new Map(layout.nodes.map(n=>[n.id,n])),compactMedia=matchMedia('(max-width:600px)');
   let selected=null,detail=null,view='models',groupFilter='',term='',serial=0,componentSerial=0,
-    component=null,componentPage=0,disposed=false;
+    component=null,componentPage=0,shared=[],disposed=false;
   root.replaceChildren();root.className='model-atlas';
   const top=el('div',null,'atlas-toolbar'),searchLabel=el('label','Find in the map'),search=el('input');
   search.type='search';search.placeholder='Model name or architecture';search.setAttribute('aria-label','Find a model in the atlas');searchLabel.append(search);
@@ -33,7 +34,9 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   groupSelect.onchange=()=>{groupFilter=groupSelect.value;render();};root.append(groupSelect,groups);
   const content=el('div',null,'atlas-content'),chart=el('div',null,'atlas-chart'),graphic=svgEl('svg',{viewBox:'0 0 700 700',role:'group','aria-label':'Model atlas. Arrow keys move between visible nodes; Enter selects.'}),panel=el('section',null,'atlas-panel');
   graphic.classList.add('atlas-svg');panel.setAttribute('aria-label','Selected model and its evidence');
-  const board=el('div',null,'atlas-board');chart.append(graphic,board);
+  const board=el('div',null,'atlas-board'),orbitGraphic=svgEl('svg',{role:'group','aria-label':'Model relationships in a rotatable sphere. Drag horizontally or use rotation controls.'});orbitGraphic.classList.add('atlas-svg','atlas-orbit');
+  const orbit=modelOrbit(orbitGraphic,{activate:n=>Promise.resolve(n.kind==='model'?select(n.id):selectComponent(detail.components.groups.find(g=>g.id===n.id))).then(()=>panel.querySelector('h3')?.focus({preventScroll:true}))});
+  const orbitKey=el('div',null,'atlas-orbit-key'),orbitControls=el('div',null,'atlas-orbit-controls');orbitControls.append(button('↶ Rotate',()=>orbit.rotate(-.5)),button('Rotate ↷',()=>orbit.rotate(.5)),button('Reset view',()=>orbit.reset()),button('All models',()=>{serial++;componentSerial++;selected=detail=component=null;term='';search.value='';groupFilter='';onSelect(null);onSearch('');view='models';insideMode.disabled=lineageMode.disabled=true;delete root.dataset.selectedModel;render();}));chart.append(orbitGraphic,orbitKey,orbitControls,graphic,board);
   const caption=el('p',null,'atlas-caption');chart.append(caption);content.append(chart,panel);root.append(content);
   const live=el('p',null,'atlas-status');live.setAttribute('role','status');live.setAttribute('aria-live','polite');root.append(live);
   const legend=el('div',null,'atlas-legend');
@@ -42,17 +45,17 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   search.oninput=()=>{term=search.value.trim().toLowerCase();render();live.textContent=`${visibleNodes().length} models visible in the map.`;onSearch(search.value);};
   const color=id=>atlas.groups.find(g=>g.id===nodes.get(id)?.group)?.color||'slate';
   function strength(element,id,score){element.dataset.color=color(id);if(Number.isFinite(score)){element.style.setProperty('--strength',String(Math.max(0,Math.min(100,score))/100));element.dataset.score=score;}return element;}
-  function setView(next){view=next;componentSerial++;component=null;render();if(detail)renderModelPanel();if(next!=='models'&&matchMedia('(max-width:1150px)').matches)board.scrollIntoView({block:'start'});}
+  function setView(next){view=next;componentSerial++;component=null;render();if(detail)renderModelPanel();if(next!=='models'&&matchMedia('(max-width:1150px)').matches)(next==='inside'?orbitGraphic:board).scrollIntoView({block:'start'});}
   function visibleNodes(){const matches=term&&searchRecords?new Set(searchRecords(term).map(r=>r.id)):null;return layout.nodes.filter(n=>(!groupFilter||n.group===groupFilter)&&(!term||(matches?matches.has(n.id):term.split(/\s+/).every(word=>(n.label+' '+n.architecture.join(' ')).toLowerCase().includes(word)))));}
   function render(){
     const focused=graphic.contains(document.activeElement)?document.activeElement?.getAttribute('data-model-id'):null;
     modelMode.setAttribute('aria-pressed',String(view==='models'));lineageMode.setAttribute('aria-pressed',String(view==='lineage'));insideMode.setAttribute('aria-pressed',String(view==='inside'));
     for(const [id,b]of filters)b.setAttribute('aria-pressed',String(groupFilter===id));
     groups.hidden=view!=='models';groupSelect.hidden=view!=='models';groupSelect.value=groupFilter;searchLabel.hidden=view!=='models';
-    legend.hidden=view==='inside';board.replaceChildren();board.hidden=view==='models';graphic.toggleAttribute('hidden',view!=='models');
+    legend.hidden=view==='inside';board.replaceChildren();board.hidden=view==='models';const focusedOrbit=detail&&view!=='lineage'&&!term&&!groupFilter;orbitGraphic.toggleAttribute('hidden',!focusedOrbit);orbitControls.hidden=!focusedOrbit;orbitKey.hidden=!focusedOrbit;graphic.toggleAttribute('hidden',view!=='models'||focusedOrbit);if(focusedOrbit)renderOrbit();else orbit.pause();
     graphic.replaceChildren();graphic.setAttribute('viewBox',compactMedia.matches?'70 70 560 560':'-170 -40 1040 780');
     root.dataset.compact=String(compactMedia.matches);graphic.dataset.selection=String(Boolean(selected));
-    if(view==='inside'&&detail)renderInside();else if(view==='lineage'&&detail)renderLineage();else if(compactMedia.matches&&detail&&!term&&!groupFilter)renderConnections();else renderMap();
+    if(view==='inside'&&detail)renderInside();else if(view==='lineage'&&detail)renderLineage();else if(!focusedOrbit)renderMap();
     if(view==='models'&&(term||groupFilter))renderFiltered();else if(!selected)renderWelcome();
     if(focused){const node=[...graphic.querySelectorAll('[data-model-id]')].find(n=>n.getAttribute('data-model-id')===focused);node?.focus({preventScroll:true});}
   }
@@ -88,7 +91,7 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
       graphic.append(dot);
     }
     keyboard(focusable);outerLabels(labels);
-    if(compactMedia.matches)center(selected?short(nodes.get(selected).label):'Model atlas',`${visible.length} public artifacts`);
+
     caption.textContent=`${visible.length}/${atlas.nodes.length} models · square: graph · circle: tensors. Color: model group. Distance is not similarity.`;
   }
   function outerLabels(rows){
@@ -123,20 +126,22 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
     for(const n of detail?.neighbors||[])rows.push({from:selected,to:n.id,kind:'structure',score:n.score});
     return rows;
   }
-  function renderConnections(){
-    const rows=new Map();for(const r of relationships()){const id=r.from===selected?r.to:r.from;if(!rows.has(id))rows.set(id,{...r,id});}
-    const visible=[...rows.values()].slice(0,6),items=[];
-    visible.forEach((r,i)=>{
-      const angle=-Math.PI/2+(i+.5)*2*Math.PI/visible.length,[x,y]=pos(angle,185),model=nodes.get(r.id);
-      graphic.append(strength(svgEl('path',{d:`M${pos(angle,120)} L${x},${y}`,class:'atlas-edge','data-kind':r.kind,'stroke-width':r.kind==='structure'?1+5*r.score/100:2,'aria-hidden':'true'}),r.id,r.score));
-      const n=svgEl('g',{transform:`translate(${x} ${y})`,class:'atlas-component atlas-focus-model',role:'button',tabindex:i?'-1':'0','data-model-id':r.id,'aria-label':model.label});
-      n.append(svgEl('circle',{r:23}),svgEl('text',{'text-anchor':'middle',y:6,class:'atlas-component-count'},Number.isFinite(r.score)?Math.round(r.score)+'%':'•'),svgEl('text',{'text-anchor':'middle',y:46,class:'atlas-node-label'},clip(short(model.label),13)),svgEl('title',{},model.label));
-      n.onclick=()=>select(r.id);graphic.append(n);items.push(n);
-    });keyboard(items);center(short(nodes.get(selected).label),nodes.get(selected).format.toUpperCase());
-    caption.textContent='Selected connections. Full names and scores below. Search above to find another model.';
-  }
-  function center(title,sub){
-    const g=svgEl('g',{'aria-hidden':'true',class:'atlas-center'});g.append(svgEl('circle',{cx:350,cy:350,r:119}),svgEl('text',{x:350,y:337,'text-anchor':'middle',class:'atlas-center-title'},clip(title,compactMedia.matches?13:27)),svgEl('text',{x:350,y:365,'text-anchor':'middle',class:'atlas-center-sub'},sub));graphic.append(g);
+  function renderOrbit(){
+    const groupColor=g=>detail.components.kind==='graph'?({convolution:'blue',matrix:'violet',reduction:'amber',elementwise:'teal'}[g.family]||'slate'):color(selected);
+    let rows,edges;
+    if(view==='models'){
+      edges=relationships();const ids=[...new Set([selected,...edges.flatMap(e=>[e.from,e.to])])].slice(0,11);edges=edges.filter(e=>ids.includes(e.from)&&ids.includes(e.to));
+      rows=ids.map(id=>{const score=detail.neighbors.find(n=>n.id===id)?.score;return {id,kind:'model',label:(id===selected?'Selected · ':Number.isFinite(score)?pct(score)+' · ':'')+short(nodes.get(id).label),color:color(id),strength:(score??50)/100,selected:id===selected};});
+    }else{
+      const parts=component?[component]:detail.components.groups.slice(componentPage*PAGE_SIZE,(componentPage+1)*PAGE_SIZE),max=Math.max(...detail.components.groups.map(g=>g.count));
+      rows=parts.map(g=>({id:g.id,kind:'component',label:g.count+'× '+(g.examples?.[0]?.op||g.label)+(detail.components.kind==='graph'?' · '+g.descriptor.split(' · ').slice(0,2).join(' / '):''),color:groupColor(g),strength:g.count/max,selected:g.id===component?.id}));
+      rows.unshift({id:selected,kind:'model',label:short(nodes.get(selected).label),color:color(selected),selected:true});
+      edges=parts.map(g=>({from:selected,to:g.id,kind:'containment',score:100*g.count/max}));
+      if(component)for(const p of shared.slice(0,6)){rows.push({id:p.id,kind:'model',label:short(p.label)+' · '+(p.occurrences??p.matched),color:color(p.id),strength:p.coverage/100});edges.push({from:component.id,to:p.id,kind:'shared',score:p.coverage});}
+    }
+    orbitKey.replaceChildren();for(const [i,n]of rows.entries()){const b=button((n.selected?'● ':i+' · ')+n.label,()=>n.kind==='model'?select(n.id):selectComponent(detail.components.groups.find(g=>g.id===n.id)));b.dataset.color=n.color;orbitKey.append(b);}
+    orbit.set(rows,edges,view+(component?'shared':''));
+    caption.textContent=view==='models'?'Color: model group. Line strength: recorded similarity. Drag to rotate; position and depth are for navigation, not a latent distance.':component?'Select a connected model to continue exploring. Lines show shared pattern-count coverage, not ancestry.':'Select an internal group to find it in other models. Node size shows occurrence count; overlapping patterns are not distinct architecture blocks.';
   }
   function keyboard(items){
     for(const [i,node]of items.entries())node.onkeydown=e=>{
@@ -179,9 +184,9 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
       if(g.context&&all.some(other=>other.id!==g.id&&other.label===g.label&&other.descriptor===g.descriptor))name.append(el('small',g.context,'atlas-descriptor'));
       b.append(name,el('strong',`${g.count} ${g.unit}`));list.append(b);
     }
-    board.append(list);
+    const disclosure=el('details');disclosure.append(el('summary','Groups and recorded attributes'),list);disclosure.open=compactMedia.matches;board.append(disclosure);
     if(all.length>PAGE_SIZE){const nav=el('div',null,'atlas-actions'),prev=button('Previous groups',()=>pageComponents(-1)),next=button('Next groups',()=>pageComponents(1));prev.disabled=!componentPage;next.disabled=(componentPage+1)*PAGE_SIZE>=all.length;nav.append(prev,el('span',`${componentPage+1} / ${Math.ceil(all.length/PAGE_SIZE)}`),next);board.append(nav);}
-    caption.textContent=parts.boundary;
+    if(!detail)caption.textContent=parts.boundary;
   }
   function renderFiltered(){
     const rows=visibleNodes(),extra=term&&!groupFilter&&searchRecords?searchRecords(term).filter(r=>!nodes.has(r.id)):[],total=rows.length+extra.length;panel.replaceChildren(el('p','CATALOG FILTER','atlas-kicker'),el('h3',`${total} matching ${total===1?'model':'models'}`));
@@ -216,10 +221,10 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
     catch(error){live.textContent=error.message;}
     finally{controls.forEach(b=>b.disabled=false);}
   }
-  function heading(){const n=nodes.get(selected);panel.replaceChildren(el('p',`${n.format.toUpperCase()} · ${n.tensors.toLocaleString()} tensors`,'atlas-kicker'),el('h3',n.label),el('p',n.task?`${n.task} · declared task`:n.architecture.length?n.architecture.join(' / '):`${n.graph?'Graph':'Tensor'} inventory · task undeclared`,'note'));panel.querySelector('h3').tabIndex=-1;}
+  function heading(){const n=nodes.get(selected),task=detail?.task_evidence?.[0];panel.replaceChildren(el('p',`${n.format.toUpperCase()} · ${n.tensors.toLocaleString()} tensors`,'atlas-kicker'),el('h3',n.label),el('p',task?`${task.declared_task||task.task} · ${task.basis==='declared'?'declared task':'inferred from recorded input/output shapes'}`:n.task?`${n.task} · declared task`:n.architecture.length?n.architecture.join(' / '):`${n.graph?'Graph':'Tensor'} inventory · task undeclared`,'note'));panel.querySelector('h3').tabIndex=-1;if(task?.basis==='inferred'){const why=el('details');why.append(el('summary','Why this task is inferred'),el('p',task.reason));panel.append(why);}}
   function renderModelPanel(){
     if(!detail)return;heading();
-    if(view==='inside'){panel.append(el('h4',detail.components.label),el('p','Select a group to locate it and find shared structure.'));for(const [fact,count]of detail.components.design||[])panel.append(el('p',`${fact} · ${count} operators`,'note'));return;}
+    if(view==='inside'){panel.append(el('h4',detail.components.label),el('p','Select a group to locate it and find shared structure.'));for(const [fact,count]of detail.components.design||[])panel.append(el('p',`${fact} · ${count} operator${count===1?'':'s'}`,'note'));return;}
     const actions=el('div',null,'atlas-actions');actions.append(button('Use as comparison query',()=>navigate(()=>onQuery(selected)),'primary'),button('Explore internal structure',()=>setView('inside')));
     const page=el('a','Model evidence ↗');page.href=modelPagePath(nodes.get(selected).label);actions.append(page);panel.append(actions);
     if(onEvidence){panel.append(el('p',inspectionSummary?.(selected)||'Recorded evidence','note'),button('Inspection & BOM',()=>onEvidence(selected)));}
@@ -234,22 +239,22 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   }
   function pageComponents(delta){componentSerial++;componentPage+=delta;component=null;render();renderModelPanel();}
   async function selectComponent(g){
-    component=g;view='inside';const generation=++componentSerial,model=selected;render();heading();
+    component=g;shared=[];view='inside';const generation=++componentSerial,model=selected;render();heading();
     panel.append(button('← All internal groups',()=>{componentSerial++;component=null;renderModelPanel();render();}),el('h4',g.label),el('p',`${g.count} ${g.unit}`));
     const evidence=el('details');evidence.append(el('summary','Recorded locations and attributes'));
     if(g.locations)evidence.append(el('p',g.locations.map(id=>'#'+id).join(', ')));
     for(const example of g.examples){evidence.append(el('p',example.name?`${example.name} · [${example.shape.join(' × ')}] · ${example.dtype}`:`#${example.id} ${example.op}`));for(const p of example.properties||[])evidence.append(el('small',`${p.field}: ${p.value}`));}
     if(g.context)panel.append(el('p',g.context,'note'));
-    panel.append(el('p',g.descriptor||detail.components.boundary,'note'),evidence,el('h4','Shared across models'));const peers=el('div',null,'atlas-shared');peers.textContent='Finding shared features…';panel.append(peers);panel.querySelector('h3').focus({preventScroll:true});if(matchMedia('(max-width:1150px)').matches)panel.scrollIntoView({block:'start'});
+    panel.append(el('p',g.descriptor||detail.components.boundary,'note'),evidence,el('h4','Shared across models'));const peers=el('div',null,'atlas-shared');peers.textContent='Finding shared features…';panel.append(peers);panel.querySelector('h3').focus({preventScroll:true});if(matchMedia('(max-width:1150px)').matches)orbitGraphic.scrollIntoView({block:'start'});
     live.textContent=`Finding models that share ${g.label}.`;
     try{const result=await request('atlas-component',{id:model,component:g.id});if(disposed||generation!==componentSerial||model!==selected)return;
-      peers.replaceChildren();if(!result.peers.length)peers.append(el('p','No shared features in this catalog.'));
-      for(const p of result.peers.slice(0,8)){const b=button(null,()=>navigate(()=>onCompare(model,p.id)),'atlas-related');b.append(el('span',short(p.label)),el('strong',result.kind==='graph'?`${p.occurrences} occurrences`:`${p.matched}/${p.total} records`));peers.append(strength(b,p.id,p.coverage));}
+      shared=result.peers;renderOrbit();peers.replaceChildren();if(!result.peers.length)peers.append(el('p','No shared features in this catalog.'));
+      for(const p of result.peers.slice(0,8)){const b=button(null,()=>select(p.id),'atlas-related');b.append(el('span',short(p.label)),el('strong',result.kind==='graph'?`${p.occurrences} occurrences`:`${p.matched}/${p.total} records`));peers.append(strength(b,p.id,p.coverage));}
       peers.append(el('p',`${result.peers.length} models share features. ${result.kind==='graph'?'Color: pattern-count coverage, not model similarity. Patterns may overlap.':'Color: group name/shape coverage, not weight equality or model similarity.'}`,'note'));
       live.textContent=`${result.peers.length} indexed models share this component’s features.`;
     }catch(error){if(generation===componentSerial&&!disposed)peers.replaceChildren(el('p','Component lookup failed. '+error.message),button('Retry component',()=>selectComponent(g)));}
   }
   compactMedia.addEventListener('change',render);
   render();
-  return {select,filter(value){serial++;componentSerial++;selected=null;detail=null;component=null;view='models';insideMode.disabled=lineageMode.disabled=true;delete root.dataset.selectedModel;root.setAttribute('aria-busy','false');term=value.trim().toLowerCase();search.value=value;render();},selected:()=>selected,destroy(){disposed=true;serial++;componentSerial++;compactMedia.removeEventListener('change',render);root.replaceChildren();}};
+  return {select,filter(value){serial++;componentSerial++;selected=null;detail=null;component=null;view='models';insideMode.disabled=lineageMode.disabled=true;delete root.dataset.selectedModel;root.setAttribute('aria-busy','false');term=value.trim().toLowerCase();search.value=value;render();},selected:()=>selected,destroy(){disposed=true;serial++;componentSerial++;compactMedia.removeEventListener('change',render);orbit.destroy();root.replaceChildren();}};
 }

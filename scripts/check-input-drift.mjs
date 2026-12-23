@@ -30,7 +30,7 @@ const result=await runInputDrift(args);
 assert.equal(runs,2);assert.equal(disposed,4);assert.equal(modelDeleted,1);assert.equal(result.outputs.length,1);assert.equal(result.outputs[0].relative_rms,1);assert(!JSON.stringify(result).includes('severity'));
 signal.abort();await assert.rejects(runInputDrift(args),{name:'AbortError'});assert.equal(runs,2);
 model.getInputDetails=()=>[{dtype:'float32',shape:[1,4]}];await assert.rejects(runInputDrift({...args,signal:undefined}),/contracts differ/);assert.equal(modelDeleted,2);
-console.log('Public input drift contract passed: anonymous access, format/shape/quantization boundaries, deterministic perturbation, output units, finite data, cleanup and abort.');
+console.log('Input drift boundaries, determinism, cleanup and abort passed.');
 
 assert.throws(()=>compareOutputArrays([[1,2]],[[1]]),/lengths/);
 assert.throws(()=>compareOutputArrays([[1]],[[1],[2]]),/counts/);
@@ -58,7 +58,7 @@ assert.equal(inputDriftAvailability({format:'onnx',inputs:[f32],tensors:[{extern
 const {sharedDriftInputs,pairedDriftAvailability,runPairedInputDrift}=await import('../web/lib/paired-input-drift.js');
 const ref={format:'tflite',inputs:[{dtype:'FLOAT32',shape:[1,4],name:'x'}],outputs:[{dtype:'FLOAT32',shape:[1,2],name:'out'}]};
 const dep=structuredClone(ref);dep.inputs[0]={...ref.inputs[0],dtype:'UINT8',scale_sample:[.125],zero_point_sample:[128]};
-const shared=sharedDriftInputs(ref,dep);
+const shared=sharedDriftInputs(ref,dep,'zero');
 assert.deepEqual([...shared.reference[0].changed],[.125,-.125,.125,-.125]);
 assert.deepEqual([...shared.deployment[0].changed],[129,127,129,127]);
 const incompatible=structuredClone(ref);incompatible.inputs[0]={...dep.inputs[0],scale_sample:[.3]};
@@ -70,8 +70,8 @@ const fakeRuntime={ensure:async()=>{},loadCore:async()=>({Tensor:{fromTypedArray
  const side=pairedLoads++;return {getInputDetails:()=>[{dtype:side?'uint8':'float32',shape:[1,4]}],getOutputDetails:()=>[{name:'out',dtype:'float32',shape:[1,2]}],delete(){pairedDisposals++;},async run(inputs){const n=side?(inputs[0].data[0]-128)*.125:inputs[0].data[0];return [{data:async()=>Float32Array.from([1+n,2-n]),type:{layout:{dimensions:[1,2]}},delete(){}}];}};
 }})};
 const paired=await runPairedInputDrift({reference:{analysis:ref,modelBytes:new Uint8Array([1])},deployment:{analysis:dep,modelBytes:new Uint8Array([2])},runtime:fakeRuntime,sha256Hex:async()=> 'a'.repeat(64),confirmed:true});
-assert.equal(paired.drift_ratio,1);assert.equal(paired.output_difference.changed_input.rms,0);assert.equal(pairedDisposals,2);
-console.log('Real output units, complete per-axis scales, Top-1 ties, ONNX eligibility, shared float/quantized probes and paired runtime cleanup passed.');
+assert.equal(paired.reference.input_source,'synthetic_seeded_baseline');assert.deepEqual(sharedDriftInputs(ref,dep).reference[0].baseline,sharedDriftInputs(ref,dep).reference[0].baseline);assert.equal(paired.reference.inputs[0].quantization_steps.length,0);assert.equal(paired.deployment.inputs[0].quantization_steps[0].step_to_scale,1);assert.equal(paired.drift_ratio,1);assert.equal(paired.output_difference.changed_input.rms,0);assert.equal(pairedDisposals,2);
+console.log('Output units, Top-1 ties and paired runtime passed.');
 
 const {bindDriftBatchOne}=await import('../web/lib/paired-input-drift.js');
 const dynamic=structuredClone(ref);dynamic.format='onnx';
@@ -89,4 +89,10 @@ for(const external of [{external_data:[{key:'location',value:'weights.bin'}]},{d
  assert(!('values' in contract.tensors[0]),'Runtime contract excludes tensor payloads');
 }
 assert.equal(inputDriftAvailability(inputDriftRuntimeContract({...ref,ops:[{name:'LSTM'}]})).ready,false);
-console.log('Paired runtime projection preserves external-data and stateful exclusions without copying weights.');
+console.log('Runtime exclusions preserved.');
+
+const {pairedDriftContext}=await import('../web/lib/drift-output.js');
+const internal=structuredClone(ref);internal.inputs[0].input_domain_quantizers=[{op_name:'QuantizeLinear',op_index:0,quantization:{status:'complete',scales:[.02],zero_points:[114],scale_count:1}}];
+const probe=sharedDriftInputs(ref,internal,'zero').deployment[0];assert.equal(probe.contract.quantization_steps[0].step_to_scale,.5);assert.equal(probe.contract.quantization_steps[0].zero_point,114);
+const tied={...paired,baseline_top1:outputTop1([2,1],[3,3],[1,2])};assert.match(pairedDriftContext(tied)[0],/no unique Top-1/);assert.match(pairedDriftContext({...tied,baseline_top1:outputTop1([2,1],[1,2],[1,2])})[0],/already differs/);
+assert.throws(()=>sharedDriftInputs(ref,dep,'unknown'),/baseline/);

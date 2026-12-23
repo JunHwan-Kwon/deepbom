@@ -159,7 +159,7 @@ function familyFeatures(graph,trace=false){
 // Retrieval has a separate contract from the strict alignment used by lineage.
 // Preserve spatial design and port topology, but omit width/storage annotations
 // and activation representation that conversion can fuse into an operator.
-export const SKELETON_METHOD='deepbom.compute_neighborhoods.v3';
+export const SKELETON_METHOD='deepbom.compute_neighborhoods.v4';
 function skeletonFeatures(skeleton,family,trace=false){
   const aliases=new Map(),omitted=[...skeleton.transformations.map(n=>({node:n.node,op:n.op,reason:n.rewrite||'storage adapter omitted for retrieval',parameter_ports:n.parameter_inputs?.length||0})),...family.omitted];
   const adapters=new Set(['QuantizeLinear','DequantizeLinear','Identity','QUANTIZE','DEQUANTIZE']);
@@ -211,13 +211,15 @@ function skeletonFeatures(skeleton,family,trace=false){
     }
     return hash([SKELETON_METHOD,op,known?'compute':n.domain,known?null:n.opset,design,n.inputs.length,n.outputs.length]);
   };
-  const graph={...family.graph,nodes},topo=topology(graph);let labels=new Map(nodes.map(n=>[n.id,descriptor(n)]));const values=[],records=[];
+  const graph={...family.graph,nodes},topo=topology(graph),commutative=new Set(nodes.filter(n=>n.inputs.length===2&&n.outputs.length===1&&['Add','Mul','ADD','MUL'].includes(n.op)&&(standard(n)||n.domain==='com.microsoft'&&n.opset===1&&['QLinearAdd','QLinearMul'].includes(original.get(n.id)?.op))).map(n=>n.id));
+  for(const id of commutative)omitted.push({node:id,op:original.get(id).op,reason:'commutative operand order omitted for retrieval; raw ports retained'});
+  let labels=new Map(nodes.map(n=>[n.id,descriptor(n)]));const values=[],records=[];
   for(let radius=0;radius<=2;radius++){
     for(const [node,label] of labels){const key=hash([SKELETON_METHOD,radius,label]);values.push(key);if(trace)records.push({key,node,radius});}
     if(radius===2)break;
     const before=labels;labels=new Map(nodes.map(n=>[n.id,hash([before.get(n.id),
-      topo.incoming.get(n.id).map(e=>[e.input,e.output,before.get(e.from)]).sort(),
-      topo.outgoing.get(n.id).map(e=>[e.output,e.input,before.get(e.to)]).sort()])]));
+      topo.incoming.get(n.id).map(e=>[commutative.has(n.id)?0:e.input,e.output,before.get(e.from)]).sort(),
+      topo.outgoing.get(n.id).map(e=>[e.output,commutative.has(e.to)?0:e.input,before.get(e.to)]).sort()])]));
   }
   return {values,omitted,graph,records};
 }

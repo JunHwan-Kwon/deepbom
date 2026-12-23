@@ -68,8 +68,10 @@ for(const model of index.models){
  // Map ranking must have exactly the semantics of the existing Search score.
  const detail=inspectAtlasModel(profile,model,index,components),ranked=new Map(rankSearch(profile.summary,index.models,index.graph_corpus).map(r=>[r.id,r.comparison]));
  assert(detail.neighbors.length<=6);assert(detail.components.groups.every(g=>!('features'in g)));
+ if(model.task)assert.equal(detail.task_evidence[0].declared_task,model.task,'Preserve the source task declaration');
+ if(/^google\/tflite-(mobilenet-v2|efficientnet-lite0)-int8$/.test(model.repository)){assert.equal(detail.task_evidence[0].task,'image-classification');assert.equal(detail.task_evidence[0].basis,'inferred');assert.equal(detail.task_evidence[0].rule,'image-input-score-vector.v1');}
  for(const n of detail.neighbors)assert.equal(n.score,searchScore(ranked.get(n.id),detail.basis).value);
 }
 assert.equal(graphProfiles+tensorProfiles,index.models.length);
-assert.equal(SKELETON_METHOD,'deepbom.compute_neighborhoods.v3');
+assert.equal(SKELETON_METHOD,'deepbom.compute_neighborhoods.v4');
 console.log(JSON.stringify({status:'passed',models:index.models.length,graphProfiles,tensorProfiles,groups,declarations:atlas.declarations.length,fileBoundComparisons:atlas.comparisons.length}));

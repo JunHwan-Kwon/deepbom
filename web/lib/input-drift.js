@@ -1,3 +1,4 @@
+import {createOnnxInputDomainReader} from './onnx-input-domain.js';
 import {outputRealValues, outputTop1, driftOutputText} from './drift-output.js';
 // Bounded, descriptive execution protocol. No learned thresholds or release verdict.
 export const INPUT_DRIFT_PROTOCOL = "deepbom.input_drift.zero_alternating.v1";
@@ -15,9 +16,10 @@ export function imageInputLayout(input) {
 // Worker messages retain only the runtime contract, never the full tensor ledger.
 // Keep exclusion flags here so single-file and paired execution use one boundary.
 export function inputDriftRuntimeContract(analysis) {
+  const inputDomain=createOnnxInputDomainReader(analysis);
   return {
     format: analysis.format, model_name: analysis.model_name,
-    inputs: analysis.inputs, outputs: analysis.outputs,
+    inputs: analysis.inputs?.map(input=>({...input,input_domain_quantizers:inputDomain(input)})), outputs: analysis.outputs,
     ops: (analysis.ops || []).map(op => ({name: op.name})),
     tensors: (analysis.tensors || []).filter(t =>
       t.external_data?.length || t.data_location === 'EXTERNAL' || t.external_data_location
@@ -51,26 +53,33 @@ export function inputDriftAvailability(analysis, payloadLoaded = true) {
   return { ready: true, image_layout: imageInputLayout(analysis.inputs[0]), reason: "Two local WASM runs. No sign-in or upload. First use also loads the runtime; duration depends on this model and device." };
 }
 
-export function driftInputPair(input, perturb = true) {
+export function driftInputPair(input, perturb = true, baselineMode = 'zero') {
+  if (!['zero','seeded'].includes(baselineMode)) throw Error('Choose a recorded synthetic baseline.');
   const check = inputDriftAvailability({ format: "tflite", inputs: [input] });
   if (!check.ready) throw new Error(check.reason);
   const n = input.shape.reduce((a, b) => a * b, 1);
   const baseline = new TYPES[input.dtype](n);
-  baseline.fill(input.dtype === "FLOAT32" ? 0 : input.zero_point_sample[0]);
+  const quantized=input.dtype!=="FLOAT32", lo=input.dtype==='UINT8'?0:input.dtype==='INT8'?-128:-Infinity, hi=input.dtype==='UINT8'?255:input.dtype==='INT8'?127:Infinity;
+  let state=20261223, baselineClipped=0;
+  baseline.fill(quantized?input.zero_point_sample[0]:0);
+  if(baselineMode==='seeded')for(let i=0;i<n;i++) {
+    state^=state<<13;state^=state>>>17;state^=state<<5;
+    const real=(state>>>0)/4294967296-.5;
+    const value=quantized?Math.round(real/input.scale_sample[0]+input.zero_point_sample[0]):real;
+    baseline[i]=Math.max(lo,Math.min(hi,value));if(value<lo||value>hi)baselineClipped++;
+  }
   const changed = baseline.slice();
   const step = Math.max(1, Math.ceil(n / 2048));
   const epsilon = input.dtype === "FLOAT32" ? 0.01 : 1;
   let touched = 0, clipped = 0, l2 = 0;
   if (perturb) for (let i = 0, ordinal = 0; i < n; i += step, ordinal++) {
     const proposed = baseline[i] + (ordinal % 2 ? -epsilon : epsilon);
-    const lo = input.dtype === "UINT8" ? 0 : input.dtype === "INT8" ? -128 : -Infinity;
-    const hi = input.dtype === "UINT8" ? 255 : input.dtype === "INT8" ? 127 : Infinity;
     changed[i] = Math.max(lo, Math.min(hi, proposed));
     if (changed[i] !== baseline[i]) touched++;
     if (proposed < lo || proposed > hi) clipped++;
     l2 = Math.hypot(l2, changed[i] - baseline[i]);
   }
-  return { baseline, changed, contract: { name: input.name, dtype: input.dtype, shape: [...input.shape], scale: input.scale_sample?.[0] ?? null, zero_point: input.zero_point_sample?.[0] ?? null, total_values: n, changed_values: touched, clipped_coordinates: clipped, stride: step, requested_step: epsilon, actual_l2: l2, unit: input.dtype === "FLOAT32" ? "raw input value" : "stored input code" } };
+  return { baseline, changed, contract: { baseline:{mode:baselineMode,code_rounding:quantized?'nearest; ties toward positive infinity':null,seed:baselineMode==='seeded'?20261223:null,generator:baselineMode==='seeded'?'xorshift32':null,requested_real_range:baselineMode==='seeded'?[-.5,.5]:[0,0],clipped_coordinates:baselineClipped}, name: input.name, dtype: input.dtype, shape: [...input.shape], scale: input.scale_sample?.[0] ?? null, zero_point: input.zero_point_sample?.[0] ?? null, total_values: n, changed_values: touched, clipped_coordinates: clipped, stride: step, requested_step: epsilon, actual_l2: l2, unit: input.dtype === "FLOAT32" ? "raw input value" : "stored input code" } };
 }
 
 export function outputDriftObservation(left, right) {
@@ -157,7 +166,7 @@ async function runInputDriftOnce({ analysis, modelBytes, runtime, sha256Hex, sig
     });
     const model_sha256 = await sha256Hex(modelBytes); check();
     onOutputs?.({baseline:baseline.values,changed:perturbed.values});
-    return { schema: "deepbom.input_drift_observation.v1", protocol: INPUT_DRIFT_PROTOCOL, status: "complete", generated_at: new Date().toISOString(), model: { filename: analysis.model_name || analysis.filename || "", sha256: model_sha256 }, backend: "wasm", runtime: { package: runtime.onnx ? "onnxruntime-web" : "@litertjs/core", version: runtime.version ?? null, wasm_variant: runtime.mode ?? null, user_agent: globalThis.navigator?.userAgent || null }, input_source: "synthetic_zero_baseline", inputs: pairs.map(p => p.contract), outputs: observations, timing: { baseline_ms: baseline.run_ms, perturbed_ms: perturbed.run_ms, samples_per_input: 1, interpretation: "Individual run times; not variance or a latency benchmark." }, scope: { executed: ["input_perturbation", "output_drift"], not_executed: ["weight_perturbation", "image_pattern_sweep", "cross_model_comparison", "accuracy_evaluation"] }, interpretation: "Per-output observations under this input protocol. No calibrated risk threshold or release verdict. Raw integer codes and real-valued outputs are separate units.", privacy: "Model bytes, inputs, and outputs stay in this browser." };
+    return { schema: "deepbom.input_drift_observation.v1", protocol: pairs[0].contract.baseline?.mode==='seeded'?"deepbom.input_drift.seeded_alternating.v1":INPUT_DRIFT_PROTOCOL, status: "complete", generated_at: new Date().toISOString(), model: { filename: analysis.model_name || analysis.filename || "", sha256: model_sha256 }, backend: "wasm", runtime: { package: runtime.onnx ? "onnxruntime-web" : "@litertjs/core", version: runtime.version ?? null, wasm_variant: runtime.mode ?? null, user_agent: globalThis.navigator?.userAgent || null }, input_source: pairs[0].contract.baseline?.mode==='seeded'?"synthetic_seeded_baseline":"synthetic_zero_baseline", inputs: pairs.map(p => p.contract), outputs: observations, timing: { baseline_ms: baseline.run_ms, perturbed_ms: perturbed.run_ms, samples_per_input: 1, interpretation: "Individual run times; not variance or a latency benchmark." }, scope: { executed: ["input_perturbation", "output_drift"], not_executed: ["weight_perturbation", "image_pattern_sweep", "cross_model_comparison", "accuracy_evaluation"] }, interpretation: "Per-output observations under this input protocol. No calibrated risk threshold or release verdict. Raw integer codes and real-valued outputs are separate units.", privacy: "Model bytes, inputs, and outputs stay in this browser." };
   } finally { await model?.delete?.(); }
 }
 

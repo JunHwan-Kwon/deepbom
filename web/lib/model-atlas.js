@@ -2,6 +2,7 @@ import {explainGraphSearch, SKELETON_METHOD} from './model-search-graph.js';
 import {tensorCoordinate, rankSearch} from './model-search.js';
 import {operatorFamily} from './operator-family.js';
 import {searchScore} from './search-presentation.js';
+import {taskEvidenceForGraph} from './model-task.js';
 
 // Navigation groups are not inferred ancestors. Keep their source on each node.
 export const ATLAS_GROUPS = Object.freeze([
@@ -153,5 +154,6 @@ export function inspectAtlasModel(profile, model, index, components=modelCompone
     .filter(r=>r.value>0).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)).slice(0,6)
     .map(({id,value,label,metric})=>({id,score:value,label,query_coverage:metric?.query_coverage,candidate_coverage:metric?.candidate_coverage}));
   return {id:model.id, identity:profile.identity, basis, neighbors,
+    task_evidence:taskEvidenceForGraph(profile.graph,model.task?[{task:model.task,field:model.evidence?.source_descriptor?.task_field||'pipeline_tag',source:model.evidence?.source_descriptor?.task_source?.url||model.hub?.source_url||model.source_url}]:[]),
     components:{...components,groups:components.groups.map(({features,...g})=>g)}};
 }

@@ -23,20 +23,21 @@ try{
  assert.equal(await page.locator('#lineageDetail').inputValue(),String(expected));
  assert.equal(suite.selected_receipt,suite.entries[expected].receipt.receipt_sha256);
  const html=await download('lineageReviewDownload');assert(html.indexOf('Results for every tested procedure')<html.indexOf('1. Files and calculation'));assert(html.includes(suite.entries[expected].receipt.receipt_sha256));
- assert(await page.locator('#pairedDriftRun').isDisabled());await page.locator('#pairedDriftConfirm').check();await page.locator('#pairedDriftRun').click();
+ assert.equal(await page.locator('#pairedDriftBaseline').inputValue(),'seeded');assert(await page.locator('#pairedDriftRun').isDisabled());await page.locator('#pairedDriftConfirm').check();await page.locator('#pairedDriftRun').click();
  await page.waitForFunction(()=>!document.querySelector('#pairedDriftRun').disabled,null,{timeout:180000});
  assert.match(await page.locator('#pairedDriftStatus').textContent(),/complete/);
  const result=JSON.parse(await download('pairedDriftDownload'));assert.equal(result.schema,'deepbom.paired_input_drift.v1');assert.equal(result.reference.runtime.package,'onnxruntime-web');assert(result.reference.outputs[0].real);assert(result.deployment.outputs[0].real);
  assert.equal(result.reference.model.sha256,suite.entries[expected].receipt.baseline.sha256);assert.equal(result.deployment.model.sha256,suite.entries[expected].receipt.candidate.sha256);
- assert.match(await page.locator('#pairedDriftResult').textContent(),/Top-1/);
+ assert.match(await page.locator('#pairedDriftResult > p').first().textContent(),/Baseline output/);assert.equal(result.reference.input_source,'synthetic_seeded_baseline');
  const runtimeHtml=await download('lineageReviewDownload');assert(runtimeHtml.includes('Optional paired input drift'));assert(runtimeHtml.includes(result.generated_at));
  const popupPromise=page.waitForEvent('popup');await page.locator('#lineageReviewPrint').click();const popup=await popupPromise;
  await popup.waitForLoadState('domcontentloaded');assert.match(await popup.locator('body').textContent(),/Optional paired input drift/);assert((await popup.content()).includes(suite.selected_receipt));assert.equal(await popup.locator('.procedure-results tbody tr').count(),suite.outcomes.length);
  await popup.close();
  await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- const dir='.local-validation/drift-receipt-fix';await mkdir(dir,{recursive:true});await page.locator('#pairedDrift').screenshot({path:dir+'/paired-drift.png'});await writeFile(dir+'/paired-drift.json',JSON.stringify({selected:expected,outcomes:suite.outcomes,result},null,2));
+ const dir=process.env.DEEPBOM_DRIFT_OUTPUT_DIR||'.local-validation/drift-receipt-fix';await mkdir(dir,{recursive:true});await page.locator('#pairedDrift').screenshot({path:dir+'/paired-drift.png'});await writeFile(dir+'/paired-drift.json',JSON.stringify({selected:expected,outcomes:suite.outcomes,result},null,2));
+ await page.locator('#pairedDriftBaseline').selectOption('zero');assert(await page.locator('#pairedDriftDownload').isHidden());assert.equal(await page.locator('#pairedDriftResult').textContent(),'');
  await page.locator('#lineageCandidate').setInputFiles({name:'replacement.onnx',mimeType:'application/octet-stream',buffer:await readFile('web/samples/mnist-8.onnx')});await page.locator('#pairedDrift').waitFor({state:'hidden'});
  assert.deepEqual(errors,[]);assert.deepEqual(posts,[]);
- console.log('Paired drift and receipt UI passed: parsed procedures, preferred selection, complete HTML table, confirmed common input, four real ONNX runs, bound file hashes, mobile dark view, reset and no upload.');
+ console.log('Paired drift browser, exports, mobile, reset and privacy passed.');
 }catch(error){console.error({error:error.message,errors,lineage:await page.locator('#lineageStatus').textContent(),drift:await page.locator('#pairedDriftStatus').textContent()});throw error;}
 finally{await browser.close();await new Promise(r=>server.close(r));}

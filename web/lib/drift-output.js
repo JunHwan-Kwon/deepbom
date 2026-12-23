@@ -34,7 +34,19 @@ export function driftOutputText(output) {
   const raw = `RMS ${output.rms.toPrecision(4)} ${output.unit}`;
   return output.real && output.unit === 'stored output code' ? `${raw} ≈ ${output.real.rms.toPrecision(4)} ${output.real.unit}` : raw;
 }
+const rank=t=>t.ties===1?`index ${t.index}`:`${t.ties} tied maxima; no unique Top-1`;
 export function top1Text(top) {
   if (!top) return '';
-  return `Top-1 output index: ${top.baseline.index} → ${top.changed_input.index} · ${top.changed===null ? 'tied maximum; no unique Top-1' : top.changed ? 'changed' : 'unchanged'}.`;
+  return `Top-1 output: ${rank(top.baseline)} → ${rank(top.changed_input)}${top.changed===null?'':top.changed?' · changed':' · unchanged'}.`;
+}
+export function pairedDriftContext(record) {
+  const top=record.baseline_top1, a=top?.baseline,b=top?.changed_input;
+  const lines=[top?`Baseline outputs: ${top.changed===null?'Top-1 cannot be compared':top.changed?'Top-1 already differs':'same Top-1 index'}. Reference ${rank(a)}; deployment ${rank(b)}.`:'Baseline output is not a single score vector; Top-1 is not assessed.'];
+  const baseline=record.reference.inputs[0].baseline;
+  lines.push(baseline?.mode==='seeded'?`Probe: seeded noise ${baseline.seed}, requested range [−0.5, 0.5] before boundary rounding/clipping.`:'Probe: zero baseline (a special-case input).');
+  for(const role of ['reference','deployment']) {
+    const input=record[role].inputs[0],label=role==='reference'?'Reference':'Deployment';
+    lines.push(`${label}: ±${input.requested_step?.toPrecision(4)??'unknown'} real-input units. ${input.baseline?.clipped_coordinates||input.clipped_coordinates?`${input.baseline?.clipped_coordinates||0} baseline values / ${input.clipped_coordinates} changes clipped. `:''}${input.quantization_steps?.length?input.quantization_steps.map(q=>q.scale===null?`${q.location}: scalar scale unavailable`: `${q.location}: scale ${q.scale.toPrecision(5)}, zero point ${q.zero_point}; change / scale ${q.step_to_scale.toPrecision(4)} code steps`).join('; '):'No input-adjacent quantization scale recorded.'}`);
+  }
+  return lines;
 }

@@ -100,9 +100,10 @@ for(const path of [policy.graph_records,policy.header_records].filter(Boolean)){
   const profile=validateSearchProfile(JSON.parse(raw));
   if(profile.identity.artifact_sha256!==entry.artifact_sha256||profile.identity.repository!==entry.repository||profile.identity.revision!==entry.revision)throw Error('Search artifact identity mismatch.');
   if(entry.artifact_sha256&&artifacts.has(entry.artifact_sha256)){artifacts.get(entry.artifact_sha256).aliases.push({repository:entry.repository,revision:entry.revision,source_url:entry.source_url});continue;}
-  await emit(entry.profile.file,bytes);
+  const derived=Buffer.from(JSON.stringify(profile)),packed=gzipSync(derived,{level:9}),file=`profiles/${entry.id}-${sha(derived).slice(0,16)}.json.gz`;
+  await emit(file,packed);
   const {layout_features,modules,...summary}=profile.summary;
-  const row={...entry,summary,aliases:[],evidence:{...entry.evidence}};
+  const row={...entry,profile:{file,sha256:sha(packed),decoded_sha256:sha(derived),bytes:packed.length,decoded_bytes:derived.length},summary,aliases:[],evidence:{...entry.evidence}};
   const observation=entry.evidence.observation_path;
   if(observation?.startsWith(records.root+'/headers/')){
    const proof=await readFile(observation),digest=sha(proof),file=`observations/${digest}.json.gz`;

@@ -8,22 +8,22 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.9.3",
-      "buildCommit": "90dd41a9507b018d1b32e7b42893a41da3a65be4",
+      "buildCommit": "11852494629a94f7601bc1a294fc9a0d2c96a597",
       "buildSourceState": "clean",
-      "buildContentSha256": "7224d87f3204692e627a5abff6f9540b1c8a34c606524a30a7a03ab75daa88a6",
+      "buildContentSha256": "da651f03490baa14ddc878ad642e44e922f44bd326fe571496a80afe49a627e5",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
       "buildContentHashBasis": [
-        "978 files",
+        "1020 files",
         "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 d197dea0fbd38f6ef552fd9cb6afeb2c9d6ecb699802d5b3dcd8bffc3414e0fc",
+        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 006282fe67afe27103bfde900a941c5cb0ee15c5467ffcbaef9713ff73a2fc21",
         "roots: web, pkg/gguf_lineage.wasm, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
         "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
         "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
         "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
       ],
-      "buildContentManifestSha256": "d197dea0fbd38f6ef552fd9cb6afeb2c9d6ecb699802d5b3dcd8bffc3414e0fc",
+      "buildContentManifestSha256": "006282fe67afe27103bfde900a941c5cb0ee15c5467ffcbaef9713ff73a2fc21",
       "rulepackVersion": "deepbom.rulepack.2026-07-24.63",
-      "rulepackSha256": "c2901927dfb872af6cf97d4da40f68c7751893c18610f8003b6fba01ce4565b7",
+      "rulepackSha256": "f46f36e073d336370192fe6a126cc9d47b7ec55cb3b09bd2b453f8e562ebd0ee",
       "rulepackHashBasis": [
         "web/lib/weight-similarity.js (graph search and complete-value lineage methods)",
         "web/lib/weight-permutation.js (graph search and complete-value lineage methods)",
@@ -403,14 +403,14 @@
     }
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "d1746f9afeb18e4a97d6753ee8cf79ba6d2e673c4c726bde8600338f19bb6c5a",
-    "deepbom_artifact_evidence_envelope.json": "47cde587a4044382cc360b9ef40996f1e8b1750e15e7820499e8a75852c9eebe",
+    "deepbom_cyclonedx_evidence.cdx.json": "85a079337640d89ac8b1c977e664aafd7a53128ad355e37cb5c0f2b68ae92fb6",
+    "deepbom_artifact_evidence_envelope.json": "cbf4fd3eef5665217791289d2fd76cc8ca432e16e3e2e9bd9b479afb4cd0f57f",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "23f997397be187b8b62f9bb054b1a27fc9304732dbed1b5f35854078bdad436b",
-    "deepbom_observed_formulation.cdx.json": "82772a93ec6d49fcec61723826cb756e18f4618b5f36bf9505eba3e9a7dc8019",
-    "deepbom_runtime_requirements.json": "51f4dd7e4af9a83ac732c874ef363835f1104c822edb6b72b700404f1d7eb589",
-    "deepbom_missing_provenance_fields.json": "b078555eea9f107b6e2f96141caab2ee9aa3a5fa17acf6c4da7ae3ad5c7bb4a1"
+    "deepbom_interface_contracts.json": "b4cac8e46228a7eb4e907df3f57dab618e603fbc840d94135ad9c8d0d4c2e539",
+    "deepbom_observed_formulation.cdx.json": "96aa1290fb6e7dc3e6002269312b0c1ec0950f3edc1577b975390e666d1b12c1",
+    "deepbom_runtime_requirements.json": "e3b8d934504c65d70deb9b8ccc736d8abfaec58d5e42e4e258594c2d54efa9c5",
+    "deepbom_missing_provenance_fields.json": "9b396873384eeafb86a1736fb23b30902cdd67e6327f3b8abf0bc72bfd14a6e9"
   },
-  "directory": "mobilenet-v2-quant-cd9e6ba38c7d2168fb841d528ce1bd21aa75a640798b4302e669fb5ccaab4b2d"
+  "directory": "mobilenet-v2-quant-1dbc454d33307ce6fcacac99085f0a5a956c3a78dbe48f46d09ccabe4bf814e1"
 }

@@ -56,7 +56,7 @@ console.log(JSON.stringify({cross_format_depthwise:'passed',mobilenet:crossMobil
 // Retrieval must survive real conversion changes without weakening lineage alignment.
 for(const [left,right]of [[mobile,mobileQuant],[resnet,resnetQuant]]){
  const result=compareGraphSummaries(left,right).width_independent;
- assert(result.similarity>85);assert.equal(result.method,'deepbom.compute_neighborhoods.v3');
+ assert(result.similarity>85);assert.equal(result.method,'deepbom.compute_neighborhoods.v4');
  assert.equal(compareGraphSummaries(left,left).width_independent.similarity,100);
  const legacy={...right};delete legacy.width_independent_method;
  assert.equal(compareGraphSummaries(left,legacy).width_independent.status,'not_assessed');
@@ -97,3 +97,16 @@ assert(!compareGraphs(tfliteMobile.graph,publicGraph('mobilenetv2-12')).correspo
 console.log(JSON.stringify({cross_format_compute:crossCompute.similarity,padding_equivalence:true,padding_difference_preserved:true}));
 
 const conflicting=structuredClone(auto);conflicting.nodes[0].attributes.push({name:'pads',int_values:[1,1,1,1]});assert(metric(conflicting,liteConv)<100,'Invalid conflicting padding is not normalized away');
+
+// Retrieval ignores only documented commutative ports; strict records keep order.
+for(const op of ['Add','Mul','Sub','Div']){
+ const g=graph(model([node('Conv','c',['x','w'],['h']),node(op,'a',['x','h'],['y'])],[tensor('w',1,[1,1,1,1],float32([1]))],[valueInfo('x',1,[1,1,2,2])],[valueInfo('y',1,[1,1,2,2])],13)),r=structuredClone(g);r.nodes[1].inputs.reverse();
+ assert.equal(metric(g,r)===100,['Add','Mul'].includes(op));assert(!compareGraphs(g,r).correspondence.exact_serialized_main_graph);
+ const custom=structuredClone(g),swapped=structuredClone(r);custom.nodes[1].domain=swapped.nodes[1].domain='vendor';assert(metric(custom,swapped)<100);
+}
+for(const q of [mobile,mobileQuant])assert(compareGraphSummaries(graphSummary(tfliteMobile.graph),q).width_independent.similarity>60);
+const catalog=JSON.parse(readFileSync('web/search/data/catalog.json')),index=JSON.parse(gunzipSync(readFileSync('web/search/data/'+catalog.index.file))),query=index.models.find(m=>m.repository==='google/tflite-mobilenet-v2-int8');
+const ranked=index.models.filter(m=>m.id!==query.id&&m.summary.graph).map(m=>({name:m.repository,score:compareGraphSummaries(query.summary.graph,m.summary.graph,index.graph_corpus).width_independent.rarity_weighted_similarity})).sort((a,b)=>b.score-a.score);
+assert.deepEqual(ranked.slice(0,2).map(r=>r.name),['onnxmodelzoo/mobilenetv2-12','onnxmodelzoo/mobilenetv2-12-int8']);
+assert.equal(compareGraphSummaries(mobile,{...mobile,width_independent_method:'deepbom.compute_neighborhoods.v3'}).width_independent.status,'not_assessed');
+console.log(JSON.stringify({commutative_retrieval:ranked.slice(0,3),raw_ports_preserved:true}));
