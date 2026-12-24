@@ -42,11 +42,16 @@ export function top1Text(top) {
 export function pairedDriftContext(record) {
   const top=record.baseline_top1, a=top?.baseline,b=top?.changed_input;
   const lines=[top?`Baseline outputs: ${top.changed===null?'Top-1 cannot be compared':top.changed?'Top-1 already differs':'same Top-1 index'}. Reference ${rank(a)}; deployment ${rank(b)}.`:'Baseline output is not a single score vector; Top-1 is not assessed.'];
+  if(record.input_probe_status==='unchanged_quantized_input')lines.unshift('Input change does not reach at least one recorded quantizer: predicted stored codes are unchanged. The drift ratio is not interpreted.');
   const baseline=record.reference.inputs[0].baseline;
-  lines.push(baseline?.mode==='seeded'?`Probe: seeded noise ${baseline.seed}, requested range [−0.5, 0.5] before boundary rounding/clipping.`:'Probe: zero baseline (a special-case input).');
+  lines.push(baseline?.mode==='seeded'?`Probe: seeded noise ${baseline.seed}, requested range [${baseline.requested_real_range.join(', ')}] before boundary rounding/clipping. ${baseline.range_basis==='input_quantizer_range_intersection'?'Range from recorded input quantizers; preprocessing bounds are unverified.':'Generic synthetic range; no model input range established.'}`:'Probe: zero baseline (a special-case input).');
   for(const role of ['reference','deployment']) {
     const input=record[role].inputs[0],label=role==='reference'?'Reference':'Deployment';
-    lines.push(`${label}: ±${input.requested_step?.toPrecision(4)??'unknown'} real-input units. ${input.baseline?.clipped_coordinates||input.clipped_coordinates?`${input.baseline?.clipped_coordinates||0} baseline values / ${input.clipped_coordinates} changes clipped. `:''}${input.quantization_steps?.length?input.quantization_steps.map(q=>q.scale===null?`${q.location}: scalar scale unavailable`: `${q.location}: scale ${q.scale.toPrecision(5)}, zero point ${q.zero_point}; change / scale ${q.step_to_scale.toPrecision(4)} code steps`).join('; '):'No input-adjacent quantization scale recorded.'}`);
+    lines.push(`${label}: ±${input.requested_step?.toPrecision(4)??'unknown'} real-input units. ${input.baseline?.clipped_coordinates||input.clipped_coordinates?`${input.baseline?.clipped_coordinates||0} baseline values / ${input.clipped_coordinates} changes clipped. `:''}${input.quantization_steps?.length?input.quantization_steps.map(q=>q.scale===null?`${q.location}: scalar scale unavailable`: `${q.location}: scale ${q.scale.toPrecision(5)}, zero point ${q.zero_point}; change / scale ${q.step_to_scale.toPrecision(4)} code steps; ${q.changed_code_coordinates??'unassessed'} coordinates predicted to change code`).join('; '):'No input-adjacent quantization scale recorded.'}`);
   }
   return lines;
+}
+
+export function pairedDriftRatioText(record) {
+  return Number.isFinite(record.drift_ratio)?record.drift_ratio.toPrecision(4)+'×':record.drift_ratio_status==='zero_reference_drift'?'undefined (zero reference drift)':record.drift_ratio_status==='unchanged_quantized_input'?'not interpreted (unchanged input codes)':'not assessable';
 }

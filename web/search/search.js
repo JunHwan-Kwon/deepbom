@@ -38,7 +38,7 @@ const currentScore=r=>searchScore(r,$('scoreBasis').value);
 const similarityOf=r=>currentScore(r).value??-1;
 function publicLinks(target,model){target.replaceChildren();if(!model)return;
  const root=`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${model.evidence.bom_directory}`;
- target.append(link('Pinned publisher source ↗',model.source_url),link(`License declaration: ${model.license} ↗`,model.license_url),link('Search evidence profile ↓',new URL(`data/${model.profile.file}`,location.href).href));
+ target.append(link('Pinned publisher source ↗',model.source_url),link(`License declaration: ${model.license&&model.license!=='NOASSERTION'?model.license:'not recorded'} ↗`,model.license_url),link('Search evidence profile ↓',new URL(`data/${model.profile.file}`,location.href).href));
  for(const pair of model.pair_evidence||[])target.append(link(`Paired-weight receipt: ${pair.method} · ${pair.status} ↗`,`https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/${pair.path}`));
  if(model.evidence.bom_directory)target.append(link('CycloneDX 1.7 BOM ↗',`${root}/cyclonedx-1.7.extended.json`),link('SPDX 3.0.1 BOM ↗',`${root}/spdx-3.0.1.extended.json`));
 }
@@ -59,7 +59,7 @@ function renderCatalog(){
  $('modelRows').replaceChildren(...(noRanking?[]:rows.slice(modelOffset,modelOffset+12)).map(model=>{
   const tr=text('tr'),name=text('td'),score=text('td'),inventory=text('td'),action=text('td');
   const button=text('button',model.repository,'model-name');button.type='button';button.dataset.modelAction='evidence';button.disabled=busy;button.onclick=()=>openEvidence(model.id);
-  name.append(button,text('small',`${model.revision.slice(0,12)} · ${model.license||"License not recorded"}`));
+  name.append(button,text('small',model.evidence?.source_descriptor?.path||''),text('small',`${model.revision.slice(0,12)} · ${model.license&&model.license!=="NOASSERTION"?model.license:"License not recorded"}`));
   if(model.summary.declared_architecture.length)name.append(text('small',model.summary.declared_architecture.join(' / ')));
   for(const task of tasksForEntry(answerFacts.get(model.id)||{}).filter((t,i,a)=>a.findIndex(x=>x.task===t.task)===i))name.append(text('small',`${task.basis==='inferred'?'Inferred task':'Declared task'}: ${task.task}${task.normalization?' (normalized from '+task.declared_task+')':''}`));
   if(order==='similarity'){
@@ -218,18 +218,19 @@ query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('query
   atlasView=mountModelAtlas($('modelAtlas'),{atlas:result.atlas,request,
    onSelect:(id,state,options)=>{if(!busy){writeAtlasLocation(id,state,options);if(!id){$('filter').value=state.term;renderCatalog();}}},onTravel:delta=>history.go(delta),
    searchRecords:term=>[...answerFacts.values()].filter(e=>matchModelEntry(e,parseModelQuery(term))==='match'),onSearch:term=>{$('filter').value=term;$('filter').dispatchEvent(new Event('input'));},
-   onEvidence:id=>openEvidence(id),inspectionSummary:id=>inspectionLabel(inspectionStore?.get(answerFacts.get(id)||{}),true),
+   modelPage:id=>answerFacts.get(id)?.href,onEvidence:id=>openEvidence(id),inspectionSummary:id=>inspectionLabel(inspectionStore?.get(answerFacts.get(id)||{}),true),
    onQuery:id=>openAtlasComparison(id),onCompare:(id,peer)=>openAtlasComparison(id,peer)});
   atlasView.filter($('filter').value);pendingHash=location.hash;await drainHash();if(params.has('q')&&['','#catalog'].includes(location.hash)){const matches=libraryModels.filter(m=>(!params.get('revision')||m.revision===params.get('revision'))&&matchModelEntry(answerFacts.get(m.id),parseModelQuery(params.get('q')))==='match');if(matches.length===1)openEvidence(matches[0].id,{navigate:false});else $('catalog').scrollIntoView({block:'start'});}
  }catch(error){status(error.message,true);$('retry').hidden=false;setBusy(false);$('localFiles').disabled=true;}
 }
 async function openAtlasComparison(id,peer=null){
  if(busy)throw Error('Another comparison is still running. Please wait for it to finish.');
+ if(query?.identity.local&&!peer){if(!await chooseCandidate(id))throw Error('The public comparison could not load. Your local query is retained.');return;}
  const ok=await chooseQuery({id},{reveal:!peer});if(!ok)throw Error('The comparison could not load. Try again.');
  $('scoreBasis').value=query.summary.graph?'skeleton':'tensor';$('scoreBasis').onchange();
  if(peer&&!await chooseCandidate(peer,{push:false}))throw Error('The candidate comparison could not load. Try again.');
 }
-async function applyHash(hash=location.hash){if(!hash||hash.startsWith('#catalog')){if(query||comparison)await clearQuery({navigate:false});$('inspectionPanel').hidden=true;restoreFilters();renderCatalog();if(hash.startsWith('#catalog'))await atlasView.restore(atlasLocation(hash));if(!hash&&!$('filter').value&&new URLSearchParams(location.search).get('mode')!=='compare'){const example=models.find(m=>m.repository==='google/tflite-mobilenet-v2-int8');if(example)await atlasView.select(example.id,{navigate:false});}return;}const params=new URLSearchParams(hash.slice(1)),id=params.get('model'),candidate=params.get('compare'),atlasId=params.get('atlas'),evidenceId=params.get('evidence');if(evidenceId&&answerFacts.has(evidenceId)){openEvidence(evidenceId,{navigate:false});return;}if(atlasId&&modelMap.has(atlasId)){if(query||comparison)await clearQuery({navigate:false});$('inspectionPanel').hidden=true;await atlasView.restore(atlasLocation(hash));return;}if(id&&modelMap.has(id)){await chooseQuery({id},{navigationHash:hash});const metric=params.get('metric');if(['family','skeleton','raw','tensor'].includes(metric)){$('scoreBasis').value=metric;$('scoreBasis').onchange();}if(pendingHash===null&&queryId===id&&candidate&&modelMap.has(candidate))await chooseCandidate(candidate);}}
+async function applyHash(hash=location.hash){if(!hash||hash.startsWith('#catalog')){if(query||comparison)await clearQuery({navigate:false});$('inspectionPanel').hidden=true;restoreFilters();renderCatalog();if(hash.startsWith('#catalog'))await atlasView.restore(atlasLocation(hash));if(!hash&&!$('filter').value&&new URLSearchParams(location.search).get('mode')!=='compare'){const example=models.find(m=>m.repository==='google/tflite-mobilenet-v2-int8');if(example)await atlasView.select(example.id,{navigate:false});}return;}const params=new URLSearchParams(hash.slice(1)),id=params.get('model'),candidate=params.get('compare'),atlasId=params.get('atlas'),evidenceId=params.get('evidence');if(evidenceId&&answerFacts.has(evidenceId)){openEvidence(evidenceId,{navigate:false});return;}if(atlasId&&modelMap.has(atlasId)){if((query||comparison)&&!query?.identity.local)await clearQuery({navigate:false});$('inspectionPanel').hidden=true;await atlasView.restore(atlasLocation(hash));return;}if(!id&&candidate&&query?.identity.local&&modelMap.has(candidate)){await chooseCandidate(candidate,{push:false});return;}if(id&&modelMap.has(id)){await chooseQuery({id},{navigationHash:hash});const metric=params.get('metric');if(['family','skeleton','raw','tensor'].includes(metric)){$('scoreBasis').value=metric;$('scoreBasis').onchange();}if(pendingHash===null&&queryId===id&&candidate&&modelMap.has(candidate))await chooseCandidate(candidate);}}
 async function drainHash(){
  if(busy||drainingHash)return;drainingHash=true;
  try{while(pendingHash!==null&&!busy){const hash=pendingHash;pendingHash=null;await applyHash(hash);}}
@@ -268,7 +269,7 @@ window.addEventListener('deepbom-lineage-search',async event=>{
  const ok=await chooseQuery({files:[file],lineageReceipt:receipt});
  if(ok){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({behavior:'smooth',block:'start'});}
 });
-const transferNonce=new URLSearchParams(location.hash.slice(1)).get('transfer');
+const transferParams=new URLSearchParams(location.hash.slice(1)),transferNonce=transferParams.get('transfer'),transferPublicId=transferParams.get('public');
 if(transferNonce){
  const progress=$('comparisonTransfer'),detail=$('transferDetail');progress.hidden=false;progress.dataset.state='waiting';progress.setAttribute('aria-busy','true');
  detail.textContent='Receiving your candidate from Workspace. No file upload is involved.';
@@ -285,7 +286,12 @@ if(transferNonce){
    $('transferTitle').textContent=`Candidate ready: ${file.name}`;
    detail.textContent='Choose your original reference model now. Public structure matching will load in the background.';
    progress.dataset.state='inspecting';
-   await import('./lineage.js');$('lineageCandidate').dispatchEvent(new Event('change',{bubbles:true}));
+   const lineage=await import('./lineage.js');
+   if(event.data.referenceFile instanceof File){
+    $('transferTitle').textContent='Both model files received';detail.textContent='Inspecting each file and comparing their structure, quantization and supported weights. Review the procedure results below.';
+    progress.dataset.state='ready';progress.setAttribute('aria-busy','false');lineage.compareTransferredFiles(event.data.referenceFile,file);return;
+   }
+   $('lineageCandidate').dispatchEvent(new Event('change',{bubbles:true}));
    // Initial navigation can reset focus while deferred modules are loading.
    // Wait for the page to finish, and do not move a user's existing focus.
    const focusReference=()=>requestAnimationFrame(()=>{
@@ -295,8 +301,9 @@ if(transferNonce){
    else window.addEventListener('load',focusReference,{once:true});
    await ensureCatalog();
    const ok=catalog?await chooseQuery({files:[file]},{reveal:false}):false;
-   progress.dataset.state=ok?'ready':'error';progress.setAttribute('aria-busy','false');
-   detail.textContent=ok?'Candidate prepared. Choose the reference file and a conversion hypothesis, then compare the weights.':'The candidate is selected. Structure matching could not finish; you can still choose a reference and run the separate weight comparison.';
+   const publicReady=Boolean(ok&&transferPublicId&&modelMap.has(transferPublicId)&&await chooseCandidate(transferPublicId));
+   progress.dataset.state=ok&&(!transferPublicId||publicReady)?'ready':'error';progress.setAttribute('aria-busy','false');
+   detail.textContent=publicReady?'Your local file is compared with the selected public structure. Weight arithmetic requires the actual reference file and a declared conversion procedure.':ok&&transferPublicId?'Your local file is ready, but the public comparison could not load. Select the public model again to retry.':ok?'Candidate prepared. Choose the reference file and a conversion hypothesis, then compare the weights.':'The candidate is selected. Structure matching could not finish; you can still choose a reference and run the separate weight comparison.';
   };
   window.addEventListener('message',receive);source.postMessage({type:'deepbom-comparison-ready',nonce:transferNonce},location.origin);
  }

@@ -33,9 +33,12 @@ function category(model) {
 }
 
 export function buildModelAtlas(models, snapshot) {
+  const counts=new Map();for(const m of models)counts.set(m.repository,(counts.get(m.repository)||0)+1);
   const nodes = models.map(model => {
     const [group, basis] = category(model);
-    return {id:model.id, label:model.repository, revision:model.revision, group, basis,
+    const variant=counts.get(model.repository)>1?model.evidence?.source_descriptor?.path?.split('/').at(-1):null;
+    const compact=variant?.replace(/\.(gguf|onnx)$/,'').replace(model.repository.split('/').at(-1).replace(/-GGUF$/,''),'').replace(/^[-_]/,'').replace('_model','');
+    return {id:model.id, label:model.repository+(counts.get(model.repository)>1?' · '+(model.evidence?.source_descriptor?.path?.split('/').at(-1)||model.revision.slice(0,8)):''), repository:model.repository, short_label:compact?compact+' · '+model.repository.split('/').at(-1):null, revision:model.revision, group, basis,
       format:model.format || (model.summary?.graph ? 'graph' : 'weights'),
       graph:Boolean(model.summary?.graph), tensors:model.summary.tensor_count,
       architecture:model.summary.declared_architecture || [], task:model.task || null};

@@ -380,7 +380,7 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Search public models. Inspect your own.</p><p id="entrySearchHelp">Search a name, properties, SHA-256 or Hugging Face link. Drop your file here to analyze it.</p></div>
+            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Search public models. Inspect your own.</p><p id="entrySearchHelp">Search a name, properties, SHA-256 or Hugging Face link. Drop one file for analysis, or two for analysis and comparison.</p></div>
             <form id="modelSearchForm" role="search" aria-label="Search models or inspect a local file">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
@@ -391,8 +391,8 @@
                 <div class="entry-primary-slot">
                   <a class="entry-compare-action" href="/search/?mode=compare#lineage">Compare two files</a>
                   <label class="file-button file-button-formats artifact-picker">
-                    <input id="fileInput" type="file" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
-                    <span>Inspect one file</span>
+                    <input id="fileInput" type="file" multiple accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
+                    <span>Choose model files</span>
                   </label>
                   <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze model</button>
                 </div>

@@ -90,7 +90,7 @@ for(const input of manifest.models){
 }
 const artifacts=new Map();
 for(const path of [policy.graph_records,policy.header_records].filter(Boolean)){
- const bytes=await readFile(path),records=JSON.parse(bytes);
+ const bytes=await readFile(path),records=JSON.parse(path.endsWith('.gz')?gunzipSync(bytes):bytes);
  sources.push({path,sha256:sha(bytes)});
  for(const entry of records.models){
   const bytes=await readFile(`${records.root}/${entry.profile.file}`);
@@ -113,10 +113,10 @@ for(const path of [policy.graph_records,policy.header_records].filter(Boolean)){
   if(entry.artifact_sha256)artifacts.set(entry.artifact_sha256,row);models.push(row);
  }
 }
-if(policy.conversion_pairs){
- const raw=await readFile(policy.conversion_pairs),pairs=JSON.parse(raw);sources.push({path:policy.conversion_pairs,sha256:sha(raw)});
+for(const pairIndex of [policy.conversion_pairs,...(policy.conversion_pair_updates||[])].filter(Boolean)){
+ const raw=await readFile(pairIndex),pairs=JSON.parse(raw);sources.push({path:pairIndex,sha256:sha(raw)});
  for(const pair of pairs.pairs){
-  const path=`${dirname(policy.conversion_pairs)}/${pair.file}`,receipt=validateWeightLineage(await checked(path,pair));
+  const path=`${dirname(pairIndex)}/${pair.file}`,receipt=validateWeightLineage(await checked(path,pair));
   if(receipt.receipt_sha256!==pair.receipt_sha256||receipt.baseline.sha256!==pair.parent.artifact_sha256||receipt.candidate.sha256!==pair.child.artifact_sha256||receipt.status!==pair.status)throw Error('Public pair identity mismatch.');
   for(const model of models)if([pair.parent,pair.child].some(e=>e.repository===model.repository&&e.revision===model.revision&&e.artifact_sha256===model.artifact_sha256)){
    (model.pair_evidence ||= []).push({path,sha256:pair.sha256,decoded_sha256:pair.decoded_sha256,receipt_sha256:pair.receipt_sha256,method:pair.method,status:pair.status,parameter_coverage:pair.parameter_coverage,compared_values:receipt.coverage.compared_values,coverage:receipt.coverage,candidate_weight_dtypes:[...new Set(receipt.tensors.filter(t=>t.parameter_role==='weight').map(t=>t.candidate_dtype).filter(Boolean))].sort(),relation_basis:pair.relation_basis,parent:pair.parent,child:pair.child});

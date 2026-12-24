@@ -1,0 +1,390 @@
+{
+  "schema": "deepbom.public_conversion_pair_index.v1",
+  "producers": [
+    {
+      "path": "scripts/verify-public-conversion-pairs.mjs",
+      "sha256": "b59dd657de97318a86a7df82449d8822bfb59f566e6cd5efdb12b77b4619270e"
+    },
+    {
+      "path": "web/onnx.js",
+      "sha256": "a631f1b1a88799fd172d4795ad41115520733714207f88ba1da2fc7cdf02a086"
+    },
+    {
+      "path": "web/lib/weight-lineage.js",
+      "sha256": "7a1786a81aa0b01a2209b33b5ae964b3a3b16184dceec411eeb0b8b1df84d79b"
+    },
+    {
+      "path": "web/lib/onnx-lineage-contracts.js",
+      "sha256": "ba4ade9966f0da643e7ca408b5f080b6e5868d4f3f90b06d1d6c1c69ce6cdf68"
+    },
+    {
+      "path": "web/lib/onnx-lineage-transforms.js",
+      "sha256": "d6335861278467b28f65e5a9362fda01ec754fc214cfadfbe90118c155e0f735"
+    },
+    {
+      "path": "web/lib/weight-similarity.js",
+      "sha256": "d24c585871229e69556acb3c6057f6f2b5af08064851b5bb1819f0961f760af7"
+    },
+    {
+      "path": "web/lib/model-search-graph.js",
+      "sha256": "9e77f9e6328d848717954c7ce34dbd35252b3813b40eb756d0d6ce0bcebd95bb"
+    },
+    {
+      "path": "config/model-search-linked-pairs.v1.json",
+      "sha256": "245e10aca1482c334afbd48c6159ae612c0f0834d6bf23f908fc68384b04f788"
+    }
+  ],
+  "pairs": [
+    {
+      "id": "whisper-tiny-encoder-fp16",
+      "method": "nearest_even",
+      "file": "whisper-tiny-encoder-fp16-nearest_even-2b2061acacb76175b355d4e0d2cc22a65c21b91020edeedf6699215c650f6ea9.json.gz",
+      "sha256": "7d6057a46fefcfa49e565e5c8ef28b2fa80963cd1a034bcc34319b57b1f67998",
+      "decoded_sha256": "3b471bb7f50c2d43cd7fcb5600173e2c83ad1484fb8c7c209a658c9a25407073",
+      "receipt_sha256": "2b2061acacb76175b355d4e0d2cc22a65c21b91020edeedf6699215c650f6ea9",
+      "status": "mismatch",
+      "method_version": "1.5.0",
+      "parent": {
+        "repository": "onnx-community/whisper-tiny",
+        "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+        "path": "onnx/encoder_model.onnx",
+        "artifact_sha256": "6642befb640f950d4a8cbbd17834d59e7e75f575b81ccf213e06b050623ab1dd",
+        "local_name": "6642befb640f950d4a8cbbd17834d59e7e75f575b81ccf213e06b050623ab1dd.onnx"
+      },
+      "child": {
+        "repository": "onnx-community/whisper-tiny",
+        "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+        "path": "onnx/encoder_model_fp16.onnx",
+        "artifact_sha256": "fc4bf9f3fadc450b128c3ef0711a4e61a55797447b6a700abe7fb97d9f549518",
+        "local_name": "fc4bf9f3fadc450b128c3ef0711a4e61a55797447b6a700abe7fb97d9f549518.onnx"
+      },
+      "relation_basis": "explicit comparison of pinned precision variants; shared repository does not establish historical derivation",
+      "coverage": {
+        "candidate_tensors": 231,
+        "matched": 219,
+        "out_of_bound": 12,
+        "unmatched": 0,
+        "not_assessed": 0,
+        "compared_values": "8208548",
+        "unmatched_baseline": [],
+        "excluded_quantization_parameters": {
+          "baseline": [],
+          "candidate": []
+        },
+        "folded_baseline_parameters": [],
+        "other_tensor_scopes": []
+      },
+      "parameter_coverage": {
+        "weight": {
+          "total": 26,
+          "matched": 14,
+          "out_of_bound": 12,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "bias": {
+          "total": 2,
+          "matched": 2,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "other_initializer": {
+          "total": 203,
+          "matched": 203,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        }
+      }
+    },
+    {
+      "id": "whisper-tiny-encoder-int8",
+      "method": "nearest_even_fp32",
+      "file": "whisper-tiny-encoder-int8-nearest_even_fp32-1460220bf7cecfb50bd88686a2f81af6103dba2bdefca9fb9d9877981d3f036a.json.gz",
+      "sha256": "1534a38344b49964f7c01d6632d15442d55cd026177a48c27478a02e46857cbb",
+      "decoded_sha256": "af954c0ade40e8d4dd4186fe1f21ab91ecd503dcf97526d3d4f15d0b6bc30208",
+      "receipt_sha256": "1460220bf7cecfb50bd88686a2f81af6103dba2bdefca9fb9d9877981d3f036a",
+      "status": "incomplete",
+      "method_version": "1.5.0",
+      "parent": {
+        "repository": "onnx-community/whisper-tiny",
+        "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+        "path": "onnx/encoder_model.onnx",
+        "artifact_sha256": "6642befb640f950d4a8cbbd17834d59e7e75f575b81ccf213e06b050623ab1dd",
+        "local_name": "6642befb640f950d4a8cbbd17834d59e7e75f575b81ccf213e06b050623ab1dd.onnx"
+      },
+      "child": {
+        "repository": "onnx-community/whisper-tiny",
+        "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+        "path": "onnx/encoder_model_int8.onnx",
+        "artifact_sha256": "03ff3c99ce804f79a42afd6212c9492eb75e55625926de66f8fc192e9567d336",
+        "local_name": "03ff3c99ce804f79a42afd6212c9492eb75e55625926de66f8fc192e9567d336.onnx"
+      },
+      "relation_basis": "explicit comparison of pinned precision variants; shared repository does not establish historical derivation",
+      "coverage": {
+        "candidate_tensors": 237,
+        "matched": 229,
+        "out_of_bound": 0,
+        "unmatched": 6,
+        "not_assessed": 2,
+        "compared_values": "7674020",
+        "unmatched_baseline": [],
+        "excluded_quantization_parameters": {
+          "baseline": [],
+          "candidate": [
+            "onnx::MatMul_659_scale",
+            "onnx::MatMul_659_zero_point",
+            "onnx::MatMul_660_scale",
+            "onnx::MatMul_660_zero_point",
+            "onnx::MatMul_667_scale",
+            "onnx::MatMul_667_zero_point",
+            "onnx::MatMul_679_scale",
+            "onnx::MatMul_679_zero_point",
+            "onnx::MatMul_680_scale",
+            "onnx::MatMul_680_zero_point",
+            "onnx::MatMul_681_scale",
+            "onnx::MatMul_681_zero_point",
+            "onnx::MatMul_682_scale",
+            "onnx::MatMul_682_zero_point",
+            "onnx::MatMul_683_scale",
+            "onnx::MatMul_683_zero_point",
+            "onnx::MatMul_690_scale",
+            "onnx::MatMul_690_zero_point",
+            "onnx::MatMul_702_scale",
+            "onnx::MatMul_702_zero_point",
+            "onnx::MatMul_703_scale",
+            "onnx::MatMul_703_zero_point",
+            "onnx::MatMul_704_scale",
+            "onnx::MatMul_704_zero_point",
+            "onnx::MatMul_705_scale",
+            "onnx::MatMul_705_zero_point",
+            "onnx::MatMul_706_scale",
+            "onnx::MatMul_706_zero_point",
+            "onnx::MatMul_713_scale",
+            "onnx::MatMul_713_zero_point",
+            "onnx::MatMul_725_scale",
+            "onnx::MatMul_725_zero_point",
+            "onnx::MatMul_726_scale",
+            "onnx::MatMul_726_zero_point",
+            "onnx::MatMul_727_scale",
+            "onnx::MatMul_727_zero_point",
+            "onnx::MatMul_728_scale",
+            "onnx::MatMul_728_zero_point",
+            "onnx::MatMul_729_scale",
+            "onnx::MatMul_729_zero_point",
+            "onnx::MatMul_736_scale",
+            "onnx::MatMul_736_zero_point",
+            "onnx::MatMul_748_scale",
+            "onnx::MatMul_748_zero_point",
+            "onnx::MatMul_749_scale",
+            "onnx::MatMul_749_zero_point",
+            "onnx::MatMul_750_scale",
+            "onnx::MatMul_750_zero_point"
+          ]
+        },
+        "folded_baseline_parameters": [],
+        "other_tensor_scopes": []
+      },
+      "parameter_coverage": {
+        "weight": {
+          "total": 24,
+          "matched": 24,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "bias": {
+          "total": 0,
+          "matched": 0,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "other_initializer": {
+          "total": 213,
+          "matched": 205,
+          "out_of_bound": 0,
+          "unmatched": 6,
+          "not_assessed": 2
+        }
+      }
+    },
+    {
+      "id": "whisper-tiny-encoder-int8",
+      "method": "symmetric_int8_range",
+      "file": "whisper-tiny-encoder-int8-symmetric_int8_range-3a89d5f24db7ce7a25e54e5540daee983eca1b2fed40de7f40ff03949493c2c6.json.gz",
+      "sha256": "959bb4f5edf016b37621bdf115164855429f39368ca811d4353797120560e9b3",
+      "decoded_sha256": "bbf74cd1f7d247d65996c3774c73ca38720e906335edc79505bd9592c8e9efdc",
+      "receipt_sha256": "3a89d5f24db7ce7a25e54e5540daee983eca1b2fed40de7f40ff03949493c2c6",
+      "status": "mismatch",
+      "method_version": "1.5.0",
+      "parent": {
+        "repository": "onnx-community/whisper-tiny",
+        "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+        "path": "onnx/encoder_model.onnx",
+        "artifact_sha256": "6642befb640f950d4a8cbbd17834d59e7e75f575b81ccf213e06b050623ab1dd",
+        "local_name": "6642befb640f950d4a8cbbd17834d59e7e75f575b81ccf213e06b050623ab1dd.onnx"
+      },
+      "child": {
+        "repository": "onnx-community/whisper-tiny",
+        "revision": "ff4177021cc41f7db950912b73ea4fdf7d01d8e7",
+        "path": "onnx/encoder_model_int8.onnx",
+        "artifact_sha256": "03ff3c99ce804f79a42afd6212c9492eb75e55625926de66f8fc192e9567d336",
+        "local_name": "03ff3c99ce804f79a42afd6212c9492eb75e55625926de66f8fc192e9567d336.onnx"
+      },
+      "relation_basis": "explicit comparison of pinned precision variants; shared repository does not establish historical derivation",
+      "coverage": {
+        "candidate_tensors": 237,
+        "matched": 226,
+        "out_of_bound": 3,
+        "unmatched": 6,
+        "not_assessed": 2,
+        "compared_values": "7674020",
+        "unmatched_baseline": [],
+        "excluded_quantization_parameters": {
+          "baseline": [],
+          "candidate": [
+            "onnx::MatMul_659_scale",
+            "onnx::MatMul_659_zero_point",
+            "onnx::MatMul_660_scale",
+            "onnx::MatMul_660_zero_point",
+            "onnx::MatMul_667_scale",
+            "onnx::MatMul_667_zero_point",
+            "onnx::MatMul_679_scale",
+            "onnx::MatMul_679_zero_point",
+            "onnx::MatMul_680_scale",
+            "onnx::MatMul_680_zero_point",
+            "onnx::MatMul_681_scale",
+            "onnx::MatMul_681_zero_point",
+            "onnx::MatMul_682_scale",
+            "onnx::MatMul_682_zero_point",
+            "onnx::MatMul_683_scale",
+            "onnx::MatMul_683_zero_point",
+            "onnx::MatMul_690_scale",
+            "onnx::MatMul_690_zero_point",
+            "onnx::MatMul_702_scale",
+            "onnx::MatMul_702_zero_point",
+            "onnx::MatMul_703_scale",
+            "onnx::MatMul_703_zero_point",
+            "onnx::MatMul_704_scale",
+            "onnx::MatMul_704_zero_point",
+            "onnx::MatMul_705_scale",
+            "onnx::MatMul_705_zero_point",
+            "onnx::MatMul_706_scale",
+            "onnx::MatMul_706_zero_point",
+            "onnx::MatMul_713_scale",
+            "onnx::MatMul_713_zero_point",
+            "onnx::MatMul_725_scale",
+            "onnx::MatMul_725_zero_point",
+            "onnx::MatMul_726_scale",
+            "onnx::MatMul_726_zero_point",
+            "onnx::MatMul_727_scale",
+            "onnx::MatMul_727_zero_point",
+            "onnx::MatMul_728_scale",
+            "onnx::MatMul_728_zero_point",
+            "onnx::MatMul_729_scale",
+            "onnx::MatMul_729_zero_point",
+            "onnx::MatMul_736_scale",
+            "onnx::MatMul_736_zero_point",
+            "onnx::MatMul_748_scale",
+            "onnx::MatMul_748_zero_point",
+            "onnx::MatMul_749_scale",
+            "onnx::MatMul_749_zero_point",
+            "onnx::MatMul_750_scale",
+            "onnx::MatMul_750_zero_point"
+          ]
+        },
+        "folded_baseline_parameters": [],
+        "other_tensor_scopes": []
+      },
+      "parameter_coverage": {
+        "weight": {
+          "total": 24,
+          "matched": 21,
+          "out_of_bound": 3,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "bias": {
+          "total": 0,
+          "matched": 0,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "other_initializer": {
+          "total": 213,
+          "matched": 205,
+          "out_of_bound": 0,
+          "unmatched": 6,
+          "not_assessed": 2
+        }
+      }
+    },
+    {
+      "id": "smollm2-135m-q8",
+      "method": "gguf_scalar_reference",
+      "file": "smollm2-135m-q8-gguf_scalar_reference-03f2e0c1326c0fd6acaa1e28992895d3692759a4bc5f91491f63a512d7a4edae.json.gz",
+      "sha256": "e353d2f3e2ef5b4f0e5c773f1c76f412926effed07358b1468b4fd53931e7894",
+      "decoded_sha256": "946a091b45eb86e0dcde79e9ced415f5ca97869c2f9cffd249d4c6d8b53e28ab",
+      "receipt_sha256": "03f2e0c1326c0fd6acaa1e28992895d3692759a4bc5f91491f63a512d7a4edae",
+      "status": "consistent",
+      "method_version": "1.5.0",
+      "parent": {
+        "repository": "bartowski/SmolLM2-135M-Instruct-GGUF",
+        "revision": "09816acd5d99df7be770d85ea30822623dab342c",
+        "path": "SmolLM2-135M-Instruct-f16.gguf",
+        "artifact_sha256": "f535f83ec568d040f88ddc04a199fa6da90923bbb41d4dcaed02caa924d6ef57",
+        "local_name": "f535f83ec568d040f88ddc04a199fa6da90923bbb41d4dcaed02caa924d6ef57.gguf"
+      },
+      "child": {
+        "repository": "bartowski/SmolLM2-135M-Instruct-GGUF",
+        "revision": "09816acd5d99df7be770d85ea30822623dab342c",
+        "path": "SmolLM2-135M-Instruct-Q8_0.gguf",
+        "artifact_sha256": "5a1395716f7913741cc51d98581b9b1228d80987a9f7d3664106742eb06bba83",
+        "local_name": "5a1395716f7913741cc51d98581b9b1228d80987a9f7d3664106742eb06bba83.gguf"
+      },
+      "relation_basis": "explicit comparison of pinned precision variants; shared repository does not establish historical derivation",
+      "coverage": {
+        "candidate_tensors": 272,
+        "matched": 272,
+        "out_of_bound": 0,
+        "unmatched": 0,
+        "not_assessed": 0,
+        "compared_values": "134515008",
+        "unmatched_baseline": [],
+        "excluded_quantization_parameters": {
+          "baseline": [],
+          "candidate": []
+        },
+        "folded_baseline_parameters": [],
+        "other_tensor_scopes": []
+      },
+      "parameter_coverage": {
+        "weight": {
+          "total": 0,
+          "matched": 0,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "bias": {
+          "total": 0,
+          "matched": 0,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        },
+        "other_initializer": {
+          "total": 272,
+          "matched": 272,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0
+        }
+      }
+    }
+  ],
+  "boundary": "Observed conformance to explicitly selected arithmetic contracts, not a finding of model misconduct or historical ancestry. Original quantizer intermediate precision is not preserved in these files."
+}

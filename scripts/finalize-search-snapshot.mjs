@@ -1,3 +1,4 @@
+import {gzipSync} from 'node:zlib';
 import {readFile,readdir,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 const [snapshot,root='evidence/search/incremental']=process.argv.slice(2);
@@ -11,7 +12,7 @@ for(const file of (await readdir(`${root}/records`)).filter(n=>n.endsWith('.json
  if(!seen.has(row.id)){models.push(row);seen.set(row.id,row.profile.decoded_sha256);}
 }
 models.sort((a,b)=>a.id.localeCompare(b.id,'en'));
-const document={schema:'deepbom.graph_reference_snapshot.v1',snapshot,root,models},bytes=Buffer.from(JSON.stringify(document)+'\n'),file=`evidence/search/graph-records-${snapshot}.json`;
+const document={schema:'deepbom.graph_reference_snapshot.v1',snapshot,root,models},bytes=gzipSync(Buffer.from(JSON.stringify(document)+'\n'),{level:9}),file=`evidence/search/graph-records-${snapshot}.json.gz`;
 await mkdir('evidence/search',{recursive:true});
 try{await writeFile(file,bytes,{flag:'wx'});}catch(e){if(e.code!=='EEXIST'||sha(await readFile(file))!==sha(bytes))throw e;}
 const policyPath='config/model-search.v1.json',policy=JSON.parse(await readFile(policyPath));policy.snapshot=snapshot;policy.graph_records=file;await writeFile(policyPath,JSON.stringify(policy,null,2)+'\n');

@@ -16,11 +16,15 @@ for(const selected of selection.models){
  assert(/^[a-f0-9]{64}$/.test(selected.hub_sha256));
  const hubPath=`${root}/observations/${selected.hub_sha256}.json`,rawHub=await readFile(hubPath),hub=JSON.parse(rawHub);
  assert.equal(sha256(rawHub),selected.hub_sha256);assert.equal(hub.id,selected.repository);assert.equal(hub.sha,selected.revision);
- assert.equal(hub.private,false);assert.equal(hub.gated,false);assert(['apache-2.0','mit','bsd-2-clause','bsd-3-clause'].includes(hub.cardData?.license));
+ assert.equal(hub.private,false);assert.equal(hub.gated,false);
+ let license=hub.cardData?.license,licensePath='README.md';
+ if(!license&&selected.license_file){const f=hub.siblings.find(f=>f.rfilename===selected.license_file);assert(f);const result=await smallFile(selected,fileRecord(f),cache);assert(/^MIT License\s/.test(result.bytes.toString())&&result.bytes.toString().includes('Permission is hereby granted, free of charge'));license='mit';licensePath=selected.license_file;}
+ assert(['apache-2.0','mit','bsd-2-clause','bsd-3-clause'].includes(license));
  const files=hub.siblings.map(fileRecord),metadata=[];
  for(const f of files.filter(f=>/^(config|policy_preprocessor|policy_postprocessor)\.json$|^[^/]+\.safetensors\.index\.json$/.test(f.path))){const result=await smallFile(selected,f,cache);metadata.push({...result.identity,document:JSON.parse(result.bytes)});}
  const index=metadata.find(f=>f.path.endsWith('.safetensors.index.json'))?.document.weight_map;
- const weights=files.filter(f=>f.path.endsWith('.safetensors'));
+ if(selected.paths)assert(selected.paths.every(p=>files.some(f=>f.path===p&&p.endsWith('.safetensors'))));
+ const weights=files.filter(f=>f.path.endsWith('.safetensors')&&(!selected.paths||selected.paths.includes(f.path)));
  assert(weights.length>0&&weights.length<=64);
  const tensors=[],artifacts=[];
  for(const f of weights){
@@ -38,6 +42,6 @@ for(const selected of selection.models){
  const profile=buildSearchProfile({identity:{id,repository:hub.id,revision:hub.sha},tensors,configuration,scope,provenance:[{path:obsPath,sha256:sha256(obs)}]});
  assert.equal(profile.summary.excluded_tensor_count,0);
  const parents=hub.cardData?.base_model;
- await writeSearchProfile(profile,{format:'safetensors',license:hub.cardData.license,task:hub.pipeline_tag,observed_at:selection.observed_at,source_url:`https://huggingface.co/${hub.id}/tree/${hub.sha}`,metadata_url:`https://huggingface.co/api/models/${hub.id}?blobs=true`,license_url:`https://huggingface.co/${hub.id}/blob/${hub.sha}/README.md`,source_sha256:selected.hub_sha256,downloads:hub.downloads,likes:hub.likes,base_models:Array.isArray(parents)?parents:parents?[parents]:[],base_model_relation:hub.cardData.base_model_relation},root, {observationPath:obsPath});
+ await writeSearchProfile(profile,{format:'safetensors',license,task:hub.pipeline_tag,observed_at:selection.observed_at,source_url:`https://huggingface.co/${hub.id}/tree/${hub.sha}`,metadata_url:`https://huggingface.co/api/models/${hub.id}?blobs=true`,license_url:`https://huggingface.co/${hub.id}/blob/${hub.sha}/${licensePath}`,source_sha256:selected.hub_sha256,downloads:hub.downloads,likes:hub.likes,base_models:Array.isArray(parents)?parents:parents?[parents]:[],base_model_relation:hub.cardData?.base_model_relation},root, {observationPath:obsPath});
  console.log(JSON.stringify({repository:hub.id,id,tensors:tensors.length,files:weights.length,header_bytes:artifacts.reduce((n,f)=>n+Buffer.from(f.header_base64,'base64').length,0),payload_bytes:weights.reduce((n,f)=>n+f.size_bytes,0)}));
 }

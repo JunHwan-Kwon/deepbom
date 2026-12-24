@@ -79,7 +79,7 @@ try{
  for(const row of [sample,rows.find(r=>r.format==='gguf'),rows.find(r=>r.facts.file_count>1),rows.find(r=>!modelPresentation(r).indexable)]){
   await page.goto(origin+row.href);assert.equal(await page.locator('h1').textContent(),row.title);
   assert.equal(await page.locator('.model-facts').count(),1);
-  if(row.selected_files?.length){await page.getByText(row.selected_files.length+' selected '+(row.selected_files.length===1?'file':'files'),{exact:true}).click();await page.getByText(row.selected_files[0],{exact:true}).waitFor({state:'visible'});}
+  if(row.selected_files?.length){await page.getByText(row.selected_files.length+' selected '+(row.selected_files.length===1?'file':'files'),{exact:true}).click();await page.locator('details code').filter({hasText:row.selected_files[0]}).first().waitFor({state:'visible'});}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow '+row.title);
  }
  await page.goto(origin+sample.href);

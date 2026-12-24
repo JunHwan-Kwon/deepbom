@@ -421,7 +421,7 @@ function selectGraphOp(analysis, opIndex, options = {}) {
 const appSurface = detectAppSurface(window.location);
 prepareAppSurface(appSurface, document);
 installQuantEvidenceChains(document, { onOpenOp: (opIndex) => jumpToGraphOp(opIndex) });
-prepareServiceWorkspace(document);
+prepareServiceWorkspace(document,()=>analyzedModelFile||pendingModelFile);
 document.getElementById("returnToReview").addEventListener("click",()=>{
   if(!graphReturn)return;const previous=graphReturn;graphReturn=null;
   setActiveWorkspace(previous.workspace,{force:true});setActiveAuditTab(previous.auditTab);

@@ -11,7 +11,7 @@ for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>
 const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
 const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
 let review = null, failedInput = null, session = null, plan = null, preparation = 0, prepareTimer = null, inspecting = false;
-let worker = null, receipt = null, policy = null, offset = 0, pending = null, sequence = 0, canExport = false;
+let worker = null, workerUrl=null, receipt = null, policy = null, offset = 0, pending = null, sequence = 0, canExport = false;
 
 function status(text, error = false) {
   $('lineageStatus').textContent = text;
@@ -30,6 +30,7 @@ function available(busy = false) {
   $('lineage').setAttribute('aria-busy', String(busy||inspecting));
   $('lineageRun').textContent=failedInput?'Choose another '+(failedInput==='lineageBaseline'?'reference':'deployment')+' file':'Compare model files';
   $('lineageRun').disabled = busy || inspecting || procedureBlocked(plan,$('lineageMethod').value) || !!inputError() || !$('lineageBaseline').files.length || !$('lineageCandidate').files.length;
+  $('lineageSwap').disabled=busy||inspecting||!$('lineageBaseline').files.length||!$('lineageCandidate').files.length;
   $('lineageCancel').hidden = !busy&&!inspecting;
   $('lineageProgress').hidden = !busy&&!inspecting;
   for (const id of ['lineageReceipt','lineageSearch','lineageBomFormat']) $(id).disabled = busy || !receipt;
@@ -69,7 +70,7 @@ function showFailure(error){
  status((error.fileRole?error.fileRole[0].toUpperCase()+error.fileRole.slice(1)+' file: ':'')+failure.message,true);
  $('lineageErrorDetails').hidden=false;$('lineageErrorDetails').open=false;$('lineageErrorDiagnostic').textContent=failure.diagnostic;
 }
-function prepareFiles(){
+function prepareFiles({run=false}={}){
  const ticket=++preparation;clearTimeout(prepareTimer);stopWorker();
  if(pending){clearTimeout(pending.timer);pending.reject(Error('Selected files changed.'));pending=null;}
  plan=null;inspecting=false;clear();
@@ -79,15 +80,16 @@ function prepareFiles(){
   try{const next=await request({operation:'inspect',baseline:$('lineageBaseline').files[0],candidate:$('lineageCandidate').files[0]});
    if(ticket!==preparation)return;plan=next;updatePlan();status('Comparison plan ready. Review the procedures, then compare the files.');
   }catch(error){if(ticket===preparation)showFailure(error);}finally{if(ticket===preparation){inspecting=false;available();}}
+  if(run&&ticket===preparation&&plan&&!$('lineageRun').disabled)await $('lineageRun').onclick();
  },120);
 }
-function stopWorker() {worker?.terminate(); worker = null; canExport = false;}
+function stopWorker() {worker?.terminate(); worker = null; if(workerUrl)URL.revokeObjectURL(workerUrl);workerUrl=null;canExport = false;}
 function startWorker() {
   stopWorker();
   const entry=globalThis.__deepbomLineageWorkerUrl||new URL('./lineage-worker.js',import.meta.url).href;
   const prelude=globalThis.__deepbomLineageWorkerUrl?`globalThis.__deepbomWorkerModuleUrl=${JSON.stringify(new URL('/web/lib/lineage-worker.js',entry).href)};`:'';
-  const url=URL.createObjectURL(new Blob([prelude+`import ${JSON.stringify(entry)};`],{type:'text/javascript'}));
-  worker = new Worker(url, {type:'module', name:'deepbom-weight-lineage'});URL.revokeObjectURL(url);
+  const url=workerUrl=URL.createObjectURL(new Blob([prelude+`import ${JSON.stringify(entry)};`],{type:'text/javascript'}));
+  worker = new Worker(url, {type:'module', name:'deepbom-weight-lineage'});
   worker.onmessage = ({data}) => {
     if (!pending || data.id !== pending.id) return;
     if (data.progress) {
@@ -235,3 +237,9 @@ $('lineageReviewPrint').onclick=()=>{
  tab.opener=null;tab.document.open();tab.document.write(conversionReviewDocument(review,{context:session?.context,runtime:pairedDrift.getResult()}));tab.document.close();
  tab.focus();setTimeout(()=>{if(!tab.closed)tab.print();},300);
 };
+
+export function compareTransferredFiles(reference,candidate){
+ for(const [id,file]of [['lineageBaseline',reference],['lineageCandidate',candidate]]){const data=new DataTransfer();data.items.add(file);$(id).files=data.files;}
+ $('lineageMethod').value='auto';prepareFiles({run:true});
+}
+$('lineageSwap').onclick=()=>{const a=$('lineageBaseline'),b=$('lineageCandidate'),first=a.files;a.files=b.files;b.files=first;prepareFiles();};

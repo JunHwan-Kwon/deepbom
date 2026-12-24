@@ -92,7 +92,27 @@ assert.equal(inputDriftAvailability(inputDriftRuntimeContract({...ref,ops:[{name
 console.log('Runtime exclusions preserved.');
 
 const {pairedDriftContext}=await import('../web/lib/drift-output.js');
-const internal=structuredClone(ref);internal.inputs[0].input_domain_quantizers=[{op_name:'QuantizeLinear',op_index:0,quantization:{status:'complete',scales:[.02],zero_points:[114],scale_count:1}}];
-const probe=sharedDriftInputs(ref,internal,'zero').deployment[0];assert.equal(probe.contract.quantization_steps[0].step_to_scale,.5);assert.equal(probe.contract.quantization_steps[0].zero_point,114);
+const internal=structuredClone(ref);internal.inputs[0].input_domain_quantizers=[{op_name:'QuantizeLinear',op_index:0,dtype:'UINT8',quantization:{status:'complete',scales:[.02],zero_points:[114],scale_count:1}}];
+const probe=sharedDriftInputs(ref,internal,'zero').deployment[0];assert.equal(probe.contract.quantization_steps[0].step_to_scale,1);assert.equal(probe.contract.quantization_steps[0].zero_point,114);
 const tied={...paired,baseline_top1:outputTop1([2,1],[3,3],[1,2])};assert.match(pairedDriftContext(tied)[0],/no unique Top-1/);assert.match(pairedDriftContext({...tied,baseline_top1:outputTop1([2,1],[1,2],[1,2])})[0],/already differs/);
 assert.throws(()=>sharedDriftInputs(ref,dep,'unknown'),/baseline/);
+
+const mnist=structuredClone(internal);Object.assign(mnist.inputs[0].input_domain_quantizers[0].quantization,{scales:[1],zero_points:[0]});
+const mnistProbe=sharedDriftInputs(ref,mnist);
+assert.deepEqual(mnistProbe.reference[0].contract.baseline.requested_real_range,[0,255]);
+assert.equal(mnistProbe.deployment[0].contract.quantization_steps[0].step_to_scale,1);
+assert(mnistProbe.deployment[0].contract.quantization_steps[0].changed_code_coordinates>0);
+assert(mnistProbe.reference[0].baseline.some(v=>v>1));
+assert.deepEqual([...mnistProbe.reference[0].changed],[...mnistProbe.deployment[0].changed]);
+const {quantizedProbeEffects,sharedProbeDomain,probeValidity}=await import('../web/lib/drift-input-domain.js');
+const substep=quantizedProbeEffects(mnist.inputs[0],{baseline:[0,0],changed:[.01,-.01]},.01);
+assert.equal(substep[0].changed_code_coordinates,0);
+assert.equal(probeValidity([{contract:{quantization_steps:[]}}],[{contract:{quantization_steps:substep}}]),'unchanged_quantized_input');
+assert.match(pairedDriftContext({...paired,input_probe_status:'unchanged_quantized_input'})[0],/unchanged/);
+const missing=structuredClone(mnist.inputs[0]);missing.input_domain_quantizers[0].dtype='UNKNOWN';
+assert.throws(()=>sharedProbeDomain([missing]),/complete scalar/);
+const signed=structuredClone(mnist.inputs[0]);signed.input_domain_quantizers[0].dtype='INT8';
+assert.deepEqual(sharedProbeDomain([mnist.inputs[0],signed]).realRange,[0,127]);
+const disjoint=structuredClone(signed);disjoint.input_domain_quantizers[0].quantization.zero_points=[127];
+assert.throws(()=>sharedProbeDomain([mnist.inputs[0],disjoint]),/common representable/);
+console.log('Paired input range, quantizer step, ineffective probe and incomplete domain boundaries passed.');

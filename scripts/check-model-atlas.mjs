@@ -3,7 +3,7 @@ import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel,globeSummary} from '../web/lib/model-atlas.js';
 import {buildAtlasTopology,ATLAS_EVIDENCE} from '../web/lib/model-atlas-topology.js';
-import {atlasRelationships,ribbonPath,minimumStrength,strongRelations} from '../web/lib/model-atlas-relationships.js';
+import {atlasRelationships,ribbonPath,minimumStrength,strongRelations,displayedStrength} from '../web/lib/model-atlas-relationships.js';
 import {rankSearch} from '../web/lib/model-search.js';
 import {searchScore} from '../web/lib/search-presentation.js';
 import {SKELETON_METHOD} from '../web/lib/model-search-graph.js';
@@ -61,6 +61,7 @@ assert(atlas.nodes.every(n=>context.links.some(e=>e.from===n.id||e.to===n.id)),'
 assert.equal(atlasRelationships({topology:{nodes:[],layout:[]}}).topics.length,0);
 assert.deepEqual([-1,0,50,100,101,NaN,Infinity,'junk'].map(minimumStrength),[0,0,50,100,100,0,0,0]);
 assert.deepEqual(strongRelations([{score:0},{score:null},{score:49.99},{score:50},{score:100}],50),[{score:50},{score:100}]);
+assert.equal(displayedStrength(25,'absolute',50),25);assert.equal(displayedStrength(25,'relative',50),50);assert.equal(displayedStrength(null,'relative',50),null);assert.equal(displayedStrength(0,'relative',0),0);
 let graphProfiles=0,tensorProfiles=0,groups=0;
 for(const model of index.models){
  const profile=JSON.parse(gunzipSync(await readFile(new URL(model.profile.file,root))));

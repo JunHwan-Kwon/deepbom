@@ -180,3 +180,39 @@ The side-by-side result, ratio and paired record describe these synthetic inputs
 not task accuracy or a calibrated acceptance threshold. A zero reference drift
 has no finite ratio. Completed paired results are included separately in HTML/PDF
 reviews; raw model bytes and outputs are never uploaded.
+
+
+### Quantizer-aware probes and linked variants
+
+Paired seeded probes use the intersection of complete, input-adjacent scalar
+INT8/UINT8 reconstruction ranges, with a change of at least the largest scale.
+Only value-preserving paths to QuantizeLinear qualify. These are representable
+bounds, not evidence of preprocessing or training-data bounds. Without recorded
+input quantizers the generic synthetic range remains explicit. Internal code
+changes are predicted from the recorded affine contract; unchanged codes suppress
+the drift ratio. Baseline Top-1 disagreement and ties precede the ratio. The
+receipt retains the range, seed, step, quantizer pointers and protocol version.
+
+The globe starts at 25% retrieval overlap. The selected model's first six eligible
+neighbors connect directly; hovering or focusing a list row traces its connection.
+Choosing an evidence lens restores its typed intermediate routes. All models stay
+on the ring, including those below the threshold. Zero is preserved explicitly in
+shared URLs. These thresholds do not apply to categorical lineage declarations.
+
+**Compare in Search** preserves a local query while adding the selected public
+profile. From Workspace, the same origin/window/nonce-bound transfer carries the
+file in memory. Public profile comparison does not download reference weights.
+Weight arithmetic requires the full reference file and an explicit procedure;
+structural similarity alone never selects a fine-tuning history.
+
+Precision variants retain distinct file hashes, names and static page URLs.
+The repository page links its variants. Archived paired receipts remain bound to
+both file hashes, even when a procedure disagrees or leaves tensors unassessed.
+Replay the added arithmetic cases with
+`node scripts/verify-public-conversion-pairs.mjs --manifest config/model-search-linked-pairs.v1.json --cache-dir PATH --output-dir NEW_DIRECTORY`;
+the manifest names and hashes every local input. Source weights are not included
+in the public evidence distribution.
+
+The entry accepts one local file for inspection or two for inspection and comparison. Two-file input shows explicit reference/deployment roles and a swap control before execution. The files move only between same-origin tabs in memory; the comparison inspects both and tests applicable procedures. Shards and external-data bundles remain package inputs.
+
+The sphere's Absolute / Relative control changes only line width and tone: a fixed 0–100 scale or the strongest scored connection in the active view. Displayed scores and the absolute threshold do not change. The mode is retained in the URL.

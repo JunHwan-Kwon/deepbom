@@ -25,8 +25,8 @@ function shell({title,description,url,body,indexable=true}) {
 }
 export function renderModelPage(row,{snapshot,neighbors=[]}={}) {
  row={...row,bom:safeLink(row.bom)};
- const view=modelPresentation(row),url=modelPagePath(row.title),format=modelFormat(row.format);
- const title=`${row.title} — ${format} model evidence`;
+ const view=modelPresentation(row),url=row.href||modelPagePath(row.title),format=modelFormat(row.format);
+ const title=`${row.title}${row.variant?' · '+row.variant:''} — ${format} model evidence`;
  const description=modelDescription(row);
  const facts=`<dl class="model-facts">${view.facts.map(([label,value])=>`<div><dt>${e(label)}</dt><dd>${e(value)}</dd></div>`).join('')}</dl>`;
  const actions=[row.structure?link(view.graph?'Compare structure':'Compare tensors',row.structure):'',row.bom?link('Download CycloneDX BOM',row.bom):'',link('Inspection & BOM','/search/#evidence='+encodeURIComponent(row.id))].filter(Boolean).join('');
@@ -36,7 +36,8 @@ export function renderModelPage(row,{snapshot,neighbors=[]}={}) {
  const scope=section('What was inspected',`<p>${e(row.inspection_scope||view.scope)}</p>${view.note?`<p>${e(view.note)}</p>`:''}<p>${row.artifact_sha256===row.revision?'Artifact SHA-256 / source identifier':'Recorded revision / source identifier'}: <code>${e(row.revision)}</code></p>${row.artifact_sha256&&row.artifact_sha256!==row.revision?`<p>Artifact SHA-256: <code>${e(row.artifact_sha256)}</code></p>`:''}${files.length?`<details><summary>${files.length} selected ${files.length===1?'file':'files'}</summary><ul>${files.map(file=>`<li><code>${e(file)}</code></li>`).join('')}</ul></details>`:'<p>Selected file inventory not recorded.</p>'}${row.profile?`<p>${link('Download the recorded profile','/search/data/'+row.profile.file)}</p><details><summary>Profile identity</summary><p>Compressed profile SHA-256: <code>${e(row.profile.sha256)}</code></p></details>`:''}`);
  const neighborSection=neighbors.length?section('Closest indexed graph structures',`<p>Format-normalized neighborhood similarity in snapshot <code>${e(snapshot)}</code>. Models with different tasks can share graph structure. These scores do not establish ancestry, weight agreement or license inheritance.</p><ul class="model-neighbors">${neighbors.map(n=>`<li>${link(n.title,n.href)} <strong>${n.score.toFixed(1)}%</strong><p class="model-neighbor-task">${e(n.tasks)}</p></li>`).join('')}</ul>`):'';
  const sources=section('Source and interpretation',`<ul><li>${link('Recorded publisher source',row.source||`https://huggingface.co/${row.title}/tree/${row.revision}`)}</li>${row.license_source?`<li>${link('License declaration source',row.license_source)}</li>`:''}</ul><p>License and declared task are publisher statements. An inferred task is a shape-based discovery hint. This page describes the inspected artifacts; it does not report measured accuracy or runtime performance.</p>${row.bom?'':'<p>A downloadable BOM is not recorded for this inspection. '+link('Inspect a local file to create a BOM','/')+'.</p>'}`);
- const body=`<p class="eyebrow">${e(format)} · public artifact evidence</p><h1>${e(row.title)}</h1><p class="model-scope">${e(view.scope)}</p>${facts}<nav class="model-actions" aria-label="Model actions">${actions}</nav>${tasks?section('Task evidence',`<ul>${tasks}</ul>`):''}${evidenceSections(row,{e,link,section})}${inventory}${scope}${neighborSection}${sources}`;
+ const variants=row.variants?.length>1?section('Files in this repository',`<ul>${row.variants.map(v=>`<li>${link(v.variant||v.title,v.href)} · ${e(modelSize(v.facts?.bytes))} · ${e(v.facts?.dtypes?.join(' / '))}</li>`).join('')}</ul>`):'';
+ const body=`<p class="eyebrow">${e(format)} · public artifact evidence</p><h1>${e(row.title)}</h1>${row.variant?`<p>${e(row.variant)}</p>`:''}<p class="model-scope">${e(view.scope)}</p>${facts}<nav class="model-actions" aria-label="Model actions">${actions}</nav>${variants}${tasks?section('Task evidence',`<ul>${tasks}</ul>`):''}${evidenceSections(row,{e,link,section})}${inventory}${scope}${neighborSection}${sources}`;
  return {url,indexable:view.indexable,html:shell({title,description,url,body,indexable:view.indexable})};
 }
 export async function modelPageRecords(root,discovery,index) {
@@ -75,9 +76,10 @@ export async function buildModelPages({root,dist}) {
  if(createHash('sha256').update(bytes).digest('hex')!==catalog.index.sha256)throw Error('Search index digest mismatch');
  const index=JSON.parse(gunzipSync(bytes)),rows=await modelPageRecords(root,discovery,index),byId=new Map(rows.map(r=>[r.id,r])),graphs=index.models.filter(m=>m.summary.graph),pages=[];
  for(const row of rows){
-  const url=modelPagePath(row.title);if(paths.has(url)||row.href!==url)throw Error('Ambiguous model page '+url);paths.add(url);
+  row.variants=rows.filter(r=>r.title===row.title);
+  const url=row.href||modelPagePath(row.title);if(paths.has(url)||row.href!==url)throw Error('Ambiguous model page '+url);paths.add(url);
   const graph=graphs.find(m=>m.id===row.id);
-  const neighbors=graph?graphs.filter(m=>m.id!==row.id&&!(row.artifact_sha256&&m.artifact_sha256===row.artifact_sha256)).map(m=>({title:m.repository,href:modelPagePath(m.repository),tasks:neighborTasks(byId.get(m.id)),score:compareGraphSummaries(graph.summary.graph,m.summary.graph,index.graph_corpus).operator_family_graph?.rarity_weighted_similarity})).filter(m=>Number.isFinite(m.score)&&m.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title)).slice(0,3):[];
+  const neighbors=graph?graphs.filter(m=>m.id!==row.id&&!(row.artifact_sha256&&m.artifact_sha256===row.artifact_sha256)).map(m=>({title:m.repository,href:byId.get(m.id)?.href||modelPagePath(m.repository),tasks:neighborTasks(byId.get(m.id)),score:compareGraphSummaries(graph.summary.graph,m.summary.graph,index.graph_corpus).operator_family_graph?.rarity_weighted_similarity})).filter(m=>Number.isFinite(m.score)&&m.score>0).sort((a,b)=>b.score-a.score||a.title.localeCompare(b.title)).slice(0,3):[];
   const page=renderModelPage(row,{snapshot:discovery.search_snapshot,neighbors});
   const directory=path.join(dist,page.url.slice(1));await mkdir(directory,{recursive:true});await writeFile(path.join(directory,'index.html'),page.html);
   pages.push({url:page.url,indexable:page.indexable});

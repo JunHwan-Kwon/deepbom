@@ -63,7 +63,7 @@ for(const [position,m]of index.models.entries()){
   if(graph.nodes.some(n=>n.op==='CUSTOM'||n.domain&&!['ai.onnx','','com.microsoft'].includes(n.domain)))patterns.push('custom-op');
  }
  const formats=[...new Set((profile.scope.selected_files||[]).map(file=>file.split('.').at(-1)).filter(f=>['gguf','safetensors','onnx','tflite'].includes(f)))];if(!m.format&&formats.length===1)row.format=formats[0];
- row.artifact_sha256=m.artifact_sha256||profile.identity.artifact_sha256||null;row.license=m.license;row.source=m.source_url;
+ row.artifact_sha256=m.artifact_sha256||profile.identity.artifact_sha256||null;row.license=m.license==='NOASSERTION'?null:m.license;row.artifact_file=profile.scope.selected_files?.length===1?profile.scope.selected_files[0]:null;row.source=m.source_url;
  const size=selectedFileSize(m,profile);
  row.facts={declared_tasks:[...new Set((taskEvidence.get(m.id)||[]).map(d=>d.task))],task_evidence:taskEvidence.get(m.id)||[],file_count:profile.scope.selected_files?.length??null,dtypes,storage,operator_count:graph?.nodes.length??null,tensor_count:m.summary.tensor_count,elements:m.summary.elements,inputs,operators,patterns,bytes:size?.bytes??null,bytes_source:size?sourceId(size.source):null,declared_architecture:m.summary.declared_architecture};
  row.facts.outputs=outputs;
@@ -91,7 +91,15 @@ for(const m of inspection.models)if(!seen.has(key(m))){
 // Reuse an existing BOM only when its receipt binds the exact artifact bytes.
 const published=await publishedInspections(process.cwd());
 for(const row of models){const saved=inspectionSummary(published,row);if(saved){row.bom ||= saved.bom;row.evidence ||= saved.href;}}
-const paths=new Set();for(const row of models){row.href=modelPagePath(row.title);if(paths.has(row.href))throw Error('Duplicate model page: '+row.href);paths.add(row.href);}
+const groups=new Map();for(const row of models){if(!groups.has(row.title))groups.set(row.title,[]);groups.get(row.title).push(row);}
+const paths=new Set();for(const rows of groups.values()){
+ rows.sort((a,b)=>(b.facts?.bytes??0)-(a.facts?.bytes??0)||a.id.localeCompare(b.id));
+ for(const [i,row]of rows.entries()){
+  row.href=modelPagePath(row.title)+(i?'files/'+encodeURIComponent(row.id)+'/':'');
+  if(rows.length>1)row.variant=row.artifact_file||row.revision;
+  if(paths.has(row.href))throw Error('Duplicate model page: '+row.href);paths.add(row.href);
+ }
+}
 const document={schema:'deepbom.entry_discovery.v1',size_sources:sizeSources,search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
 await mkdir('web/data',{recursive:true});
 const output='web/data/discovery.json',bytes=JSON.stringify(document)+'\n';

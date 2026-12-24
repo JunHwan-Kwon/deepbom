@@ -1,19 +1,19 @@
 {
   "schema": "deepbom.model_search_catalog.v1",
   "method": "deepbom.model_search_method.v1",
-  "snapshot": "2026-12-23-commutative-v4",
+  "snapshot": "2026-12-24-linked-variants-v1",
   "index": {
-    "file": "index-2026-12-23-commutative-v4.json.gz",
-    "sha256": "15f051204a58fd0ce9ea022a33a25d8518d7607498ebe6ae13e7d8582f68bb5b",
-    "decoded_sha256": "7fb3df3305bf36bbddbe0a0b909f5ad25971573ca19b1590ad6668ec8fa70b9b",
-    "bytes": 2452868,
-    "decoded_bytes": 25901413
+    "file": "index-2026-12-24-linked-variants-v1.json.gz",
+    "sha256": "777ca30672e7b620c72e4c72cf28a19f00b165520ad2307c6785a2116a5d40f4",
+    "decoded_sha256": "1b3d20617250da1f94e6cb8fabdb8cd68923fbd894a9d4209e6c37bd8bd4f7ce",
+    "bytes": 2794973,
+    "decoded_bytes": 28232320
   },
   "scope": {
     "selected_models": 79,
-    "indexed_graph_artifacts": 40,
-    "indexed_models": 92,
-    "indexed_publishers": 21,
+    "indexed_graph_artifacts": 48,
+    "indexed_models": 105,
+    "indexed_publishers": 24,
     "excluded_counts": {
       "license_requires_separate_review": 14,
       "not_anonymously_public": 9,
@@ -24,11 +24,11 @@
   "producer": [
     {
       "path": "config/model-search.v1.json",
-      "sha256": "dabd223a45c85364a412bd3ae101142ece6af06bd9a4d6e7079d1502cf2380d6"
+      "sha256": "6e2f8d2e01190518c6a6b794cfe18c200aad81ca37bb5b6a4d4bf96a395cc9ed"
     },
     {
       "path": "scripts/build-model-search.mjs",
-      "sha256": "82f3388f7e92bad8affb48ea00ca074c912d854f98955970a38bd1c2acdaad96"
+      "sha256": "e1f228d176476be18682b3250632880e830be078abbed49ef2dd8ec4a09515e6"
     },
     {
       "path": "scripts/model-search-payload-catalogs.mjs",
@@ -81,16 +81,20 @@
       "sha256": "5c0bfd25519644a68a4fe6eebbab0346d828028f529622694e0ec8bce1470d92"
     },
     {
-      "path": "evidence/search/graph-records-2026-12-21-vision-coverage-v1.json",
-      "sha256": "27a698b8b43daf95e3ac86cd69af06b7bfa9da824f17e40f2f959f047991c8d5"
+      "path": "evidence/search/graph-records-2026-12-24-linked-variants-v1.json.gz",
+      "sha256": "ad66ca877af4221acb437abe215790755d9be05913e481b246ee90aafd0676b7"
     },
     {
-      "path": "evidence/search/header-records-2026-12-22-multimodal-v1.json",
-      "sha256": "3d9ecb80e2aefcffd7fd8631bf0485586849fb6a5be1fea7b35a5d77ee7a6960"
+      "path": "evidence/search/header-records-2026-12-24-linked-variants-v1.json.gz",
+      "sha256": "e95af9192cd0b1fa23c080c7a5fc89656370ee5c5d638acbf8cac7adca29143c"
     },
     {
       "path": "evidence/search/conversion-pairs/2026-12-09-v4/index.json",
       "sha256": "965bd8eab58e763107c0e514dd20d60e34b04b03a2124fa1c7938915eb20cea9"
+    },
+    {
+      "path": "evidence/search/conversion-pairs/2026-12-24-linked-v1/index.json",
+      "sha256": "e1aaafa60b3a7a12d3c95b452d9e385a64af9e3e282321ac2634b435757be2c1"
     }
   ]
 }

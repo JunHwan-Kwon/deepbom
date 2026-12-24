@@ -213,3 +213,5 @@ body[data-public-query=true] :is(.entry-examples,.entry-preview,.entry-collectio
 .home-atlas .atlas-toolbar{justify-content:flex-end}.home-atlas .atlas-toolbar label{display:none}
 #homeSearchResults,#homeSearchStatus{width:min(100%,900px);margin-inline:auto;box-sizing:border-box}
 .project-author{margin-bottom:20px;max-width:70ch}.project-author p{margin:0 0 8px}.project-author strong{color:var(--ink);font-size:18px}
+
+.entry-pair{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}.entry-pair dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px 16px;margin:0 0 12px}.entry-pair dt{color:var(--muted)}.entry-pair dd{margin:0;overflow-wrap:anywhere}.entry-pair button{font:inherit;color:var(--accent);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;min-height:44px}#artifactEntry[data-pair=true] :is(.entry-file,.entry-compare-action){display:none}#artifactEntry[data-pair=true] #runAudit{grid-column:1/-1}#artifactEntry .comparison-transfer-notice{grid-column:1/-1}

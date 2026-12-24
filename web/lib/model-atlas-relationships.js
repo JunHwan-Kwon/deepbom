@@ -1,3 +1,4 @@
+export const displayedStrength=(score,mode,maximum=100)=>Number.isFinite(score)?minimumStrength(mode==='relative'&&maximum>0?score/maximum*100:score):null;
 export const minimumStrength=value=>Number.isFinite(Number(value))?Math.max(0,Math.min(100,Number(value))):0;
 export const strongRelations=(rows,minimum,field='score')=>rows.filter(r=>Number.isFinite(r[field])&&r[field]>0&&r[field]>=minimumStrength(minimum));
 // Context ribbons show shared recorded evidence, never inferred ancestry.

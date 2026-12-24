@@ -4,16 +4,18 @@ import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {gzipSync} from 'node:zlib';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
+import {readMetadataModelFile} from '../web/lib/metadata-model-adapters.js';
 import {analyzeOnnxModel} from '../web/onnx.js';
 import {verifyWeightLineage,validateWeightLineage} from '../web/lib/weight-lineage.js';
 const args=process.argv.slice(2),get=(k,f)=>args.includes(k)?args[args.indexOf(k)+1]:f;
 const cache=get('--cache-dir',null),out=get('--output-dir',null);if(!cache||!out)throw Error('Use --cache-dir DIR --output-dir NEW_DIR. No models are downloaded or executed.');
-const manifest=JSON.parse(await readFile('config/model-search-pairs.v1.json')),sha=b=>createHash('sha256').update(b).digest('hex'),records=[];
-const producers=await Promise.all(['scripts/verify-public-conversion-pairs.mjs','web/onnx.js','web/lib/weight-lineage.js','web/lib/onnx-lineage-contracts.js','web/lib/onnx-lineage-transforms.js','web/lib/weight-similarity.js','web/lib/model-search-graph.js','config/model-search-pairs.v1.json'].map(async path=>({path,sha256:sha(await readFile(path))})));
+const manifestPath=get('--manifest','config/model-search-pairs.v1.json'),manifest=JSON.parse(await readFile(manifestPath)),sha=b=>createHash('sha256').update(b).digest('hex'),records=[];
+const producers=await Promise.all(['scripts/verify-public-conversion-pairs.mjs','web/onnx.js','web/lib/weight-lineage.js','web/lib/onnx-lineage-contracts.js','web/lib/onnx-lineage-transforms.js','web/lib/weight-similarity.js','web/lib/model-search-graph.js',manifestPath].map(async path=>({path,sha256:sha(await readFile(path))})));
 await mkdir(out,{recursive:true});
 for(const pair of manifest.pairs){
  const read=async endpoint=>{const bytes=await readFile(resolve(cache,endpoint.local_name));if(sha(bytes)!==endpoint.artifact_sha256)throw Error('Pinned input digest mismatch: '+endpoint.local_name);return bytes;};
- const [a,b]=await Promise.all([read(pair.parent),read(pair.child)]),aa=analyzeOnnxModel(a,pair.parent.local_name),bb=analyzeOnnxModel(b,pair.child.local_name);
+ const analyze=async(bytes,endpoint)=>endpoint.path.endsWith('.onnx')?analyzeOnnxModel(bytes,endpoint.path):(await readMetadataModelFile(new File([bytes],endpoint.path),'gguf',{scanMode:'structure'})).analysis;
+ const [a,b]=await Promise.all([read(pair.parent),read(pair.child)]),aa=await analyze(a,pair.parent),bb=await analyze(b,pair.child);
  for(const method of pair.methods||manifest.methods){
   const receipt=validateWeightLineage(await verifyWeightLineage({baselineSource:a,candidateSource:b,baselineAnalysis:aa,candidateAnalysis:bb,foldBatchNorm:pair.fold_batchnorm,method}));
   const raw=Buffer.from(JSON.stringify(receipt)+'\n'),bytes=gzipSync(raw,{level:9}),file=`${pair.id}-${method}-${receipt.receipt_sha256}.json.gz`;

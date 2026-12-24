@@ -10,7 +10,7 @@ import {graphFromAnalysis} from '../web/lib/model-search-graph.js';
 const [input,descriptorPath,output]=process.argv.slice(2);
 if(!input||!descriptorPath||!output)throw Error('Usage: node scripts/inspect-search-artifact.mjs INPUT DESCRIPTOR OUTPUT_DIRECTORY');
 const descriptor=JSON.parse(await readFile(descriptorPath));
-if(!['apache-2.0','mit','bsd-2-clause','bsd-3-clause'].includes(descriptor.license)||descriptor.access!=='anonymous_public')throw Error('Explicit supported public license selection is required.');
+if(!['apache-2.0','mit','bsd-2-clause','bsd-3-clause','agpl-3.0','cc-by-4.0','NOASSERTION'].includes(descriptor.license)||descriptor.access!=='anonymous_public'||(['agpl-3.0','cc-by-4.0','NOASSERTION'].includes(descriptor.license)&&descriptor.redistribution!=='derived_metadata_only'))throw Error('Explicit supported public license selection is required.');
 const bytes=await readFile(input);
 if(bytes.length>512*1024*1024||sha(bytes)!==descriptor.artifact_sha256)throw Error('Artifact identity or size mismatch.');
 await initializeNumericalWasm();let analysis;

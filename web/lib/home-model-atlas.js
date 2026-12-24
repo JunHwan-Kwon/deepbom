@@ -5,7 +5,7 @@ export async function mountHomeAtlas({load,searchRecords,reset}) {
  const root=document.getElementById('modelAtlas'),input=document.getElementById('modelNameSearch');
  let client,view,restore,lastTerm=input.value.trim();
  const setSelection=(id,state,options)=>{if(!id&&input.value!==state.term){input.value=state.term;input.dispatchEvent(new Event('input'));}writeAtlasLocation(id,state,options);};
- const compare=(id,peer)=>{const params=new URLSearchParams({model:id,metric:nodes.get(id).graph?'skeleton':'tensor'});if(peer)params.set('compare',peer);location.assign('/search/#'+params);};
+ const compare=(id,peer)=>{if(!peer&&!window.dispatchEvent(new CustomEvent('deepbom:compare-public',{cancelable:true,detail:{id}})))return;const params=new URLSearchParams({model:id,metric:nodes.get(id).graph?'skeleton':'tensor'});if(peer)params.set('compare',peer);location.assign('/search/#'+params);};
  let nodes;
  function failure(message){
   view?.destroy();view=null;window.removeEventListener('popstate',restore);window.removeEventListener('hashchange',restore);root.replaceChildren();
@@ -18,7 +18,7 @@ export async function mountHomeAtlas({load,searchRecords,reset}) {
   if(catalog.search_snapshot!==data.catalog.snapshot)throw Error('Catalog versions differ. Reload to update the map.');
   nodes=new Map(data.atlas.nodes.map(n=>[n.id,n]));
   view=mountModelAtlas(root,{atlas:data.atlas,request:client.request,searchRecords,onSelect:setSelection,onTravel:delta=>history.go(delta),
-   onEvidence:id=>location.assign('/search/#evidence='+encodeURIComponent(id)),onQuery:compare,onCompare:compare});
+   modelPage:id=>catalog.entries.find(e=>e.id===id)?.href,onEvidence:id=>location.assign('/search/#evidence='+encodeURIComponent(id)),onQuery:compare,onCompare:compare});
   restore=()=>{const id=new URLSearchParams(location.hash.slice(1)).get('atlas');if(nodes.has(id))view?.restore(atlasLocation());else if(!input.value.trim()&&!location.hash)view?.restore(atlasLocation());else if(location.hash.startsWith('#catalog'))view?.restore(atlasLocation());else view?.filter(input.value);};
   window.addEventListener('popstate',restore);window.addEventListener('hashchange',restore);restore();
   return {select:id=>view?.select(id),filter(term){

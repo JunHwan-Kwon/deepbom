@@ -1,4 +1,4 @@
-import {driftOutputText,top1Text,pairedDriftContext} from './drift-output.js';
+import {driftOutputText,top1Text,pairedDriftContext,pairedDriftRatioText} from './drift-output.js';
 // A presentation projection of the same receipt used by CLI, MCP and BOM export.
 // Graph observations never change its numerical verdict or consumer decision.
 import {summarizeWeightLineage} from './weight-lineage-summary.js';
@@ -85,7 +85,7 @@ function pairedDriftMarkup(runtime) {
  return `<section><h4>5. Optional paired input drift</h4><p>Four local WASM runs. ${escape(runtime.input_binding.confirmation)} Input binding precision: ${escape(runtime.input_binding.precision)}.</p>
  ${pairedDriftContext(runtime).map(text=>`<p>${escape(text)}</p>`).join('')}<p>${escape(runtime.interpretation)}</p>
  ${['reference','deployment'].map(role=>`<p><strong>${role==='reference'?'Reference':'Deployment'}:</strong> ${escape(driftOutputText(runtime[role].outputs[0]))}. ${escape(top1Text(runtime[role].outputs[0].top1))}</p>`).join('')}
- <p>Output drift ratio for this probe only: ${runtime.drift_ratio===null?(runtime.drift_ratio_status==='zero_reference_drift'?'undefined (zero reference drift)':'outside numeric range'):escape(runtime.drift_ratio.toPrecision(4))+'×'}.</p>
+ <p>Output drift ratio for this probe only: ${escape(pairedDriftRatioText(runtime))}.</p>
  <p>Named batch bindings: ${escape(JSON.stringify(runtime.input_binding.dimension_bindings))}. Runtime record generated ${escape(runtime.generated_at)}. Full inputs, output units and file hashes are in the downloadable paired drift record.</p></section>`;
 }
 export function conversionReviewDocument(review,{context=null,runtime=null}={}){

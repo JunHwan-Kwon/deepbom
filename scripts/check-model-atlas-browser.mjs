@@ -26,6 +26,14 @@ try{
  assert.equal(await page.locator('.atlas-toolbar input').isVisible(),false,'Home keeps one search input');assert.match(await page.locator('.project-author').textContent(),/Jun-Hwan Kwon, Ph.D.[\s\S]*Yonsei University/);
  await rememberScene();const original=await model();await shot('home-model');
  const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),peerScores=()=>page.locator('.atlas-peer-row .atlas-related').evaluateAll(ns=>ns.map(n=>Number(n.dataset.score)));
+ assert.equal(await slider.inputValue(),'25');
+ const scoresBefore=await peerScores(),widths=()=>page.locator('.atlas-edge[data-kind=structure]').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('stroke-width'))));const absoluteWidths=await widths();
+ await page.getByRole('button',{name:'Relative',exact:true}).click();await loaded();assert(page.url().includes('scale=relative'));assert.deepEqual(await peerScores(),scoresBefore);assert.equal(await slider.inputValue(),'25');assert((await widths()).some((v,i)=>v>absoluteWidths[i]));
+ await page.getByRole('button',{name:'Absolute',exact:true}).click();await loaded();assert.deepEqual(await widths(),absoluteWidths);
+
+ const direct=page.locator('.atlas-edge[data-kind=structure]');assert(await direct.count()>0&&await direct.count()<=6);assert((await direct.evaluateAll(ns=>ns.map(n=>n.dataset.via))).every(v=>v===''));
+ const firstPeer=page.locator('.atlas-peer-row .atlas-related').first();await firstPeer.focus();assert(await page.locator('.atlas-edge[data-dim=true]').count()>0);await firstPeer.evaluate(n=>n.blur());
+ await page.locator('.atlas-threshold').getByRole('button',{name:'Show all',exact:true}).click();await loaded();assert(page.url().includes('threshold=0'));
  const allScores=await peerScores();assert(allScores.length>6,'All positive model matches are available');
  const urlBefore=page.url(),historyBefore=await page.evaluate(()=>history.length),poseBefore=await page.locator('.atlas-orbit').getAttribute('data-yaw');
  await slider.evaluate(n=>{n.value='60';n.dispatchEvent(new Event('input',{bubbles:true}));});await page.waitForFunction(()=>document.querySelector('.atlas-threshold output').textContent.includes('60'));
@@ -43,9 +51,9 @@ try{
  await page.locator('.atlas-threshold').getByRole('button',{name:'Show all',exact:true}).click();await loaded();
  const feature=page.locator('.atlas-feature-card').first();assert(await feature.isVisible());await feature.click();await loaded();assert(await page.locator('.atlas-feature-evidence code').count()>0);await retained();await shot('feature-evidence');await go('back');await loaded();
  assert.equal(await page.locator('[data-layer=architecture]').count(),0,'First click reveals model relations before individual parts');
- assert(await page.locator('.atlas-edge[data-kind=structure][data-via="relation:structure"]').count()>0,'Similarity routes pass through their typed evidence hub');
+ assert(await page.locator('.atlas-edge[data-kind=structure][data-via=""]').count()>0,'Selected model neighbors connect directly');
  await page.mouse.move(0,0);const strokes=await page.locator('.atlas-edge[data-context=false][data-kind=structure][data-score]').evaluateAll(ns=>ns.map(n=>({score:Number(n.dataset.score),width:parseFloat(getComputedStyle(n).strokeWidth),opacity:parseFloat(getComputedStyle(n).opacity)})).sort((a,b)=>a.score-b.score));assert(strokes.at(-1).width>strokes[0].width&&strokes.at(-1).opacity>strokes[0].opacity,'Selection preserves score strength');
- await page.locator('.atlas-relation-buttons').getByRole('button',{name:'Compute patterns',exact:true}).click();await loaded();await retained();
+ await page.locator('.atlas-relation-buttons').getByRole('button',{name:'Compute patterns',exact:true}).click();await loaded();await retained();assert(await page.locator('.atlas-edge[data-kind=structure][data-via="relation:structure"]').count()>0,'The explicit compute lens routes through its evidence hub');
  await page.getByRole('button',{name:'Rotate ↷',exact:true}).click();const relationPose=await page.locator('.atlas-orbit').getAttribute('data-yaw');await slider.focus();await page.keyboard.press('End');await loaded();assert.equal(await page.locator('.atlas-orbit').getAttribute('data-yaw'),relationPose,'Threshold changes preserve a manually rotated evidence lens');await go('back');
  await page.locator('.atlas-component-list').getByRole('button',{name:/^Convolution ·/}).click();await loaded();await retained();assert.match(await page.locator('.atlas-panel').textContent(),/Evidence occurring in the same models/);await shot('shared-evidence');
  await page.locator('.atlas-panel').getByRole('button',{name:/shared models$/}).first().click();await loaded();await retained();await go('back');await go('back');await go('back');
@@ -79,6 +87,17 @@ try{
  // A failed profile must keep the scene and permit recovery; pending replies cannot replace a newer selection.
  await page.goto(base+'/search/#catalog');await loaded();await context.route('**/search/data/profiles/google--tflite-mobilenet*.json.gz',route=>route.fulfill({status:503,body:'Unavailable'}),{times:1});await filter.fill('google/tflite-mobilenet');await page.locator('.atlas-example-list button').first().click();await page.getByRole('button',{name:'Retry model',exact:true}).waitFor();await rememberScene();await page.getByRole('button',{name:'Retry model',exact:true}).click();await loaded();await retained();assert(await page.getByRole('button',{name:'Explore internal structure',exact:true}).isVisible());
  await page.getByRole('button',{name:'All models',exact:true}).click();await loaded();await page.evaluate(()=>{const buttons=document.querySelectorAll('.atlas-example-list button');buttons[0].click();buttons[1].click();});await loaded();assert.equal(await page.locator('.atlas-node[data-selected=true]').count(),1);assert.equal(await page.locator('#queryPanel').isVisible(),false);
+ await page.goto(base+'/search/');await loaded();await page.locator('#localFiles').setInputFiles('web/samples/mnist-8.onnx');
+ await page.waitForFunction(()=>!document.querySelector('#queryPanel').hidden&&!document.querySelector('#localFiles').disabled);
+ const localTitle=await page.locator('#selectedTitle').textContent();
+ await page.locator('[aria-label="Choose any model"]').selectOption(graphId);await loaded();
+ assert.equal(await page.locator('#selectedTitle').textContent(),localTitle,'Visual exploration retains the local query');
+ await page.locator('.atlas-panel').getByRole('button',{name:'Compare in Search',exact:true}).click();
+ await page.waitForFunction(()=>!document.querySelector('#comparisonPanel').hidden&&!document.querySelector('#localFiles').disabled);
+ assert.equal(await page.locator('#selectedTitle').textContent(),localTitle,'A public comparison must not replace the uploaded file');
+ await page.goto(base+'/');const pairBytes=await readFile('web/samples/mnist-8.onnx');await page.locator('#fileInput').setInputFiles(['reference.onnx','deployment.onnx'].map(name=>({name,mimeType:'application/octet-stream',buffer:pairBytes})));
+ await page.locator('#artifactEntry[data-pair=true]').waitFor();assert.equal(await page.locator('#runAudit').textContent(),'Analyze and compare');await page.getByRole('button',{name:'Swap reference and deployment',exact:true}).click();assert.match(await page.locator('.entry-pair dd').first().textContent(),/deployment/);
+ const opened=context.waitForEvent('page');await page.locator('#runAudit').click();const pairTab=await opened;await pairTab.locator('#lineageResult:not([hidden])').waitFor({timeout:90000});assert.equal(await pairTab.locator('#lineageBaseline').evaluate(n=>n.files[0].name),'deployment.onnx');assert.match(await pairTab.locator('#lineageReview').textContent(),/Recorded structure and quantization/);assert.equal(await pairTab.locator('#lineageDetail').isDisabled(),false);await pairTab.close();
  await page.goto(base+'/search/?mode=compare');assert.equal(await page.locator('#atlasSection').isVisible(),false);assert.deepEqual(errors,[]);assert(requests.every(r=>r.method==='GET'),'Visual search is read-only');
  console.log(JSON.stringify({status:'passed',engine:process.env.DEEPBOM_ATLAS_BROWSER||'chromium',models:catalog.scope.indexed_models,viewports:[320,390,768,1440],checks:['complete stable model ring','typed intermediate routes','evidence co-occurrence','retained scene','exploration back/forward','camera restoration','component/storage deep links','peer traversal vs comparison','filters','lineage','keyboard','themes','touch targets','retry','races','compare isolation']}));
 }catch(error){console.error(JSON.stringify({url:page.url(),errors,selected:await model(),busy:await page.locator('#modelAtlas').getAttribute('aria-busy')}));throw error;}finally{await browser.close();await new Promise(r=>server.close(r));}

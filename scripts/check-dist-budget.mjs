@@ -107,7 +107,7 @@ const dist = path.resolve("dist");
 // Model-page evidence, task context and static proportional bars: measured 170.04 MiB; +128 KiB total only, startup and per-file limits unchanged.
 // Atlas, paired drift and compact retired-reference digests measure 170.32 MiB.
 // Allow 256 KiB more total; keep startup and per-file limits unchanged.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 179);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 183);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

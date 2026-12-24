@@ -24,7 +24,7 @@ assert(matches('yolo').some(e=>e.title==='onnxmodelzoo/yolov4'));
 assert(!matches('8b').some(e=>/0\.8b/i.test(e.title)));
 assert.equal(matches('face detection')[0].facts.tasks[0].declared_task,'face detection');
 // Every public result has either a bounded inventory or explicit missing facts.
-assert.equal(entries.filter(e=>e.kind==='model').length,121);
+assert.equal(entries.filter(e=>e.kind==='model').length,134);
 for(const e of entries.filter(e=>e.kind==='model')){
  assert(e.facts);
  if(e.facts.tensor_count!=null)assert.equal(e.facts.dtype_inventory.reduce((n,[,count])=>n+count,0),e.facts.tensor_count,e.title);
