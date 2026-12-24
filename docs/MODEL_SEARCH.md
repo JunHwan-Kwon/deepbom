@@ -216,3 +216,5 @@ in the public evidence distribution.
 The entry accepts one local file for inspection or two for inspection and comparison. Two-file input shows explicit reference/deployment roles and a swap control before execution. The files move only between same-origin tabs in memory; the comparison inspects both and tests applicable procedures. Shards and external-data bundles remain package inputs.
 
 The sphere's Absolute / Relative control changes only line width and tone: a fixed 0–100 scale or the strongest scored connection in the active view. Displayed scores and the absolute threshold do not change. The mode is retained in the URL.
+
+Selection provenance: `publishers` and `declared_licenses` filter the original corpus. Additions are explicit entries in the hash-bound `graph_records` or `header_records` manifests. Their repository, revision, artifact identity, source path, profile digest and license observation must match the selected record. This admission concerns derived metadata, not redistribution of model weights; an absent license declaration stays `NOASSERTION`.

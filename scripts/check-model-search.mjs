@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {gzipSync} from 'node:zlib';
+import {gzipSync,gunzipSync} from 'node:zlib';
 import {buildSearchProfile,compareSearchProfiles,compareSearchSummaries,scoreImpact,rankSearch,tensorCoordinate,validateSearchProfile} from '../web/lib/model-search.js';
 import {decodeSearchAsset,profileFromSearchDocument,profileFromSearchFiles,searchDigest,fetchSearchAsset} from '../web/lib/model-search-io.js';
 import {encodeEvidenceBlock,attachExtendedEvidence,EXTENDED_EVIDENCE_SCHEMA} from '../web/lib/bom-variants.js';
@@ -79,7 +79,22 @@ assert.throws(()=>mergeSearchPayloadCatalogs([payloadBase,payloadCatalog('update
 assert.throws(()=>mergeSearchPayloadCatalogs([payloadCatalog('base',completePayload),payloadCatalog('update',{...completePayload,files:[{...receiptFile,sha256:other}]})]),/changed a verified receipt/);
 assert.throws(()=>mergeSearchPayloadCatalogs([payloadBase,payloadCatalog('update',{...completePayload,files:[{...receiptFile,file:'../outside.json.gz'}]})]));
 const catalog=JSON.parse(await readFile('web/search/data/catalog.json'));const index=await decodeSearchAsset(new Uint8Array(await readFile('web/search/data/'+catalog.index.file)),catalog.index);
-assert.equal(index.models.length,catalog.scope.indexed_models);assert(index.models.length>=40);assert(index.models.every(m=>index.policy.publishers.includes(m.repository.split('/')[0])&&index.policy.declared_licenses.includes(m.license)));
+assert.equal(index.models.length,catalog.scope.indexed_models);assert(index.models.length>=40);
+// The initial corpus is filtered by publisher/license. Explicit additions are
+// instead bound to reviewed, immutable graph/header record manifests.
+const selectedRecords=new Map();
+for(const path of [index.policy.graph_records,index.policy.header_records].filter(Boolean)){
+ const bytes=await readFile(path),source=index.sources.find(s=>s.path===path);assert(source,'Selected manifest must be bound by the index');assert.equal(await searchDigest(bytes),source.sha256);
+ const manifest=JSON.parse(path.endsWith('.gz')?gunzipSync(bytes):bytes);
+ for(const row of manifest.models){assert(!selectedRecords.has(row.id),'Duplicate selected record');selectedRecords.set(row.id,row);}
+}
+for(const m of index.models){
+ if(index.policy.publishers.includes(m.repository.split('/')[0])&&index.policy.declared_licenses.includes(m.license))continue;
+ const selected=selectedRecords.get(m.id);assert(selected,'Outside the initial selection without an explicit recorded admission: '+m.id);
+ for(const key of ['repository','revision','license','artifact_sha256'])assert.equal(m[key],selected[key],m.id+' '+key);
+ assert.equal(m.profile.decoded_sha256,selected.profile.decoded_sha256,'Admission binds the actual derived profile');
+ assert.equal(m.evidence.source_descriptor.path,selected.evidence.source_descriptor.path);
+}
 assert.equal(new Set(index.models.map(m=>m.id)).size,index.models.length);
 const measured=scoreImpact(index.models);assert.deepEqual(measured,index.impact);
 let total=0,hashes=0;
