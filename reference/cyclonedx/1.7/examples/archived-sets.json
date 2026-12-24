@@ -1362,6 +1362,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-578895d629a8c2a12ede1c8b57c8d6c2d7de1dabedf3b26627e3d18aa9b7b4b8",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "e5eae0b727bf30b89493b78e67652e6f34d63725527756b338dedc769f0e9074",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "6afa96ace49cb958eccabfd04745bc9ce7eee9bf2635e7eae5f352c9531ed005",
+        "deepbom_interface_contracts.json": "48a3b987eb2bb62ad25b968e878cb6f6812b7be693b5b0f7a7c8739f05dc95be",
+        "deepbom_missing_provenance_fields.json": "9ac4543a7730d01220626848b3e793565c6172fc5a3249c02561043340ebdf0e",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "d046fb74d4d814c33bc3956c0a6c7f534091c7b0671319e151c66d30a7f716c6",
+        "deepbom_runtime_requirements.json": "d00e36c29a37cd632a26ce8b80824685c05639377252676b7d2a999e07cbb22c",
+        "producer.json": "4b5da74f9c989e2b9653c1a5edf7784fd45fc3989d22daa306989eea9bac6245"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-578895d629a8c2a12ede1c8b57c8d6c2d7de1dabedf3b26627e3d18aa9b7b4b8.json.gz",
+        "sha256": "069bdcbd1d6e6cbc9f233eea8ef08dfa19fff4e1d15e61be6b234eb9a5ea5f01",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-57a878421e0207cb4418625877b50685e6615fb8a6f0858cc4a8734dda9c6f75",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "38a13f752b405f7960adf72fbb142d217199c086ad4c7c1d29f82197356fac7b",
@@ -2595,10 +2615,9 @@
         "producer.json": "1b7b3bcbfdb7e70dbfe405c51b9165a633234b20af8e1f8aec6aea23236a1fa9"
       },
       "recovery": {
-        "kind": "local_recovery_bundle",
-        "file": "mobilenet-v2-quant-a9688ea269c5287aab8645ce34a606a8b2200bacaa063d48582d70559c522bfa.json.gz",
-        "sha256": "017f901731bc61d422a8c6c3f417937af00b11d484d426c68c5c443741dcaa5f",
-        "published": false
+        "kind": "git",
+        "commit": "03902db87ce06e818fdad2a7aba0376afd0e2f6c",
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-a9688ea269c5287aab8645ce34a606a8b2200bacaa063d48582d70559c522bfa"
       }
     },
     {

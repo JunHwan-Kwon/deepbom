@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v665";
+const CACHE_NAME = "tflite-wasm-static-audit-v666";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/drift-input-domain.js",

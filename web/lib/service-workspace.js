@@ -4,7 +4,7 @@ import {renderExplorerQuestionEntry} from './explorer-question-view.js';
 import {renderExecutionPlacementProgress} from './execution-placement-view.js';
 
 // Move existing controls, retaining their IDs, listeners and evidence contracts.
-export function prepareServiceWorkspace(doc = document, comparisonFile=()=>null) {
+export function prepareServiceWorkspace(doc = document, comparisonFile=()=>null, preparePair=()=>{}) {
   doc.defaultView?.addEventListener('deepbom:compare-public',event=>{
     const file=selectedPair?.()||comparisonFile();if(file instanceof File&&typeof event.detail?.id==='string'){event.preventDefault();openLocalWeightComparison(file,{publicModelId:event.detail.id});}
   });
@@ -46,7 +46,7 @@ export function prepareServiceWorkspace(doc = document, comparisonFile=()=>null)
   }
   compactViewChoice(doc, 'analysisTopic', 'Deployment topic', [...doc.querySelectorAll('[data-audit-tab]')], 'auditTab', '.audit-tabs');
   compactViewChoice(doc, 'graphViewChoice', 'Graph view', [...doc.querySelectorAll('[data-explorer-tab]')], 'explorerTab', '.explorer-tab-bar');
-  const selectedPair=mountPairedFileEntry(openLocalWeightComparison,doc);
+  const selectedPair=mountPairedFileEntry(openLocalWeightComparison,doc,preparePair);
   const picker = doc.querySelector('.artifact-picker');
   doc.querySelector('.artifact-drop-target')?.replaceWith(picker);
 }

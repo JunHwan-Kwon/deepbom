@@ -116,3 +116,16 @@ assert.deepEqual(sharedProbeDomain([mnist.inputs[0],signed]).realRange,[0,127]);
 const disjoint=structuredClone(signed);disjoint.input_domain_quantizers[0].quantization.zero_points=[127];
 assert.throws(()=>sharedProbeDomain([mnist.inputs[0],disjoint]),/common representable/);
 console.log('Paired input range, quantizer step, ineffective probe and incomplete domain boundaries passed.');
+
+// A one-step-wide shared interval must never generate probes outside that interval.
+for(const scale of [32,64,255]){
+ const narrow=structuredClone(mnist);Object.assign(narrow.inputs[0].input_domain_quantizers[0].quantization,{scales:[scale],zero_points:[254]});
+ const pair=sharedDriftInputs(mnist,narrow).reference[0];
+ assert(pair.baseline.every(v=>v>=0&&v<=scale));assert(pair.changed.every(v=>v>=0&&v<=scale));
+ assert(pair.baseline.every((v,i)=>Math.abs(pair.changed[i]-v)===scale));
+ assert(pair.contract.baseline.boundary_adjusted_coordinates>0);
+}
+const boundaryPair=driftInputPair({dtype:'UINT8',shape:[1,4],scale_sample:[1],zero_point_sample:[0]},true,'seeded',{realRange:[0,255],realStep:255});
+assert(boundaryPair.baseline.every((v,i)=>Math.abs(boundaryPair.changed[i]-v)===255));
+assert.throws(()=>driftInputPair(dep.inputs[0],true,'seeded',{realRange:[0,.01],realStep:.01}),/storage grid/);
+console.log('Narrow shared intervals retain both probes, disclose baseline adjustment and reject impossible storage steps.');
