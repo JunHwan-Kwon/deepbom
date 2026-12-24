@@ -45,3 +45,19 @@ export function resolveNpmCommand(args) {
   }
   return { command: "npm", args };
 }
+
+// Only explicitly paired adjacent checks overlap. Await both before propagating failure.
+export async function runNodeChecks(checks, parallelPairs = []) {
+  for (let i = 0; i < checks.length; i++) {
+    const group = [checks[i]];
+    if (parallelPairs.some(([a, b]) => a === checks[i] && b === checks[i + 1])) {
+      group.push(checks[++i]);
+    }
+    const results = await Promise.allSettled(group.map(check => {
+      const [script, ...args] = check.split(/\s+/);
+      return runNode(script, args);
+    }));
+    const failure = results.find(result => result.status === "rejected");
+    if (failure) throw failure.reason;
+  }
+}

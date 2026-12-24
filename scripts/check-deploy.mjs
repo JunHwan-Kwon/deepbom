@@ -1,4 +1,4 @@
-import { runNode } from "./run-utils.mjs";
+import { runNodeChecks } from "./run-utils.mjs";
 
 // Keep the production gate deterministic and fast, including bounded browser smoke checks.
 // Full browser matrices, corpus
@@ -138,10 +138,7 @@ const selectedChecks = establishObservation
   ? CHECKS.filter((check) => check !== "scripts/check-ci-deploy-contract.mjs")
   : CHECKS;
 
-for (const check of selectedChecks) {
-  const [script, ...args] = check.split(/\s+/);
-  await runNode(script, args);
-}
+await runNodeChecks(selectedChecks, [["scripts/check-theme-browser.mjs", "scripts/build-model-search.mjs --check"]]);
 
 const mode = establishObservation ? ", self-referential delivery record excluded" : "";
 console.log(`Deployment gate passed (${selectedChecks.length} checks, no browser matrix${mode}).`);
