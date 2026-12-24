@@ -5,17 +5,17 @@ import {modelPagePath} from './model-presentation.js';
 const el=(tag,copy,cls)=>{const n=document.createElement(tag);if(copy!=null)n.textContent=copy;if(cls)n.className=cls;return n;};
 const button=(label,action,cls)=>{const b=el('button',label,cls);b.type='button';b.onclick=action;return b;};
 const short=value=>value.split('/').at(-1),pct=value=>!Number.isFinite(value)?'Not assessed':value>0&&value<.1?'<0.1%':value<100&&value>=99.95?'<100%':value.toFixed(1)+'%';
-const PAGE=8,MODELS=12;
+const PAGE=8,MODELS=12,DEFAULT_THRESHOLD=5;
 const quantity=(count,unit)=>count+' '+(count===1?unit.replace(/s$/,''):unit);
-const empty=()=>({id:null,view:'models',part:null,storage:null,relation:null,page:0,group:'',term:'',threshold:25,scale:'absolute'});
+const empty=()=>({id:null,view:'models',part:null,storage:null,relation:null,page:0,group:'',term:'',threshold:DEFAULT_THRESHOLD,scale:'absolute'});
 export function atlasHash(s){
  const p=new URLSearchParams();if(s.id)p.set('atlas',s.id);else p.set('catalog','');
- for(const k of ['view','part','storage','relation','page','group','term','threshold','scale'])if((k==='threshold'?s[k]!=null&&s[k]!==25:s[k])&&!(k==='scale'&&s[k]==='absolute')&&!(k==='view'&&s[k]==='models'))p.set(k,String(s[k]));
+ for(const k of ['view','part','storage','relation','page','group','term','threshold','scale'])if((k==='threshold'?s[k]!=null&&s[k]!==DEFAULT_THRESHOLD:s[k])&&!(k==='scale'&&s[k]==='absolute')&&!(k==='view'&&s[k]==='models'))p.set(k,String(s[k]));
  return '#'+p.toString().replace(/^catalog=/,'catalog');
 }
 export function atlasLocation(hash=location.hash){
  const p=new URLSearchParams(hash.slice(1)),saved=history.state?.deepbomAtlas;
- const s={...empty(),id:p.get('atlas'),view:p.get('view')||'models',part:p.get('part'),storage:p.get('storage'),relation:p.get('relation'),page:Number(p.get('page')||0),group:p.get('group')||'',threshold:minimumStrength(p.get('threshold')??25),scale:p.get('scale')==='relative'?'relative':'absolute',term:p.get('term')||(!p.get('atlas')?new URL(location.href).searchParams.get('q')||'':'')};
+ const s={...empty(),id:p.get('atlas'),view:p.get('view')||'models',part:p.get('part'),storage:p.get('storage'),relation:p.get('relation'),page:Number(p.get('page')||0),group:p.get('group')||'',threshold:minimumStrength(p.get('threshold')??DEFAULT_THRESHOLD),scale:p.get('scale')==='relative'?'relative':'absolute',term:p.get('term')||(!p.get('atlas')?new URL(location.href).searchParams.get('q')||'':'')};
  return saved?.hash===hash?{...s,key:saved.key,pose:saved.pose}:s;
 }
 export function writeAtlasLocation(id,state,{replace=false}={}){
@@ -29,6 +29,14 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  const evidence=new Map(atlas.topology.nodes.map(n=>[n.id,n])),angles=new Map(atlas.topology.layout.map(n=>[n.id,n.angle]));
  const nodes=new Map(atlas.nodes.map(n=>[n.id,n])),cache=new Map(),peerCache=new Map(),trail=[];
  let hoveredPeer=null,preview=null,current=empty(),cursor=-1,detail=null,shared=[],serial=0,disposed=false,sequence=0,error=null;
+ let hoverDetail=null,hoverId=null,hoverSerial=0;
+ const loadModel=id=>{if(!cache.has(id))cache.set(id,request('atlas-model',{id}).catch(e=>{cache.delete(id);throw e;}));return cache.get(id);};
+ async function hoverModel(id){
+  if(id===hoverId)return;hoverId=id;const token=++hoverSerial;hoverDetail=null;draw();
+  if(!id)return;
+  if(!cache.has(id)){await new Promise(r=>setTimeout(r,80));if(disposed||token!==hoverSerial)return;}
+  try{const result=await loadModel(id);if(disposed||token!==hoverSerial)return;hoverDetail=result;draw();}catch{/* Selection offers retry; previews never replace the selected evidence. */}
+ }
  const fresh=()=>({...empty(),threshold:current.threshold,scale:current.scale});
  root.replaceChildren();root.className='model-atlas';
  const top=el('div',null,'atlas-toolbar'),searchLabel=el('label','Find in the sphere'),search=el('input');search.type='search';search.placeholder='Model name or architecture';search.setAttribute('aria-label','Find a model in the atlas');searchLabel.append(search);
@@ -43,7 +51,7 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  const story=el('div',null,'atlas-story'),storyTitle=el('strong'),storyCopy=el('span'),explore=button('Explore this connection',()=>activate(evidence.get(globe.dataset.topic)));story.append(storyTitle,storyCopy,explore);
  const motion=button('Pause motion',()=>orbit.toggle());motion.dataset.atlasMotion='';
  const activate=n=>n.kind==='model'?select(n.id):n.kind==='evidence'?visit({...current,view:'models',part:null,storage:null,relation:n.id}):visit({...current,relation:null,view:n.kind==='storage'?'storage':'inside',part:n.kind==='component'?n.id:null,storage:n.kind==='storage'?n.id:null});
- const orbit=modelOrbit(globe,{activate,onTopic:topic=>{if(!topic)return;story.dataset.color=topic.color;storyTitle.textContent=topic.label;storyCopy.textContent=topic.description;},onMotion:running=>{motion.textContent=running?'Pause motion':'Resume motion';motion.disabled=matchMedia('(prefers-reduced-motion:reduce)').matches;}});
+ const orbit=modelOrbit(globe,{activate,onHover:hoverModel,onTopic:topic=>{if(!topic)return;story.dataset.color=topic.color;storyTitle.textContent=topic.label;storyCopy.textContent=topic.description;},onMotion:running=>{motion.textContent=running?'Pause motion':'Resume motion';motion.disabled=matchMedia('(prefers-reduced-motion:reduce)').matches;}});
  story.onpointerenter=story.onfocusin=()=>orbit.pause();
  const key=el('div',null,'atlas-orbit-key'),controls=el('div',null,'atlas-orbit-controls');controls.append(motion,button('↶ Rotate',()=>orbit.rotate(-.5)),button('Rotate ↷',()=>orbit.rotate(.5)),button('Reset view',()=>orbit.reset()),button('All models',()=>visit(fresh())));
  const jump=el('select');jump.setAttribute('aria-label','Choose any model');jump.add(new Option('Choose any of '+atlas.nodes.length+' models',''));for(const n of atlas.nodes)jump.add(new Option(n.label,n.id));jump.onchange=()=>jump.value&&select(jump.value);controls.append(jump);
@@ -51,7 +59,8 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  const thresholdBox=el('div',null,'atlas-threshold'),thresholdLabel=el('div',null,'atlas-threshold-control'),thresholdName=el('label'),thresholdValue=el('output'),threshold=el('input'),thresholdInfo=el('p'),thresholdNote=el('small');
  threshold.id=(root.id||'model-atlas')+'-strength';thresholdName.htmlFor=threshold.id;thresholdValue.setAttribute('for',threshold.id);thresholdValue.setAttribute('aria-live','off');threshold.type='range';threshold.min='0';threshold.max='100';threshold.step='1';threshold.setAttribute('aria-label','Minimum relationship strength');
  thresholdLabel.append(thresholdName,thresholdValue,threshold);thresholdBox.append(thresholdLabel,thresholdInfo,thresholdNote);thresholdBox.append(button('Show all',()=>visit({...current,threshold:0})));chart.append(thresholdBox);
- const scaleModes=el('div',null,'atlas-modes atlas-line-scale');scaleModes.setAttribute('role','group');scaleModes.setAttribute('aria-label','Connection line scale');const scaleButtons=new Map();for(const value of ['absolute','relative']){const b=button(value==='absolute'?'Absolute':'Relative',()=>visit({...current,scale:value}));scaleButtons.set(value,b);scaleModes.append(b);}const scaleNote=el('small');thresholdBox.append(scaleModes,scaleNote);
+ const scaleModes=el('div',null,'atlas-modes atlas-line-scale');scaleModes.setAttribute('role','group');scaleModes.setAttribute('aria-label','Connection line scale');const scaleButtons=new Map();for(const value of ['absolute','relative']){const b=button(value==='absolute'?'Absolute':'Relative',()=>visit({...current,scale:value}));scaleButtons.set(value,b);scaleModes.append(b);}thresholdLabel.insertBefore(scaleModes,threshold);
+ for(const [value,b]of scaleButtons)b.title=value==='absolute'?'Line width and tone use the fixed 0–100% scale.':'Line width and tone use the strongest visible connection. Scores and threshold remain absolute.';
  const caption=el('p',null,'atlas-caption');chart.append(globe,story,key,controls,peek,caption);content.append(chart,panel);root.append(content);
  const live=el('p',null,'atlas-status');live.setAttribute('role','status');live.setAttribute('aria-live','polite');root.append(live);
  const legend=el('details',null,'atlas-legend');legend.append(el('summary','How to read this sphere'));
@@ -60,7 +69,7 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  const declarations=()=>atlas.declarations.filter(d=>d.child===current.id||d.parents.includes(current.id));
  const matching=()=>{const ids=current.term&&searchRecords?new Set(searchRecords(current.term).map(n=>n.id)):null;return atlas.nodes.filter(n=>(!current.group||n.group===current.group)&&(!current.term||(ids?ids.has(n.id):current.term.toLowerCase().split(/\s+/).every(w=>(n.label+' '+n.architecture.join(' ')).toLowerCase().includes(w)))));};
  const part=()=>detail?.components.groups.find(g=>g.id===current.part);
- const normalize=s=>({...empty(),...s,relation:evidence.has(s.relation)?s.relation:null,id:nodes.has(s.id)?s.id:null,part:s.view==='inside'?s.part:null,storage:s.view==='storage'?s.storage:null,view:['models','inside','lineage','storage'].includes(s.view)?s.view:'models',page:Math.max(0,Math.floor(Number(s.page)||0)),group:atlas.groups.some(g=>g.id===s.group)?s.group:'',threshold:minimumStrength(s.threshold??25),scale:s.scale==='relative'?'relative':'absolute',term:String(s.term||'').slice(0,4096)});
+ const normalize=s=>({...empty(),...s,relation:evidence.has(s.relation)?s.relation:null,id:nodes.has(s.id)?s.id:null,part:s.view==='inside'?s.part:null,storage:s.view==='storage'?s.storage:null,view:['models','inside','lineage','storage'].includes(s.view)?s.view:'models',page:Math.max(0,Math.floor(Number(s.page)||0)),group:atlas.groups.some(g=>g.id===s.group)?s.group:'',threshold:minimumStrength(s.threshold??DEFAULT_THRESHOLD),scale:s.scale==='relative'?'relative':'absolute',term:String(s.term||'').slice(0,4096)});
  function checkpoint(){if(cursor<0)return;current.pose=orbit.pose();trail[cursor]={...current};onSelect(current.id,current,{replace:true});}
  async function visit(next){orbit.pause();story.hidden=true;const s=normalize(next);if(atlasHash(s)===atlasHash(current))return;const orient=s.id&&s.id!==current.id,filterOnly=atlasHash({...s,threshold:current.threshold,scale:current.scale})===atlasHash(current);checkpoint();s.key='atlas-'+Date.now().toString(36)+'-'+ ++sequence;s.pose=filterOnly?orbit.pose():null;trail.splice(cursor+1);trail.push(s);cursor=trail.length-1;onSelect(s.id,s);return apply(s,orient);}
  async function restore(s){s=normalize(s);if(current.key&&s.key===current.key&&atlasHash(current)===atlasHash(s))return;
@@ -69,13 +78,12 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  function travel(delta){if(cursor+delta<0||cursor+delta>=trail.length)return;checkpoint();if(onTravel){onTravel(delta);return;}cursor+=delta;onSelect(trail[cursor].id,trail[cursor],{replace:true});void apply(trail[cursor]);}
  function select(id,{navigate=true}={}){if(!nodes.has(id))return Promise.resolve();const s={...fresh(),id};return navigate?visit(s):restore(s);}
  async function apply(s,orient=false){
-  preview=null;const token=++serial,previous=current.id;if(s.id||s.relation||s.term||s.group)orbit.pause();current={...s};shared=[];error=null;search.value=current.term;groupSelect.value=current.group;
+  hoverSerial++;hoverId=null;hoverDetail=null;preview=null;const token=++serial,previous=current.id;if(s.id||s.relation||s.term||s.group)orbit.pause();current={...s};shared=[];error=null;search.value=current.term;groupSelect.value=current.group;
   if(current.id!==previous)detail=null;root.toggleAttribute('data-loading',Boolean(current.id&&!detail));root.setAttribute('aria-busy',String(Boolean(current.id)));
   if(current.id)root.dataset.selectedModel=current.id;else{delete root.dataset.selectedModel;detail=null;}
   render();if(!current.id){root.setAttribute('aria-busy','false');if(current.pose)orbit.restore(current.pose);else if(current.relation)await orbit.focus(current.relation);return;}
   try{
-   if(!cache.has(current.id)){const id=current.id;cache.set(id,request('atlas-model',{id}).catch(e=>{cache.delete(id);throw e;}));}
-   const result=await cache.get(current.id);if(disposed||token!==serial)return;detail=result;
+   const result=await loadModel(current.id);if(disposed||token!==serial)return;detail=result;
    if(current.part&&!part()){current.part=null;live.textContent='That structure is not in this snapshot. Showing the model.';}
    if(current.part){const id=current.id,component=current.part,key=id+'|'+component;if(!peerCache.has(key))peerCache.set(key,request('atlas-component',{id,component}).catch(e=>{peerCache.delete(key);throw e;}));render();const peers=await peerCache.get(key);if(disposed||token!==serial)return;shared=peers.peers;}
    if(current.view==='storage'&&!detail.globe_summary?.dtypes.some(([type])=>'storage:'+type===current.storage))current.storage=null;
@@ -85,11 +93,11 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   finally{if(!disposed&&token===serial){root.removeAttribute('data-loading');root.setAttribute('aria-busy','false');}}
  }
  function render(){
-  jump.value=current.id||'';for(const [value,b]of scaleButtons)b.setAttribute('aria-pressed',String(current.scale===value));scaleNote.textContent=current.scale==='relative'?'Line width and tone use the strongest scored connection in this view. Scores and threshold stay absolute.':'Line width and tone use a fixed 0–100% scale. Unscored evidence is not assigned a strength.';
+  jump.value=current.id||'';for(const [value,b]of scaleButtons)b.setAttribute('aria-pressed',String(current.scale===value));
   for(const [id,b]of lenses){b.disabled=id!=='models'&&!current.id;b.setAttribute('aria-pressed',String(current.view===id));}for(const [id,b]of filters)b.setAttribute('aria-pressed',String(current.group===id));
   back.disabled=cursor<=0;forward.disabled=cursor+1>=trail.length;crumbs.replaceChildren(button('Catalog',()=>visit(fresh())));
   if(current.id){crumbs.append(el('span','/'),button(short(nodes.get(current.id).label),()=>visit({...fresh(),id:current.id})));if(current.view!=='models')crumbs.append(el('span','/'),button(current.view==='lineage'?'Declared lineage':current.view==='storage'?'Tensor storage':'Internal structure',()=>visit({...current,part:null,storage:null})));if(current.relation)crumbs.append(el('span','/'),el('strong',evidence.get(current.relation).label));if(part())crumbs.append(el('span','/'),el('strong',part().examples?.[0]?.op||part().label));}
-  draw();renderPanel();renderThreshold();peek.hidden=!current.id;peek.textContent=current.id?'Evidence · '+short(nodes.get(current.id).label)+' ↓':'View evidence ↓';
+  draw();renderPanel();peek.hidden=!current.id;peek.textContent=current.id?'Evidence · '+short(nodes.get(current.id).label)+' ↓':'View evidence ↓';
  }
  function relationPeers(){
   const r=evidence.get(current.relation);if(!r)return detail?.neighbors||[];
@@ -101,6 +109,7 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  }
  const strength=()=>preview??current.threshold;
  function scoredScope(){
+  if(hoverDetail)return {label:hoverDetail.basis==='skeleton'?'Compute-skeleton overlap':'Tensor name/shape overlap',rows:hoverDetail.neighbors,field:'score',note:'Preview: '+nodes.get(hoverDetail.id).label+'. Click for details; similarity is not ancestry.'};
   const r=evidence.get(current.relation);
   if(current.part)return {label:'Selected-pattern coverage',rows:shared,field:'coverage',note:'Matched occurrences / selected-pattern occurrences. This is not whole-model similarity.'};
   if(current.id&&current.view==='models'&&(!r||r.hub&&['structure','tensor'].includes(r.type))){
@@ -125,30 +134,31 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   if(rows.length>limit){const more=el('details',null,'atlas-more-relations');more.append(el('summary',`Show ${rows.length-limit} more connections`));rows.slice(limit).forEach(p=>more.append(make(p)));container.append(more);}
  }
  function draw(){
-  const chosen=part(),r=evidence.get(current.relation),peers=visiblePeers(),ids=new Set(peers.map(p=>p.id)),matches=new Set(matching().map(n=>n.id)),links=[];
+  const scene=hoverDetail?{...current,id:hoverDetail.id,view:'models',part:null,storage:null,relation:null}:current,record=hoverDetail||detail;
+  const chosen=hoverDetail?null:part(),r=evidence.get(scene.relation),peers=hoverDetail?strongRelations(hoverDetail.neighbors,strength()):visiblePeers(),ids=new Set(peers.map(p=>p.id)),matches=new Set(matching().map(n=>n.id)),links=[];
   const rows=atlas.nodes.map(n=>({id:n.id,kind:'model',angle:angles.get(n.id),label:n.label,shortLabel:n.short_label||short(n.label),color:color(n.id),selected:n.id===current.id,related:ids.has(n.id),muted:!matches.has(n.id)}));
-  rows.push(...atlas.topology.nodes.map(n=>({...n,selected:n.id===current.relation||n.id===current.storage,strength:n.members.length/atlas.nodes.length})));
-  if(!current.id)links.push(...network.links);
+  rows.push(...atlas.topology.nodes.map(n=>({...n,selected:n.id===scene.relation||n.id===scene.storage,strength:n.members.length/atlas.nodes.length})));
+  if(!scene.id)links.push(...network.links);
   const route=(from,to,type,score,via=[],kind=type)=>links.push({from,to,kind,score,via,color:RELATIONS.find(x=>x[0]===type)?.[2]||'blue'});
-  if(current.id&&!current.part&&!current.storage){
-   const type=r?.type||(detail?.basis==='tensor'?'tensor':'structure'),hub='relation:'+type,via=r&&!r.hub?[hub,r.id]:[hub];
-   if(!['declared','arithmetic'].includes(type))for(const p of r?peers:peers.filter((p,i)=>i<6||p.id===hoveredPeer)){const source=r&&!r.members.some(m=>m.id===current.id)?r.id:current.id;route(source,p.id,type,p.score,r?via.filter(id=>id!==source):[],Number.isFinite(p.score)?type:'membership');}
-   if(!r||r.type==='declared')for(const d of declarations())for(const parent of d.parents)route(parent,d.child,'declared',undefined,['relation:declared']);
-   if(!r||r.type==='arithmetic')for(const c of atlas.comparisons)if(c.from===current.id||c.to===current.id)route(c.from,c.to,'arithmetic',undefined,['relation:arithmetic']);
-  }else if(r&&!current.id)for(const p of peers)route(r.id,p.id,r.type,undefined,[],'membership');
+  if(scene.id&&!scene.part&&!scene.storage){
+   const type=r?.type||(record?.basis==='tensor'?'tensor':'structure'),hub='relation:'+type,via=r&&!r.hub?[hub,r.id]:[hub];
+   if(!['declared','arithmetic'].includes(type))for(const p of r?peers:peers.filter((p,i)=>i<6||p.id===hoveredPeer)){const source=r&&!r.members.some(m=>m.id===scene.id)?r.id:scene.id;route(source,p.id,type,p.score,r?via.filter(id=>id!==source):[],Number.isFinite(p.score)?type:'membership');}
+   if(!r||r.type==='declared')for(const d of atlas.declarations.filter(d=>d.child===scene.id||d.parents.includes(scene.id)))for(const parent of d.parents)route(parent,d.child,'declared',undefined,['relation:declared']);
+   if(!r||r.type==='arithmetic')for(const c of atlas.comparisons)if(c.from===scene.id||c.to===scene.id)route(c.from,c.to,'arithmetic',undefined,['relation:arithmetic']);
+  }else if(r&&!scene.id)for(const p of peers)route(r.id,p.id,r.type,undefined,[],'membership');
   const context=strongRelations(atlas.topology.edges.filter(e=>!r||e.from===r.id||e.to===r.id),scoredScope().cooccurrence?strength():75);
-  for(const e of current.id&&!r?[]:context)links.push({...e,kind:'cooccurrence',color:'slate'});
+  for(const e of scene.id&&!r?[]:context)links.push({...e,kind:'cooccurrence',color:'slate'});
   for(const n of atlas.topology.nodes)if(!n.hub&&(r?.id===n.id||r?.id==='relation:'+n.type))route('relation:'+n.type,n.id,'containment');
-  if(detail&&['inside','storage'].includes(current.view)){
-   const parts=detail.components;current.page=Math.min(current.page,Math.max(0,Math.ceil(parts.groups.length/PAGE)-1));let shown=parts.groups.slice(current.page*PAGE,(current.page+1)*PAGE);if(chosen&&!shown.includes(chosen))shown=[chosen,...shown.slice(0,PAGE-1)];
-   for(const g of shown){rows.push({id:g.id,kind:'component',xyz:g.xyz,label:g.label+' · '+quantity(g.count,g.unit),shortLabel:(g.examples?.[0]?.op||g.label.split('.').slice(-2).join('.'))+' ×'+g.count,color:parts.kind==='graph'?'blue':'violet',selected:g.id===current.part});route(current.id,g.id,'containment',undefined,['relation:'+(parts.kind==='graph'?'structure':'tensor')]);}
+  if(record&&['inside','storage'].includes(scene.view)){
+   const parts=record.components;scene.page=Math.min(scene.page,Math.max(0,Math.ceil(parts.groups.length/PAGE)-1));let shown=parts.groups.slice(scene.page*PAGE,(scene.page+1)*PAGE);if(chosen&&!shown.includes(chosen))shown=[chosen,...shown.slice(0,PAGE-1)];
+   for(const g of shown){rows.push({id:g.id,kind:'component',xyz:g.xyz,label:g.label+' · '+quantity(g.count,g.unit),shortLabel:(g.examples?.[0]?.op||g.label.split('.').slice(-2).join('.'))+' ×'+g.count,color:parts.kind==='graph'?'blue':'violet',selected:g.id===scene.part});route(scene.id,g.id,'containment',undefined,['relation:'+(parts.kind==='graph'?'structure':'tensor')]);}
    if(chosen)for(const p of peers)route(chosen.id,p.id,'shared',p.coverage);
-   for(const [type,count]of detail.globe_summary.dtypes){const id='storage:'+type;if(!rows.some(n=>n.id===id))rows.push({id,kind:'storage',xyz:[0,140,0],label:type+' · '+count+' tensors',color:'amber'});route(current.id,id,'containment');}
+   for(const [type,count]of record.globe_summary.dtypes){const id='storage:'+type;if(!rows.some(n=>n.id===id))rows.push({id,kind:'storage',xyz:[0,140,0],label:type+' · '+count+' tensors',color:'amber'});route(scene.id,id,'containment');}
   }
-  const scope=scoredScope(),maximum=Math.max(0,...scope.rows.map(row=>Number.isFinite(row[scope.field])?row[scope.field]:0));for(const link of links)link.displayScore=displayedStrength(link.score,current.scale,maximum);
-  const idle=!current.id&&!current.relation&&!current.term&&!current.group;orbit.set(rows,links,current.view,idle);story.hidden=!idle;
+  const scope=scoredScope(),maximum=Math.max(0,...scope.rows.map(row=>Number.isFinite(row[scope.field])?row[scope.field]:0));for(const link of links)link.displayScore=displayedStrength(link.score,scene.scale,maximum);
+  const idle=!scene.id&&!scene.relation&&!scene.term&&!scene.group;orbit.set(rows,links,scene.view,idle);story.hidden=!idle;
   key.replaceChildren();for(const n of rows.filter(n=>n.selected||n.related||n.hub)){const b=button(n.label,()=>activate(n));b.dataset.color=n.color;key.append(b);}
-  caption.textContent=chosen?'Connections through this pattern count shared occurrences, not whole-model similarity.':`${atlas.nodes.length} models remain on the holder. ${matches.size} match the filter. Select a model, then a relation inside the sphere to follow its evidence.`;
+  if(hoverDetail)caption.textContent=`Preview: ${nodes.get(scene.id).label} · ${peers.length} connections meet ${strength()}%. Click the model for details.`;else caption.textContent=chosen?'Connections through this pattern count shared occurrences, not whole-model similarity.':`${atlas.nodes.length} models remain on the holder. ${matches.size} match the filter. Hover a model to preview connections; click for details and related evidence.`;renderThreshold();
  }
  function heading(){const n=nodes.get(current.id),task=detail?.task_evidence?.[0];panel.replaceChildren(el('p',`${n.format.toUpperCase()} · ${n.tensors.toLocaleString()} tensors`,'atlas-kicker'),el('h3',n.label),el('p',task?`${task.declared_task||task.task} · ${task.basis==='declared'?'declared task':'inferred from recorded input/output shapes'}`:n.task?`${n.task} · declared task`:n.architecture.join(' / ')||'Task not recorded','note'));panel.querySelector('h3').tabIndex=-1;if(task?.basis==='inferred'){const why=el('details');why.append(el('summary','Why this task is inferred'),el('p',task.reason));panel.append(why);}}
  function peerButton(p,kind='structure'){const highlight=id=>{hoveredPeer=id;draw();orbit.highlight(id);};const b=button(null,()=>select(p.id),'atlas-related');b.dataset.peerId=p.id;b.onpointerenter=b.onfocus=()=>highlight(p.id);b.onpointerleave=b.onblur=()=>highlight(null);if(Number.isFinite(p.score??p.coverage))b.dataset.score=p.score??p.coverage;b.dataset.color=color(p.id);b.style.setProperty('--strength',String((p.score??p.coverage??0)/100));b.append(el('span',short(nodes.get(p.id)?.label||p.label)),el('strong',kind==='shared'?pct(p.coverage)+' · '+(p.occurrences!=null?quantity(p.occurrences,'occurrences'):p.matched+'/'+p.total+' records'):p.valueLabel||p.status||((p.count!=null)?quantity(p.count,'records'):pct(p.score))));return b;}
@@ -204,5 +214,5 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  thresholdInfo.setAttribute('role','status');
  root.onkeydown=e=>{if(e.key==='Escape'&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(cursor>0)travel(-1);else if(current.id)void visit({...fresh(),id:current.id});}};
  render();orbit.tour(network.topics);
- return {select,restore,filter(value){orbit.pause();if(!current.id&&current.term===value.trim())return;serial++;current={...fresh(),term:value.trim()};detail=null;error=null;root.removeAttribute('data-selected-model');root.setAttribute('aria-busy','false');search.value=value;render();},selected:()=>current.id,destroy(){disposed=true;serial++;cancelAnimationFrame(thresholdFrame);resize.disconnect();cancelAnimationFrame(resizeFrame);orbit.destroy();root.onkeydown=null;root.replaceChildren();}};
+ return {select,restore,filter(value){orbit.pause();if(!current.id&&current.term===value.trim())return;serial++;current={...fresh(),term:value.trim()};detail=null;error=null;root.removeAttribute('data-selected-model');root.setAttribute('aria-busy','false');search.value=value;render();},selected:()=>current.id,destroy(){disposed=true;serial++;hoverSerial++;cancelAnimationFrame(thresholdFrame);resize.disconnect();cancelAnimationFrame(resizeFrame);orbit.destroy();root.onkeydown=null;root.replaceChildren();}};
 }

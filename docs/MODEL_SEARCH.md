@@ -193,7 +193,10 @@ changes are predicted from the recorded affine contract; unchanged codes suppres
 the drift ratio. Baseline Top-1 disagreement and ties precede the ratio. The
 receipt retains the range, seed, step, quantizer pointers and protocol version.
 
-The globe starts at 25% retrieval overlap. The selected model's first six eligible
+The globe starts at 5% retrieval overlap. Hovering or focusing a model previews
+its eligible connections without changing selection or history; clicking opens
+its evidence. Leaving the model restores the selected view. Absolute/Relative
+above the slider changes line styling, not scores or filtering. The selected model's first six eligible
 neighbors connect directly; hovering or focusing a list row traces its connection.
 Choosing an evidence lens restores its typed intermediate routes. All models stay
 on the ring, including those below the threshold. Zero is preserved explicitly in

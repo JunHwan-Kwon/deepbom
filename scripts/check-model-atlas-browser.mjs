@@ -26,9 +26,9 @@ try{
  assert.equal(await page.locator('.atlas-toolbar input').isVisible(),false,'Home keeps one search input');assert.match(await page.locator('.project-author').textContent(),/Jun-Hwan Kwon, Ph.D.[\s\S]*Yonsei University/);
  await rememberScene();const original=await model();await shot('home-model');
  const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),peerScores=()=>page.locator('.atlas-peer-row .atlas-related').evaluateAll(ns=>ns.map(n=>Number(n.dataset.score)));
- assert.equal(await slider.inputValue(),'25');
+ assert.equal(await slider.inputValue(),'5');
  const scoresBefore=await peerScores(),widths=()=>page.locator('.atlas-edge[data-kind=structure]').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('stroke-width'))));const absoluteWidths=await widths();
- await page.getByRole('button',{name:'Relative',exact:true}).click();await loaded();assert(page.url().includes('scale=relative'));assert.deepEqual(await peerScores(),scoresBefore);assert.equal(await slider.inputValue(),'25');assert((await widths()).some((v,i)=>v>absoluteWidths[i]));
+ await page.getByRole('button',{name:'Relative',exact:true}).click();await loaded();assert(page.url().includes('scale=relative'));assert.deepEqual(await peerScores(),scoresBefore);assert.equal(await slider.inputValue(),'5');assert((await widths()).some((v,i)=>v>absoluteWidths[i]));
  await page.getByRole('button',{name:'Absolute',exact:true}).click();await loaded();assert.deepEqual(await widths(),absoluteWidths);
 
  const direct=page.locator('.atlas-edge[data-kind=structure]');assert(await direct.count()>0&&await direct.count()<=6);assert((await direct.evaluateAll(ns=>ns.map(n=>n.dataset.via))).every(v=>v===''));

@@ -23,6 +23,13 @@ try{
  assert(await edges('[data-context=true]').count()>catalog.scope.indexed_models);await page.waitForTimeout(250);assert.notEqual(await spark.getAttribute('cx'),sparkX);
  await page.waitForFunction(t=>document.querySelector('.atlas-orbit').dataset.topic!==t,topic,{timeout:15000});
  assert.equal(page.url(),locationBefore);assert.equal(await page.evaluate(()=>history.length),historyBefore);assert(await page.locator('.atlas-story').isVisible());
+ const modelNode=globe.locator('[data-layer=holder][aria-label="google/tflite-mobilenet-v2-int8"]'),id=await modelNode.getAttribute('data-model-id'),panelBefore=await page.locator('.atlas-panel').innerText();
+ assert.equal(await page.getByRole('slider').inputValue(),'5');
+ await modelNode.locator('.atlas-dot').hover();await page.waitForFunction(id=>[...document.querySelectorAll('.atlas-edge[data-kind=structure]')].some(e=>e.dataset.from===id),id);
+ assert.equal(page.url(),locationBefore);assert.equal(await page.evaluate(()=>history.length),historyBefore);assert.equal(await page.locator('.atlas-panel').innerText(),panelBefore);
+ assert((await edges('[data-kind=structure]').evaluateAll(ns=>ns.map(n=>+n.dataset.score))).every(n=>n>=5));
+ await modelNode.focus();await page.mouse.move(0,0);await modelNode.evaluate(n=>n.blur());await page.waitForFunction(()=>!document.querySelector('.atlas-caption').textContent.startsWith('Preview:'));
+ await modelNode.locator('.atlas-dot').hover();await page.mouse.move(0,0);await page.waitForTimeout(300);assert(!await page.locator('.atlas-caption').textContent().then(s=>s.startsWith('Preview:')),'Late hover cannot replace selection');
  await globe.locator('[data-layer=holder] .atlas-dot').first().hover();await page.mouse.move(0,0);assert.equal(await globe.locator('[data-dim=true]').count(),0,'Leaving the sphere clears hover dimming');await motion.click();await state('paused');await still();const pausedTopic=await globe.getAttribute('data-topic');await page.waitForTimeout(300);assert.equal(await globe.getAttribute('data-topic'),pausedTopic);assert.equal(await motion.textContent(),'Resume motion');assert.equal(await motion.getAttribute('aria-pressed'),null,'A changing action label is not a pressed-state toggle');
  // Count logical edges, not render batches.
  const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),co=()=>edges('[data-kind=cooccurrence]').count(),members=await edges('[data-context=true]').count(),all=await co();
