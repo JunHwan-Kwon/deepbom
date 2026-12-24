@@ -107,6 +107,6 @@ for(const op of ['Add','Mul','Sub','Div']){
 for(const q of [mobile,mobileQuant])assert(compareGraphSummaries(graphSummary(tfliteMobile.graph),q).width_independent.similarity>60);
 const catalog=JSON.parse(readFileSync('web/search/data/catalog.json')),index=JSON.parse(gunzipSync(readFileSync('web/search/data/'+catalog.index.file))),query=index.models.find(m=>m.repository==='google/tflite-mobilenet-v2-int8');
 const ranked=index.models.filter(m=>m.id!==query.id&&m.summary.graph).map(m=>({name:m.repository,score:compareGraphSummaries(query.summary.graph,m.summary.graph,index.graph_corpus).width_independent.rarity_weighted_similarity})).sort((a,b)=>b.score-a.score);
-assert.deepEqual(ranked.slice(0,2).map(r=>r.name),['onnxmodelzoo/mobilenetv2-12','onnxmodelzoo/mobilenetv2-12-int8']);
+assert.deepEqual(ranked.slice(0,3).map(r=>r.name),['imacdonald/mobilenet_v2_1.0_224-tflite','onnxmodelzoo/mobilenetv2-12','onnxmodelzoo/mobilenetv2-12-int8']);
 assert.equal(compareGraphSummaries(mobile,{...mobile,width_independent_method:'deepbom.compute_neighborhoods.v3'}).width_independent.status,'not_assessed');
 console.log(JSON.stringify({commutative_retrieval:ranked.slice(0,3),raw_ports_preserved:true}));

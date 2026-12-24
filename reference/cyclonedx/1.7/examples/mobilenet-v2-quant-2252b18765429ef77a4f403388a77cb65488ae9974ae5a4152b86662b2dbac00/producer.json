@@ -8,7 +8,7 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.9.3",
-      "buildCommit": "a2a8f92421fdd605f1f9b7fe1e8873ae73ef4dab",
+      "buildCommit": "b9662ba40ae1f67f5d791b329a7e0d52e7df1284",
       "buildSourceState": "clean",
       "buildContentSha256": "1005a276f183783876d3a3866d6f645d251d32559cb81f0de24120156bbcee45",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
@@ -403,14 +403,14 @@
     }
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "053fead839f520211dd6b973bad3239f047b73a1cb103949f2a97217afd0f4c2",
-    "deepbom_artifact_evidence_envelope.json": "91c54bcedfb0da29be6164acf0716a433f6e3a8c0fc082286b598a2de87b7550",
+    "deepbom_cyclonedx_evidence.cdx.json": "dd12fc3d588cd2d3bd589a6037fcca8a0d722aca1cd6efb6065f81782c37043e",
+    "deepbom_artifact_evidence_envelope.json": "0854bac0c500e1890d7f09d440422563c21c59b2a3f23ef7273cd8f31f2dce64",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "c3f16b8a4331ab2be00c590b5e95796833914f92ae219d0fc9956cc1436dda6a",
-    "deepbom_observed_formulation.cdx.json": "278bb2e106f7e5e0902291f9b1dca3bd969329ef3267191d209480285e671fff",
-    "deepbom_runtime_requirements.json": "7e6816ef1712f5ffcc7a7afbcd695f7ba47bd9ec771643bf1362d947743abe88",
-    "deepbom_missing_provenance_fields.json": "be3d5531797194802c2ecdfb6cb9ebb92cfe14a46adac2ee6494bae17d559fd4"
+    "deepbom_interface_contracts.json": "7b129803ef14305509cf0f81669618ea52deab15eadf4654963b60f23aad20a0",
+    "deepbom_observed_formulation.cdx.json": "87cdedc8374ac9e1e0613d97e029c2acf4fec19614a91881069b5439c7003819",
+    "deepbom_runtime_requirements.json": "d949c402b0a77daa4c52f5607cbb99f8f512edce799e3ada3b4d94edb3a9c523",
+    "deepbom_missing_provenance_fields.json": "d8927bac0dc5ed25b359d12b92d732858ed1377ac918b24d967b372f7aff6d7c"
   },
-  "directory": "mobilenet-v2-quant-18be906c69f96fe467a6258af6f7afe5af2e3ac57096dd0b96d19c1fbc7473ac"
+  "directory": "mobilenet-v2-quant-2252b18765429ef77a4f403388a77cb65488ae9974ae5a4152b86662b2dbac00"
 }
