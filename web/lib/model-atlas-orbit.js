@@ -60,7 +60,7 @@ export function modelOrbit(root,{activate,onMotion=()=>{},onTopic=()=>{}}){
    const dim=Boolean(hover&&!ids.includes(hover)),group=e.context&&!lit||e.kind==='cooccurrence',key=[e.kind,e.color,e.score,dim].join('|');
    if(group){if(!batches.has(key)){const p=e.node.cloneNode(false);p.classList.remove('atlas-edge');p.style.display='';p.dataset.active='false';p.dataset.dim=String(dim);batches.set(key,p);background.append(p);}paths.set(key,(paths.get(key)||'')+d);}else e.node.setAttribute('d',d);
    const display=group?'none':'';if(e.node.style.display!==display)e.node.style.display=display;
-   if(lit)for(const id of ids)litNodes.add(id);data(e.node,'active',String(lit));data(e.node,'dim',String(Boolean(hover&&!ids.includes(hover))));if(lit&&active.length<particles.length)active.push(e);
+   if(lit)for(const id of ids)litNodes.add(id);data(e.node,'active',String(lit));data(e.node,'dim',String(dim));if(lit&&active.length<particles.length)active.push(e);
   }
   for(const [key,d]of paths)batches.get(key).setAttribute('d',d);
   for(const [key,p]of batches)if(!paths.has(key)){p.remove();batches.delete(key);}

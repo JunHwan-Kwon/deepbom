@@ -36,7 +36,7 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
    if(index.schema!=='deepbom.model_search_index.v1'||index.method!==SEARCH_METHOD||index.snapshot!==catalog.snapshot)throw Error('Index method or snapshot mismatch.');
    const left=index.models.find(m=>m.repository==='onnxmodelzoo/mobilenetv2-12');
    const examples=left?['onnxmodelzoo/mobilenetv2-12-int8','onnxmodelzoo/resnet50-v1-12','google/tflite-mobilenet-v2-int8'].map(repository=>index.models.find(m=>m.repository===repository)).filter(Boolean).map(right=>({query:left.repository,candidate:right.repository,comparison:{graph_similarity:compareGraphSummaries(left.summary.graph,right.summary.graph,index.graph_corpus)}})):[];
-   const facts=await fetchSearchAsset(base,ATLAS_EVIDENCE);if(facts.schema!=='deepbom.atlas_evidence.v1'||facts.snapshot!==index.snapshot||facts.index_sha256!==catalog.index.sha256)throw Error('Atlas evidence snapshot mismatch.');
+   const facts=await fetchSearchAsset(new URL('../atlas/',base),ATLAS_EVIDENCE);if(facts.schema!=='deepbom.atlas_evidence.v1'||facts.snapshot!==index.snapshot||facts.index_sha256!==catalog.index.sha256)throw Error('Atlas snapshot mismatch.');
    componentCache.clear();const atlas=buildModelAtlas(index.models,index.snapshot);topology=buildAtlasTopology(index.models,atlas,radialAtlasLayout(atlas),facts.features);atlas.topology=topology.public;result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary,examples,atlas};
   }else{
    if(!index)throw Error('Load the catalog first.');

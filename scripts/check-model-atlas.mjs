@@ -39,7 +39,7 @@ for(const comparison of atlas.comparisons){
 const noHashes=index.models.map(m=>({...m,artifact_sha256:null}));
 assert.equal(buildModelAtlas(noHashes,index.snapshot).comparisons.length,0);
 assert.equal(buildModelAtlas(noHashes,index.snapshot).declarations.length,atlas.declarations.length);
-const facts=JSON.parse(gunzipSync(await readFile(new URL(ATLAS_EVIDENCE.file,root))));
+const facts=JSON.parse(gunzipSync(await readFile(new URL('../atlas/'+ATLAS_EVIDENCE.file,root))));
 assert.equal(facts.snapshot,index.snapshot);assert.equal(facts.index_sha256,catalog.index.sha256);
 const topology=buildAtlasTopology(index.models,atlas,layout,facts.features),ev=new Map(topology.public.nodes.map(n=>[n.id,n]));
 assert.deepEqual(buildAtlasTopology([...index.models].reverse(),atlas,layout,facts.features).public,topology.public,'Snapshot geometry must not depend on selection or input order');

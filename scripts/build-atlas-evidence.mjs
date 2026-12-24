@@ -1,6 +1,6 @@
 // Derive navigation evidence from pinned profiles. No model execution or downloads.
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {gunzipSync,gzipSync} from 'node:zlib';
 import {graphObservations} from '../web/lib/search-graph-observations.js';
@@ -8,6 +8,7 @@ const root=new URL('../web/search/data/',import.meta.url),check=process.argv.inc
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 const catalog=JSON.parse(await readFile(new URL('catalog.json',root)));
 async function pinned(descriptor){const bytes=await readFile(new URL(descriptor.file,root));assert.equal(digest(bytes),descriptor.sha256);const raw=gunzipSync(bytes);assert.equal(digest(raw),descriptor.decoded_sha256);return JSON.parse(raw);}
+const evidenceRoot=new URL('../web/search/atlas/',import.meta.url);
 const index=await pinned(catalog.index),features=new Map(),profiles=[];
 function add(type,label,basis,unit,description,model,location,detail){
  const id=type+':'+label;
@@ -102,6 +103,6 @@ if(check){
 const raw=Buffer.from(JSON.stringify(data)+'\n'),compressed=gzipSync(raw,{level:9}),file='atlas-evidence-'+digest(raw).slice(0,16)+'.json.gz';
 const descriptor={file,sha256:digest(compressed),decoded_sha256:digest(raw),bytes:compressed.length,decoded_bytes:raw.length,snapshot:data.snapshot,index_sha256:data.index_sha256};
 const target=new URL('../web/lib/model-atlas-topology.js',import.meta.url),source=await readFile(target,'utf8'),line='export const ATLAS_EVIDENCE = '+JSON.stringify(descriptor)+';';
-if(check){assert.deepEqual(await readFile(new URL(file,root)),compressed,'Atlas evidence is stale');assert(source.includes(line),'Atlas evidence pin is stale');}
-else{await writeFile(new URL(file,root),compressed);await writeFile(target,source.includes('export const ATLAS_EVIDENCE =')?source.replace(/^export const ATLAS_EVIDENCE = .*;$/m,line):line+'\n'+source);}
+if(check){assert.deepEqual(await readFile(new URL(file,evidenceRoot)),compressed,'Atlas evidence is stale');assert(source.includes(line),'Atlas evidence pin is stale');}
+else{await mkdir(evidenceRoot,{recursive:true});await writeFile(new URL(file,evidenceRoot),compressed);await writeFile(target,source.includes('export const ATLAS_EVIDENCE =')?source.replace(/^export const ATLAS_EVIDENCE = .*;$/m,line):line+'\n'+source);}
 console.log(JSON.stringify({status:check?'verified':'built',models:profiles.length,features:data.features.length,memberships:data.features.reduce((n,f)=>n+f.members.length,0),bytes:compressed.length,file}));

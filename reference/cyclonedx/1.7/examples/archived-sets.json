@@ -225,10 +225,9 @@
         "producer.json": "9355116eba15a79ab69dc369fe65ce934c92fa66dc1a3c905bd42c34365d83b8"
       },
       "recovery": {
-        "kind": "local_recovery_bundle",
-        "file": "mobilenet-v2-quant-0ba9dd127d9d49f96c8e962c817984446b86acdd0cc35dfba175036ed87afa56.json.gz",
-        "sha256": "edd94e4608f3a8db3986633418f8d12115717e1eb77f8485ceed22846eec623a",
-        "published": false
+        "kind": "git",
+        "commit": "d736ff1814e9d67c16bd0475906ef486d9702aea",
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-0ba9dd127d9d49f96c8e962c817984446b86acdd0cc35dfba175036ed87afa56"
       }
     },
     {
@@ -3347,6 +3346,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-db059ab2aafc83fb4cd6b507a118ae384282e13f5f1907bac8eec13872d4f15c",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "79b775223cef7afbf7cff27ab1b5227d60c1262a67c3ee5c1862ebb706016642",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "de083055eab96ecfe4efba7287dcaeccc7f1a3ed889c5edc404dc50796b35b5e",
+        "deepbom_interface_contracts.json": "8bc58ff41a24303e030d89e658e57b71a0a399f1b30e6967d730f64f1d963d3b",
+        "deepbom_missing_provenance_fields.json": "6d08a648b3d9ed44afc72e1fc4d6b121c50aaca6c072a3af0a005fca44e7c742",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "58d511ccd44356b5ed02768bcd97cc39296a3a0be4bd7d33a56005ef6314f15e",
+        "deepbom_runtime_requirements.json": "d112b275e8017d75566e544b31aa4e811ff21ec07ce78cf5ec64c70ca93f8e23",
+        "producer.json": "af4f9ad0d533efbfa616e084b8855b0cf3d42c7ac31f3e7e434ea0c1ce8184b7"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-db059ab2aafc83fb4cd6b507a118ae384282e13f5f1907bac8eec13872d4f15c.json.gz",
+        "sha256": "5677ed6530c679ddbb943738a430c6a8eeba4910999d16f4fd24a43a3fea2011",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-df83648619b52a2406250a888edbc933651dc07b942ca543e8e75f768cffd112",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "215a80225ad473a4e46fcc9d8b8b1378075230741d6d149aaa0ea60d8e0fb27b",
@@ -3611,6 +3630,26 @@
         "kind": "git",
         "commit": "ec5e40bb3510c0ca18408825f93ef4d69e97c068",
         "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f398517b7872bc6c83cfe5c05b5c4b5253d275d9aa930f3ca233897296cbe324"
+      }
+    },
+    {
+      "directory": "mobilenet-v2-quant-f4e7c715402bfc8b2f6c73e99b893e0971145d1cd0fe9744aba62c3432586f7a",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "0ab98e16fba827ad138204912e2c757d192dc52f14741fa35752112174231729",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "5273f99f386d3aab789c299c6f521ccebbdbe1fc1e0149b85aa2e081b72ebe43",
+        "deepbom_interface_contracts.json": "5a1f2957736a0d8db3cdca6ff9e2eb799fe9c0bbcf9bdfd34c8f61b97d5d785e",
+        "deepbom_missing_provenance_fields.json": "3047b64277ba67cafbfeb519fa99612e166212618352fc10251835d44cd59b10",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "c17c0907adeb5c13cee57efd4c12bedb56db6620f643e6d9f8a7fabb057e7f44",
+        "deepbom_runtime_requirements.json": "9c2f7d26ce773a14281226c76b65102fe0b0e94973aa83b5a8cd993b4f370865",
+        "producer.json": "70ea0fd270d963981c7931f18b1ee8f41a6e5a13cca5eedfe04912f636eb68e1"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-f4e7c715402bfc8b2f6c73e99b893e0971145d1cd0fe9744aba62c3432586f7a.json.gz",
+        "sha256": "53c6566e59895e90d815f75db283c95135a6bad6e716a2008107ef881effbc64",
+        "published": false
       }
     },
     {

@@ -628,7 +628,7 @@ self.addEventListener("fetch", (event) => {
   if (isAuthenticatedAssetPath(url.pathname)) {
     return;
   }
-  const publicSearchData = url.origin === self.location.origin && /^\/(?:web\/)?search\/data\/[a-zA-Z0-9._-]+$/.test(url.pathname);
+  const publicSearchData = url.origin === self.location.origin && /^\/(?:web\/)?search\/(?:data|atlas)\/[a-zA-Z0-9._-]+$/.test(url.pathname);
   const publicSearchWorker = url.origin === self.location.origin && /^\/(?:web\/)?search\/search-worker\.js$/.test(url.pathname);
   const isAppAsset = publicSearchData || publicSearchWorker || CACHEABLE_SUFFIXES.some((suffix) => url.pathname.endsWith(suffix));
 
