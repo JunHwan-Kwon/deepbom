@@ -32,8 +32,8 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  let hoverDetail=null,hoverId=null,hoverSerial=0;
  const loadModel=id=>{if(!cache.has(id))cache.set(id,request('atlas-model',{id}).catch(e=>{cache.delete(id);throw e;}));return cache.get(id);};
  async function hoverModel(id){
-  if(id===hoverId)return;hoverId=id;const token=++hoverSerial;hoverDetail=null;draw();
-  if(!id)return;
+  if(id===hoverId)return;hoverId=id;const token=++hoverSerial;
+  if(!id){hoverDetail=null;draw();return;}
   if(!cache.has(id)){await new Promise(r=>setTimeout(r,80));if(disposed||token!==hoverSerial)return;}
   try{const result=await loadModel(id);if(disposed||token!==hoverSerial)return;hoverDetail=result;draw();}catch{/* Selection offers retry; previews never replace the selected evidence. */}
  }

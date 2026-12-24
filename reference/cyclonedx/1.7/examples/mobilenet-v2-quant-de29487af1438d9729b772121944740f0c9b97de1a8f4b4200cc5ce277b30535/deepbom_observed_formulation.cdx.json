@@ -16,12 +16,12 @@
         {
           "type": "application",
           "name": "deepbom",
-          "version": "2.9.3+git.05819c098811.bundle.25b2aadccf41",
-          "bom-ref": "deepbom-analyzer-deepbom-2.9.3-05819c0988110b1d5188a9e14e6d843b43415bf8",
+          "version": "2.9.3+git.14a213a1fb30.bundle.59167a4f6b8d",
+          "bom-ref": "deepbom-analyzer-deepbom-2.9.3-14a213a1fb3092f63d674d279cba82bea96f9b74",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "25b2aadccf41a91e3ddfc751deb57418338a218e8543da9bdb33a9f7801187f4"
+              "content": "59167a4f6b8de92de7d9debf6909ba7a96e1211e706883ae55845c5e7c864c2d"
             }
           ],
           "externalReferences": [
@@ -48,7 +48,7 @@
             },
             {
               "name": "deepbom:analyzer:buildCommit",
-              "value": "05819c0988110b1d5188a9e14e6d843b43415bf8"
+              "value": "14a213a1fb3092f63d674d279cba82bea96f9b74"
             },
             {
               "name": "deepbom:analyzer:buildSourceState",
@@ -146,7 +146,7 @@
               }
             ],
             "tools": [
-              "deepbom-analyzer-deepbom-2.9.3-05819c0988110b1d5188a9e14e6d843b43415bf8"
+              "deepbom-analyzer-deepbom-2.9.3-14a213a1fb3092f63d674d279cba82bea96f9b74"
             ]
           }
         ]
@@ -450,7 +450,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "82d4916c0d73693661717b9f25afd49a574bc11538c4cfdb2c78a1c50e2a6a8a"
+              "content": "2e920adfa6a9a7e8610d7a655aacf3a62fd9480c6aa9b232e295e8b81be380fd"
             }
           ]
         },
@@ -461,7 +461,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "7567a611040f2c27cf7fbde5d051ef5df38befe908843d6e8cb208c581d71702"
+              "content": "fa68d8398b2137060b38522e9e536f36430fa7d6dd44c9095c1293b49d7c4d73"
             }
           ]
         },
@@ -472,7 +472,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "25237888587085d3240837b1ab22f8b2c04750dd7d35ce7636308ae6356104f5"
+              "content": "aff1c955a74f3704be01dd9350085d446337945977b7d331643c6e51962361c1"
             }
           ]
         }

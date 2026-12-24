@@ -26,6 +26,7 @@ try{
  const modelNode=globe.locator('[data-layer=holder][aria-label="google/tflite-mobilenet-v2-int8"]'),id=await modelNode.getAttribute('data-model-id'),panelBefore=await page.locator('.atlas-panel').innerText();
  assert.equal(await page.getByRole('slider').inputValue(),'5');
  await modelNode.locator('.atlas-dot').hover();await page.waitForFunction(id=>[...document.querySelectorAll('.atlas-edge[data-kind=structure]')].some(e=>e.dataset.from===id),id);
+ assert(await globe.evaluate(g=>g.getAnimations({subtree:true}).every(a=>!a.effect?.target.matches('.atlas-edge')||getComputedStyle(a.effect.target).display!=='none')),'Hidden edges do not animate');
  assert.equal(page.url(),locationBefore);assert.equal(await page.evaluate(()=>history.length),historyBefore);assert.equal(await page.locator('.atlas-panel').innerText(),panelBefore);
  assert((await edges('[data-kind=structure]').evaluateAll(ns=>ns.map(n=>+n.dataset.score))).every(n=>n>=5));
  await modelNode.focus();await page.mouse.move(0,0);await modelNode.evaluate(n=>n.blur());await page.waitForFunction(()=>!document.querySelector('.atlas-caption').textContent.startsWith('Preview:'));
