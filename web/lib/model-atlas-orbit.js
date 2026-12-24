@@ -2,10 +2,11 @@ import {ribbonPath} from './model-atlas-relationships.js';
 // One retained scene. Coordinates organize evidence; they are not learned embeddings.
 const svg=(tag,attrs={},text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n;};
 const turn=Math.PI*2;
+const data=(n,k,v)=>{if(n.dataset[k]!==v)n.dataset[k]=v;};
 let instance=0;
 export function modelOrbit(root,{activate,onMotion=()=>{},onTopic=()=>{}}){
  const reduce=matchMedia('(prefers-reduced-motion:reduce)'),compact=matchMedia('(max-width:600px)'),uid='globe-'+ ++instance;
- const nodes=new Map(),edges=new Map(),grid=[],particles=[];
+ const nodes=new Map(),edges=new Map(),batches=new Map(),grid=[],particles=[];
  let topics=[],topicIndex=0,elapsed=0,phase=0,presenting=true,allowTour=true;
  let yaw=0,pitch=.32,frame=0,last=0,drag=null,moved=false,disposed=false,visible=false,motionState='',wantsMotion=true,tween=null,order=[],hover=null;
  const state=()=>tween?'settling':wantsMotion&&!reduce.matches&&visible&&!document.hidden&&!drag&&!root.matches(':hover')&&!root.contains(document.activeElement)?'running':'paused';
@@ -14,8 +15,8 @@ export function modelOrbit(root,{activate,onMotion=()=>{},onTopic=()=>{}}){
  for(const [offset,color]of [[0,'--globe-light'],[.65,'--globe-body'],[1,'--globe-edge']])gradient.append(svg('stop',{offset,'stop-color':`var(${color})`}));defs.append(gradient);
  const base=svg('g',{'aria-hidden':'true',class:'atlas-globe-base'});
  base.append(svg('ellipse',{cx:350,cy:629,rx:180,ry:14,class:'atlas-globe-shadow'}),svg('path',{d:'M350 603 L350 627 M297 628 L403 628',class:'atlas-globe-stand'}),svg('ellipse',{cx:350,cy:345,rx:275,ry:258,transform:'rotate(-14 350 345)',class:'atlas-globe-holder'}),svg('ellipse',{cx:350,cy:345,rx:287,ry:270,transform:'rotate(-14 350 345)',class:'atlas-globe-rim'}),svg('circle',{cx:350,cy:345,r:215,fill:`url(#${uid})`,class:'atlas-globe-shell'}),svg('path',{d:'M192 272 A182 182 0 0 1 403 172',class:'atlas-globe-glint'}));
- const mesh=svg('g',{'aria-hidden':'true',class:'atlas-globe-mesh'}),linkLayer=svg('g',{'aria-hidden':'true'}),nodeLayer=svg('g');
- const sparks=svg('g',{'aria-hidden':'true',class:'atlas-sparks'});root.replaceChildren(defs,base,mesh,linkLayer,sparks,nodeLayer);
+ const background=svg('g',{'aria-hidden':'true'}),mesh=svg('g',{'aria-hidden':'true',class:'atlas-globe-mesh'}),linkLayer=svg('g',{'aria-hidden':'true'}),nodeLayer=svg('g');
+ const sparks=svg('g',{'aria-hidden':'true',class:'atlas-sparks'});root.replaceChildren(defs,base,mesh,background,linkLayer,sparks,nodeLayer);
  for(let i=0;i<6;i++){const n=svg('circle',{r:2.6,class:'atlas-spark'});sparks.append(n);particles.push(n);}
  for(let k=0;k<10;k++){
   const points=Array.from({length:73},(_,i)=>{const a=i*turn/72;if(k<6){const b=k*Math.PI/6;return [215*Math.cos(a)*Math.cos(b),215*Math.sin(a),215*Math.cos(a)*Math.sin(b)];}const y=(k-7.5)*75,r=Math.sqrt(215**2-y*y);return [r*Math.cos(a),y,r*Math.sin(a)];});
@@ -32,9 +33,17 @@ export function modelOrbit(root,{activate,onMotion=()=>{},onTopic=()=>{}}){
   root.dataset.yaw=yaw.toFixed(5);root.dataset.motion=state();
   for(const r of grid)r.node.setAttribute('d',r.points.map((p,i)=>{const v=project(p);return `${i?'L':'M'}${v.x.toFixed(1)},${v.y.toFixed(1)}`;}).join(' '));
   const map=new Map(),linked=new Set();if(hover)for(const e of edges.values())if([e.from,...(e.via||[]),e.to].includes(hover))for(const id of [e.from,...(e.via||[]),e.to])linked.add(id);
+  const interior=[...nodes.values()].filter(n=>n.kind!=='model');
+  for(const n of interior)map.set(n.id,project(n.xyz));
+  // Keep projected dots distinct; picking and ribbons use these same positions.
+  for(let pass=0;pass<8;pass++)for(let i=0;i<interior.length;i++)for(let j=i+1;j<interior.length;j++){
+   const a=interior[i],b=interior[j],p=map.get(a.id),q=map.get(b.id);let dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);const gap=(a.hub?14:7)+(b.hub?14:7);
+   if(d>=gap||a.selected&&b.selected)continue;if(!d){dx=1;d=1;}const shift=(gap-d)*.55;
+   if(!a.selected){p.x+=dx/d*shift;p.y+=dy/d*shift;}if(!b.selected){q.x-=dx/d*shift;q.y-=dy/d*shift;}
+  }
   for(const n of nodes.values()){
-   const p=n.kind==='model'?n.fixed:project(n.xyz);map.set(n.id,p);n.element.setAttribute('transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
-   n.element.dataset.dim=String(Boolean(hover&&n.id!==hover&&!linked.has(n.id)));n.element.dataset.depth=p.z.toFixed(2);
+   const p=n.kind==='model'?n.fixed:map.get(n.id);map.set(n.id,p);n.screen=p;n.element.setAttribute('transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
+   data(n.element,'dim',String(Boolean(hover&&n.id!==hover&&!linked.has(n.id))));n.element.dataset.depth=p.z.toFixed(2);
    if(n.kind!=='model')n.element.style.setProperty('--depth',(.38+.62*(p.z+215)/430).toFixed(3));
   }
   const occupied=[];
@@ -44,12 +53,18 @@ export function modelOrbit(root,{activate,onMotion=()=>{},onTopic=()=>{}}){
    n.labelElement.style.visibility=shown?'visible':'hidden';
   }
   const active=[],litNodes=new Set();root.dataset.tour=presenting&&allowTour&&state()==='running'?'playing':'paused';root.dataset.topic=topics[topicIndex]?.id||'';
+  const paths=new Map();
   for(const e of edges.values()){
-   const ids=[e.from,...(e.via||[]),e.to],path=ids.map(id=>map.get(id));if(path.every(Boolean))e.node.setAttribute('d',ribbonPath(path));
-   const lit=allowTour?e.topic===topics[topicIndex]?.id:!e.context&&e.kind!=='cooccurrence';
-   if(lit)for(const id of ids)litNodes.add(id);e.node.dataset.active=String(lit);e.node.dataset.dim=String(Boolean(hover&&!ids.includes(hover)));if(lit&&active.length<particles.length)active.push(e);
+   const ids=[e.from,...(e.via||[]),e.to],path=ids.map(id=>map.get(id));if(!path.every(Boolean))continue;const d=ribbonPath(path);
+   const lit=allowTour?Boolean(topics.length&&e.topic===topics[topicIndex].id):!e.context&&e.kind!=='cooccurrence';
+   const dim=Boolean(hover&&!ids.includes(hover)),group=e.context&&!lit||e.kind==='cooccurrence',key=[e.kind,e.color,e.score,dim].join('|');
+   if(group){if(!batches.has(key)){const p=e.node.cloneNode(false);p.classList.remove('atlas-edge');p.style.display='';p.dataset.active='false';p.dataset.dim=String(dim);batches.set(key,p);background.append(p);}paths.set(key,(paths.get(key)||'')+d);}else e.node.setAttribute('d',d);
+   const display=group?'none':'';if(e.node.style.display!==display)e.node.style.display=display;
+   if(lit)for(const id of ids)litNodes.add(id);data(e.node,'active',String(lit));data(e.node,'dim',String(Boolean(hover&&!ids.includes(hover))));if(lit&&active.length<particles.length)active.push(e);
   }
-  for(const n of nodes.values())n.element.dataset.ambient=String(allowTour&&litNodes.has(n.id));
+  for(const [key,d]of paths)batches.get(key).setAttribute('d',d);
+  for(const [key,p]of batches)if(!paths.has(key)){p.remove();batches.delete(key);}
+  for(const n of nodes.values())data(n.element,'ambient',String(allowTour&&litNodes.has(n.id)));
   particles.forEach((n,i)=>{const e=active[i];n.style.display=e&&!reduce.matches?'':'none';if(!e||reduce.matches)return;const p=e.node.getPointAtLength(e.node.getTotalLength()*((phase+i/particles.length)%1));n.setAttribute('cx',p.x);n.setAttribute('cy',p.y);n.dataset.color=e.color||'teal';});
  }
  function pause(){presenting=false;wantsMotion=false;stopTween();paint();schedule();}
@@ -83,10 +98,10 @@ export function modelOrbit(root,{activate,onMotion=()=>{},onTopic=()=>{}}){
    if(model){const right=Math.cos(a)>=0,flip=right?0:180;n.labelElement.setAttribute('transform',`rotate(${a*180/Math.PI+flip})`);n.text.setAttribute('text-anchor',right?'start':'end');n.text.setAttribute('x',right?13:-13);n.text.setAttribute('y',4);n.text.style.fontSize=10*unit+'px';let limit=n.text.textContent.length;const full=n.text.textContent;while(n.text.getComputedTextLength()>150&&limit>10)n.text.textContent=full.slice(0,--limit)+'…';n.labelHit.setAttribute('x',right?10:-165);n.labelHit.setAttribute('y',-8*unit);n.labelHit.setAttribute('width',155);n.labelHit.setAttribute('height',15*unit);n.labelElement.style.visibility=compact.matches?'hidden':'visible';}
    n.element.tabIndex=n.id===(root.contains(document.activeElement)?document.activeElement.dataset.orbitId:order[0])?0:-1;
   }
-  const edgeIds=new Set();for(const l of links){if(!ids.has(l.from)||!ids.has(l.to))continue;const key=(l.context?'context:':'')+l.kind+'|'+l.from+'|'+l.to+'|'+(l.via||[]).join('|');edgeIds.add(key);let e=edges.get(key);if(!e){e={node:svg('path',{class:'atlas-edge'})};edges.set(key,e);linkLayer.append(e.node);}Object.assign(e,l);e.node.dataset.kind=l.kind;e.node.dataset.context=String(Boolean(l.context));e.node.dataset.topic=l.topic||'';e.node.dataset.via=(l.via||[]).join('|');e.node.dataset.color=l.color||nodes.get(l.to).color||'slate';e.node.setAttribute('stroke-width',.6+3*(l.score??50)/100);if(Number.isFinite(l.score))e.node.dataset.score=l.score;else delete e.node.dataset.score;e.node.style.setProperty('--strength',(l.score??50)/100);}
+  const edgeIds=new Set();for(const l of links){if(!ids.has(l.from)||!ids.has(l.to))continue;const key=(l.context?'context:':'')+l.kind+'|'+l.from+'|'+l.to+'|'+(l.via||[]).join('|');edgeIds.add(key);let e=edges.get(key);if(!e){e={node:svg('path',{class:'atlas-edge atlas-ribbon'})};edges.set(key,e);linkLayer.append(e.node);}Object.assign(e,l);e.node.dataset.kind=l.kind;e.node.dataset.context=String(Boolean(l.context));e.node.dataset.topic=l.topic||'';e.node.dataset.via=(l.via||[]).join('|');e.node.dataset.color=l.color||nodes.get(l.to).color||'slate';e.node.setAttribute('stroke-width',.6+3*(l.score??50)/100);if(Number.isFinite(l.score))e.node.dataset.score=l.score;else delete e.node.dataset.score;e.node.style.setProperty('--strength',(l.score??50)/100);}
   for(const [key,e]of edges)if(!edgeIds.has(key)){e.node.remove();edges.delete(key);}paint();schedule();
  }
- function nearest(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());let best=null,distance=Infinity;for(const n of nodes.values())if(n.kind!=='model'){const v=project(n.xyz),d=Math.hypot(p.x-v.x,p.y-v.y);if(d<distance&&d<=Number(n.hit.getAttribute('r'))){best=n;distance=d;}}return best;}
+ function nearest(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());let best=null,distance=Infinity;for(const n of nodes.values())if(n.kind!=='model'){const v=n.screen||project(n.xyz),d=Math.hypot(p.x-v.x,p.y-v.y);if(d<distance&&d<=Number(n.hit.getAttribute('r'))){best=n;distance=d;}}return best;}
  root.onclick=e=>{if(moved||e.target.closest('[data-layer=holder]'))return;const n=nearest(e);if(n){pause();activate(n);}};
  const intersect=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible)stopTween();schedule();},{threshold:.1});intersect.observe(root);
  const visibility=()=>{if(document.hidden)stopTween();paint();schedule();};document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',visibility);

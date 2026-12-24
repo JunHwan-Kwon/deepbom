@@ -14,6 +14,7 @@ try{
  const resume=async()=>{await page.mouse.move(0,0);await page.evaluate(()=>document.activeElement.blur());if(await motion.getAttribute('aria-pressed')!=='true')await motion.click();await state('running');};
  await page.goto(base+'/');await page.locator('#atlasSection').scrollIntoViewIfNeeded();await inner.first().waitFor({timeout:90000});await globe.scrollIntoViewIfNeeded();await state('running');
  const holders=()=>globe.locator('[data-layer=holder]').evaluateAll(ns=>ns.map(n=>n.getAttribute('transform'))),fixed=await holders(),start=await yaw();await page.waitForTimeout(200);
+ assert.equal(await globe.locator('.atlas-ribbon:not(.atlas-edge)').evaluateAll(ns=>ns.reduce((s,n)=>s+(n.getAttribute('d').match(/M/g)||[]).length,0)),await globe.locator('.atlas-edge[style*="display: none"]').count());
  assert.notEqual(await yaw(),start);assert.deepEqual(await holders(),fixed);assert.equal(await globe.locator('[data-layer=holder]').count(),92);
  const locationBefore=page.url(),historyBefore=await page.evaluate(()=>history.length),topic=await globe.getAttribute('data-topic'),spark=globe.locator('.atlas-spark').first(),sparkX=await spark.getAttribute('cx');
  assert(await globe.locator('.atlas-edge[data-context=true]').count()>92);await page.waitForTimeout(250);assert.notEqual(await spark.getAttribute('cx'),sparkX);

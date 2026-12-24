@@ -71,6 +71,7 @@ const CHECKS = [
   "scripts/check-html-entrypoints.mjs",
   "scripts/check-theme-browser.mjs",
   "scripts/build-model-search.mjs --check",
+  "scripts/build-atlas-evidence.mjs --check",
   "scripts/build-entry-discovery.mjs --check",
   "scripts/check-entry-discovery.mjs",
   "scripts/check-model-pages.mjs",

@@ -15,7 +15,7 @@ export async function decodeSearchAsset(bytes,record){
   return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(raw));
 }
 export async function fetchSearchAsset(base,record){
-  if(!/^(?:profiles\/[\w.-]+|index-[\w.-]+)\.json\.gz$/.test(record.file))throw Error('Invalid search asset path.');
+  if(!/^(?:profiles\/[\w.-]+|index-[\w.-]+|atlas-evidence-[a-f0-9]{16})\.json\.gz$/.test(record.file))throw Error('Invalid search asset path.');
   const response=await fetch(new URL(record.file,base),{credentials:'omit',referrerPolicy:'no-referrer'});
   if(!response.ok)throw Error(`Search asset could not load (${response.status}).`);
   const reader=response.body.getReader(),chunks=[];let size=0;

@@ -1,7 +1,8 @@
+export const ATLAS_EVIDENCE = {"file":"atlas-evidence-9d1dba4fb5882deb.json.gz","sha256":"505f99f3a8f81b09b50fb76abcdc36c761968a2e5ee55dcef98da39f3481bd4f","decoded_sha256":"9d1dba4fb5882deb41a5a8ac30ee5764bcfdb62bed9f1c0cf3446ec021a351c6","bytes":29107,"decoded_bytes":320686,"snapshot":"2026-12-23-commutative-v4","index_sha256":"15f051204a58fd0ce9ea022a33a25d8518d7607498ebe6ae13e7d8582f68bb5b"};
 // Snapshot-wide incidence geometry. Coordinates organize evidence, not learned embeddings.
 export const RELATIONS=[['structure','Compute patterns','blue'],['tensor','Tensor names + shapes','violet'],['storage','Storage formats','amber'],['declared','Declared lineage','teal'],['arithmetic','Weight comparisons','rose']];
 const hash=s=>{let n=2166136261;for(const c of s)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0;};
-export function buildAtlasTopology(models,atlas,layout){
+export function buildAtlasTopology(models,atlas,layout,features=[]){
  models=[...models].sort((a,b)=>a.id.localeCompare(b.id));
  const angles=new Map(layout.nodes.map(n=>[n.id,n.angle])),concepts=new Map(),points=new Map();
  const hubs=RELATIONS.map(([type,label,color],i)=>({id:'relation:'+type,type,label,color,kind:'evidence',hub:true,xyz:[130*Math.cos(i*2.4),95*Math.sin(i*1.8),130*Math.sin(i*2.4)],members:[]}));
@@ -14,6 +15,7 @@ export function buildAtlasTopology(models,atlas,layout){
   const roles=new Map();for(const [key,count]of s.template_features||[]){feature('tensor:'+key,m.id,count);const [name]=JSON.parse(key),label=/attention|attn/i.test(name)?'Attention tensor names':/mlp|ffn|feed_forward/i.test(name)?'Feed-forward tensor names':/norm/i.test(name)?'Normalization tensor names':/embed/i.test(name)?'Embedding tensor names':/vision|visual/i.test(name)?'Vision tensor names':null;if(label)roles.set(label,(roles.get(label)||0)+count);}for(const [label,count]of roles)add('tensor',label,m.id,count);
   for(const dtype of s.dtypes||[])add('storage',dtype,m.id);
  }
+ for(const f of features){if(concepts.has(f.id))throw Error('Duplicate atlas evidence');concepts.set(f.id,{...f,color:hubs.find(h=>h.type===f.type).color,kind:'evidence'});}
  for(const d of atlas.declarations){add('declared','Published parent declarations',d.child);for(const id of d.parents)add('declared','Published parent declarations',id);}
  for(const c of atlas.comparisons)for(const id of [c.from,c.to])add('arithmetic','File-bound comparison receipts',id);
  const xyz=(type,key,members)=>{const hub=hubs.find(h=>h.type===type),a=hash(key)/2**32*Math.PI*2,mean=members.reduce((v,m)=>{const t=angles.get(m.id);return [v[0]+Math.cos(t),v[1]+Math.sin(t)];},[0,0]),n=Math.max(1,members.length);return [hub.xyz[0]*.55+mean[0]/n*65+Math.cos(a)*50,hub.xyz[1]*.65+Math.sin(a*3)*55,hub.xyz[2]*.55+mean[1]/n*65+Math.sin(a)*50];};

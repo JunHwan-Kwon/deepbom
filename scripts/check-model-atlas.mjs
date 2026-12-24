@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel,globeSummary} from '../web/lib/model-atlas.js';
-import {buildAtlasTopology} from '../web/lib/model-atlas-topology.js';
+import {buildAtlasTopology,ATLAS_EVIDENCE} from '../web/lib/model-atlas-topology.js';
 import {atlasRelationships,ribbonPath,minimumStrength,strongRelations} from '../web/lib/model-atlas-relationships.js';
 import {rankSearch} from '../web/lib/model-search.js';
 import {searchScore} from '../web/lib/search-presentation.js';
@@ -39,8 +39,10 @@ for(const comparison of atlas.comparisons){
 const noHashes=index.models.map(m=>({...m,artifact_sha256:null}));
 assert.equal(buildModelAtlas(noHashes,index.snapshot).comparisons.length,0);
 assert.equal(buildModelAtlas(noHashes,index.snapshot).declarations.length,atlas.declarations.length);
-const topology=buildAtlasTopology(index.models,atlas,layout),ev=new Map(topology.public.nodes.map(n=>[n.id,n]));
-assert.deepEqual(buildAtlasTopology([...index.models].reverse(),atlas,layout).public,topology.public,'Snapshot geometry must not depend on selection or input order');
+const facts=JSON.parse(gunzipSync(await readFile(new URL(ATLAS_EVIDENCE.file,root))));
+assert.equal(facts.snapshot,index.snapshot);assert.equal(facts.index_sha256,catalog.index.sha256);
+const topology=buildAtlasTopology(index.models,atlas,layout,facts.features),ev=new Map(topology.public.nodes.map(n=>[n.id,n]));
+assert.deepEqual(buildAtlasTopology([...index.models].reverse(),atlas,layout,facts.features).public,topology.public,'Snapshot geometry must not depend on selection or input order');
 assert.equal(topology.public.layout.length,index.models.length);
 for(const n of ev.values()){assert(n.xyz.every(Number.isFinite));assert.equal(new Set(n.members.map(m=>m.id)).size,n.members.length);assert(n.members.every(m=>atlas.nodes.some(x=>x.id===m.id)));}
 for(const e of topology.public.edges){const a=ev.get(e.from),b=ev.get(e.to),shared=a.members.filter(m=>b.members.some(n=>n.id===m.id)).length;assert.equal(e.shared,shared);assert.equal(e.score,100*shared/(a.members.length+b.members.length-shared));}
