@@ -8,22 +8,24 @@ const browser=await engine.launch({headless:true,...(engine===chromium?{args:['-
 try{
  const page=await browser.newPage({viewport:{width:1280,height:900},hasTouch:true,serviceWorkers:'block',extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
  const globe=page.locator('.atlas-orbit'),motion=page.locator('[data-atlas-motion]'),inner=globe.locator('[data-layer=evidence][data-hub=true]');
+ const edges=s=>globe.locator('.atlas-edge'+s);
  const state=s=>page.waitForFunction(s=>document.querySelector('.atlas-orbit')?.dataset.motion===s,s);
  const yaw=async()=>Number(await globe.getAttribute('data-yaw'));
  const still=async()=>{const a=await yaw();await page.waitForTimeout(180);assert.equal(await yaw(),a);};
  const resume=async()=>{await page.mouse.move(0,0);await page.evaluate(()=>document.activeElement.blur());if(await motion.getAttribute('aria-pressed')!=='true')await motion.click();await state('running');};
  await page.goto(base+'/');await page.locator('#atlasSection').scrollIntoViewIfNeeded();await inner.first().waitFor({timeout:90000});await globe.scrollIntoViewIfNeeded();await state('running');
  const holders=()=>globe.locator('[data-layer=holder]').evaluateAll(ns=>ns.map(n=>n.getAttribute('transform'))),fixed=await holders(),start=await yaw();await page.waitForTimeout(200);
- assert.equal(await globe.locator('.atlas-ribbon:not(.atlas-edge)').evaluateAll(ns=>ns.reduce((s,n)=>s+(n.getAttribute('d').match(/M/g)||[]).length,0)),await globe.locator('.atlas-edge[style*="display: none"]').count());
+ assert(await globe.evaluate(g=>[...g.querySelectorAll('.atlas-ribbon:not(.atlas-edge)')].reduce((s,n)=>s+n.getAttribute('d').split('M').length-1,0)===g.querySelectorAll('.atlas-edge[style*="display: none"]').length));
  assert.notEqual(await yaw(),start);assert.deepEqual(await holders(),fixed);assert.equal(await globe.locator('[data-layer=holder]').count(),92);
  const locationBefore=page.url(),historyBefore=await page.evaluate(()=>history.length),topic=await globe.getAttribute('data-topic'),spark=globe.locator('.atlas-spark').first(),sparkX=await spark.getAttribute('cx');
- assert(await globe.locator('.atlas-edge[data-context=true]').count()>92);await page.waitForTimeout(250);assert.notEqual(await spark.getAttribute('cx'),sparkX);
+ assert(await edges('[data-context=true]').count()>92);await page.waitForTimeout(250);assert.notEqual(await spark.getAttribute('cx'),sparkX);
  await page.waitForFunction(t=>document.querySelector('.atlas-orbit').dataset.topic!==t,topic,{timeout:15000});
  assert.equal(page.url(),locationBefore);assert.equal(await page.evaluate(()=>history.length),historyBefore);assert(await page.locator('.atlas-story').isVisible());
  await globe.locator('[data-layer=holder] .atlas-dot').first().hover();await page.mouse.move(0,0);assert.equal(await globe.locator('[data-dim=true]').count(),0,'Leaving the sphere clears hover dimming');await motion.click();await state('paused');await still();const pausedTopic=await globe.getAttribute('data-topic');await page.waitForTimeout(300);assert.equal(await globe.getAttribute('data-topic'),pausedTopic);assert.equal(await motion.getAttribute('aria-pressed'),'false');
- const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),co=()=>globe.locator('[data-kind=cooccurrence]').count(),members=await globe.locator('[data-context=true]').count(),all=await co();
+ // Count logical edges, not render batches.
+ const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),co=()=>edges('[data-kind=cooccurrence]').count(),members=await edges('[data-context=true]').count(),all=await co();
  await slider.focus();await page.keyboard.press('End');await page.waitForFunction(()=>document.querySelector('.atlas-threshold output').textContent.includes('100'));
- assert((await co())<all);assert.equal(await globe.locator('[data-context=true]').count(),members);assert.match(await slider.getAttribute('aria-valuetext'),/Evidence co-occurrence/);
+ assert((await co())<all);assert.equal(await edges('[data-context=true]').count(),members);assert.match(await slider.getAttribute('aria-valuetext'),/Evidence co-occurrence/);
  await page.keyboard.press('Home');await page.waitForFunction(()=>document.querySelector('.atlas-threshold output').textContent==='All overlaps');assert.equal(await co(),all);
  await page.emulateMedia({reducedMotion:'reduce'});await page.waitForFunction(()=>document.querySelector('[data-atlas-motion]').disabled);await page.emulateMedia({reducedMotion:'no-preference'});await page.waitForFunction(()=>!document.querySelector('[data-atlas-motion]').disabled);
  const a=await yaw(),partId=await inner.last().getAttribute('data-orbit-id');await inner.last().locator('.atlas-dot').click();await state('paused');const delta=Math.abs(await yaw()-a);assert(delta>.001&&delta<=Math.PI+.01,'Arc');await still();const focused=globe.locator('[data-orbit-id="'+partId+'"]');assert(Number(await focused.getAttribute('data-depth'))>40);assert.match(await focused.getAttribute('transform'),/translate\(350\.00 /);
