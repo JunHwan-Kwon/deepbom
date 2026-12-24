@@ -22,12 +22,30 @@ const go=async direction=>{const before=page.url();await page.locator('[data-atl
 try{
  await context.route('**/search/data/catalog.json',route=>route.fulfill({status:503,body:'Unavailable'}),{times:1});
  await page.goto(base+'/');await page.locator('#atlasSection').scrollIntoViewIfNeeded();await page.getByRole('button',{name:'Retry model map',exact:true}).click();await loaded();
- assert.match(await page.locator('.atlas-panel h3').textContent(),/tflite-mobilenet-v2/);assert(await page.locator('.atlas-edge').count()>0);
+ assert.match(await page.locator('.atlas-panel h3').textContent(),/models to explore/);await page.locator('[aria-label="Choose any model"]').selectOption({label:'google/tflite-mobilenet-v2-int8'});await loaded();assert(await page.locator('.atlas-edge').count()>0);
  assert.equal(await page.locator('.atlas-toolbar input').isVisible(),false,'Home keeps one search input');assert.match(await page.locator('.project-author').textContent(),/Jun-Hwan Kwon, Ph.D.[\s\S]*Yonsei University/);
  await rememberScene();const original=await model();await shot('home-model');
+ const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),peerScores=()=>page.locator('.atlas-peer-row .atlas-related').evaluateAll(ns=>ns.map(n=>Number(n.dataset.score)));
+ const allScores=await peerScores();assert(allScores.length>6,'All positive model matches are available');
+ const urlBefore=page.url(),historyBefore=await page.evaluate(()=>history.length),poseBefore=await page.locator('.atlas-orbit').getAttribute('data-yaw');
+ await slider.evaluate(n=>{n.value='60';n.dispatchEvent(new Event('input',{bubbles:true}));});await page.waitForFunction(()=>document.querySelector('.atlas-threshold output').textContent.includes('60'));
+ assert.equal(page.url(),urlBefore,'Dragging previews without history writes');assert.deepEqual(await peerScores(),allScores.filter(v=>v>=60));
+ await slider.dispatchEvent('change');await loaded();assert(page.url().includes('threshold=60'));assert.equal(await page.evaluate(()=>history.length),historyBefore+1);
+ assert.equal(await page.locator('.atlas-orbit').getAttribute('data-yaw'),poseBefore);await retained();
+ assert.equal(await page.locator('.atlas-edge[data-kind=declared][data-score],.atlas-edge[data-kind=arithmetic][data-score]').count(),0,'Categorical evidence has no invented strength');
+ await go('back');assert.equal(await slider.inputValue(),'0');assert.deepEqual(await peerScores(),allScores);await go('forward');await page.reload();await loaded();assert.equal(await slider.inputValue(),'60');
+ await page.locator('.atlas-threshold').getByRole('button',{name:'Show all',exact:true}).click();await loaded();await rememberScene();await shot('threshold-all');
+ await slider.focus();await page.keyboard.press('End');await loaded();assert.equal(await slider.inputValue(),'100');assert((await peerScores()).every(v=>v===100));await shot('threshold-100');
+ await page.locator('.atlas-threshold').getByRole('button',{name:'Show all',exact:true}).click();await loaded();
+ const dragBox=await slider.boundingBox(),dragURL=page.url(),dragHistory=await page.evaluate(()=>history.length);
+ await page.mouse.move(dragBox.x+8,dragBox.y+dragBox.height/2);await page.mouse.down();await page.mouse.move(dragBox.x+dragBox.width*.7,dragBox.y+dragBox.height/2,{steps:5});
+ assert.equal(page.url(),dragURL,'Native dragging does not create intermediate history');await page.mouse.up();await loaded();assert(Number(await slider.inputValue())>60);assert.equal(await page.evaluate(()=>history.length),dragHistory+1);await retained();
+ await page.locator('.atlas-threshold').getByRole('button',{name:'Show all',exact:true}).click();await loaded();
  assert.equal(await page.locator('[data-layer=architecture]').count(),0,'First click reveals model relations before individual parts');
  assert(await page.locator('.atlas-edge[data-kind=structure][data-via="relation:structure"]').count()>0,'Similarity routes pass through their typed evidence hub');
+ await page.mouse.move(0,0);const strokes=await page.locator('.atlas-edge[data-context=false][data-kind=structure][data-score]').evaluateAll(ns=>ns.map(n=>({score:Number(n.dataset.score),width:parseFloat(getComputedStyle(n).strokeWidth),opacity:parseFloat(getComputedStyle(n).opacity)})).sort((a,b)=>a.score-b.score));assert(strokes.at(-1).width>strokes[0].width&&strokes.at(-1).opacity>strokes[0].opacity,'Selection preserves score strength');
  await page.locator('.atlas-relation-buttons').getByRole('button',{name:'Compute patterns',exact:true}).click();await loaded();await retained();
+ await page.getByRole('button',{name:'Rotate ↷',exact:true}).click();const relationPose=await page.locator('.atlas-orbit').getAttribute('data-yaw');await slider.focus();await page.keyboard.press('End');await loaded();assert.equal(await page.locator('.atlas-orbit').getAttribute('data-yaw'),relationPose,'Threshold changes preserve a manually rotated evidence lens');await go('back');
  await page.locator('.atlas-component-list').getByRole('button',{name:/^Convolution ·/}).click();await loaded();await retained();assert.match(await page.locator('.atlas-panel').textContent(),/Evidence occurring in the same models/);await shot('shared-evidence');
  await page.locator('.atlas-panel').getByRole('button',{name:/shared models$/}).first().click();await loaded();await retained();await go('back');await go('back');await go('back');
 

@@ -1,20 +1,21 @@
+import {atlasRelationships,minimumStrength,strongRelations} from './model-atlas-relationships.js';
 import {modelOrbit} from './model-atlas-orbit.js';
 import {RELATIONS} from './model-atlas-topology.js';
 import {modelPagePath} from './model-presentation.js';
 const el=(tag,copy,cls)=>{const n=document.createElement(tag);if(copy!=null)n.textContent=copy;if(cls)n.className=cls;return n;};
 const button=(label,action,cls)=>{const b=el('button',label,cls);b.type='button';b.onclick=action;return b;};
-const short=value=>value.split('/').at(-1),pct=value=>Number.isFinite(value)?value.toFixed(1)+'%':'Not assessed';
+const short=value=>value.split('/').at(-1),pct=value=>!Number.isFinite(value)?'Not assessed':value>0&&value<.1?'<0.1%':value<100&&value>=99.95?'<100%':value.toFixed(1)+'%';
 const PAGE=8,MODELS=12;
 const quantity=(count,unit)=>count+' '+(count===1?unit.replace(/s$/,''):unit);
-const empty=()=>({id:null,view:'models',part:null,storage:null,relation:null,page:0,group:'',term:''});
+const empty=()=>({id:null,view:'models',part:null,storage:null,relation:null,page:0,group:'',term:'',threshold:0});
 export function atlasHash(s){
  const p=new URLSearchParams();if(s.id)p.set('atlas',s.id);else p.set('catalog','');
- for(const k of ['view','part','storage','relation','page','group','term'])if(s[k]&&!(k==='view'&&s[k]==='models'))p.set(k,String(s[k]));
+ for(const k of ['view','part','storage','relation','page','group','term','threshold'])if(s[k]&&!(k==='view'&&s[k]==='models'))p.set(k,String(s[k]));
  return '#'+p.toString().replace(/^catalog=/,'catalog');
 }
 export function atlasLocation(hash=location.hash){
  const p=new URLSearchParams(hash.slice(1)),saved=history.state?.deepbomAtlas;
- const s={...empty(),id:p.get('atlas'),view:p.get('view')||'models',part:p.get('part'),storage:p.get('storage'),relation:p.get('relation'),page:Number(p.get('page')||0),group:p.get('group')||'',term:p.get('term')||(!p.get('atlas')?new URL(location.href).searchParams.get('q')||'':'')};
+ const s={...empty(),id:p.get('atlas'),view:p.get('view')||'models',part:p.get('part'),storage:p.get('storage'),relation:p.get('relation'),page:Number(p.get('page')||0),group:p.get('group')||'',threshold:minimumStrength(p.get('threshold')),term:p.get('term')||(!p.get('atlas')?new URL(location.href).searchParams.get('q')||'':'')};
  return saved?.hash===hash?{...s,key:saved.key,pose:saved.pose}:s;
 }
 export function writeAtlasLocation(id,state,{replace=false}={}){
@@ -24,9 +25,10 @@ export function writeAtlasLocation(id,state,{replace=false}={}){
 
 /** A single scene, with an evidence inspector and a reversible exploration trail. */
 export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=()=>{},onTravel=null,onEvidence=null,inspectionSummary=null,searchRecords=null,onSearch=()=>{}}){
+ const network=atlasRelationships(atlas);
  const evidence=new Map(atlas.topology.nodes.map(n=>[n.id,n])),angles=new Map(atlas.topology.layout.map(n=>[n.id,n.angle]));
- const nodes=new Map(atlas.nodes.map(n=>[n.id,n])),compact=matchMedia('(max-width:600px)'),cache=new Map(),peerCache=new Map(),trail=[];
- let current=empty(),cursor=-1,detail=null,shared=[],serial=0,disposed=false,sequence=0,error=null;
+ const nodes=new Map(atlas.nodes.map(n=>[n.id,n])),cache=new Map(),peerCache=new Map(),trail=[];
+ let preview=null,current=empty(),cursor=-1,detail=null,shared=[],serial=0,disposed=false,sequence=0,error=null;
  root.replaceChildren();root.className='model-atlas';
  const top=el('div',null,'atlas-toolbar'),searchLabel=el('label','Find in the sphere'),search=el('input');search.type='search';search.placeholder='Model name or architecture';search.setAttribute('aria-label','Find a model in the atlas');searchLabel.append(search);
  const modes=el('div',null,'atlas-modes');modes.setAttribute('role','group');modes.setAttribute('aria-label','Evidence lens');
@@ -37,30 +39,35 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  const back=button('← Back',()=>travel(-1)),forward=button('Forward →',()=>travel(1)),crumbs=el('div',null,'atlas-breadcrumbs');back.dataset.atlasBack='';forward.dataset.atlasForward='';journey.append(back,forward,crumbs);root.append(journey);
  const content=el('div',null,'atlas-content'),chart=el('div',null,'atlas-chart'),panel=el('section',null,'atlas-panel');panel.setAttribute('aria-label','Selected model and its evidence');
  const globe=document.createElementNS('http://www.w3.org/2000/svg','svg');globe.classList.add('atlas-svg','atlas-orbit');globe.setAttribute('role','group');globe.setAttribute('aria-label','Model evidence sphere. Drag to rotate. Arrow keys move between nodes; Enter explores; Escape goes back.');
- const motion=button('Pause rotation',()=>orbit.toggle());motion.dataset.atlasMotion='';
+ const story=el('div',null,'atlas-story'),storyTitle=el('strong'),storyCopy=el('span'),explore=button('Explore this connection',()=>activate(evidence.get(globe.dataset.topic)));story.append(storyTitle,storyCopy,explore);
+ const motion=button('Pause motion',()=>orbit.toggle());motion.dataset.atlasMotion='';
  const activate=n=>n.kind==='model'?select(n.id):n.kind==='evidence'?visit({...current,view:'models',part:null,storage:null,relation:n.id}):visit({...current,relation:null,view:n.kind==='storage'?'storage':'inside',part:n.kind==='component'?n.id:null,storage:n.kind==='storage'?n.id:null});
- const orbit=modelOrbit(globe,{activate,onMotion:running=>{motion.textContent=running?'Pause rotation':'Resume rotation';motion.setAttribute('aria-pressed',String(running));motion.disabled=matchMedia('(prefers-reduced-motion:reduce)').matches;}});
+ const orbit=modelOrbit(globe,{activate,onTopic:topic=>{if(!topic)return;story.dataset.color=topic.color;storyTitle.textContent=topic.label;storyCopy.textContent=topic.description;},onMotion:running=>{motion.textContent=running?'Pause motion':'Resume motion';motion.setAttribute('aria-pressed',String(running));motion.disabled=matchMedia('(prefers-reduced-motion:reduce)').matches;}});
+ story.onpointerenter=story.onfocusin=()=>orbit.pause();
  const key=el('div',null,'atlas-orbit-key'),controls=el('div',null,'atlas-orbit-controls');controls.append(motion,button('↶ Rotate',()=>orbit.rotate(-.5)),button('Rotate ↷',()=>orbit.rotate(.5)),button('Reset view',()=>orbit.reset()),button('All models',()=>visit(empty())));
  const jump=el('select');jump.setAttribute('aria-label','Choose any model');jump.add(new Option('Choose any of '+atlas.nodes.length+' models',''));for(const n of atlas.nodes)jump.add(new Option(n.label,n.id));jump.onchange=()=>jump.value&&select(jump.value);controls.append(jump);
  const peek=button('View selected evidence ↓',()=>panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'}),'atlas-mobile-evidence');
- const caption=el('p',null,'atlas-caption');chart.append(globe,key,controls,peek,caption);content.append(chart,panel);root.append(content);
+ const thresholdBox=el('div',null,'atlas-threshold'),thresholdLabel=el('div',null,'atlas-threshold-control'),thresholdName=el('label'),thresholdValue=el('output'),threshold=el('input'),thresholdInfo=el('p'),thresholdNote=el('small');
+ threshold.id=(root.id||'model-atlas')+'-strength';thresholdName.htmlFor=threshold.id;thresholdValue.setAttribute('for',threshold.id);thresholdValue.setAttribute('aria-live','off');threshold.type='range';threshold.min='0';threshold.max='100';threshold.step='1';threshold.setAttribute('aria-label','Minimum relationship strength');
+ thresholdLabel.append(thresholdName,thresholdValue,threshold);thresholdBox.append(thresholdLabel,thresholdInfo,thresholdNote);thresholdBox.append(button('Show all',()=>visit({...current,threshold:0})));chart.append(thresholdBox);
+ const caption=el('p',null,'atlas-caption');chart.append(globe,story,key,controls,peek,caption);content.append(chart,panel);root.append(content);
  const live=el('p',null,'atlas-status');live.setAttribute('role','status');live.setAttribute('aria-live','polite');root.append(live);
  const legend=el('details',null,'atlas-legend');legend.append(el('summary','How to read this sphere'));
- for(const [kind,label]of [['declared','Dashed: publisher-declared parent → child'],['arithmetic','Solid: recorded weight comparison'],['structure','Dotted: structural similarity; stronger color means greater overlap'],['shared','Short dashes: selected-pattern coverage across models'],['cooccurrence','Faint links: evidence types co-occurring in indexed models'],['containment','Fine links: evidence within the selected model']]){const n=el('p',label);n.dataset.kind=kind;legend.append(n);}legend.append(el('p','All models retain their positions. Internal coordinates are computed from snapshot-wide model–evidence membership; internal links count shared models. This is an evidence map, not a learned weight embedding or proof of ancestry.'));root.append(legend);
+ for(const [kind,label]of [['declared','Dashed: publisher-declared parent → child'],['arithmetic','Solid: recorded weight comparison'],['structure','Dotted: structural similarity; stronger color means greater overlap'],['shared','Short dashes: selected-pattern coverage across models'],['membership','Curved ribbons: shared recorded features or storage types, not a similarity score'],['cooccurrence','Faint links: evidence types co-occurring in indexed models'],['containment','Fine links: evidence within the selected model']]){const n=el('p',label);n.dataset.kind=kind;legend.append(n);}legend.append(el('p','Ribbons connect recorded shared evidence; every model remains visible. The strength control applies only to the named numerical metric. Internal coordinates are computed from snapshot-wide model–evidence membership; internal links count shared models. This is an evidence map, not a learned weight embedding or proof of ancestry.'));root.append(legend);
  const color=id=>atlas.groups.find(g=>g.id===nodes.get(id)?.group)?.color||'slate';
  const declarations=()=>atlas.declarations.filter(d=>d.child===current.id||d.parents.includes(current.id));
  const matching=()=>{const ids=current.term&&searchRecords?new Set(searchRecords(current.term).map(n=>n.id)):null;return atlas.nodes.filter(n=>(!current.group||n.group===current.group)&&(!current.term||(ids?ids.has(n.id):current.term.toLowerCase().split(/\s+/).every(w=>(n.label+' '+n.architecture.join(' ')).toLowerCase().includes(w)))));};
  const part=()=>detail?.components.groups.find(g=>g.id===current.part);
- const normalize=s=>({...empty(),...s,relation:evidence.has(s.relation)?s.relation:null,id:nodes.has(s.id)?s.id:null,view:['models','inside','lineage','storage'].includes(s.view)?s.view:'models',page:Math.max(0,Math.floor(Number(s.page)||0)),group:atlas.groups.some(g=>g.id===s.group)?s.group:'',term:String(s.term||'').slice(0,4096)});
+ const normalize=s=>({...empty(),...s,relation:evidence.has(s.relation)?s.relation:null,id:nodes.has(s.id)?s.id:null,part:s.view==='inside'?s.part:null,storage:s.view==='storage'?s.storage:null,view:['models','inside','lineage','storage'].includes(s.view)?s.view:'models',page:Math.max(0,Math.floor(Number(s.page)||0)),group:atlas.groups.some(g=>g.id===s.group)?s.group:'',threshold:minimumStrength(s.threshold),term:String(s.term||'').slice(0,4096)});
  function checkpoint(){if(cursor<0)return;current.pose=orbit.pose();trail[cursor]={...current};onSelect(current.id,current,{replace:true});}
- async function visit(next){const s=normalize(next);if(atlasHash(s)===atlasHash(current))return;const orient=s.id&&s.id!==current.id;checkpoint();s.key='atlas-'+Date.now().toString(36)+'-'+ ++sequence;s.pose=null;trail.splice(cursor+1);trail.push(s);cursor=trail.length-1;onSelect(s.id,s);return apply(s,orient);}
+ async function visit(next){orbit.pause();story.hidden=true;const s=normalize(next);if(atlasHash(s)===atlasHash(current))return;const orient=s.id&&s.id!==current.id,filterOnly=atlasHash({...s,threshold:current.threshold})===atlasHash(current);checkpoint();s.key='atlas-'+Date.now().toString(36)+'-'+ ++sequence;s.pose=filterOnly?orbit.pose():null;trail.splice(cursor+1);trail.push(s);cursor=trail.length-1;onSelect(s.id,s);return apply(s,orient);}
  async function restore(s){s=normalize(s);if(current.key&&s.key===current.key&&atlasHash(current)===atlasHash(s))return;
   const index=trail.findIndex(n=>n.key&&n.key===s.key);if(index>=0){cursor=index;s={...s,pose:trail[index].pose||s.pose};}else{if(!s.key)s.key='atlas-'+Date.now().toString(36)+'-'+ ++sequence;trail.splice(cursor+1);trail.push(s);cursor=trail.length-1;onSelect(s.id,s,{replace:true});}return apply(s);
  }
  function travel(delta){if(cursor+delta<0||cursor+delta>=trail.length)return;checkpoint();if(onTravel){onTravel(delta);return;}cursor+=delta;onSelect(trail[cursor].id,trail[cursor],{replace:true});void apply(trail[cursor]);}
- function select(id,{navigate=true}={}){if(!nodes.has(id))return Promise.resolve();const s={...empty(),id};return navigate?visit(s):restore(s);}
+ function select(id,{navigate=true}={}){if(!nodes.has(id))return Promise.resolve();const s={...empty(),threshold:current.threshold,id};return navigate?visit(s):restore(s);}
  async function apply(s,orient=false){
-  const token=++serial,previous=current.id;current={...s};shared=[];error=null;search.value=current.term;groupSelect.value=current.group;
+  preview=null;const token=++serial,previous=current.id;if(s.id||s.relation||s.term||s.group)orbit.pause();current={...s};shared=[];error=null;search.value=current.term;groupSelect.value=current.group;
   if(current.id!==previous)detail=null;root.toggleAttribute('data-loading',Boolean(current.id&&!detail));root.setAttribute('aria-busy',String(Boolean(current.id)));
   if(current.id)root.dataset.selectedModel=current.id;else{delete root.dataset.selectedModel;detail=null;}
   render();if(!current.id){root.setAttribute('aria-busy','false');if(current.pose)orbit.restore(current.pose);else if(current.relation)await orbit.focus(current.relation);return;}
@@ -80,7 +87,7 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   for(const [id,b]of lenses){b.disabled=id!=='models'&&!current.id;b.setAttribute('aria-pressed',String(current.view===id));}for(const [id,b]of filters)b.setAttribute('aria-pressed',String(current.group===id));
   back.disabled=cursor<=0;forward.disabled=cursor+1>=trail.length;crumbs.replaceChildren(button('Catalog',()=>visit(empty())));
   if(current.id){crumbs.append(el('span','/'),button(short(nodes.get(current.id).label),()=>visit({...empty(),id:current.id})));if(current.view!=='models')crumbs.append(el('span','/'),button(current.view==='lineage'?'Declared lineage':current.view==='storage'?'Tensor storage':'Internal structure',()=>visit({...current,part:null,storage:null})));if(current.relation)crumbs.append(el('span','/'),el('strong',evidence.get(current.relation).label));if(part())crumbs.append(el('span','/'),el('strong',part().examples?.[0]?.op||part().label));}
-  draw();renderPanel();peek.hidden=!current.id;peek.textContent=current.id?'Evidence · '+short(nodes.get(current.id).label)+' ↓':'View evidence ↓';
+  draw();renderPanel();renderThreshold();peek.hidden=!current.id;peek.textContent=current.id?'Evidence · '+short(nodes.get(current.id).label)+' ↓':'View evidence ↓';
  }
  function relationPeers(){
   const r=evidence.get(current.relation);if(!r)return detail?.neighbors||[];
@@ -90,32 +97,58 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   const members=r.hub&&current.id?[...new Map(atlas.topology.nodes.filter(c=>!c.hub&&c.type===r.type&&c.members.some(m=>m.id===current.id)).flatMap(c=>c.members).map(m=>[m.id,m])).values()]:r.members;
   return members.filter(m=>m.id!==current.id).map(m=>({...m,label:nodes.get(m.id).label,valueLabel:r.hub||r.type==='storage'?'Recorded':quantity(m.count,r.type==='structure'?'operators':r.type==='tensor'?'named tensors':'records')}));
  }
+ const strength=()=>preview??current.threshold;
+ function scoredScope(){
+  const r=evidence.get(current.relation);
+  if(current.part)return {label:'Selected-pattern coverage',rows:shared,field:'coverage',note:'Matched occurrences / selected-pattern occurrences. This is not whole-model similarity.'};
+  if(current.id&&current.view==='models'&&(!r||r.hub&&['structure','tensor'].includes(r.type))){
+   const basis=r?(r.type==='structure'?'skeleton':'tensor'):detail?.basis,coverage=detail?.coverage?.[basis];
+   return {label:basis==='skeleton'?'Compute-skeleton overlap':'Tensor name/shape overlap',rows:relationPeers(),field:'score',note:coverage?`${coverage.assessed} assessed · ${coverage.zero} with no overlap · ${coverage.not_assessed} not assessed. Similarity is not ancestry.`:'Loading comparison evidence…'};
+  }
+  if(!current.id||r)return {cooccurrence:true,label:'Evidence co-occurrence',rows:atlas.topology.edges.filter(e=>!r||e.from===r.id||e.to===r.id),field:'score',note:'Shared models / all models containing either feature (Jaccard). Membership and declarations stay visible.'};
+  return {label:'Relationship strength',rows:[],field:'score',disabled:true,note:'Choose Relations or an internal pattern to filter scored connections.'};
+ }
+ const visiblePeers=()=>{const rows=current.part?shared:relationPeers();return strongRelations(rows,strength(),current.part?'coverage':'score').concat(rows.filter(p=>!Number.isFinite(p.score)&&!Number.isFinite(p.coverage)));};
+ function renderThreshold(){
+  const scope=scoredScope(),value=strength(),visible=strongRelations(scope.rows,value,scope.field).length;
+  thresholdName.textContent=scope.label;thresholdValue.textContent=value?`≥ ${value}%`:'All overlaps';threshold.value=value;threshold.disabled=Boolean(scope.disabled||current.id&&!detail);
+  threshold.setAttribute('aria-valuetext',`${value}% minimum ${scope.label}`);threshold.style.setProperty('--threshold',value+'%');
+  thresholdInfo.textContent=`${visible} of ${scope.rows.length} scored connections shown`;thresholdNote.textContent=scope.note;thresholdInfo.dataset.visible=visible;thresholdInfo.dataset.total=scope.rows.length;
+ }
+ let thresholdFrame=0;
+ threshold.oninput=()=>{orbit.pause();preview=minimumStrength(threshold.value);cancelAnimationFrame(thresholdFrame);thresholdFrame=requestAnimationFrame(()=>{render();});};
+ threshold.onchange=()=>{cancelAnimationFrame(thresholdFrame);const value=minimumStrength(threshold.value);preview=null;void visit({...current,threshold:value});};
+ function appendPeers(rows,make=(p)=>peerButton(p),container=panel){
+  rows.slice(0,MODELS).forEach(p=>container.append(make(p)));
+  if(rows.length>MODELS){const more=el('details',null,'atlas-more-relations');more.append(el('summary',`Show ${rows.length-MODELS} more connections`));rows.slice(MODELS).forEach(p=>more.append(make(p)));container.append(more);}
+ }
  function draw(){
-  const chosen=part(),r=evidence.get(current.relation),peers=chosen?shared:relationPeers(),ids=new Set(peers.map(p=>p.id)),matches=new Set(matching().map(n=>n.id)),links=[];
+  const chosen=part(),r=evidence.get(current.relation),peers=visiblePeers(),ids=new Set(peers.map(p=>p.id)),matches=new Set(matching().map(n=>n.id)),links=[];
   const rows=atlas.nodes.map(n=>({id:n.id,kind:'model',angle:angles.get(n.id),label:n.label,shortLabel:short(n.label),color:color(n.id),selected:n.id===current.id,related:ids.has(n.id),muted:!matches.has(n.id)}));
   rows.push(...atlas.topology.nodes.map(n=>({...n,selected:n.id===current.relation||n.id===current.storage,strength:n.members.length/atlas.nodes.length})));
-  const route=(from,to,type,score,via=[])=>links.push({from,to,kind:type,score,via,color:RELATIONS.find(x=>x[0]===type)?.[2]||'blue'});
+  links.push(...network.links);
+  const route=(from,to,type,score,via=[],kind=type)=>links.push({from,to,kind,score,via,color:RELATIONS.find(x=>x[0]===type)?.[2]||'blue'});
   if(current.id&&!current.part&&!current.storage){
    const type=r?.type||(detail?.basis==='tensor'?'tensor':'structure'),hub='relation:'+type,via=r&&!r.hub?[hub,r.id]:[hub];
-   for(const p of peers){const source=r&&!r.members.some(m=>m.id===current.id)?r.id:current.id;route(source,p.id,type,p.score??35,via.filter(id=>id!==source));}
-   if(!r||r.type==='declared')for(const d of declarations())for(const parent of d.parents)route(parent,d.child,'declared',70,['relation:declared']);
-   if(!r||r.type==='arithmetic')for(const c of atlas.comparisons)if(c.from===current.id||c.to===current.id)route(c.from,c.to,'arithmetic',85,['relation:arithmetic']);
-  }else if(r&&!current.id)for(const p of peers)route(r.id,p.id,r.type,35);
-  const context=r?atlas.topology.edges.filter(e=>e.from===r.id||e.to===r.id):atlas.topology.edges.filter(e=>e.score>=75).slice(0,12);
+   if(!['declared','arithmetic'].includes(type))for(const p of peers){const source=r&&!r.members.some(m=>m.id===current.id)?r.id:current.id;route(source,p.id,type,p.score,via.filter(id=>id!==source),Number.isFinite(p.score)?type:'membership');}
+   if(!r||r.type==='declared')for(const d of declarations())for(const parent of d.parents)route(parent,d.child,'declared',undefined,['relation:declared']);
+   if(!r||r.type==='arithmetic')for(const c of atlas.comparisons)if(c.from===current.id||c.to===current.id)route(c.from,c.to,'arithmetic',undefined,['relation:arithmetic']);
+  }else if(r&&!current.id)for(const p of peers)route(r.id,p.id,r.type,undefined,[],'membership');
+  const context=strongRelations(atlas.topology.edges.filter(e=>!r||e.from===r.id||e.to===r.id),scoredScope().cooccurrence?strength():75);
   for(const e of context)links.push({...e,kind:'cooccurrence',color:'slate'});
-  for(const n of atlas.topology.nodes)if(!n.hub&&(r?.id===n.id||r?.id==='relation:'+n.type))route('relation:'+n.type,n.id,'containment',20);
+  for(const n of atlas.topology.nodes)if(!n.hub&&(r?.id===n.id||r?.id==='relation:'+n.type))route('relation:'+n.type,n.id,'containment');
   if(detail&&['inside','storage'].includes(current.view)){
    const parts=detail.components;current.page=Math.min(current.page,Math.max(0,Math.ceil(parts.groups.length/PAGE)-1));let shown=parts.groups.slice(current.page*PAGE,(current.page+1)*PAGE);if(chosen&&!shown.includes(chosen))shown=[chosen,...shown.slice(0,PAGE-1)];
-   for(const g of shown){rows.push({id:g.id,kind:'component',xyz:g.xyz,label:g.label+' · '+quantity(g.count,g.unit),shortLabel:(g.examples?.[0]?.op||g.label.split('.').slice(-2).join('.'))+' ×'+g.count,color:parts.kind==='graph'?'blue':'violet',selected:g.id===current.part});route(current.id,g.id,'containment',30,['relation:'+(parts.kind==='graph'?'structure':'tensor')]);}
-   if(chosen)for(const p of shared)route(chosen.id,p.id,'shared',p.coverage);
-   for(const [type,count]of detail.globe_summary.dtypes){const id='storage:'+type;if(!rows.some(n=>n.id===id))rows.push({id,kind:'storage',xyz:[0,140,0],label:type+' · '+count+' tensors',color:'amber'});route(current.id,id,'containment',25);}
+   for(const g of shown){rows.push({id:g.id,kind:'component',xyz:g.xyz,label:g.label+' · '+quantity(g.count,g.unit),shortLabel:(g.examples?.[0]?.op||g.label.split('.').slice(-2).join('.'))+' ×'+g.count,color:parts.kind==='graph'?'blue':'violet',selected:g.id===current.part});route(current.id,g.id,'containment',undefined,['relation:'+(parts.kind==='graph'?'structure':'tensor')]);}
+   if(chosen)for(const p of peers)route(chosen.id,p.id,'shared',p.coverage);
+   for(const [type,count]of detail.globe_summary.dtypes){const id='storage:'+type;if(!rows.some(n=>n.id===id))rows.push({id,kind:'storage',xyz:[0,140,0],label:type+' · '+count+' tensors',color:'amber'});route(current.id,id,'containment');}
   }
-  orbit.set(rows,links,current.view);
+  const idle=!current.id&&!current.relation&&!current.term&&!current.group;orbit.set(rows,links,current.view,idle);story.hidden=!idle;
   key.replaceChildren();for(const n of rows.filter(n=>n.selected||n.related||n.hub)){const b=button(n.label,()=>activate(n));b.dataset.color=n.color;key.append(b);}
   caption.textContent=chosen?'Connections through this pattern count shared occurrences, not whole-model similarity.':`${atlas.nodes.length} models remain on the holder. ${matches.size} match the filter. Select a model, then a relation inside the sphere to follow its evidence.`;
  }
  function heading(){const n=nodes.get(current.id),task=detail?.task_evidence?.[0];panel.replaceChildren(el('p',`${n.format.toUpperCase()} · ${n.tensors.toLocaleString()} tensors`,'atlas-kicker'),el('h3',n.label),el('p',task?`${task.declared_task||task.task} · ${task.basis==='declared'?'declared task':'inferred from recorded input/output shapes'}`:n.task?`${n.task} · declared task`:n.architecture.join(' / ')||'Task not recorded','note'));panel.querySelector('h3').tabIndex=-1;if(task?.basis==='inferred'){const why=el('details');why.append(el('summary','Why this task is inferred'),el('p',task.reason));panel.append(why);}}
- function peerButton(p,kind='structure'){const b=button(null,()=>select(p.id),'atlas-related');b.dataset.peerId=p.id;b.dataset.score=p.score??p.coverage;b.dataset.color=color(p.id);b.style.setProperty('--strength',String((p.score??p.coverage??0)/100));b.append(el('span',short(nodes.get(p.id)?.label||p.label)),el('strong',kind==='shared'?(p.occurrences!=null?quantity(p.occurrences,'occurrences'):p.matched+'/'+p.total+' records'):p.valueLabel||p.status||((p.count!=null)?quantity(p.count,'records'):pct(p.score))));return b;}
+ function peerButton(p,kind='structure'){const b=button(null,()=>select(p.id),'atlas-related');b.dataset.peerId=p.id;if(Number.isFinite(p.score??p.coverage))b.dataset.score=p.score??p.coverage;b.dataset.color=color(p.id);b.style.setProperty('--strength',String((p.score??p.coverage??0)/100));b.append(el('span',short(nodes.get(p.id)?.label||p.label)),el('strong',kind==='shared'?pct(p.coverage)+' · '+(p.occurrences!=null?quantity(p.occurrences,'occurrences'):p.matched+'/'+p.total+' records'):p.valueLabel||p.status||((p.count!=null)?quantity(p.count,'records'):pct(p.score))));return b;}
  function pagination(count,size){if(count<=size)return;const nav=el('div',null,'atlas-actions'),prev=button('Previous groups',()=>visit({...current,page:current.page-1,part:null})),next=button('Next groups',()=>visit({...current,page:current.page+1,part:null}));prev.disabled=current.page===0;next.disabled=(current.page+1)*size>=count;nav.append(prev,el('span',`${current.page+1} / ${Math.ceil(count/size)}`),next);panel.append(nav);}
  function renderPanel(){
   if(current.relation){renderRelation();return;}
@@ -125,8 +158,9 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   panel.append(el('h4','Model relationships'),el('p','Follow a colored relation inside the sphere. All models stay visible; these connections retain their evidence type.','note'));
   relationButtons();
   panel.append(el('h4','Closest recorded structures'),el('p','Select a model to continue exploring. Compare opens the detailed evidence separately.','note'));
-  for(const n of detail.neighbors){const row=el('div',null,'atlas-peer-row'),compare=button('Compare',()=>navigate(()=>onCompare(current.id,n.id)));compare.setAttribute('aria-label','Compare with '+nodes.get(n.id).label);row.append(peerButton(n),compare);panel.append(row);}
-  if(!detail.neighbors.length)panel.append(el('p','No shared features under this metric in the catalog.','note'));
+  appendPeers(visiblePeers(),n=>{const row=el('div',null,'atlas-peer-row'),compare=button('Compare',()=>navigate(()=>onCompare(current.id,n.id)));compare.setAttribute('aria-label','Compare with '+nodes.get(n.id).label);row.append(peerButton(n),compare);return row;});
+  if(!visiblePeers().length)panel.append(el('p',detail.neighbors.length?'No connections meet this threshold. Lower it to explore more.':'No shared features under this metric in the catalog.','note'));
+  panel.append(el('p',`${visiblePeers().length} of ${detail.neighbors.length} matching models shown`,'note'));
   panel.append(el('p',(detail.basis==='skeleton'?'Compute-skeleton':'Tensor name/shape')+' overlap supports retrieval, not ancestry or weight equality.','note'));
   if(declarations().length){panel.append(el('h4','Publisher-declared lineage'),el('p',declarations().map(d=>d.child===current.id?d.parent_repository+' → this model':'This model → '+nodes.get(d.child).label).join(' · '),'note'),button('Explore lineage connections',()=>visit({...current,view:'lineage'})));}
   const stats=el('div',null,'atlas-facts'),summary=detail.globe_summary;
@@ -136,17 +170,17 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
   const page=el('a','Open model evidence ↗');page.href=modelPagePath(nodes.get(current.id).label);panel.append(page);
  }
  function relationButtons(){const actions=el('div',null,'atlas-relation-buttons');for(const [type,label,color]of RELATIONS){const b=button(label,()=>visit({...current,view:'models',part:null,storage:null,relation:'relation:'+type}));b.dataset.color=color;actions.append(b);}panel.append(actions);}
- function renderRelation(){const r=evidence.get(current.relation),peers=relationPeers();panel.replaceChildren(el('p','RELATION EVIDENCE','atlas-kicker'),el('h3',r.label),el('p',r.members.length+' indexed models contain this evidence.','note'));if(current.id){panel.append(el('p','Selected model: '+nodes.get(current.id).label,'note'));if(!r.members.some(m=>m.id===current.id))panel.append(el('p','This evidence is not recorded for the selected model. Showing its catalog connections.','note'));}
+ function renderRelation(){const r=evidence.get(current.relation),peers=visiblePeers();panel.replaceChildren(el('p','RELATION EVIDENCE','atlas-kicker'),el('h3',r.label),el('p',r.members.length+' indexed models contain this evidence.','note'));if(current.id){panel.append(el('p','Selected model: '+nodes.get(current.id).label,'note'));if(!r.members.some(m=>m.id===current.id))panel.append(el('p','This evidence is not recorded for the selected model. Showing its catalog connections.','note'));}
   panel.append(el('p',r.type==='declared'?'Model-card declarations, not proof of historical derivation.':r.type==='arithmetic'?'File-bound receipts retain procedure and status; reproduction alone does not mean acceptance.':r.type==='storage'?'A shared stored dtype does not imply equal architecture or weights.':r.type==='tensor'?'Names and shapes support correspondence; stored values are not compared here.':'Recorded structure supports retrieval; this is not ancestry.','note'));
   if(r.hub){const list=el('div',null,'atlas-component-list');for(const n of atlas.topology.nodes.filter(n=>!n.hub&&n.type===r.type)){const b=button(n.label+' · '+n.members.length+' models',()=>visit({...current,relation:n.id}));list.append(b);}panel.append(list);}
-  panel.append(el('h4',current.id?'Connected models':'Models with this evidence'));for(const p of peers)panel.append(peerButton(p));if(!peers.length)panel.append(el('p','No corresponding recorded relationship for this selection.','note'));
-  const co=atlas.topology.edges.filter(e=>e.from===r.id||e.to===r.id).sort((a,b)=>b.shared-a.shared);if(co.length){panel.append(el('h4','Evidence occurring in the same models'));for(const e of co.slice(0,8)){const id=e.from===r.id?e.to:e.from;panel.append(button(evidence.get(id).label+' · '+e.shared+' shared models',()=>visit({...current,relation:id})));}}
+  panel.append(el('h4',current.id?'Connected models':'Models with this evidence'));appendPeers(peers);if(!peers.length)panel.append(el('p','No corresponding recorded relationship for this selection.','note'));
+  const co=strongRelations(atlas.topology.edges.filter(e=>e.from===r.id||e.to===r.id),scoredScope().cooccurrence?strength():75).sort((a,b)=>b.score-a.score);if(co.length){panel.append(el('h4','Evidence occurring in the same models'));appendPeers(co,e=>{const id=e.from===r.id?e.to:e.from;return button(evidence.get(id).label+' · '+pct(e.score)+' · '+e.shared+' shared models',()=>visit({...current,relation:id}));});}
  }
  function renderParts(){const p=detail.components;panel.append(button('Stored tensor inventory',()=>visit({...current,view:'storage',part:null,relation:null})));panel.append(el('h4',p.label),el('p',p.kind==='graph'?'Kernel size, stride and recurrence describe the recorded computation. Select a pattern to find where it also appears.':'Groups follow stored tensor names. Select a group to find matching names and shapes in other models.','note'));const list=el('div',null,'atlas-component-list');
   for(const g of p.groups.slice(current.page*PAGE,(current.page+1)*PAGE)){const b=button(null,()=>visit({...current,part:g.id}),'atlas-component');b.dataset.componentId=g.id;b.append(el('strong',g.label),el('small',g.descriptor||g.context||'', 'atlas-descriptor'),el('span',quantity(g.count,g.unit)));list.append(b);}panel.append(list);pagination(p.groups.length,PAGE);panel.append(el('p',p.boundary,'note'));
  }
  function renderPart(){const g=part();if(!g)return;panel.append(el('h4',g.label),el('p',quantity(g.count,g.unit),'atlas-storage-total'),el('p',g.descriptor||detail.components.boundary,'note'));if(g.context)panel.append(el('p',g.context,'note'));
-  const evidence=el('details');evidence.append(el('summary','Recorded locations and attributes'));if(g.locations)evidence.append(el('p',g.locations.map(id=>'#'+id).join(', ')));for(const example of g.examples){evidence.append(el('p',example.name?`${example.name} · [${example.shape.join(' × ')}] · ${example.dtype}`:`#${example.id} ${example.op}`));for(const p of example.properties||[])evidence.append(el('small',p.field+': '+p.value));}panel.append(evidence,el('h4','Models sharing this structure'));const peers=el('div',null,'atlas-shared');for(const p of shared.slice(0,8))peers.append(peerButton(p,'shared'));peers.append(el('p',`${shared.length} models share these recorded features. ${detail.components.kind==='graph'?'Counts describe overlapping patterns, not independent blocks.':'Name/shape correspondence does not establish equal weights.'}`,'note'));panel.append(peers);
+  const evidence=el('details');evidence.append(el('summary','Recorded locations and attributes'));if(g.locations)evidence.append(el('p',g.locations.map(id=>'#'+id).join(', ')));for(const example of g.examples){evidence.append(el('p',example.name?`${example.name} · [${example.shape.join(' × ')}] · ${example.dtype}`:`#${example.id} ${example.op}`));for(const p of example.properties||[])evidence.append(el('small',p.field+': '+p.value));}panel.append(evidence,el('h4','Models sharing this structure'));const peers=el('div',null,'atlas-shared');appendPeers(visiblePeers(),p=>peerButton(p,'shared'),peers);peers.append(el('p',`${visiblePeers().length} of ${shared.length} models meet this coverage threshold. ${detail.components.kind==='graph'?'Counts describe overlapping patterns, not independent blocks.':'Name/shape correspondence does not establish equal weights.'}`,'note'));panel.append(peers);
  }
  function renderStorage(){const s=detail.globe_summary;panel.append(el('h4',s.basis==='serialized_constants'?'Serialized constants':'Stored tensor records'),el('p',s.tensor_count.toLocaleString()+' records','atlas-storage-total'));if(s.selected_file_count>1)panel.append(el('p',`Combined inventory across ${s.selected_file_count} selected files; may include variants.`,'note'));for(const [type,count]of s.dtypes){const row=button(null,()=>visit({...current,storage:'storage:'+type}),'atlas-storage-row');row.setAttribute('aria-pressed',String(current.storage==='storage:'+type));row.append(el('strong',type),el('span',count.toLocaleString()));panel.append(row);}panel.append(el('p',s.logical_bytes===null?'Payload size is not fully known.':BigInt(s.logical_bytes).toLocaleString()+' logical payload bytes.','note'),el('p',s.boundary,'note'));}
  function renderLineage(){panel.append(el('h4','Publisher-declared lineage'),el('p','Dashed connections follow model-card declarations. The sphere stays in place as you follow a base or derivative.','note'));
@@ -154,8 +188,9 @@ export function mountModelAtlas(root,{atlas,request,onQuery,onCompare,onSelect=(
  }
  async function navigate(action){checkpoint();const controls=[...panel.querySelectorAll('button')];controls.forEach(b=>b.disabled=true);try{await action();}catch(e){live.textContent=e.message;}finally{controls.forEach(b=>b.disabled=false);}}
  let lastWidth=0,resizeFrame=0;const resize=new ResizeObserver(entries=>{const width=entries[0].contentRect.width;if(!disposed&&width>0&&Math.abs(width-lastWidth)>1){lastWidth=width;cancelAnimationFrame(resizeFrame);resizeFrame=requestAnimationFrame(()=>{if(!disposed)draw();});}});resize.observe(globe);
- search.oninput=()=>{current={...empty(),term:search.value.trim()};serial++;detail=null;root.removeAttribute('data-selected-model');root.setAttribute('aria-busy','false');render();live.textContent=matching().length+' models match; all '+atlas.nodes.length+' remain visible.';onSearch(search.value);};
+ search.oninput=()=>{orbit.pause();current={...empty(),term:search.value.trim()};serial++;detail=null;root.removeAttribute('data-selected-model');root.setAttribute('aria-busy','false');render();live.textContent=matching().length+' models match; all '+atlas.nodes.length+' remain visible.';onSearch(search.value);};
+ thresholdInfo.setAttribute('role','status');
  root.onkeydown=e=>{if(e.key==='Escape'&&!['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName)){e.preventDefault();if(cursor>0)travel(-1);else if(current.id)void visit({...empty(),id:current.id});}};
- render();
- return {select,restore,filter(value){if(!current.id&&current.term===value.trim())return;serial++;current={...empty(),term:value.trim()};detail=null;error=null;root.removeAttribute('data-selected-model');root.setAttribute('aria-busy','false');search.value=value;render();},selected:()=>current.id,destroy(){disposed=true;serial++;resize.disconnect();cancelAnimationFrame(resizeFrame);orbit.destroy();root.onkeydown=null;root.replaceChildren();}};
+ render();orbit.tour(network.topics);
+ return {select,restore,filter(value){orbit.pause();if(!current.id&&current.term===value.trim())return;serial++;current={...empty(),term:value.trim()};detail=null;error=null;root.removeAttribute('data-selected-model');root.setAttribute('aria-busy','false');search.value=value;render();},selected:()=>current.id,destroy(){disposed=true;serial++;cancelAnimationFrame(thresholdFrame);resize.disconnect();cancelAnimationFrame(resizeFrame);orbit.destroy();root.onkeydown=null;root.replaceChildren();}};
 }

@@ -19,7 +19,7 @@ export async function mountHomeAtlas({load,searchRecords,reset}) {
   nodes=new Map(data.atlas.nodes.map(n=>[n.id,n]));
   view=mountModelAtlas(root,{atlas:data.atlas,request:client.request,searchRecords,onSelect:setSelection,onTravel:delta=>history.go(delta),
    onEvidence:id=>location.assign('/search/#evidence='+encodeURIComponent(id)),onQuery:compare,onCompare:compare});
-  restore=()=>{const id=new URLSearchParams(location.hash.slice(1)).get('atlas');if(nodes.has(id))view?.restore(atlasLocation());else if(!input.value.trim()&&!location.hash){const example=data.atlas.nodes.find(n=>n.label==='google/tflite-mobilenet-v2-int8');if(example)view?.select(example.id,{navigate:false});}else if(location.hash.startsWith('#catalog'))view?.restore(atlasLocation());else view?.filter(input.value);};
+  restore=()=>{const id=new URLSearchParams(location.hash.slice(1)).get('atlas');if(nodes.has(id))view?.restore(atlasLocation());else if(!input.value.trim()&&!location.hash)view?.restore(atlasLocation());else if(location.hash.startsWith('#catalog'))view?.restore(atlasLocation());else view?.filter(input.value);};
   window.addEventListener('popstate',restore);window.addEventListener('hashchange',restore);restore();
   return {select:id=>view?.select(id),filter(term){
    const key=term+'|'+new URL(location.href).searchParams.get('task_source');if(key===lastTerm)return;lastTerm=key;
