@@ -139,7 +139,10 @@ const selectedChecks = establishObservation
   ? CHECKS.filter((check) => check !== "scripts/check-ci-deploy-contract.mjs")
   : CHECKS;
 
-await runNodeChecks(selectedChecks, [["scripts/check-theme-browser.mjs", "scripts/build-model-search.mjs --check"]]);
+await runNodeChecks(selectedChecks, [
+  ["scripts/check-theme-browser.mjs", "scripts/build-model-search.mjs --check"],
+  ["scripts/check-artifact-entry-browser.mjs", "scripts/check-input-selection-browser.mjs"],
+]);
 
 const mode = establishObservation ? ", self-referential delivery record excluded" : "";
 console.log(`Deployment gate passed (${selectedChecks.length} checks, no browser matrix${mode}).`);

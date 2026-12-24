@@ -14,7 +14,7 @@ try{
  const state=s=>page.waitForFunction(s=>document.querySelector('.atlas-orbit')?.dataset.motion===s,s);
  const yaw=async()=>Number(await globe.getAttribute('data-yaw'));
  const still=async()=>{const a=await yaw();await page.waitForTimeout(180);assert.equal(await yaw(),a);};
- const resume=async()=>{await page.mouse.move(0,0);await page.evaluate(()=>document.activeElement.blur());if(await motion.getAttribute('aria-pressed')!=='true')await motion.click();await state('running');};
+ const resume=async()=>{await page.mouse.move(0,0);await page.evaluate(()=>document.activeElement.blur());if(await motion.textContent()==='Resume motion')await motion.click();await state('running');assert.equal(await motion.textContent(),'Pause motion');};
  await page.goto(base+'/');await page.locator('#atlasSection').scrollIntoViewIfNeeded();await inner.first().waitFor({timeout:90000});await globe.scrollIntoViewIfNeeded();await state('running');
  const holders=()=>globe.locator('[data-layer=holder]').evaluateAll(ns=>ns.map(n=>n.getAttribute('transform'))),fixed=await holders(),start=await yaw();await page.waitForTimeout(200);
  assert(await globe.evaluate(g=>[...g.querySelectorAll('.atlas-ribbon:not(.atlas-edge)')].reduce((s,n)=>s+n.getAttribute('d').split('M').length-1,0)===g.querySelectorAll('.atlas-edge[style*="display: none"]').length));
@@ -23,7 +23,7 @@ try{
  assert(await edges('[data-context=true]').count()>catalog.scope.indexed_models);await page.waitForTimeout(250);assert.notEqual(await spark.getAttribute('cx'),sparkX);
  await page.waitForFunction(t=>document.querySelector('.atlas-orbit').dataset.topic!==t,topic,{timeout:15000});
  assert.equal(page.url(),locationBefore);assert.equal(await page.evaluate(()=>history.length),historyBefore);assert(await page.locator('.atlas-story').isVisible());
- await globe.locator('[data-layer=holder] .atlas-dot').first().hover();await page.mouse.move(0,0);assert.equal(await globe.locator('[data-dim=true]').count(),0,'Leaving the sphere clears hover dimming');await motion.click();await state('paused');await still();const pausedTopic=await globe.getAttribute('data-topic');await page.waitForTimeout(300);assert.equal(await globe.getAttribute('data-topic'),pausedTopic);assert.equal(await motion.getAttribute('aria-pressed'),'false');
+ await globe.locator('[data-layer=holder] .atlas-dot').first().hover();await page.mouse.move(0,0);assert.equal(await globe.locator('[data-dim=true]').count(),0,'Leaving the sphere clears hover dimming');await motion.click();await state('paused');await still();const pausedTopic=await globe.getAttribute('data-topic');await page.waitForTimeout(300);assert.equal(await globe.getAttribute('data-topic'),pausedTopic);assert.equal(await motion.textContent(),'Resume motion');assert.equal(await motion.getAttribute('aria-pressed'),null,'A changing action label is not a pressed-state toggle');
  // Count logical edges, not render batches.
  const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),co=()=>edges('[data-kind=cooccurrence]').count(),members=await edges('[data-context=true]').count(),all=await co();
  await slider.focus();await page.keyboard.press('End');await page.waitForFunction(()=>document.querySelector('.atlas-threshold output').textContent.includes('100'));
