@@ -1,8 +1,9 @@
 import {explainGraphSearch,compareGraphSummaries} from '/web/lib/model-search-graph.js';
 import {rankSearch,compareSearchProfiles,validateSearchProfile,SEARCH_METHOD} from '/web/lib/model-search.js';
 import {fetchSearchAsset,profileFromSearchFiles} from '/web/lib/model-search-io.js';
-import {buildModelAtlas,modelComponents,componentPeers,inspectAtlasModel} from '/web/lib/model-atlas.js';
-let index=null,query=null,comparison=null,queryId=null;
+import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel} from '/web/lib/model-atlas.js';
+import {buildAtlasTopology} from '/web/lib/model-atlas-topology.js';
+let index=null,query=null,comparison=null,queryId=null,topology=null;
 const componentCache=new Map();
 async function components(id){
  if(componentCache.has(id))return componentCache.get(id);
@@ -35,12 +36,13 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
    if(index.schema!=='deepbom.model_search_index.v1'||index.method!==SEARCH_METHOD||index.snapshot!==catalog.snapshot)throw Error('Index method or snapshot mismatch.');
    const left=index.models.find(m=>m.repository==='onnxmodelzoo/mobilenetv2-12');
    const examples=left?['onnxmodelzoo/mobilenetv2-12-int8','onnxmodelzoo/resnet50-v1-12','google/tflite-mobilenet-v2-int8'].map(repository=>index.models.find(m=>m.repository===repository)).filter(Boolean).map(right=>({query:left.repository,candidate:right.repository,comparison:{graph_similarity:compareGraphSummaries(left.summary.graph,right.summary.graph,index.graph_corpus)}})):[];
-   componentCache.clear();result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary,examples,atlas:buildModelAtlas(index.models,index.snapshot)};
+   componentCache.clear();const atlas=buildModelAtlas(index.models,index.snapshot);topology=buildAtlasTopology(index.models,atlas,radialAtlasLayout(atlas));atlas.topology=topology.public;result={catalog,models:publicRows(),policy:index.policy,boundary:index.boundary,examples,atlas};
   }else{
    if(!index)throw Error('Load the catalog first.');
    if(operation==='atlas-model'){
     const model=index.models.find(m=>m.id===payload.id);if(!model)throw Error('Model is not in this public snapshot.');
-    result=inspectAtlasModel(await profile(model.id),model,index,await components(model.id));
+    const parts=await components(model.id),features=new Map(parts.groups.map(g=>[g.id,g.features]));result=inspectAtlasModel(await profile(model.id),model,index,parts);
+    for(const g of result.components.groups){const type=result.components.kind==='graph'?'structure':'tensor';const coords=features.get(g.id).map(([key])=>topology.position(type,key));g.xyz=[0,1,2].map(i=>coords.reduce((n,p)=>n+p[i],0)/Math.max(1,coords.length));}
    }else if(operation==='atlas-component'){
     const data=await components(payload.id),group=data.groups.find(g=>g.id===payload.component);
     if(!group)throw Error('Choose a recorded component.');

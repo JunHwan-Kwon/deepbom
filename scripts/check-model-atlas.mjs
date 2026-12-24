@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {gunzipSync} from 'node:zlib';
 import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel,globeSummary} from '../web/lib/model-atlas.js';
+import {buildAtlasTopology} from '../web/lib/model-atlas-topology.js';
 import {rankSearch} from '../web/lib/model-search.js';
 import {searchScore} from '../web/lib/search-presentation.js';
 import {SKELETON_METHOD} from '../web/lib/model-search-graph.js';
@@ -37,6 +38,13 @@ for(const comparison of atlas.comparisons){
 const noHashes=index.models.map(m=>({...m,artifact_sha256:null}));
 assert.equal(buildModelAtlas(noHashes,index.snapshot).comparisons.length,0);
 assert.equal(buildModelAtlas(noHashes,index.snapshot).declarations.length,atlas.declarations.length);
+const topology=buildAtlasTopology(index.models,atlas,layout),ev=new Map(topology.public.nodes.map(n=>[n.id,n]));
+assert.deepEqual(buildAtlasTopology([...index.models].reverse(),atlas,layout).public,topology.public,'Snapshot geometry must not depend on selection or input order');
+assert.equal(topology.public.layout.length,index.models.length);
+for(const n of ev.values()){assert(n.xyz.every(Number.isFinite));assert.equal(new Set(n.members.map(m=>m.id)).size,n.members.length);assert(n.members.every(m=>atlas.nodes.some(x=>x.id===m.id)));}
+for(const e of topology.public.edges){const a=ev.get(e.from),b=ev.get(e.to),shared=a.members.filter(m=>b.members.some(n=>n.id===m.id)).length;assert.equal(e.shared,shared);assert.equal(e.score,100*shared/(a.members.length+b.members.length-shared));}
+for(const m of index.models)for(const dtype of m.summary.dtypes)assert(ev.get('storage:'+dtype).members.some(n=>n.id===m.id));
+assert.equal(buildAtlasTopology([],buildModelAtlas([],index.snapshot),{nodes:[]}).public.edges.length,0);
 let graphProfiles=0,tensorProfiles=0,groups=0;
 for(const model of index.models){
  const profile=JSON.parse(gunzipSync(await readFile(new URL(model.profile.file,root))));
@@ -73,6 +81,7 @@ for(const model of index.models){
  assert(detail.neighbors.length<=6);assert(detail.components.groups.every(g=>!('features'in g)));
  if(model.task)assert.equal(detail.task_evidence[0].declared_task,model.task,'Preserve the source task declaration');
  if(/^google\/tflite-(mobilenet-v2|efficientnet-lite0)-int8$/.test(model.repository)){assert.equal(detail.task_evidence[0].task,'image-classification');assert.equal(detail.task_evidence[0].basis,'inferred');assert.equal(detail.task_evidence[0].rule,'image-input-score-vector.v1');}
+ for(const [type,rows]of Object.entries(detail.relations))for(const n of rows)assert.equal(n.score,searchScore(ranked.get(n.id),type==='structure'?'skeleton':'tensor').value);
  for(const n of detail.neighbors)assert.equal(n.score,searchScore(ranked.get(n.id),detail.basis).value);
 }
 assert.equal(graphProfiles+tensorProfiles,index.models.length);

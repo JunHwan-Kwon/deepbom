@@ -170,11 +170,12 @@ export function globeSummary(profile) {
 
 export function inspectAtlasModel(profile, model, index, components=modelComponents(profile,index.graph_corpus)) {
   const basis = profile.graph ? 'skeleton' : 'tensor';
-  const neighbors = rankSearch(profile.summary,index.models,index.graph_corpus)
+  const ranked=rankSearch(profile.summary,index.models,index.graph_corpus),neighborsFor = basis => ranked
     .filter(r=>r.id!==model.id).map(r=>({id:r.id,...searchScore(r.comparison,basis)}))
     .filter(r=>r.value>0).sort((a,b)=>b.value-a.value||a.id.localeCompare(b.id)).slice(0,6)
     .map(({id,value,label,metric})=>({id,score:value,label,query_coverage:metric?.query_coverage,candidate_coverage:metric?.candidate_coverage}));
-  return {id:model.id, identity:profile.identity, basis, neighbors, globe_summary:globeSummary(profile),
+  const relations={structure:profile.graph?neighborsFor('skeleton'):[],tensor:neighborsFor('tensor')},neighbors=basis==='skeleton'?relations.structure:relations.tensor;
+  return {id:model.id, identity:profile.identity, basis, neighbors, relations, globe_summary:globeSummary(profile),
     task_evidence:taskEvidenceForGraph(profile.graph,model.task?[{task:model.task,field:model.evidence?.source_descriptor?.task_field||'pipeline_tag',source:model.evidence?.source_descriptor?.task_source?.url||model.hub?.source_url||model.source_url}]:[]),
     components:{...components,groups:components.groups.map(({features,...g})=>g)}};
 }

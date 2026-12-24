@@ -1356,6 +1356,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-5e2af47cd25f0a08c91634de648150f925a87ecfa54bcd91319f48b1dc78a695",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "81fa9b99a9512f274af2cae4c753797274ba2d1954c84ec536ff52e35fa7b580",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "bed076b1c7da15f4a9f1e5448ed3366000f3e6a984481811d70d916943fde6ec",
+        "deepbom_interface_contracts.json": "7aa50a66f1582fe3229561d7c223b4a1951596f615a598a7d4ecf76ada6e512a",
+        "deepbom_missing_provenance_fields.json": "6bde2ca4214c1653dafd99153742c35895a415c0e2ce1587ceef136fcca94d85",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "5bad25ad143d94ad0ee5808ee9bc1965b22d49c419b2d8277f327821a09fb3bf",
+        "deepbom_runtime_requirements.json": "aa17e56fc523d5b3438d16626dc2478c43eb1cba09f890ad17f2e8596a561155",
+        "producer.json": "4b130a7af6c87cd906bc4901ab1e16f24628a0ba233a3688fc276bfccc6d842b"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-5e2af47cd25f0a08c91634de648150f925a87ecfa54bcd91319f48b1dc78a695.json.gz",
+        "sha256": "19e57fb3c59c0dbad920c72632037267e3a782dc6f4881a367d1037c20f6d10f",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-5fad9e4e384475bc648a5926f8d069f2c2d1a750ebd01e90b206714a0c019c09",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "49bcbe301ee1583ae9186221fddead58aa527302669d316e16970c808bd6ae77",
@@ -1945,6 +1965,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-9216b7a53348ec91a47539184d99a46bff88dcf083c10f63048c1e07c222ee78",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "d1319b026bc910eef6fe5ed2566c23fee9dd3a4a8b90df487455cb77fd1bbc41",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "447d890b9da9e3c8191bd4b88b19b17545ac5dc27db993fb88c9f89e359e6034",
+        "deepbom_interface_contracts.json": "c52a7a18529d3f71daa63dd1c3cc5043a4d93fe426973fd398954adc6d17105f",
+        "deepbom_missing_provenance_fields.json": "2bd9c24dbfb6ea220378e047f2860532f0de5a00163e2ff48d9b456c90f6e358",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "5876ddc0c9bffca48918e8a43c65ebaadad7e3e83a07ad1e41ad057c7e19ea8c",
+        "deepbom_runtime_requirements.json": "c4442e6f5c4fe057034a703691bb6bfed188e3878f742e682181c13c0f27c774",
+        "producer.json": "7aef1015e0b7305f754f34b332ad12fedfcd5e87c54440d276bcc342669eb093"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-9216b7a53348ec91a47539184d99a46bff88dcf083c10f63048c1e07c222ee78.json.gz",
+        "sha256": "5b5f70aec13ffc947a627c5dde31c00a59ba72523b5bf3ad1e4e84a3e363ee47",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-929610ace55aae95c5abbbb4e71dfabc6b72b8c555e0c46bf326a7850cfc398a",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "b40b7b59ba0b6720b2d2be24fede2f5766f86d1e688292547ec17a92e0dfde4e",
@@ -2510,10 +2550,9 @@
         "producer.json": "11971e0ab686cb4b9e77faf76a244cf5d8c7b12a3d19bb9ea9cf1f5bf4f2f0b5"
       },
       "recovery": {
-        "kind": "local_recovery_bundle",
-        "file": "mobilenet-v2-quant-b9ff2f6dd8377d345e778e7cb213f0a91cd6fce5abf2207236ef239873c1764f.json.gz",
-        "sha256": "ddb27331ee99e94382f1917b7e77672e5966dd9a96f5b9b7f9f3dae64deeae87",
-        "published": false
+        "kind": "git",
+        "commit": "b4c05b6538d0665bd7fc08c43a29e49aff728805",
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-b9ff2f6dd8377d345e778e7cb213f0a91cd6fce5abf2207236ef239873c1764f"
       }
     },
     {
