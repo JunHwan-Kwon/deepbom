@@ -1,14 +1,15 @@
 {
   "schema": "deepbom.published_channels.v1",
-  "verified_at": "2026-12-22",
-  "npm": "2.9.3",
-  "python": "2.9.3",
-  "cargo": "2.9.3",
-  "mcpb": "2.9.3",
+  "verified_at": "2026-12-26",
+  "npm": "2.9.4",
+  "python": "2.9.4",
+  "cargo": "2.9.4",
+  "mcpb": "2.9.4",
   "desktop": "0.1.3",
   "gemini": "1.0.2",
   "gemini_engine": "2.9.0",
   "antigravity": "1.0.2",
   "antigravity_engine": "2.9.0",
-  "review": "0.1.2"
+  "review": "0.1.2",
+  "python_find_links": "https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v2.9.4"
 }

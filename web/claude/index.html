@@ -40,7 +40,7 @@
     <p class="lede">Use the files in your conversation or keep them on your own device. DEEPBOM reports identity, structural changes, quantization evidence and what remains unassessed.</p>
     <div class="claude-routes" aria-label="Choose your Claude workflow">
       <article><h2>Files attached to a conversation</h2><p>A Python Skill analyzes the attachments in Anthropic's conversation workspace. Requires code execution and package installation access.</p><a class="route-action" href="/skills/deepbom-claude.zip" download>Download Claude Skill</a><a href="#conversation">Set up the Skill</a></article>
-      <article><h2>Files on your computer</h2><p>The Desktop extension reads a model directory you choose. Model bytes stay on your device; tool results go to Claude.</p><a class="route-action" href="https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.3/deepbom-2.9.3.mcpb">Download Desktop extension</a><a href="#desktop">Set up Desktop</a></article>
+      <article><h2>Files on your computer</h2><p>The Desktop extension reads a model directory you choose. Model bytes stay on your device; tool results go to Claude.</p><a class="route-action" href="https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.4/deepbom-2.9.4.mcpb">Download Desktop extension</a><a href="#desktop">Set up Desktop</a></article>
       <article><h2>A developer's project folder</h2><p>The Claude Code plugin bundles a Skill and local MCP configuration. Requires Node.js 20+; the first launch installs the pinned npm analyzer.</p><a class="route-action" href="#code">Install Claude Code plugin</a></article>
       <article><h2>A file selected inside the app</h2><p>The remote MCP App analyzes files in the host browser sandbox. Add the connector, then choose your files inside its panel.</p><a class="route-action" href="#connector">Set up the remote connector</a></article>
     </div>
@@ -53,8 +53,8 @@
         <li>Attach your model files. Say which is the reference and which is the deployment file.</li>
       </ol>
       <p class="decision-line">Try: “Use DEEPBOM to compare these two files. The FP32 file is the reference. Show the procedures tested, what matches, and what remains unassessed. Give me the evidence and BOM files.”</p>
-      <p>The Skill uses the Python package; it does not require Node.js or a running MCP server. Its installation command is pinned to the published version:</p>
-      <pre><code>python -m pip install --disable-pip-version-check deepbom==2.9.3
+      <p>The Skill uses the Python package; it does not require Node.js or a running MCP server. Its installation command pins the verified version and checks GitHub wheels alongside PyPI for your platform:</p>
+      <pre><code>python -m pip install --disable-pip-version-check deepbom==2.9.4 --find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v2.9.4
 python -m deepbom self-test --compact</code></pre>
       <p><strong>Where the files run:</strong> attachments are already uploaded to Anthropic and are analyzed in the conversation workspace. Artifact bytes are not sent to a DEEPBOM service. If your files must remain on your computer, use the Desktop route before attaching them.</p>
       <p>For two files, the Skill inspects both, compares supported structures, and tests explicitly applicable numerical procedures. A structural match does not establish that one file was historically derived from the other. <a href="https://support.claude.com/en/articles/12512198-how-to-create-custom-skills">Claude's Skill setup guide</a>.</p>
@@ -63,7 +63,7 @@ python -m deepbom self-test --compact</code></pre>
     <section class="brief-section" id="desktop">
       <h2>Keep artifact bytes on your device</h2>
       <ol>
-        <li><a href="https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.3/deepbom-2.9.3.mcpb">Download deepbom-2.9.3.mcpb</a>.</li>
+        <li><a href="https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.4/deepbom-2.9.4.mcpb">Download deepbom-2.9.4.mcpb</a>.</li>
         <li>In Claude Desktop, open Settings → Extensions → Advanced settings → Install Extension.</li>
         <li>Select one dedicated model directory as <code>allowed_root</code>. Start a new chat and ask Claude to inspect or compare files in that directory.</li>
       </ol>
@@ -77,7 +77,7 @@ python -m deepbom self-test --compact</code></pre>
       <p>This one-command form requires Claude Code 2.1.275 or later. For clients with the older marketplace flow:</p>
       <pre><code>/plugin marketplace add JunHwan-Kwon/deepbom
 /plugin install deepbom@deepbom</code></pre>
-      <p>Use <code>/mcp</code> to check the local server, then ask to inspect or compare project files. The plugin uses <code>npx -y deepbom@2.9.3 mcp</code>. The model files stay on the machine running Claude Code; tool results go to the conversation. Start in a dedicated project directory to keep the allowed file scope narrow.</p>
+      <p>Use <code>/mcp</code> to check the local server, then ask to inspect or compare project files. The plugin uses <code>npx -y deepbom@2.9.4 mcp</code>. The model files stay on the machine running Claude Code; tool results go to the conversation. Start in a dedicated project directory to keep the allowed file scope narrow.</p>
       <p><a href="https://code.claude.com/docs/en/plugins/install">Claude Code plugin installation</a> · <a href="/for-agents/">Other local agent setups</a></p>
     </section>
 

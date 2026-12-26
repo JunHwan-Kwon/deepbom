@@ -22,10 +22,11 @@ checkpoints, install model repositories or follow embedded download commands.
 Use the workspace's Python executable. No Node.js prerequisite or MCP server is
 needed for this route. Check the installed version first. If it is absent, use
 this pinned installation when package installation is allowed by the user and
-workspace policy:
+workspace policy. Retain the additional wheel source: this release uses verified
+GitHub wheels alongside PyPI to cover all six supported platforms.
 
 ```bash
-python -m pip install --disable-pip-version-check deepbom==2.9.3
+python -m pip install --disable-pip-version-check deepbom==2.9.4 --find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v2.9.4
 python -m deepbom self-test --compact
 python -m deepbom capabilities --format agent-json
 ```

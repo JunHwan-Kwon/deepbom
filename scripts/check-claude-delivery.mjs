@@ -20,6 +20,12 @@ assert.equal((await json(".mcp.json")).mcpServers["deepbom-artifact-evidence"].u
 const page = await readFile("web/claude/index.html", "utf8");
 assert(page.includes(`/channels-v${published.mcpb}/deepbom-${published.mcpb}.mcpb`));
 assert(page.includes(`deepbom==${published.python}`));
+if (published.python_find_links) {
+  assert.equal(published.python_find_links, `https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v${published.python}`);
+  for (const file of ["web/claude/index.html", "skills/deepbom-claude/SKILL.md", "web/get-started/index.html", "docs/PUBLIC_README.md"]) {
+    assert((await readFile(file, "utf8")).includes(`deepbom==${published.python} --find-links ${published.python_find_links}`), `${file}: Python installation must retain its verified wheel source`);
+  }
+}
 assert(page.includes('href="/skills/deepbom-claude.zip"'));
 const output = await mkdtemp(path.join(tmpdir(), "deepbom-skills-"));
 try {

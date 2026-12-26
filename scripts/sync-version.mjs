@@ -67,9 +67,12 @@ await updateRegex("web/index.html", /"softwareVersion":\s*"[^"]+"/,
   `"softwareVersion": "${contract.displayVersion}"`);
 await updateRegex("web/for-agents/index.html", /deepbom@(?:&lt;verified-version&gt;|\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?)/g,
   `deepbom@${published.npm}`);
-await updateRegex("web/for-agents/index.html", /(?:channels-v|deepbom-)\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g,
-  (value) => `${value.startsWith("channels-v") ? "channels-v" : "deepbom-"}${published.mcpb}`);
+for (const file of ["web/for-agents/index.html", "web/claude/index.html", "docs/claude-app/README.md"]) {
+  await updateRegex(file, /(?:channels-v|deepbom-)\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g,
+    value => `${value.startsWith("channels-v") ? "channels-v" : "deepbom-"}${published.mcpb}`);
+}
 for (const relativePath of [
+  "web/claude/index.html", "web/get-started/index.html",
   "web/guides/cli/index.html",
   "web/guides/quickstart/index.html",
   "web/guides/inspect-onnx-quantization/index.html",
@@ -78,22 +81,14 @@ for (const relativePath of [
 ]) await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${published.npm}`);
 await updateRegex("web/guides/cli/index.html", /(<span data-cli-version>)[^<]+(<\/span>)/,
   (_match, open, close) => `${open}${contract.displayVersion}${close}`);
-for (const file of ["web/claude/index.html", "skills/deepbom-claude/SKILL.md"]) {
-  await updateRegex(file, /deepbom==\d+\.\d+\.\d+(?:[A-Za-z0-9.-]+)?/g, `deepbom==${published.python}`);
-}
-await updateRegex("web/claude/index.html", /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${published.npm}`);
-await updateRegex("web/claude/index.html", /(?:channels-v|deepbom-)\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g,
-  value => `${value.startsWith("channels-v") ? "channels-v" : "deepbom-"}${published.mcpb}`);
 await updateJson("channels/claude-code/.mcp.json", document => {
   document.mcpServers.deepbom.args = ["-y", `deepbom@${published.npm}`, "mcp"];
   return document;
 });
 await updateRegex("docs/claude-remote/PORTAL_VALUES.md", /Prepared for engine \*\*[^*]+\*\*, Agent contract \*\*[^*]+\*\*/,
   `Prepared for engine **${contract.displayVersion}**, Agent contract **${AGENT_CONTRACT.version}**`);
-await updateRegex("web/get-started/index.html", /deepbom@\d+\.\d+\.\d+/g, `deepbom@${published.npm}`);
 await updateRegex("web/get-started/index.html", /(<strong data-npm-version>)[^<]+(<\/strong>)/, (_m,a,b)=>`${a}${published.npm}${b}`);
 await updateRegex("web/get-started/index.html", /(03 \/ npm analyzer )\d+\.\d+\.\d+/, (_m,a)=>`${a}${published.npm}`);
-await updateRegex("web/get-started/index.html", /deepbom==\d+\.\d+\.\d+/g, `deepbom==${published.python}`);
 await updateRegex("web/get-started/index.html", /cargo install deepbom --version \d+\.\d+\.\d+/g, `cargo install deepbom --version ${published.cargo}`);
 // Keep the install links and their displayed versions tied to registry readback,
 // including channels whose publication may lag the source release.
@@ -171,8 +166,6 @@ await updateJson("docs/claude-app/submission-profile.json", (document) => ({
   evidence_contract: EVIDENCE_CONTRACT,
   release_asset: `https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v${contract.displayVersion}/deepbom-${contract.displayVersion}.mcpb`,
 }));
-await updateRegex("docs/claude-app/README.md", /(?:channels-v|deepbom-)\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g,
-  (value) => `${value.startsWith("channels-v") ? "channels-v" : "deepbom-"}${published.mcpb}`);
 await updateRegex("docs/AGENT_DISTRIBUTION_OPERATIONS.md", /(?:channels-v|deepbom@|deepbom-)\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g,
   (value) => `${value.startsWith("channels-v") ? "channels-v" : value.startsWith("deepbom@") ? "deepbom@" : "deepbom-"}${value.startsWith("deepbom@") ? published.npm : published.mcpb}`);
 await updateRegex("docs/AGENT_DISTRIBUTION_OPERATIONS.md", /the \d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)? CLI/g,
@@ -182,7 +175,12 @@ for (const relativePath of ["docs/PUBLIC_README.md", "channels/npm/README.md"]) 
   await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${installVersion}`);
   await updateRegex(relativePath, /deepbom-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\.mcpb/g, `deepbom-${relativePath === "docs/PUBLIC_README.md" ? published.mcpb : contract.displayVersion}.mcpb`);
 }
-await updateRegex("docs/PUBLIC_README.md", /deepbom==\d+\.\d+\.\d+/g, `deepbom==${published.python}`);
+for (const file of ["web/claude/index.html", "skills/deepbom-claude/SKILL.md", "web/get-started/index.html", "docs/PUBLIC_README.md"]) {
+  await updateRegex(file, /deepbom==[\w.-]+(?: --find-links [^\s<]+)?/g,
+    `deepbom==${published.python}${published.python_find_links ? ` --find-links ${published.python_find_links}` : ""}`);
+}
+for (const file of ["web/get-started/index.html", "docs/PUBLIC_README.md"])
+  await updateRegex(file, /releases\/tag\/python-v[\w.-]+/g, `releases/tag/python-v${published.python}`);
 await updateRegex("examples/expected-output/gpu-partition-probe.human.txt", /^DEEPBOM\s+\S+\s+deployment-artifact audit/m,
   `DEEPBOM ${contract.displayVersion} deployment-artifact audit`);
 for (const [relativePath, content] of buildAgentSkillFiles()) {
