@@ -2,6 +2,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { fileURLToPath } from "node:url";
+import { skillRequirements, CONVERSATION_SKILL } from "./build-skill-archives.mjs";
 import { readVersionContract } from "./version-contract.mjs";
 import { buildAgentSkillFiles } from "../bin/deepbom-agent-skill.mjs";
 import {
@@ -25,6 +26,7 @@ if (validateIndex >= 0) {
 
 const published = JSON.parse(await readFile(path.join(root, "release/published-channels.json"), "utf8"));
 const updates = new Map();
+updates.set(`skills/${CONVERSATION_SKILL}/requirements.txt`, await skillRequirements(root));
 await updateRegex("web/lib/public-product-contracts.js", /agent_contract: "deepbom\.agent_contract\.v\d+@[^;]+;/,
   `agent_contract: "${AGENT_CONTRACT.id}@${AGENT_CONTRACT.version};`);
 await updateJson("package.json", (document) => ({ ...document, version: contract.npmVersion }));
@@ -175,10 +177,13 @@ for (const relativePath of ["docs/PUBLIC_README.md", "channels/npm/README.md"]) 
   await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${installVersion}`);
   await updateRegex(relativePath, /deepbom-\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?\.mcpb/g, `deepbom-${relativePath === "docs/PUBLIC_README.md" ? published.mcpb : contract.displayVersion}.mcpb`);
 }
-for (const file of ["web/claude/index.html", "skills/deepbom-claude/SKILL.md", "web/get-started/index.html", "docs/PUBLIC_README.md"]) {
+for (const file of ["web/claude/index.html", "web/get-started/index.html", "docs/PUBLIC_README.md"]) {
   await updateRegex(file, /deepbom==[\w.-]+(?: --find-links [^\s<]+)?/g,
     `deepbom==${published.python}${published.python_find_links ? ` --find-links ${published.python_find_links}` : ""}`);
 }
+await updateRegex("skills/deepbom-model-evidence/references/procedures.md", /published engine [\w.-]+/g, `published engine ${published.python}`);
+updates.set("channels/claude-code/skills/deepbom/references/procedures.md", updates.get("skills/deepbom-model-evidence/references/procedures.md"));
+await updateRegex("skills/deepbom-model-evidence/SKILL.md", /deepbom==[\w.-]+/g, `deepbom==${published.python}`);
 for (const file of ["web/get-started/index.html", "docs/PUBLIC_README.md"])
   await updateRegex(file, /releases\/tag\/python-v[\w.-]+/g, `releases/tag/python-v${published.python}`);
 await updateRegex("examples/expected-output/gpu-partition-probe.human.txt", /^DEEPBOM\s+\S+\s+deployment-artifact audit/m,

@@ -1,0 +1,39 @@
+{
+  "version": "2.9.4",
+  "source_commit": "16e7c2a7a3aae41b65c475ea8d3843c11c9432c9",
+  "build_run": "https://github.com/JunHwan-Kwon/deepbom/actions/runs/51878165032",
+  "verification": "six-platform execution, complete wheel matrix and RECORD integrity passed",
+  "pypi_status": "partial upload due to project storage limit",
+  "wheels": [
+    {
+      "filename": "deepbom-2.9.4-py3-none-macosx_14_0_arm64.whl",
+      "size": 41925781,
+      "sha256": "fdae840800093487825c5485e493d1224e8747309edad0d4aa61ba0a2c0b36fa"
+    },
+    {
+      "filename": "deepbom-2.9.4-py3-none-macosx_14_0_x86_64.whl",
+      "size": 43143328,
+      "sha256": "49287b3cce7399654b9ffe371c924815400d297b883f08587a39a237d8b368d8"
+    },
+    {
+      "filename": "deepbom-2.9.4-py3-none-manylinux_2_28_aarch64.whl",
+      "size": 45520747,
+      "sha256": "03343c2ba86299d278def090c61a619205410367c7c207ea691c821b4252d509"
+    },
+    {
+      "filename": "deepbom-2.9.4-py3-none-manylinux_2_28_x86_64.whl",
+      "size": 45745565,
+      "sha256": "b95bdf8f198ab289f718618b328234c58f2c310f52d2e36e191ed88aea8a2778"
+    },
+    {
+      "filename": "deepbom-2.9.4-py3-none-win_amd64.whl",
+      "size": 37584650,
+      "sha256": "8f23d24a5a3ce4d92c462ced2181c062a83b2728dee1b99067ca306cbdbe3949"
+    },
+    {
+      "filename": "deepbom-2.9.4-py3-none-win_arm64.whl",
+      "size": 33854563,
+      "sha256": "dfcaca7af928a8d52f128b0c8e4386f7aa4e8f8d1dfc4ded4f1b9efd562c3611"
+    }
+  ]
+}

@@ -97,3 +97,15 @@ unexecuted; screenshots must come from an actual Claude session.
 Requirements checked 2026-12-24:
 [testing](https://claude.com/docs/connectors/building/testing),
 [submission](https://claude.com/docs/connectors/building/submission).
+
+## Skill delivery validation
+
+The connector serves `deepbom-model-evidence` using the Skills extension over
+MCP revision 2026-07-28. Legacy 2025 MCP App calls remain supported. Verify
+`server/discover`, `skills/list`, `skills/get`, and every manifest file through
+`resources/read`; retain byte sizes and SHA-256 checks. The downloadable ZIP at
+https://deepbom.org/skills/deepbom-model-evidence.zip uses the same source.
+In a real host, record Skill discovery, any approval/scanning prompt, attachment
+analysis, procedure table, and downloadable review. Do not mark those host tests
+complete from the server contract tests alone. Organization policy can disable
+connector Skills without disabling the existing tools.

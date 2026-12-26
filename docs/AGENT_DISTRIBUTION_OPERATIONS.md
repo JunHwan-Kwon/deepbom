@@ -145,3 +145,18 @@ must preserve these boundaries:
 - a host prompt catalog is not an observed evaluation run;
 - model bytes and returned metadata have different transfer and confidentiality
   implications.
+
+## Conversation Skill release
+
+The release workflow emits `deepbom-python-skill-lock` only after all six wheels
+pass identity and RECORD checks. After publication/readback, copy its
+`python-wheels.json` to `release/python-wheels.json` alongside the verified
+`published-channels.json` update. Run `scripts/sync-version.mjs`; it refuses a
+version/hash-manifest mismatch and regenerates the hash-locked requirements.
+`check-claude-delivery.mjs` verifies the ZIP, legacy alias, web procedure guidance
+and MCP discovery/read manifests. Build/deploy publishes the same files via the
+ZIP and Skills over MCP; it does not modify users' uploaded copies.
+
+Real Claude web/Desktop/mobile acceptance and connector-directory submission
+remain account-owned checks. Preserve the host version and actual observations;
+protocol tests are not evidence that a directory listing was approved.

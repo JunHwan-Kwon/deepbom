@@ -31,6 +31,7 @@ def main() -> None:
     parser.add_argument("directory", type=Path)
     parser.add_argument("--expected", default=",".join(sorted(EXPECTED_DEFAULT)))
     parser.add_argument("--require-clean", action="store_true")
+    parser.add_argument("--manifest", type=Path, help="Write verified wheel hashes for the conversation Skill release lock")
     args = parser.parse_args()
 
     expected = {value.strip() for value in args.expected.split(",") if value.strip()}
@@ -63,6 +64,10 @@ def main() -> None:
     actual = set(observed)
     if actual != expected:
         raise ValueError(f"wheel matrix mismatch: expected {sorted(expected)}, observed {sorted(actual)}")
+    if args.manifest:
+        args.manifest.write_text(json.dumps({"version": package_version, "wheels": [
+            {"filename": w.name, "size": w.stat().st_size, "sha256": sha256(w.read_bytes())}
+            for w in wheels]}, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"status": "pass", "version": package_version, "wheel_count": len(wheels), "matrix": observed}, indent=2))
 
 

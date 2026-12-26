@@ -176,6 +176,15 @@ or platform approval.
 Account-owned ChatGPT, Claude, Codex, and search-indexing steps are kept in the
 [agent distribution operations checklist](docs/AGENT_DISTRIBUTION_OPERATIONS.md).
 
+For Claude attachments, [download the model-evidence Skill](https://deepbom.org/claude/#conversation).
+Its hash-locked installer and procedure guidance are also served by the remote
+connector through Skills over MCP. Personal ZIP uploads need replacement when
+updated; compatible connector hosts retrieve the current manifest on demand.
+Try: “Compare these FP32 and INT8 ONNX files”, “Make a CycloneDX AI BOM for this
+TFLite model”, or “What changed between these two model files?” Attachments run
+in Anthropic's conversation workspace; use Desktop/CLI for files that must stay
+on your computer.
+
 For code-first model development, start with the [Python candidate loop](docs/MODEL_DEVELOPMENT_WORKFLOW.md).
 It uses the shipped native APIs and distinguishes trainable-model workflows
 from the browser Structure IDE's source-bound graph proposals.

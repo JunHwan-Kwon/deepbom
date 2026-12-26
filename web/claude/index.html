@@ -39,7 +39,7 @@
     <h1>Inspect a model. Compare two files.</h1>
     <p class="lede">Use the files in your conversation or keep them on your own device. DEEPBOM reports identity, structural changes, quantization evidence and what remains unassessed.</p>
     <div class="claude-routes" aria-label="Choose your Claude workflow">
-      <article><h2>Files attached to a conversation</h2><p>A Python Skill analyzes the attachments in Anthropic's conversation workspace. Requires code execution and package installation access.</p><a class="route-action" href="/skills/deepbom-claude.zip" download>Download Claude Skill</a><a href="#conversation">Set up the Skill</a></article>
+      <article><h2>Files attached to a conversation</h2><p>A Python Skill analyzes the attachments in Anthropic's conversation workspace. Requires code execution and package installation access.</p><a class="route-action" href="/skills/deepbom-model-evidence.zip" download>Download Claude Skill</a><a href="#conversation">Set up the Skill</a></article>
       <article><h2>Files on your computer</h2><p>The Desktop extension reads a model directory you choose. Model bytes stay on your device; tool results go to Claude.</p><a class="route-action" href="https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.4/deepbom-2.9.4.mcpb">Download Desktop extension</a><a href="#desktop">Set up Desktop</a></article>
       <article><h2>A developer's project folder</h2><p>The Claude Code plugin bundles a Skill and local MCP configuration. Requires Node.js 20+; the first launch installs the pinned npm analyzer.</p><a class="route-action" href="#code">Install Claude Code plugin</a></article>
       <article><h2>A file selected inside the app</h2><p>The remote MCP App analyzes files in the host browser sandbox. Add the connector, then choose your files inside its panel.</p><a class="route-action" href="#connector">Set up the remote connector</a></article>
@@ -49,11 +49,14 @@
       <h2>Compare attachments in claude.ai</h2>
       <ol>
         <li>Enable code execution in Claude, subject to your workspace policy.</li>
-        <li>Open <a href="https://claude.ai/customize/skills">Skills</a>, choose Add, and upload <a href="/skills/deepbom-claude.zip" download>deepbom-claude.zip</a>.</li>
+        <li>Open <a href="https://claude.ai/plugins">Plugins</a>, choose Add → Upload plugin, and upload <a href="/skills/deepbom-model-evidence.zip" download>deepbom-model-evidence.zip</a>.</li>
         <li>Attach your model files. Say which is the reference and which is the deployment file.</li>
       </ol>
-      <p class="decision-line">Try: “Use DEEPBOM to compare these two files. The FP32 file is the reference. Show the procedures tested, what matches, and what remains unassessed. Give me the evidence and BOM files.”</p>
-      <p>The Skill uses the Python package; it does not require Node.js or a running MCP server. Its installation command pins the verified version and checks GitHub wheels alongside PyPI for your platform:</p>
+      <p class="decision-line">“Compare these FP32 and INT8 ONNX files” · “Make a CycloneDX AI BOM for this TFLite model” · “What changed between these two model files?”</p>
+      <p>If your interface still has Customize → Skills, use Upload a skill there. The bundle includes a tiny synthetic comparison example; ask “Try the bundled example” without uploading a model.</p>
+      <p>The Skill uses Python, with a hash-locked <code>requirements.txt</code>. It saves the wheel installation receipt, evidence, BOMs and a readable review in the conversation output directory. From the extracted Skill directory:</p>
+      <pre><code>python -m pip install --require-hashes --only-binary=:all: -r requirements.txt --report installation.json</code></pre>
+      <p>Use <code>python3</code> if needed. If Python is externally managed, the Skill uses an isolated virtual environment. For a standalone CLI installation, the published command is:</p>
       <pre><code>python -m pip install --disable-pip-version-check deepbom==2.9.4 --find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v2.9.4
 python -m deepbom self-test --compact</code></pre>
       <p><strong>Where the files run:</strong> attachments are already uploaded to Anthropic and are analyzed in the conversation workspace. Artifact bytes are not sent to a DEEPBOM service. If your files must remain on your computer, use the Desktop route before attaching them.</p>
@@ -90,7 +93,15 @@ python -m deepbom self-test --compact</code></pre>
       </ol>
       <p>The analyzer accepts one supported artifact. The comparison panel accepts two supported files and retains procedure, numerical conditions and coverage. BOM controls support CycloneDX and SPDX; saving files depends on the host's capabilities and permissions. Package directories and large artifacts use the local tools.</p>
       <p>Selected model bytes stay in the browser sandbox. The service receives bounded evidence from the analyzer; the comparison panel shares a summary when you choose Share result in chat.</p>
+      <p>The connector also provides <code>deepbom-model-evidence</code> through <a href="https://modelcontextprotocol.io/extensions/skills/overview">Skills over MCP</a>. Compatible hosts discover a manifest with file hashes and load the current instructions on demand. Updates follow the deployed release; the host may require approval for a changed version. No automatic model upload is added.</p>
       <p>Prepared for custom-connector testing. Directory approval and real Claude web, Desktop and mobile validation are not claimed. The directory listing and this manually added connector are separate.</p>
+    </section>
+
+    <section class="brief-section" id="updates">
+      <h2>Updates and organization rollout</h2>
+      <p>The download and connector share the same maintained Skill. A ZIP uploaded to your personal account is a copy: download and upload the new bundle to update it. For Team and Enterprise, an owner can publish an approved version through Organization settings → Plugins &amp; skills. <a href="https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization">Organization provisioning</a>.</p>
+      <p>Skills over MCP availability depends on the host and organization policy. As of December 26, 2026, eligible Team and Enterprise organizations can enable it; Anthropic schedules its default change for January 21, 2027. Some configurations, including HIPAA, restrict connector Skills. Use an organization-approved upload or Desktop/CLI where permitted. This does not establish HIPAA compliance. <a href="https://claude.com/changelog/skills-from-mcp-servers-are-generally-available">Current availability</a>.</p>
+      <p>The Claude Code marketplace installs the local MCP plugin separately. Updating that plugin does not replace a ZIP you uploaded to claude.ai. Check the installed version before a review and retain it with the evidence.</p>
     </section>
 
     <section class="brief-section">

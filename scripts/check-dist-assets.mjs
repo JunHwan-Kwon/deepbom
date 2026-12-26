@@ -216,6 +216,14 @@ if (medicalShell.includes("Regulatory Bundle ZIP")) {
   throw new Error("dist/medical.html should not duplicate medical/regulatory UI; app-surface.js injects it at runtime.");
 }
 
+// Deploy only the two reviewed Skill demos, using the same pins as source privacy checks.
+const fixturePins = JSON.parse(readFileSync("config/public-synthetic-fixtures.v1.json", "utf8")).files;
+const skillDemoPins = new Map(["fp32", "int8"].map(name => {
+  const source = `skills/deepbom-model-evidence/examples/${name}.onnx`;
+  const pin = fixturePins.find(row => row.path === source);
+  if (!pin) throw new Error(`Missing reviewed Skill demo pin: ${source}`);
+  return [`dist/${source}`, pin];
+}));
 const blockedDistPaths = collectDistPaths(distRoot).filter(isBlockedDistPath);
 if (blockedDistPaths.length) {
   throw new Error(`dist contains private/generated local artifacts:\n${blockedDistPaths.map((file) => `  - ${file}`).join("\n")}`);
@@ -366,6 +374,11 @@ function collectDistPaths(root) {
 function isBlockedDistPath(filePath) {
   const normalized = filePath.replaceAll(path.sep, "/");
   if (normalized.toLowerCase().endsWith(".map")) return true;
+  const pin = skillDemoPins.get(normalized);
+  if (pin) {
+    const bytes = readFileSync(filePath);
+    return bytes.length !== pin.byte_length || createHash("sha256").update(bytes).digest("hex") !== pin.sha256;
+  }
   // Only the exact authored 444-byte ONNX fixture may be served from these guides.
   // Do not exempt an entire documentation directory or arbitrary model files.
   if (["dist/guides/evidence-ir/standards/examples/observable.onnx", "dist/guides/reference/aibom-authoring/example/observable.onnx"].includes(normalized)) {

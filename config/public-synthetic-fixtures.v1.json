@@ -71,6 +71,20 @@
       "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
       "validation": "scripts/check-artifact-metadata-preservation.mjs",
       "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "skills/deepbom-model-evidence/examples/fp32.onnx",
+      "byte_length": 156,
+      "sha256": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
+      "validation": "scripts/check-claude-delivery.mjs",
+      "purpose": "Synthetic 2x2 MatMul comparison demo, no trained or downloaded weights."
+    },
+    {
+      "path": "skills/deepbom-model-evidence/examples/int8.onnx",
+      "byte_length": 286,
+      "sha256": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
+      "validation": "scripts/check-claude-delivery.mjs",
+      "purpose": "Synthetic 2x2 MatMul comparison demo, no trained or downloaded weights."
     }
   ]
 }

@@ -14,7 +14,8 @@ Claude receives tool results, which may include confidential model metadata.
 
 For one file, use `deepbom_audit`. For two files, identify reference and candidate,
 audit both, then use `deepbom_diff` when their formats support it. For a
-quantization claim use `deepbom_lineage` with an explicitly applicable method;
+quantization claim read [procedure selection](references/procedures.md), then use
+`deepbom_lineage` with an explicitly applicable method;
 do not assume one default arithmetic procedure covers INT8, FP16 and GGUF. Prefer supplied
 quantizer conditions. If unknown, retain the results of all tested hypotheses
 rather than reporting only a matching one. Fine-tuning permits numerical

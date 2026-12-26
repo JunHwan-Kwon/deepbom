@@ -26,6 +26,7 @@ const CHECKS = [
   "scripts/check-chatgpt-app-metadata.mjs",
   "scripts/check-claude-app-metadata.mjs",
   "scripts/check-claude-remote-mcp.mjs",
+  "scripts/check-claude-delivery.mjs",
   "scripts/check-evaluation-briefs.mjs",
   "scripts/generate-browser-target-profiles.mjs --check",
   "scripts/check-browser-delivery-boundary.mjs",

@@ -199,7 +199,13 @@ jobs:
           path: dist
           merge-multiple: true
       - name: Verify wheel matrix and RECORD integrity
-        run: python scripts/verify-python-wheel-matrix.py dist ${{ inputs.publish && '--require-clean' || '' }}
+        run: python scripts/verify-python-wheel-matrix.py dist ${{ inputs.publish && '--require-clean' || '' }} --manifest python-wheels.json
+      - uses: actions/upload-artifact@v6
+        with:
+          name: deepbom-python-skill-lock
+          path: python-wheels.json
+          if-no-files-found: error
+          retention-days: 30
       - uses: actions/upload-artifact@v6
         with:
           name: deepbom-python-release

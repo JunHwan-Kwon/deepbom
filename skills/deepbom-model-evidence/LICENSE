@@ -1,0 +1,15 @@
+Copyright (C) 2026 Jun-Hwan Kwon. All rights reserved.
+
+This repository and its generated software artifacts are currently provided as
+private research software. No license is granted to copy, modify, distribute,
+sublicense, reverse engineer, or create derivative works from the source code,
+WebAssembly modules, generated JavaScript bindings, or packaged executables,
+except where a separate file or component carries an explicit license.
+
+Access to the hosted service does not grant a software or implementation
+license.
+
+Future public releases may license selected contracts, conformance fixtures,
+validation data, or automation clients separately. A license applies only to
+the files and versions that explicitly carry it. Third-party dependencies and
+model artifacts remain subject to their respective licenses.
