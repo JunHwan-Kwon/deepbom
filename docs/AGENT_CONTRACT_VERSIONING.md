@@ -5,7 +5,7 @@ DEEPBOM publishes three independent identities:
 | Identity | Current value | Changes when |
 | --- | --- | --- |
 | Engine release | `package.json` / `release/version.json` | Parser, analysis, performance, packaging, or other product code is released |
-| Public Agent contract | `deepbom.agent_contract.v2` / `2.0.0` | An explicit contract-version decision changes the public API identity; metadata changes are fingerprinted and classified separately |
+| Public Agent contract | `deepbom.agent_contract.v2` / `2.0.1` | An explicit contract-version decision changes the public API identity; metadata changes are fingerprinted and classified separately |
 | Evidence contract | `deepbom.artifact_evidence_envelope.v1` / `1.0.0` | A removal or semantic incompatibility changes the stable evidence envelope |
 
 An engine update may change `analyzer_version` and measured results while keeping
@@ -96,3 +96,21 @@ Source files may record `candidate_unsubmitted`, `approved`, or `listed` only
 from an account-owned observation. CI, a successful deployment, or a contract
 fingerprint cannot establish approval. Host run templates likewise leave
 `deepbom_version` blank until a real session records the engine it used.
+
+## 2026-12-24 comparison and Claude delivery review
+
+The comparison opener adds `auto` as an optional procedure choice and uses it
+when no method is supplied. Explicit existing methods retain their meaning.
+The browser's completed summary additionally carries all tested procedure
+outcomes; selecting another receipt updates its identity without disabling
+sharing. Replacing inputs or rerunning invalidates the old shareable result.
+No artifact bytes are added to the transfer contract and no stable Evidence IR
+fields are removed or reinterpreted. The Agent identity remains 2.0.1; the
+OpenAI tool metadata follows continuous review. Claude host validation remains
+not run, and its directory submission remains unsubmitted.
+
+The separate Python conversation Skill and local Claude Code plugin are new
+installation packages. The root OpenAI/Codex manifests and remote attachment
+connection remain separate. Claude listing copy now reflects both file pickers
+and the existing export tools. The refreshed candidate fingerprint records
+these reviewed metadata changes, not platform approval.

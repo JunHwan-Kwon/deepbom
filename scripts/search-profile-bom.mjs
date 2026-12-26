@@ -1,0 +1,7 @@
+// A standards-valid inventory of the recorded file scope, not a full audit.
+export function searchProfileBom(model,profile){
+ const hash=model.artifact_sha256,ref='model:'+model.id;
+ const properties=[['deepbom:scope','Recorded artifact inventory. No model execution, accuracy assessment, full deployment audit or historical lineage verification.'],['deepbom:inspection_scope',profile.scope.structure],['deepbom:selected_files',JSON.stringify(profile.scope.selected_files)],['deepbom:tensor_count',profile.summary.tensor_count],['deepbom:stored_types',JSON.stringify(profile.summary.dtypes)],['deepbom:declared_license',model.license||'NOASSERTION'],['deepbom:declared_task',model.task||'Not recorded']].filter(([,v])=>v!=null).map(([name,value])=>({name,value:String(value)}));
+ const files=(profile.scope.selected_files||[]).map((name,i)=>({type:'file','bom-ref':ref+':file:'+i,name,...(hash&&profile.scope.selected_files.length===1?{hashes:[{alg:'SHA-256',content:hash}]}:{})}));
+ return {$schema:'http://cyclonedx.org/schema/bom-1.7.schema.json',bomFormat:'CycloneDX',specVersion:'1.7',version:1,metadata:{component:{type:'machine-learning-model','bom-ref':ref,name:model.repository,version:model.revision,properties,externalReferences:[{type:'vcs',url:model.source_url},{type:'evidence',url:'https://deepbom.org/search/data/'+model.profile.file,hashes:[{alg:'SHA-256',content:model.profile.sha256}]}]}},components:files,dependencies:[{ref,dependsOn:files.map(f=>f['bom-ref'])}],compositions:[{aggregate:'incomplete',assemblies:[ref]}]};
+}

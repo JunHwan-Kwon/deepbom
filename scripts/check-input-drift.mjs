@@ -92,7 +92,7 @@ assert.equal(inputDriftAvailability(inputDriftRuntimeContract({...ref,ops:[{name
 console.log('Runtime exclusions preserved.');
 
 const {pairedDriftContext}=await import('../web/lib/drift-output.js');
-const internal=structuredClone(ref);internal.inputs[0].input_domain_quantizers=[{op_name:'QuantizeLinear',op_index:0,dtype:'UINT8',quantization:{status:'complete',scales:[.02],zero_points:[114],scale_count:1}}];
+const internal=structuredClone(ref);internal.inputs[0].input_domain_quantizers=[{op_name:'QuantizeLinear',op_index:0,division_dtype:'FLOAT32',dtype:'UINT8',quantization:{status:'complete',scales:[.02],zero_points:[114],scale_count:1}}];
 const probe=sharedDriftInputs(ref,internal,'zero').deployment[0];assert.equal(probe.contract.quantization_steps[0].step_to_scale,1);assert.equal(probe.contract.quantization_steps[0].zero_point,114);
 const tied={...paired,baseline_top1:outputTop1([2,1],[3,3],[1,2])};assert.match(pairedDriftContext(tied)[0],/no unique Top-1/);assert.match(pairedDriftContext({...tied,baseline_top1:outputTop1([2,1],[1,2],[1,2])})[0],/already differs/);
 assert.throws(()=>sharedDriftInputs(ref,dep,'unknown'),/baseline/);
@@ -129,3 +129,31 @@ const boundaryPair=driftInputPair({dtype:'UINT8',shape:[1,4],scale_sample:[1],ze
 assert(boundaryPair.baseline.every((v,i)=>Math.abs(boundaryPair.changed[i]-v)===255));
 assert.throws(()=>driftInputPair(dep.inputs[0],true,'seeded',{realRange:[0,.01],realStep:.01}),/storage grid/);
 console.log('Narrow shared intervals retain both probes, disclose baseline adjustment and reject impossible storage steps.');
+
+const {driftDimensions,bindDriftDimensions}=await import('../web/lib/drift-dimensions.js');
+const symbolic={inputs:[{name:'features',shape:[-1,-1,-1],type_proto:{shapeDimensions:['batch','features','frames'].map(parameter=>({parameter}))}}],outputs:[{name:'out',shape:[-1,1500,384],type_proto:{shapeDimensions:[{parameter:'batch'}]}}]};
+const binding=[['batch',1],['features',80],['frames',3000]].map(([parameter,value])=>({parameter,value}));
+const resolved=bindDriftDimensions(symbolic,binding);assert.deepEqual(resolved.inputs[0].shape,[1,80,3000]);assert.deepEqual(resolved.outputs[0].shape,[1,1500,384]);assert.equal(driftDimensions(resolved).length,0);assert.equal(driftDimensions(symbolic).length,3);assert.equal(resolved.inputs[0].dimension_bindings.length,3);
+assert.throws(()=>bindDriftDimensions(symbolic,[{parameter:'frames',value:0}]),/positive/);assert.throws(()=>bindDriftDimensions(symbolic,[{parameter:'frames',value:1.5}]),/whole/);
+assert.equal(bindDriftDimensions(resolved,[{parameter:'frames',value:2}]).inputs[0].shape[2],3000,'Fixed contracts cannot be overwritten');
+
+{
+// ONNX QuantizeLinear: only the recorded FLOAT32 division can use this predictor.
+const otherPrecision=structuredClone(mnist.inputs[0]);
+otherPrecision.input_domain_quantizers[0].division_dtype='FLOAT16';
+assert.equal(quantizedProbeEffects(otherPrecision,{baseline:[.49],changed:[.51]},.02)[0].changed_code_coordinates,null);
+const {createOnnxInputDomainReader}=await import('../web/lib/onnx-input-domain.js');
+const binding={op_index:0,op_name:'QuantizeLinear',role:'quantized_output',status:'pass',tensor_dtype:'UINT8',scale_tensor_dtype:'FLOAT16',scale_values:[1],zero_point_values:[0],scale_count:1,zero_point_count:1};
+const op={index:0,name:'QuantizeLinear',standard_domain:true,input_names:['x'],output_names:['y'],onnx_attributes:[]};
+const read=()=>createOnnxInputDomainReader({format:'onnx',ops:[op],onnx_quantization_binding:{bindings:[binding]}})({name:'x',dtype:'FLOAT32'})[0];
+assert.equal(read().division_dtype,'FLOAT16');
+op.onnx_attributes=[{name:'precision',int_value:1}];assert.equal(read().division_dtype,'FLOAT32');
+op.onnx_attributes=[{name:'precision',int_value:10}];assert.equal(read().division_dtype,'UNSUPPORTED');
+}
+
+// The FLOAT32 runtime rounds the input before division, even when its source was dequantized.
+{
+ const scale=Math.fround(.1), input=structuredClone(mnist.inputs[0]);
+ input.input_domain_quantizers[0].quantization.scales=[scale];
+ assert.equal(quantizedProbeEffects(input,{baseline:[6.5*scale],changed:[6.4*scale]},.1*scale)[0].changed_code_coordinates,1);
+}

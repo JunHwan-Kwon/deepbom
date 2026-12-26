@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { copyFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -16,6 +16,26 @@ import { buildCoreMlComputePlanTemplate } from "../web/lib/coreml-compute-plan.j
 import { COREML_DEPLOYMENT_SOURCE } from "../web/lib/coreml-deployment-contract.js";
 import { tfliteAcceleratorSourceManifest } from "../web/lib/tflite-accelerator-source-profiles.js";
 import { decodeFixtureBase64, EXECUTORCH_ADD_PTE_BASE64 } from "./fixtures/executorch-fixtures.mjs";
+
+if (process.platform !== "win32") {
+  const direct = spawnSync(path.resolve("bin/deepbom.mjs"), ["--version"], { encoding: "utf8" });
+  assert.equal(direct.status, 0, `CLI entry must be executable: ${direct.error || direct.stderr}`);
+}
+
+// CLI consumers may stop reading early (for example, a shell pager).
+await new Promise((resolve, reject) => {
+  const child = spawn(process.execPath, ["bin/deepbom.mjs", "--help"], { stdio: ["ignore", "pipe", "pipe"] });
+  let stderr = "";
+  child.stderr.on("data", chunk => { stderr += chunk; });
+  child.stdout.destroy();
+  const timer = setTimeout(() => { child.kill(); reject(new Error("Closed-pipe CLI did not finish")); }, 10000);
+  child.on("error", error => { clearTimeout(timer); reject(error); });
+  child.on("close", code => {
+    clearTimeout(timer);
+    try { assert.equal(code, 0, stderr); assert.doesNotMatch(stderr, /EPIPE|Unhandled/); resolve(); }
+    catch (error) { reject(error); }
+  });
+});
 
 let commandNumber = 0;
 const cases = [

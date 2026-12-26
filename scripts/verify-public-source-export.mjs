@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, readdir } from "node:fs/promises";
+import { lstat, readFile, readdir } from "node:fs/promises";
 import path from "node:path";
 import process from "node:process";
 import { isPrivateSourcePath, isCanonicalSourcePath } from "./public-source-policy.mjs";
@@ -37,10 +37,13 @@ for (const record of declared) {
   assert(isCanonicalSourcePath(record.path), "Invalid public source path: " + record.path);
   const file = path.join(exportRoot, record.path);
   const bytes = await readFile(file);
+  assert(typeof record.executable === "boolean", `Missing executable bit for ${record.path}.`);
+  if (process.platform !== "win32") assert(Boolean((await lstat(file)).mode & 0o111) === record.executable, `Public source executable bit drifted for ${record.path}.`);
   assert(bytes.byteLength === record.byte_length, `Public source byte length drifted for ${record.path}.`);
   assert(sha256(bytes) === record.sha256, `Public source SHA-256 drifted for ${record.path}.`);
   assert(!isPrivateSourcePath(record.path), `Forbidden path entered public source export: ${record.path}`);
 }
+assert(declared.find(record => record.path === "bin/deepbom.mjs")?.executable, "Public CLI entrypoint must remain executable.");
 // Upstream reference pins must survive export and Git checkout byte-for-byte.
 const spdxReferenceRoot = path.join(exportRoot, "reference", "spdx", "3.0.1");
 const spdxReferenceLock = JSON.parse(await readFile(path.join(spdxReferenceRoot, "schema-lock.json"), "utf8"));

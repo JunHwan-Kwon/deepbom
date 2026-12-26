@@ -14,7 +14,8 @@ export function neighborTasks(row){
 export function modelDescription(row){
  const view=modelPresentation(row);
  if(!view.indexable)return `Recorded metadata for ${row.title}. Detailed tensor inventory is not available.`;
- const items=[`${modelFormat(row.format)} evidence for ${row.title}${row.variant?' ('+row.variant+')':''}`];
+ const types=view.dtypes||row.facts?.dtypes||[];
+ const items=[`${modelFormat(row.format)} ${types.join(' / ')} artifact evidence for ${row.title}${row.variant?' ('+row.variant+')':''}`.replace(/\s+/g,' ')];
  if(row.inspection)items.push(`Records ${row.inspection.counts.high} high-priority findings to review`);
  else if(row.insights?.ranges.length)items.push('Includes recorded output quantization ranges');
  else items.push(`Records ${count(row.facts.tensor_count)} tensors`);

@@ -34,12 +34,12 @@ export function registerTextExport(button, artifact, buildText, options = {}) {
   });
 }
 
-export function downloadBlob(filename, blob) {
+export function downloadBlob(filename, blob, doc = document) {
   const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+  const link = doc.createElement("a");
   link.href = url;
   link.download = filename;
-  document.body.append(link);
+  doc.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 0);

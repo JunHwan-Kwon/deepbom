@@ -54,11 +54,7 @@ fn frexp_positive(value: f64) -> (f64, i32) {
 }
 
 pub(super) fn round_ties_away_from_zero(value: f64) -> i64 {
-    if value >= 0.0 {
-        (value + 0.5).floor() as i64
-    } else {
-        (value - 0.5).ceil() as i64
-    }
+    value.round() as i64
 }
 
 pub(super) fn multiply_by_quantized_multiplier_default(
@@ -127,6 +123,15 @@ mod tests {
         assert_eq!(round_ties_away_from_zero(-1.5), -2);
         assert_eq!(round_ties_away_from_zero(1.49), 1);
         assert_eq!(round_ties_away_from_zero(-1.49), -1);
+    }
+
+    #[test]
+    fn rounding_preserves_neighbors_and_large_integers() {
+        for (value, expected) in [(0.49999999999999994, 0), (0.5, 1),
+            (0.5000000000000001, 1), (4503599627370497.0, 4503599627370497)] {
+            assert_eq!(round_ties_away_from_zero(value), expected);
+            assert_eq!(round_ties_away_from_zero(-value), -expected);
+        }
     }
 
     #[test]

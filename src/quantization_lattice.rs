@@ -970,7 +970,8 @@ fn evaluate_containment_candidate(
                 (q1 - input_1.zero_point) as f64 * input_1.scale,
             );
             let rounded =
-                round_ties_away_from_zero(real_sum / candidate.scale) + candidate.zero_point;
+                round_ties_away_from_zero(real_sum / candidate.scale)
+                    .saturating_add(candidate.zero_point);
             if rounded < candidate.qmin || rounded > candidate.qmax {
                 clamp_count += 1;
             }
@@ -1049,7 +1050,7 @@ fn enumerate_residual_add(
                 "inside_output_range"
             };
             let rounded_unclamped = round_ties_away_from_zero(real_sum / output_contract.scale)
-                + output_contract.zero_point;
+                .saturating_add(output_contract.zero_point);
             if rounded_unclamped < output_contract.qmin || rounded_unclamped > output_contract.qmax
             {
                 clamp_count += 1;
@@ -1336,7 +1337,7 @@ fn assess_concatenation_lattice(op: &OpInfo, tensors: &[TensorInfo]) -> Concaten
                     .min(output_contract.qmax as f64 - ideal_output_code),
             );
             let rounded = round_ties_away_from_zero(real / output_contract.scale)
-                + output_contract.zero_point;
+                .saturating_add(output_contract.zero_point);
             if rounded < output_contract.qmin || rounded > output_contract.qmax {
                 clamps += 1;
             }

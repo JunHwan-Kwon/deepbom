@@ -52,6 +52,8 @@ assert.deepEqual(tools[3]._meta.ui.visibility, ["app"]);
 const { resources } = await rpc("resources/list");
 assert.equal(resources.length, 2);
 assert.equal(resources[1].uri,"ui://deepbom/lineage-v1.html");
+const automaticLineage=await rpc("tools/call",{name:"deepbom_open_lineage",arguments:{}});
+assert.equal(automaticLineage.structuredContent.method,"auto","Opening comparison must retain storage-based procedure selection");
 const lineagePanel=await rpc("tools/call",{name:"deepbom_open_lineage",arguments:{method:"inc_v1_9_symmetric_254",policy:"no_clipping"}});
 assert.equal(lineagePanel.structuredContent.status,"awaiting_user_file_selection");
 assert.match((await rpc("resources/read",{uri:resources[1].uri})).contents[0].text,/mcp-lineage\/panel\.js/);

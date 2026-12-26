@@ -10,20 +10,20 @@ const phase=async value=>page.waitForFunction(v=>document.getElementById('artifa
 try{
  if(!process.env.LIVE_URL)await page.route('**/app.js',async route=>{await new Promise(r=>setTimeout(r,700));await route.continue()});
  await page.goto(base+'/web/');await page.evaluate(()=>document.fonts.ready);
- const initial=await page.locator('.artifact-picker').boundingBox();assert(!await page.locator('#runAudit').isVisible());
+ const initial=await page.locator('#entrySearchSubmit').boundingBox();assert(!await page.locator('#runAudit').isVisible());
  await page.screenshot({path:out+'/idle.png'});
  await page.locator('#fileInput').setInputFiles('web/samples/mnist-8.onnx');
  if(!process.env.LIVE_URL){await phase('preparing');assert(await page.locator('#runAudit').isDisabled());assert.match(await page.locator('#selectedModelName').textContent(),/mnist-8/);await page.screenshot({path:out+'/preparing.png'});}
  await phase('ready');const ready=await page.locator('#runAudit').boundingBox();
  console.log('primary positions', {initial, ready});
- assert(Math.abs(initial.x-ready.x)<2&&Math.abs(initial.y-ready.y)<2,'The primary action stays in the same position after selection');
+ assert(Math.abs(initial.x+initial.width-ready.x-ready.width)<2,'The primary action keeps its right edge after selection');
  assert(await page.locator('#runAudit').isEnabled());
  assert(await page.locator('#runAudit').evaluate(e=>getComputedStyle(e).backgroundColor!==getComputedStyle(document.getElementById('artifactEntry')).backgroundColor),'Ready action is visually distinct');
- assert.equal(await page.locator('#runAudit').textContent(),'Analyze model');assert(!await page.locator('.artifact-picker').isVisible());assert(!await page.locator('#workflowConsole').isVisible());assert.equal(await page.locator('#auditProgress').isVisible(),false);
+ assert.equal(await page.locator('#runAudit').textContent(),'Analyze');assert(await page.locator('.artifact-picker').isVisible());assert(!await page.locator('#workflowConsole').isVisible());assert.equal(await page.locator('#auditProgress').isVisible(),false);
  for(const width of [390,1366]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));assert(await page.locator('#runAudit').isVisible());await page.screenshot({path:out+`/ready-${width}.png`});}
  await page.locator('#themeToggle').click();await page.screenshot({path:out+'/ready-dark.png'});await page.locator('#themeToggle').click();
  // Changing a file uses the native chooser and does not start analysis.
- const chooserPromise=page.waitForEvent('filechooser');await page.locator('#changeModelFile').click();const chooser=await chooserPromise;await chooser.setFiles({name:'broken.onnx',mimeType:'application/octet-stream',buffer:Buffer.from('not an ONNX artifact')});await phase('ready');
+ await page.locator('#changeModelFile').click();await phase('empty');const chooserPromise=page.waitForEvent('filechooser');await page.locator('.artifact-picker').click();const chooser=await chooserPromise;await chooser.setFiles({name:'broken.onnx',mimeType:'application/octet-stream',buffer:Buffer.from('not an ONNX artifact')});await phase('ready');
  await page.locator('#runAudit').click();await phase('unavailable');assert(!await page.locator('#runAudit').isVisible());assert.match(await page.locator('#entryStateLabel').textContent(),/file|model/i);assert(await page.locator('.artifact-picker span').isVisible());assert.equal(await page.locator('#artifactErrorDetails').getAttribute('open'),null);await page.locator('#artifactErrorDetails summary').click();assert.match(await page.locator('#artifactErrorDetails pre').textContent(),/ONNX|protobuf/);assert(!await page.locator('#workflowConsole').isVisible());
  await page.screenshot({path:out+'/error.png'});
  for(const [name,buffer]of [['wrong.gguf',Buffer.from('this is not a model')],['notes.txt',Buffer.from('notes')]]){
@@ -44,7 +44,7 @@ try{
  await page.locator('#homeSearchResults article').first().waitFor();
  assert.equal(await page.getAttribute('body','data-workflow-state'),'audited');
  assert.match(await page.locator('#selectedModelName').textContent(),/mnist/);
- assert(await page.locator('#runAudit').isVisible());
+ assert(await page.locator('#entrySearchSubmit').isVisible());assert(!await page.locator('#runAudit').isVisible());
  assert(await page.locator('#homeSearchStatus').isVisible());
  await page.locator('#modelNameSearch').press('Enter');
  assert.equal(await page.getAttribute('#artifactEntry','data-phase'),'complete','Enter searches, without rerunning the local model');

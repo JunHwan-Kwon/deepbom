@@ -6,7 +6,7 @@ export function driftQuantizers(input) {
     const valid=codes&&x.status==='complete'&&x.scale_count===1&&(x.zero_point_count??1)===1&&x.scales?.length===1&&x.zero_points?.length===1&&Number.isFinite(x.scales[0])&&x.scales[0]>0&&Number.isInteger(x.zero_points[0])&&x.zero_points[0]>=codes[0]&&x.zero_points[0]<=codes[1];
     const scale=valid?x.scales[0]:null,zero_point=valid?x.zero_points[0]:null;
     const range=valid?codes.map(v=>(v-zero_point)*scale):null;
-    return {location:q.location||`internal ${q.op_name} #${q.op_index}`,dtype:q.dtype,scale,zero_point,codes,range:range?.every(Number.isFinite)?range:null,evidence_pointer:q.evidence_pointer??null};
+    return {division_dtype:q.division_dtype ?? null,location:q.location||`internal ${q.op_name} #${q.op_index}`,dtype:q.dtype,scale,zero_point,codes,range:range?.every(Number.isFinite)?range:null,evidence_pointer:q.evidence_pointer??null};
   });
 }
 export function sharedProbeDomain(inputs) {
@@ -22,7 +22,8 @@ const nearestEven=v=>{const n=Math.floor(v),f=v-n;return f<.5?n:f>.5?n+1:n%2===0
 export function quantizedProbeEffects(input,real,step) {
   return driftQuantizers(input).map(q=>{
     let changed=null;
-    if(q.range){changed=0;const code=v=>Math.max(q.codes[0],Math.min(q.codes[1],nearestEven(Math.fround(v/q.scale))+q.zero_point));
+    if(q.range && (input.dtype!=='FLOAT32' || q.division_dtype==='FLOAT32')){changed=0;
+      const code=v=>Math.max(q.codes[0],Math.min(q.codes[1],input.dtype==='FLOAT32'?nearestEven(Math.fround(Math.fround(v)/q.scale))+q.zero_point:Math.round(v/q.scale+q.zero_point)));
       for(let i=0;i<real.baseline.length;i++)if(code(real.baseline[i])!==code(real.changed[i]))changed++;
     }
     return {...q,step_to_scale:q.scale===null?null:step/q.scale,changed_code_coordinates:changed,basis:'predicted_from_recorded_scalar_affine_contract'};

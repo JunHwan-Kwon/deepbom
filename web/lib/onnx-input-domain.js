@@ -26,9 +26,13 @@ export function createOnnxInputDomainReader(analysis) {
       const next = [...path, op.index];
       if (op.name === 'QuantizeLinear') {
         const binding = bindings.get(op.index);
+        const attribute = op.onnx_attributes?.find(a => a.name === 'precision');
+        const precision = attribute ? attribute.int_value : 0;
         quantizers.push({
           op_index: op.index, op_name: op.name, tensor_name: binding?.tensor_name || op.output_names?.[0] || '',
           source_input_name: input.name, value_preserving_path: next,
+          division_dtype: precision !== 0 ? (precision === 1 ? 'FLOAT32' : 'UNSUPPORTED')
+            : binding?.scale_tensor_dtype || 'UNKNOWN',
           dtype: binding?.tensor_dtype || 'UNKNOWN', binding_status: binding?.status || 'not_assessed',
           quantization: {
             status: binding?.status === 'pass' ? 'complete' : 'invalid_or_incomplete',

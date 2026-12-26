@@ -2444,8 +2444,8 @@ body:not([data-workflow-state="idle"]) .artifact-drop-target { display: none; }
 /* ── ③ 첫 방문의 가장 짧은 경로를 주 동작으로 올린다.
    업로드할 파일이 없는 방문자도 한 번의 클릭으로 전체 결과를 본다. ─────── */
 body[data-workflow-state="idle"] #trySampleModel {
-  border-color: var(--accent);
-  background: var(--accent);
+  border-color: #176454;
+  background: #176454;
   color: #fffefa;
   font-weight: 700;
 }

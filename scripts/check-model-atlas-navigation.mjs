@@ -1,0 +1,40 @@
+import assert from 'node:assert/strict';
+import {resolve} from 'node:path';
+import {chromium,webkit} from 'playwright';
+import {createStaticTestServer} from './static-test-server.mjs';
+const server=createStaticTestServer(resolve('dist'),{directoryIndexes:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const engine=process.env.DEEPBOM_ATLAS_BROWSER==='webkit'?webkit:chromium,browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox']}:{}),...(process.env.DEEPBOM_ATLAS_EXECUTABLE?{executablePath:process.env.DEEPBOM_ATLAS_EXECUTABLE}:{})});
+const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block',reducedMotion:'reduce',hasTouch:true}),base='http://127.0.0.1:'+server.address().port,errors=[];
+page.on('pageerror',e=>errors.push(e.message));await page.route('**/*',r=>new URL(r.request().url()).origin===base?r.continue():r.abort());
+const loaded=()=>page.waitForFunction(()=>document.querySelector('#modelAtlas')?.getAttribute('aria-busy')==='false');
+const selected=()=>page.locator('#modelAtlas').getAttribute('data-selected-model');
+const pose=()=>page.locator('.atlas-orbit').evaluate(n=>[n.dataset.yaw,n.dataset.ring]);
+const point=async(x,y)=>page.locator('.atlas-orbit').evaluate((n,[x,y])=>{const p=new DOMPoint(x,y).matrixTransform(n.getScreenCTM());return{x:p.x,y:p.y};},[x,y]);
+const drag=async(a,b)=>{await page.mouse.move(a.x,a.y);await page.mouse.down();await page.mouse.move(b.x,b.y,{steps:10});await page.mouse.up();await loaded();};
+const back=async()=>{await page.locator('[data-atlas-back]').click();await loaded();};
+try{
+ await page.goto(base+'/search/#catalog');await loaded();await page.locator('.atlas-orbit').scrollIntoViewIfNeeded();
+ await page.evaluate(()=>{window.scene=document.querySelector('.atlas-globe-base');window.ids=[...document.querySelectorAll('[data-layer=holder]')].map(n=>n.dataset.modelId);});
+ const front=await page.locator('.atlas-story').getAttribute('data-facing');assert(front);assert(await page.locator('.atlas-facing-links button').count()>0);
+ for(let i=0;i<4;i++)await page.getByRole('button',{name:'Rotate ↷',exact:true}).click();
+ assert.notEqual(await page.locator('.atlas-story').getAttribute('data-facing'),front,'Rotation exposes another feature');assert(await page.locator('.atlas-edge[data-active=true]').count()>0);
+ await page.locator('[aria-label="Choose any model"]').selectOption({label:'google/tflite-mobilenet-v2-int8'});await loaded();const id=await selected(),oldPose=await pose();
+ await page.locator('.atlas-orbit').scrollIntoViewIfNeeded();const blank=await point(-100,-100);await page.mouse.click(blank.x,blank.y);await loaded();assert.equal(await selected(),null);await back();assert.equal(await selected(),id);assert.deepEqual(await pose(),oldPose,'Blank click preserves the previous camera');
+ await page.locator('.atlas-orbit').scrollIntoViewIfNeeded();await drag(await point(350,535),await point(430,500));assert.equal(await selected(),null,'Globe drag releases selection');await back();assert.equal(await selected(),id);assert.deepEqual(await pose(),oldPose);
+ await page.getByRole('button',{name:'All models',exact:true}).click();await loaded();await page.locator('.atlas-orbit').scrollIntoViewIfNeeded();
+ const before=await pose(),positions=()=>page.locator('[data-layer=holder]').evaluateAll(ns=>ns.map(n=>n.getAttribute('transform'))),oldPositions=await positions();
+ await drag(await point(350+282*Math.cos(.25),345+265*Math.sin(.25)),await point(350+282*Math.cos(.85),345+265*Math.sin(.85)));
+ assert.notEqual((await pose())[1],before[1]);assert.equal((await pose())[0],before[0],'The ring rotates independently');assert.notDeepEqual(await positions(),oldPositions);assert.match(await page.locator('.atlas-story strong').textContent(),/At the model-ring marker/);
+ assert(await page.evaluate(()=>window.scene===document.querySelector('.atlas-globe-base')&&JSON.stringify(window.ids)===JSON.stringify([...document.querySelectorAll('[data-layer=holder]')].map(n=>n.dataset.modelId))),'One scene retains every model and its order');
+ await page.getByRole('button',{name:'Explore this model',exact:true}).click();await loaded();const ringPose=await pose();await page.getByRole('button',{name:'All models',exact:true}).click();await loaded();await back();assert.deepEqual(await pose(),ringPose,'History restores ring orientation');
+ await page.getByRole('button',{name:'All models',exact:true}).click();await loaded();await page.locator('.atlas-orbit').scrollIntoViewIfNeeded();
+ const node=page.locator('[data-layer=holder][data-model-id="'+id+'"] .atlas-dot');const start=await node.boundingBox();await drag({x:start.x+start.width/2,y:start.y+start.height/2},await point(350,345));assert.equal(await selected(),id);assert(page.url().includes('view=inside'),'Dropping a model inside opens its structure');
+ await page.locator('.atlas-orbit').scrollIntoViewIfNeeded();const part=page.locator('[data-layer=architecture][data-component-id]').first(),partId=await part.getAttribute('data-component-id'),partBox=await part.locator('.atlas-dot').boundingBox();await drag({x:partBox.x+partBox.width/2,y:partBox.y+partBox.height/2},await point(650,345));assert.equal(await selected(),id);assert.equal(new URLSearchParams(new URL(page.url()).hash.slice(1)).get('part'),partId);assert(await page.locator('.atlas-shared button').count()>0,'Dragging a part toward the ring exposes related models');
+ const saved=await pose();const wheel=async shift=>page.locator('.atlas-orbit').evaluate((n,shift)=>{const p=new DOMPoint(350,345).matrixTransform(n.getScreenCTM());return n.dispatchEvent(new WheelEvent('wheel',{clientX:p.x,clientY:p.y,deltaY:80,shiftKey:shift,bubbles:true,cancelable:true}));},shift);
+ assert.equal(await wheel(false),true,'Normal wheel scrolling is not captured');assert.deepEqual(await pose(),saved);assert.equal(await wheel(true),false);await loaded();assert.equal(await selected(),null);assert.notDeepEqual(await pose(),saved);await back();assert.equal(await selected(),id);
+ await page.getByLabel('Rotate globe or model ring').selectOption('ring');const keyboardPose=await pose();await page.getByRole('button',{name:'Rotate ↷',exact:true}).focus();await page.keyboard.press('Enter');await loaded();assert.equal(await selected(),null);assert.notEqual((await pose())[1],keyboardPose[1]);
+ for(const width of [390,1440]){await page.setViewportSize({width,height:1000});await page.waitForFunction(()=>[...document.querySelectorAll('[data-layer=architecture] .atlas-hit')].every(n=>n.getBoundingClientRect().width>=43.8));assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
+ await page.setViewportSize({width:390,height:1000});await page.getByRole('button',{name:'All models',exact:true}).tap();await loaded();await page.getByLabel('Rotate globe or model ring').selectOption('ring');await page.getByRole('button',{name:'Rotate ↷',exact:true}).tap();await page.getByRole('button',{name:'Explore this model',exact:true}).tap();await loaded();assert(await selected(),'Touch controls provide a model entry without dragging');
+ assert.equal(await page.evaluate(async()=>{const {modelOrbit}=await import('/web/lib/model-atlas-orbit.js'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg');document.body.append(svg);let calls=0;const orbit=modelOrbit(svg,{activate(){},onRest:()=>calls++}),pending=orbit.rotate(.5);orbit.destroy();await pending;svg.remove();return calls;}),0,'Unmounting cancels pending camera-history writes');
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'passed',engine:engine===webkit?'webkit':'chromium',checks:['rotation-driven evidence','independent model ring','selection release and history','model-to-parts drop','part-to-models drop','ordinary scroll','modified wheel','keyboard alternatives','retained scene']}));
+}finally{await browser.close();await new Promise(r=>server.close(r));}

@@ -22,6 +22,11 @@ depend on remote-host compatibility.
 
 ## Directory submission boundary
 
+As checked on 2026-12-24, Anthropic no longer accepts standalone local MCPB
+listings. Keep this direct-download extension available, and use the local
+Claude Code plugin in `channels/claude-code` for plugin distribution. Remote
+MCP App submission is separate. See the [current submission guide](https://claude.com/docs/connectors/building/submission).
+
 `submission-profile.json` is preparation material. It does not represent an
 Anthropic review, approval, directory listing, trademark clearance, or user
 adoption. Submission requires the publisher to review the current Anthropic

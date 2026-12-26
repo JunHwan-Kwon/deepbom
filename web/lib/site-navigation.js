@@ -3,7 +3,8 @@ export function mountSiteNavigation(){
  if(!nav||nav.dataset.collapsible)return;
  const button=document.createElement('button');button.type='button';button.className='site-menu-toggle';button.textContent='Menu';
  nav.id||='siteNavigation';button.setAttribute('aria-controls',nav.id);button.setAttribute('aria-expanded','false');
- const theme=nav.querySelector('#themeToggle');if(theme)nav.after(theme);
+ const theme=document.getElementById('themeToggle');if(theme){theme.className='shared-theme-toggle';nav.after(theme);}
+ if(!document.getElementById('authOpen')){const account=document.createElement('a');account.href='/#account';account.className='site-account-link';const label=document.createElement('span');label.textContent='Account';const icon=document.createElementNS('http://www.w3.org/2000/svg','svg');icon.setAttribute('viewBox','0 0 24 24');icon.setAttribute('aria-hidden','true');icon.innerHTML='<circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/>';account.append(icon,label);account.setAttribute('aria-label','Account');account.title='Sign in or manage your DEEPBOM account';(theme||nav).after(account);}
  nav.before(button);nav.dataset.collapsible='true';
  const set=open=>{button.setAttribute('aria-expanded',String(open));nav.dataset.open=String(open);};
  button.addEventListener('click',()=>set(button.getAttribute('aria-expanded')!=='true'));

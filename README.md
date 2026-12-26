@@ -191,7 +191,7 @@ deepbom self-test
 deepbom audit model.onnx --list-sections --compact
 deepbom audit model.onnx --section quantization,memory --compact
 deepbom explain-rule onnx.conv.output-shape
-python -m pip install 'deepbom @ https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.4.0/deepbom-2.4.0-py3-none-linux_x86_64.whl'
+python -m pip install deepbom==2.9.3
 deepbom audit model.gguf --compact
 deepbom verify model.tflite --contract production-interface.json
 deepbom verify model.onnx --bom supplied.cdx.json --render markdown

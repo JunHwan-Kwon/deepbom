@@ -1,3 +1,4 @@
+import {bindDriftDimensions} from './drift-dimensions.js';
 import {sharedProbeDomain,quantizedProbeEffects,probeValidity} from './drift-input-domain.js';
 import {driftInputPair,inputDriftAvailability,outputDriftObservation,runInputDrift} from './input-drift.js';
 import {outputRealValues,outputTop1} from './drift-output.js';
@@ -6,9 +7,7 @@ export function bindDriftBatchOne(analysis) {
   const input=analysis?.inputs?.[0];
   const parameter=input?.type_proto?.shapeDimensions?.[0]?.parameter;
   if(analysis?.format!=='onnx'||analysis.inputs?.length!==1||input.shape?.[0]!==-1||!parameter)return analysis;
-  const bind=t=>t.shape?.[0]===-1&&t.type_proto?.shapeDimensions?.[0]?.parameter===parameter
-    ? {...t,shape:[1,...t.shape.slice(1)],shape_binding:{axis:0,parameter,value:1,source_shape:[...t.shape]}} : t;
-  return {...analysis,inputs:analysis.inputs.map(bind),outputs:analysis.outputs?.map(bind)};
+  return bindDriftDimensions(analysis,[{name:input.name,axis:0,parameter,value:1}]);
 }
 
 export function pairedDriftAvailability(reference, deployment) {
@@ -61,7 +60,7 @@ export async function runPairedInputDrift({reference,deployment,runtime,sha256He
   if(!referenceDrift||!deploymentDrift)throw Error('Output scale binding is incomplete; cross-model drift was not assessed.');
   const comparable=!['unchanged_quantized_input','quantizer_not_assessed'].includes(pairs.validity);
   return {schema:'deepbom.paired_input_drift.v1',input_probe_status:pairs.validity,generated_at:new Date().toISOString(),reference:a,deployment:b,
-    input_binding:{dimension_bindings:{reference:reference.analysis.inputs[0].shape_binding??null,deployment:deployment.analysis.inputs[0].shape_binding??null},confirmation:'User confirmed equal preprocessing, coordinate meaning and output ordering.',precision:'FLOAT32',anchor_dtype:pairs.anchor_dtype},
+    input_binding:{explicit_dimensions:{reference:reference.analysis.inputs[0].dimension_bindings||[],deployment:deployment.analysis.inputs[0].dimension_bindings||[]},dimension_bindings:{reference:reference.analysis.inputs[0].shape_binding??null,deployment:deployment.analysis.inputs[0].shape_binding??null},confirmation:'User confirmed equal preprocessing, coordinate meaning and output ordering.',precision:'FLOAT32',anchor_dtype:pairs.anchor_dtype},
     baseline_top1:outputTop1(values('reference',reference,'baseline'),values('deployment',deployment,'baseline'),reference.analysis.outputs[0].shape),
     output_difference:{baseline:outputDriftObservation(values('reference',reference,'baseline'),values('deployment',deployment,'baseline')),changed_input:outputDriftObservation(values('reference',reference,'changed'),values('deployment',deployment,'changed'))},
     drift_ratio:comparable && referenceDrift.rms>0 && Number.isFinite(deploymentDrift.rms/referenceDrift.rms)?deploymentDrift.rms/referenceDrift.rms:null,

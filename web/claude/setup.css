@@ -1,0 +1,10 @@
+.claude-routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin:2rem 0}
+.claude-routes article{padding:1.5rem;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.claude-routes h2{margin:0;font:500 1.5rem var(--display-serif)}
+.claude-routes p{color:var(--ink-soft)}
+.claude-routes a{display:inline-flex;align-items:center;min-height:44px;margin-right:.75rem}
+.claude-routes .route-action{padding:.5rem 1rem;margin-block:.5rem;background:var(--accent);color:var(--on-accent);border-radius:6px;text-decoration:none;font-weight:600}
+.claude-routes a:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.agent-guide pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.agent-guide section{scroll-margin-top:1rem}
+@media(max-width:650px){.claude-routes{grid-template-columns:1fr}.claude-routes article{padding:1.1rem}}

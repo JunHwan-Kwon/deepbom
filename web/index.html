@@ -2,13 +2,13 @@
 <html lang="en" data-analysis-depth="deep">
 <head>
   <meta charset="utf-8" />
-    <meta name="deepbom-release" content="2.9.3" />
+    <meta name="deepbom-release" content="2.9.4" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta id="themeColor" name="theme-color" content="#fffefa" />
 
     <!-- Primary SEO -->
-    <title>DEEPBOM | Model Evidence for AI Deployment</title>
-    <meta name="description" content="Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM." />
+    <title>DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF</title>
+    <meta name="description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
     <meta name="author" content="Jun-Hwan Kwon, Ph.D., Yonsei University College of Medicine" />
     <meta name="citation_title" content="DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts" />
     <meta name="citation_author" content="Kwon, Jun-Hwan" />
@@ -20,8 +20,8 @@
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://deepbom.org/" />
-    <meta property="og:title" content="DEEPBOM | Model Evidence for AI Deployment" />
-    <meta property="og:description" content="Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM." />
+    <meta property="og:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
+    <meta property="og:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
     <meta property="og:site_name" content="DEEPBOM" />
     <meta property="og:locale" content="en_US" />
     <meta property="og:image" content="https://deepbom.org/web/og-image.png" />
@@ -31,8 +31,8 @@
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DEEPBOM | Model Evidence for AI Deployment" />
-    <meta name="twitter:description" content="Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM." />
+    <meta name="twitter:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
+    <meta name="twitter:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
     <meta name="twitter:image" content="https://deepbom.org/web/og-image.png" />
 
     <!-- Application identity; answered FAQ lives on the About page. -->
@@ -53,19 +53,23 @@
       "applicationSubCategory": "Machine Learning Tool",
       "operatingSystem": "Web Browser",
       "url": "https://deepbom.org/",
-      "softwareVersion": "2.9.3",
+      "softwareVersion": "2.9.4",
       "identifier": "https://doi.org/10.5281/zenodo.21834508",
       "sameAs": [
         "https://github.com/JunHwan-Kwon/deepbom",
         "https://doi.org/10.5281/zenodo.21834508",
-        "https://zenodo.org/records/21834508"
+        "https://zenodo.org/records/21834508",
+        "https://www.npmjs.com/package/deepbom",
+        "https://pypi.org/project/deepbom/",
+        "https://registry.modelcontextprotocol.io/v0.1/servers/io.github.JunHwan-Kwon%2Fdeepbom/versions/latest",
+        "https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb"
       ],
       "codeRepository": "https://github.com/JunHwan-Kwon/deepbom",
       "license": "https://deepbom.org/terms",
       "datePublished": "2026-08-07",
       "screenshot": "https://deepbom.org/web/og-image.png",
       "citation": "Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. https://doi.org/10.5281/zenodo.21834508",
-      "description": "Search public model evidence or inspect your own file locally. Review structure, quantization and deployment findings, then export a BOM.",
+      "description": "Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM.",
       "featureList": [
         "TFLite FlatBuffer static analysis",
         "ONNX model analysis",
@@ -384,23 +388,24 @@
             <form id="modelSearchForm" role="search" aria-label="Search models or inspect a local file">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
-                <div class="entry-search-fields">
-                  <input id="modelNameSearch" type="search" placeholder="Search models" aria-describedby="entrySearchHelp" autocomplete="off" maxlength="160">
-                  <button type="submit" aria-label="Search catalog">Search</button>
-                </div>
-                <div class="entry-primary-slot">
-                  <a class="entry-compare-action" href="/search/?mode=compare#lineage">Compare two files</a>
-                  <label class="file-button file-button-formats artifact-picker">
-                    <input id="fileInput" type="file" multiple accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
-                    <span>Choose model files</span>
-                  </label>
-                  <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze model</button>
-                </div>
                 <div class="entry-file" aria-label="Selected model">
                   <svg class="entry-file-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
-                  <div><strong id="selectedModelName">Unselected</strong><p id="selectedModelMeta">Choose a local model file.</p></div>
+                  <div><strong id="selectedModelName">Unselected</strong><p id="selectedModelMeta">Local file</p></div>
+                  <button id="changeModelFile" type="button" aria-label="Remove attached model" title="Remove attached model">×</button>
                 </div>
-                <div class="entry-feedback"><span id="entryStateLabel" role="status" aria-live="polite">Drop a model here or search the public catalog.</span><button id="changeModelFile" type="button">Change file</button></div>
+                <div class="entry-search-fields">
+                  <input id="modelNameSearch" type="search" placeholder="Search models or attach files" aria-describedby="entrySearchHelp" autocomplete="off" maxlength="160">
+                </div>
+                <div class="entry-primary-slot">
+                  <label class="artifact-picker" title="Attach model files">
+                    <input id="fileInput" type="file" multiple aria-label="Attach model files" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
+                    <span aria-hidden="true">+</span>
+                  </label>
+                  <span class="entry-input-hint">Attach or drop · 1 file to inspect, 2 to compare</span>
+                  <button id="entrySearchSubmit" type="submit">Search</button>
+                  <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze</button>
+                </div>
+                <div class="entry-feedback"><span id="entryStateLabel" role="status" aria-live="polite">Drop a model here or search the public catalog.</span></div>
                 <details id="artifactErrorDetails" hidden><summary>Technical details</summary><pre></pre></details>
                 <section class="model-plan" id="modelPlan" aria-label="Analysis status" hidden>
                   <div class="entry-estimate"><span>Estimated time</span><strong id="analysisEstimate">Not estimated</strong><p id="analysisEstimateNote">Estimate available after the file header is read.</p></div>

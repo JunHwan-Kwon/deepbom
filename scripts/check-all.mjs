@@ -147,6 +147,7 @@ const CHECKS = [
   "scripts/check-model-search-browser.mjs",
   "scripts/check-model-atlas.mjs",
   "scripts/check-model-atlas-browser.mjs",
+  "scripts/check-model-atlas-navigation.mjs",
   "scripts/check-model-globe-browser.mjs",
   "scripts/check-major-model-evidence-browser.mjs",
   "scripts/check-operator-weight-evidence.mjs",

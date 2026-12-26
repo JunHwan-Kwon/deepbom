@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { AGENT_CONTRACT, EVIDENCE_CONTRACT } from "../bin/deepbom-public-contract-versions.mjs";
 
-const packageDocument = JSON.parse(await readFile("package.json", "utf8"));
+const published = JSON.parse(await readFile("release/published-channels.json", "utf8"));
 const catalogBytes = await readFile("docs/agent-evaluation/host-evaluation-cases.v1.json");
 const catalog = JSON.parse(catalogBytes);
 const template = JSON.parse(await readFile("docs/agent-evaluation/host-evaluation-run.template.json", "utf8"));
@@ -44,7 +44,7 @@ assert.match(operations, /ChatGPT developer-mode validation/);
 assert.match(operations, /Claude Desktop validation/);
 assert.match(operations, /Search discovery readback/);
 assert.match(operations, /not a legal clearance determination/);
-assert.match(operations, new RegExp(`deepbom@${packageDocument.version}`));
+assert.match(operations, new RegExp(`deepbom@${published.npm}`));
 
 console.log(`Host-agent evaluation package passed (${catalog.cases.length} direct, brandless indirect, and negative cases; blank non-evidence template; catalog SHA-256 ${sha256(catalogBytes)}).\n`);
 

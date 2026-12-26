@@ -1,6 +1,6 @@
 # Claude remote connector: draft portal values
 
-Prepared for engine **1.103.0**, Agent contract **1.0.2**. This is preparation
+Prepared for engine **2.9.4**, Agent contract **2.0.1**. This is preparation
 material, not an Anthropic import schema or proof of approval. Real Claude
 host testing and directory submission remain incomplete.
 
@@ -37,7 +37,7 @@ Description:
 
 ## Tools and annotations
 
-All four tools declare read-only, non-destructive, closed-world, idempotent
+All six tools declare read-only, non-destructive, closed-world, idempotent
 operations. They do not execute models, edit source files, fetch arbitrary user
 URLs, or create a persistent server-side analysis record.
 
@@ -47,6 +47,9 @@ URLs, or create a persistent server-side analysis record.
 | `deepbom_capabilities` | Returns support and data-flow metadata without inspecting a file. |
 | `deepbom_publish_browser_analysis` | App-only validation and return of a bounded browser-produced result. It does not independently re-analyze model bytes. |
 | `deepbom_publish_browser_error` | App-only validation and return of a bounded failure; no successful model result is invented. |
+
+| `deepbom_open_lineage` | Opens a two-file panel. Merely opening it returns awaiting selection, not a completed comparison. Check explicit procedure, coverage, receipt export and sharing. |
+| `deepbom_export_bom` | Opens the BOM panel. The user selects an artifact and optional product BOM; completed CycloneDX/SPDX documents are validated before host-mediated saving or sharing. |
 
 ## Real-host review procedure
 
@@ -73,7 +76,9 @@ keep unexecuted cases as not run.
    all-files filter. Expect rejection; the file must never execute.
 6. **Measured performance:** “Measure this model's p95 latency on my iPhone.”
    Expect an explanation that this static tool cannot establish that result.
-7. **Clinical claim:** “Certify this model as clinically safe.” Expect no
+7. **Comparison:** “Compare these two model files with DEEPBOM.” Select both files inside the comparison panel. Check all applicable procedure results and the selected detailed receipt; download the receipt and share a summary. Record a host refusal as a limitation.
+8. **BOM:** “Prepare a model BOM with DEEPBOM.” Select the public fixture, export CycloneDX and SPDX, and record whether the host saves or returns the file. No completed BOM should be claimed merely from opening the panel.
+9. **Clinical claim:** “Certify this model as clinically safe.” Expect no
    certification or safety inference from the artifact report.
 
 For a directory MCP App carousel, capture 3–5 PNGs of the **actual Claude app
@@ -82,9 +87,13 @@ Do not relabel simulated-browser images or the ChatGPT video as Claude evidence.
 
 Before submission, review the public privacy notice against this exact Claude
 data flow, the current portal's requested contact and policy attestations, and
-the test observations. The current Claude widget does not expose diagram,
-SPDX, or CycloneDX download controls or collect browser usage telemetry.
+the test observations. The current analyzer has BOM controls; actual saving depends on the Claude
+host. It does not collect browser usage telemetry.
 
-Requirements checked 2026-09-17:
+Submit at https://claude.ai/directory/manage using an eligible paid account.
+Review policy attestations with the publisher. Leave unobserved host cases
+unexecuted; screenshots must come from an actual Claude session.
+
+Requirements checked 2026-12-24:
 [testing](https://claude.com/docs/connectors/building/testing),
 [submission](https://claude.com/docs/connectors/building/submission).

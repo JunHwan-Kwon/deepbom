@@ -31,7 +31,7 @@ export class McpAppClient {
       if (!initialized || typeof initialized !== "object") throw new Error("The MCP App host returned an invalid initialize result.");
       this.hostInfo = initialized.hostInfo || null;
       this.hostCapabilities = initialized.hostCapabilities || {};
-      this.hostContext = initialized.hostContext || {};
+      this.updateHostContext(initialized.hostContext || {});
       this.notify("ui/notifications/initialized", {});
       this.connected = true;
       if (this.autoResize) this.startResizeObserver();
@@ -39,6 +39,16 @@ export class McpAppClient {
     } catch (error) {
       this.close();
       throw error;
+    }
+  }
+
+  updateHostContext(context) {
+    if (!context || typeof context !== "object" || Array.isArray(context)) return;
+    this.hostContext = { ...this.hostContext, ...context };
+    const theme = this.hostContext.theme;
+    if (theme === "light" || theme === "dark") {
+      document.documentElement.dataset.theme = theme;
+      document.documentElement.style.colorScheme = theme;
     }
   }
 
@@ -99,6 +109,10 @@ export class McpAppClient {
       else pending.resolve(message.result);
       return;
     }
+    if (message.method === "ui/notifications/host-context-changed") {
+      this.updateHostContext(message.params);
+      return;
+    }
     if (message.method === "ui/notifications/tool-input") {
       this.toolInputHandler?.(message.params || {});
       return;
@@ -138,6 +152,7 @@ export const MCP_APP_CLIENT_CONTRACT = Object.freeze({
     "ui/initialize",
     "ui/notifications/initialized",
     "ui/notifications/tool-input",
+    "ui/notifications/host-context-changed",
     "tools/call",
     "ui/update-model-context",
     "ui/download-file",

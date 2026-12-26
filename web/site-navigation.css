@@ -6,3 +6,9 @@
  nav[data-collapsible=true][data-open=true]{display:flex;flex-wrap:wrap;width:100%;order:10;padding:8px 0;gap:8px 16px}
  nav[data-collapsible=true] a{min-height:44px;display:inline-flex;align-items:center}
 }
+
+header #themeToggle,header .site-account-link{display:inline-flex;align-items:center;justify-content:center;flex:none;min-height:40px;box-sizing:border-box;font:inherit;font-size:13px;padding:8px 12px;border:1px solid var(--line-strong);border-radius:8px;background:var(--surface);color:var(--ink);text-decoration:none;cursor:pointer}header #themeToggle:focus-visible,header .site-account-link:focus-visible{outline:2px solid var(--accent);outline-offset:3px}header #themeToggle .theme-toggle-icon{display:none}@media(max-width:620px){header #themeToggle,header .site-account-link{min-height:44px;padding:6px 9px}}
+@media(max-width:620px){body header.brief-header,body header.docs-header,body header.evaluation-header{display:flex;flex-direction:row;align-items:center;flex-wrap:wrap;gap:8px}header .brand{margin-right:auto}}
+
+.site-account-link svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+@media(max-width:620px){body header.brief-header,body header.docs-header,body header.evaluation-header{padding:12px 0}header .brand{font-size:20px}.site-menu-toggle{font-size:13px;padding:6px 9px}header .site-account-link{width:44px;padding:0}header .site-account-link svg{display:block}header .site-account-link span{display:none}}

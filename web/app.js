@@ -140,7 +140,7 @@ import { attachOnnxContractConflictCapsule } from "./lib/onnx-contract-conflict.
 import { buildOnDeviceLlmContract } from "./lib/on-device-llm-contract.js";
 import {
   clampInt,
-  cloneTypedArray,
+  collectTensorArrays,
   formatBytes,
   formatDrift,
   formatNumber,
@@ -1552,6 +1552,7 @@ reportTargetAnalyzeBtn?.addEventListener("click", async () => {
 });
 
 authOpen.addEventListener("click", () => openAuthModal("login"));
+window.addEventListener("hashchange",()=>{if(location.hash==="#account")currentAuthUser?openAccountPanel():openAuthModal("login");});
 authClose.addEventListener("click", closeAuthModal);
 authBackdrop.addEventListener("click", (event) => {
   if (event.target === authBackdrop) closeAuthModal();
@@ -1638,6 +1639,7 @@ dropzone.addEventListener("drop", async (event) => {
 });
 
 runAudit.addEventListener("click", async () => {
+  if(document.body.dataset.entryPhase==="complete"){document.getElementById("reviewSummaryPanel")?.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"instant":"smooth",block:"start"});return;}
   if (!pendingModelFile) return;
   await analyzeFile(pendingModelFile);
 });
@@ -2562,6 +2564,7 @@ async function initAuth() {
       renderAuthUser(session.user);
     }
     await refreshAccessStatus();
+    if(location.hash==="#account")currentAuthUser?openAccountPanel():openAuthModal("login");
     const authError = new URLSearchParams(location.search).get("auth_error");
     if (authError) {
       openAuthModal("login", `Google sign-in failed: ${authError}`);
@@ -4018,7 +4021,7 @@ function resetSelectedModel(file, { bundleFiles = [], bundleName = "", publicSam
   if (conversionReceiptStatus) conversionReceiptStatus.textContent = "No conversion receipt selected";
   currentExternalDataFiles = [];
   for(const input of [onnxExternalDataInput,onnxExternalDataDirectoryInput])if(input)input.disabled=false;
-  syncExternalDataControl(detectModelFormat(file.name));
+  syncExternalDataControl(detectModelFormat(file?.name||""));
   pendingModelInspection = null;
   clearNodeEdgeEvidenceOverlayState();
   current = null;
@@ -4041,6 +4044,7 @@ function resetSelectedModel(file, { bundleFiles = [], bundleName = "", publicSam
   resetExplorerInteractionState();
   resetDeepBomPanel();
   resetAnalysisViews();
+  if(!file){modelPlan.hidden=true;runAudit.disabled=true;setArtifactEntryPhase("empty");updateWorkflowState("idle");return selection;}
   modelPlan.hidden = false;
   runAudit.disabled = true;
   renderAuditClaimBoundary("");
@@ -7228,15 +7232,6 @@ function estimateInputPerturbation(details, staticTensor, mode) {
   };
 }
 
-async function collectTensorArrays(value) {
-  const tensors = Array.isArray(value) ? value : Object.values(value || {});
-  const arrays = [];
-  for (const tensor of tensors) {
-    const data = await tensor.data();
-    arrays.push(cloneTypedArray(data));
-  }
-  return arrays;
-}
 
 function setStatus(message, kind = "") {
   statusEl.textContent = message;

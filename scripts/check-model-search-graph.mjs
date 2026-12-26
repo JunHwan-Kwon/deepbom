@@ -56,7 +56,7 @@ console.log(JSON.stringify({cross_format_depthwise:'passed',mobilenet:crossMobil
 // Retrieval must survive real conversion changes without weakening lineage alignment.
 for(const [left,right]of [[mobile,mobileQuant],[resnet,resnetQuant]]){
  const result=compareGraphSummaries(left,right).width_independent;
- assert(result.similarity>85);assert.equal(result.method,'deepbom.compute_neighborhoods.v4');
+ assert(result.similarity>85);assert.equal(result.method,'deepbom.compute_neighborhoods.v5');
  assert.equal(compareGraphSummaries(left,left).width_independent.similarity,100);
  const legacy={...right};delete legacy.width_independent_method;
  assert.equal(compareGraphSummaries(left,legacy).width_independent.status,'not_assessed');
@@ -110,3 +110,20 @@ const ranked=index.models.filter(m=>m.id!==query.id&&m.summary.graph).map(m=>({n
 assert.deepEqual(ranked.slice(0,3).map(r=>r.name),['imacdonald/mobilenet_v2_1.0_224-tflite','onnxmodelzoo/mobilenetv2-12','onnxmodelzoo/mobilenetv2-12-int8']);
 assert.equal(compareGraphSummaries(mobile,{...mobile,width_independent_method:'deepbom.compute_neighborhoods.v3'}).width_independent.status,'not_assessed');
 console.log(JSON.stringify({commutative_retrieval:ranked.slice(0,3),raw_ports_preserved:true}));
+
+const {integerComputeGraph}=await import('../web/lib/model-search-integer.js');
+const profileFor=m=>JSON.parse(gunzipSync(readFileSync('web/search/data/'+m.profile.file))).graph;
+for(const repo of ['onnx-community/yolov10n','onnx-community/whisper-tiny']){
+ const models=index.models.filter(m=>m.repository===repo),fp=models.find(m=>/\/(?:encoder_)?model.onnx$/.test(m.evidence.source_descriptor.path)),int=models.find(m=>m.evidence.source_descriptor.path.endsWith('_int8.onnx'));
+ const a=profileFor(fp),b=profileFor(int),original=JSON.stringify(b),normalized=integerComputeGraph(b);
+ assert.equal(metric(a,b),100,repo);assert(!compareGraphs(a,b).correspondence.exact_serialized_main_graph);assert.equal(JSON.stringify(b),original,'Retrieval leaves raw evidence untouched');
+ assert(normalized.ledger.some(n=>n.corridor));
+ const n=b.nodes.find(n=>n.op==='ConvInteger'||n.op==='MatMulInteger'),entry=normalized.ledger.find(r=>r.node===n.id&&r.corridor);
+ for(const change of [g=>g.nodes.find(x=>x.id===n.id).domain='vendor',g=>g.nodes.find(x=>x.id===n.id).inputs[2].tensor='wrong-zero-point',g=>g.nodes.find(x=>x.id===entry.corridor[0]).attributes.find(a=>a.name==='to').int_value=11,g=>g.outputs.push(n.outputs[0].tensor)]){const g=structuredClone(b);change(g);assert(!integerComputeGraph(g).ledger.some(x=>x.node===n.id&&x.corridor),'Unsupported or shared integer boundary stays in the graph');}
+ const ranked=index.models.filter(m=>m.id!==int.id&&m.summary.graph).map(m=>({m,score:compareGraphSummaries(int.summary.graph,m.summary.graph,index.graph_corpus).width_independent.rarity_weighted_similarity})).filter(x=>Number.isFinite(x.score)).sort((a,b)=>b.score-a.score);
+ assert.equal(ranked[0].m.repository,repo,'Original family ranks first');
+ console.log(repo+' dynamic INT8: 100% compute-neighborhood overlap; strict graph remains different.');
+}
+const {taskEvidenceForGraph}=await import('../web/lib/model-task.js'),camus=profileFor(index.models.find(m=>m.repository.includes('camus')));
+assert.equal(taskEvidenceForGraph(camus)[0]?.task,'image-segmentation');assert.equal(taskEvidenceForGraph(camus)[0]?.basis,'inferred');
+for(const change of [g=>g.nodes.find(n=>n.op==='Softmax').op='Identity',g=>g.nodes.find(n=>n.op==='Softmax').attributes[0].int_value=2,g=>g.nodes.find(n=>n.op==='Softmax').domain='vendor']){const g=structuredClone(camus);change(g);assert.equal(taskEvidenceForGraph(g).length,0,'Shape alone does not establish segmentation');}

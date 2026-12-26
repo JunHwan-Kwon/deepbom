@@ -7,7 +7,7 @@ html[data-search-mode=compare] #lineage{max-width:1000px;margin:24px auto}
 .review-stats strong{display:block;font-size:2rem;font-weight:600}.review-stats span{color:var(--muted);font-size:.9rem}
 .conversion-review section{padding:16px 0;border-top:1px solid var(--line)}
 .conversion-review h4{font-size:1.05rem;margin:0 0 10px}.conversion-review p{font-size:.95rem;line-height:1.6}
-.review-identities{font-size:.8rem}.review-identities dt{font-weight:600;margin-top:10px}.review-identities dd{margin:4px 0;overflow-wrap:anywhere;font-family:var(--mono,monospace);color:var(--muted)}
+.review-identities{font-size:.8rem}.review-identities dt{overflow-wrap:anywhere;font-weight:600;margin-top:10px}.review-identities dd{margin:4px 0;overflow-wrap:anywhere;font-family:var(--mono,monospace);color:var(--muted)}
 .review-composition{margin:16px 0}.review-composition p{color:var(--muted);font-size:.8rem}
 .review-glyph{display:flex;gap:2px;height:20px;border-radius:5px;overflow:hidden;margin-top:8px}
 .review-glyph span{flex-basis:0;background:var(--op-color,var(--muted))}
@@ -39,3 +39,9 @@ html[data-search-mode=compare] #lineage{max-width:1000px;margin:24px auto}
 .paired-drift-card { padding: 1rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); overflow-wrap: anywhere; }
 .paired-drift-card h4 { margin: 0 0 .5rem; }
 @media(max-width: 600px) { #pairedDrift { padding: 1rem; } #pairedDriftResult { grid-template-columns: minmax(0,1fr); } }
+
+html[data-embedded=workspace],html[data-embedded=workspace] body{min-height:0;height:auto;background:var(--bg)}
+html[data-embedded=workspace] body>:is(header,footer){display:none}
+html[data-embedded=workspace] main{padding:16px;margin:0;max-width:none;min-height:0}
+html[data-embedded=workspace] #lineage{margin:0 auto;padding-top:16px}
+html[data-embedded=workspace][data-paired=true] #lineage>:is(.lineage-inputs,#lineageSwap,#comparisonTransfer,p:nth-of-type(2)){display:none}

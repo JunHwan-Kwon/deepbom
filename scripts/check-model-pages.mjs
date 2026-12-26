@@ -16,7 +16,7 @@ const index=JSON.parse(gunzipSync(await readFile('web/search/data/'+catalog.inde
 let browser,server;
 try{
  const pages=await buildModelPages({root,dist}),urls=new Set(pages.map(p=>p.url));
- assert.equal(urls.size,rows.length+1);
+ assert.equal(urls.size,rows.length+1);assert(pages.every(p=>p.lastmod===discovery.search_snapshot.slice(0,10)),'Catalog pages retain the content snapshot date');
  assert.equal(modelPagePath('Publisher/Model.INT8'),'/models/publisher/model.int8/');
  for(const name of ['../model','a/../b','a/b/c','a/<script>','a/b?x'])assert.throws(()=>modelPagePath(name));
  for(const url of ['javascript:alert(1)','data:text/html,hi','//evil.test','/\\evil.test','https://user@evil.test','/a\nb'])assert.equal(safeLink(url),null,url);

@@ -1,12 +1,11 @@
-// Presentation only: file preparation and analysis stay in the existing pipeline.
 const phases = {
-  empty: ['Choose model files', 'Drop a model here or search the public catalog.'],
-  preparing: ['Preparing…', 'Reading the file header. Analysis has not started.'],
-  ready: ['Analyze model', 'Ready. Start analysis, or choose a different file.'],
+  empty: ['Analyze', 'Attach a model or search the catalog.'],
+  preparing: ['Preparing…', 'Reading the file header…'],
+  ready: ['Analyze', 'Ready to analyze. Attach a second model to compare.'],
   running: ['Running', 'Analyzing locally. Results will appear below.'],
-  complete: ['Analyze again', 'Analysis complete. Review the results below.'],
+  complete: ['View results', 'Analysis complete. Review the results below.'],
   error: ['Try analysis again', 'Analysis stopped. Retry or choose a different file.'],
-  unavailable: ['Choose another file', 'This file cannot be analyzed here. Choose another model file.'],
+  unavailable: ['Analyze', 'This file cannot be analyzed. Attach another model.'],
 };
 
 export function setArtifactEntryPhase(phase, { file, message } = {}) {
@@ -15,8 +14,6 @@ export function setArtifactEntryPhase(phase, { file, message } = {}) {
   const previous = entry.dataset.phase;
   const details=document.getElementById('artifactErrorDetails');
   if(details&&['preparing','ready','running','complete','empty'].includes(phase)){details.hidden=true;details.open=false;}
-  const label=entry.querySelector('.artifact-picker span');
-  if(label)label.textContent=phase==='unavailable'?'Choose another file':'Choose model files';
   if(phase==='unavailable')document.getElementById('analysisPlanStatus').textContent=message||phases[phase][1];
   entry.dataset.phase = phase;
   document.body.dataset.entryPhase = phase;
@@ -28,12 +25,16 @@ export function setArtifactEntryPhase(phase, { file, message } = {}) {
   if (busy) run.disabled = true;
   const change = document.getElementById('changeModelFile');
   change.disabled = busy;
+  entry.querySelectorAll('.entry-pair button').forEach(button=>button.disabled=busy);
   const picker = document.getElementById('fileInput');
   picker.disabled = phase === 'running';
   if (phase === 'ready' && previous === 'preparing' && [picker, change, document.body].includes(document.activeElement)) {
     run.focus({ preventScroll: true });
   }
+  if(phase==='preparing'&&file!==undefined)entry.dispatchEvent(new CustomEvent('artifact-file',{detail:file}));
   if (file) {
+    const query=document.getElementById('modelNameSearch');
+    if(query.value){query.value='';query.dispatchEvent(new Event('input',{bubbles:true}));}
     const name = document.getElementById('selectedModelName');
     name.textContent = file.name;
     name.title = file.name;
@@ -46,7 +47,14 @@ export function mountArtifactEntry() {
   const change = document.getElementById('changeModelFile');
   if (!change || change.dataset.mounted) return;
   change.dataset.mounted = 'true';
-  change.addEventListener('click', () => document.getElementById('fileInput').click());
+  const entry=document.getElementById('artifactEntry'),query=document.getElementById('modelNameSearch');
+  entry.querySelector('.artifact-picker').addEventListener('click',()=>{document.getElementById('fileInput').dataset.append='true';});
+  document.getElementById('fileInput').addEventListener('cancel',()=>{delete document.getElementById('fileInput').dataset.append;});
+  query.addEventListener('input',()=>{entry.dataset.query=String(Boolean(query.value.trim()));});
+  document.getElementById('modelSearchForm').addEventListener('submit',event=>{
+    if(query.value.trim()||['empty','unavailable'].includes(entry.dataset.phase))return;
+    event.preventDefault();event.stopImmediatePropagation();document.getElementById('runAudit').click();
+  },{capture:true});
 }
 
 function formatSize(bytes) {

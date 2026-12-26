@@ -1,0 +1,16 @@
+{
+  "name": "deepbom",
+  "owner": {
+    "name": "Jun-Hwan Kwon"
+  },
+  "plugins": [
+    {
+      "name": "deepbom",
+      "source": "./channels/claude-code",
+      "description": "Local AI model artifact inspection, comparison and BOM evidence."
+    }
+  ],
+  "metadata": {
+    "description": "DEEPBOM tools for evidence-based AI model inspection and comparison."
+  }
+}

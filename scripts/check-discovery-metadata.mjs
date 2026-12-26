@@ -53,11 +53,11 @@ const briefNodes = Object.fromEntries(
 );
 
 for (const [condition, message] of [
-  [html.includes("<title>DEEPBOM | Model Evidence for AI Deployment</title>"), "canonical page title is current"],
+  [html.includes("<title>DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF</title>"), "canonical page title is current"],
   [html.includes('rel="canonical" href="https://deepbom.org/"'), "canonical URL is absolute"],
-  [html.includes('property="og:title" content="DEEPBOM | Model Evidence for AI Deployment"'), "Open Graph title matches the page title"],
-  [html.includes('name="twitter:title" content="DEEPBOM | Model Evidence for AI Deployment"'), "Twitter title matches the page title"],
-  [buildPages.includes('title = "DEEPBOM | Model Evidence for AI Deployment"'), "root production shell preserves the canonical page title"],
+  [html.includes('property="og:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF"'), "Open Graph title matches the page title"],
+  [html.includes('name="twitter:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF"'), "Twitter title matches the page title"],
+  [buildPages.includes('title = "DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF"'), "root production shell preserves the canonical page title"],
   [!html.includes("TFLite &amp; ONNX Model Static Analyzer") && !html.includes("TFLite & ONNX Model Static Analyzer"), "retired search title is absent"],
   [manifest.name.includes("Deployment Artifact Evidence Analyzer"), "PWA name uses the artifact-evidence identity"],
   [!html.includes('"@type": "Offer"') && !html.includes('"price"') && !html.includes('"priceCurrency"'), "public metadata contains no commercial offer or price"],

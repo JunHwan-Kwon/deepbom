@@ -1,5 +1,5 @@
 import { Tensor, loadAndCompile } from "@litertjs/core";
-import { cloneTypedArray, sameShape } from "./format.js";
+import { cloneTypedArray, collectTensorArrays, sameShape } from "./format.js";
 import { sha256Hex } from "./hash.js";
 import {
   buildCandidateReplayInput,
@@ -122,12 +122,6 @@ async function executeOnce(model, inputDetails, analysis, primaryInput) {
   }
 }
 
-async function collectTensorArrays(value) {
-  const tensors = Array.isArray(value) ? value : Object.values(value || {});
-  const arrays = [];
-  for (const tensor of tensors) arrays.push(cloneTypedArray(await tensor.data()));
-  return arrays;
-}
 
 function validatePrimaryInput(details, staticTensor, witness) {
   const shape = resolveFakeInputShape(Array.from(details.shape), staticTensor);

@@ -23,6 +23,7 @@ try{
  assert.equal(await page.locator('#lineageDetail').inputValue(),String(expected));
  assert.equal(suite.selected_receipt,suite.entries[expected].receipt.receipt_sha256);
  const html=await download('lineageReviewDownload');assert(html.indexOf('Results for every tested procedure')<html.indexOf('1. Files and calculation'));assert(html.includes(suite.entries[expected].receipt.receipt_sha256));
+ for(const [name,value]of Object.entries(JSON.parse(process.env.DEEPBOM_DRIFT_DIMENSIONS||'{}')))await page.locator('#pairedDriftDimensions label').filter({hasText:name}).locator('input').fill(String(value));
  assert.equal(await page.locator('#pairedDriftBaseline').inputValue(),'seeded');assert(await page.locator('#pairedDriftRun').isDisabled());await page.locator('#pairedDriftConfirm').check();await page.locator('#pairedDriftRun').click();
  await page.waitForFunction(()=>!document.querySelector('#pairedDriftRun').disabled,null,{timeout:180000});
  assert.match(await page.locator('#pairedDriftStatus').textContent(),/complete/);
@@ -33,7 +34,7 @@ try{
  const popupPromise=page.waitForEvent('popup');await page.locator('#lineageReviewPrint').click();const popup=await popupPromise;
  await popup.waitForLoadState('domcontentloaded');assert.match(await popup.locator('body').textContent(),/Optional paired input drift/);assert((await popup.content()).includes(suite.selected_receipt));assert.equal(await popup.locator('.procedure-results tbody tr').count(),suite.outcomes.length);
  await popup.close();
- await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ await page.setViewportSize({width:390,height:844});await page.emulateMedia({colorScheme:'dark'});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),JSON.stringify(await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(n=>n.getBoundingClientRect().right>innerWidth+1&&getComputedStyle(n).position!=='absolute').slice(0,15).map(n=>[n.tagName,n.id,n.className,n.getBoundingClientRect().right]))));
  const dir=process.env.DEEPBOM_DRIFT_OUTPUT_DIR||'.local-validation/drift-receipt-fix';await mkdir(dir,{recursive:true});await page.locator('#pairedDrift').screenshot({path:dir+'/paired-drift.png'});await writeFile(dir+'/paired-drift.json',JSON.stringify({selected:expected,outcomes:suite.outcomes,result},null,2));
  await page.locator('#pairedDriftBaseline').selectOption('zero');assert(await page.locator('#pairedDriftDownload').isHidden());assert.equal(await page.locator('#pairedDriftResult').textContent(),'');
  await page.locator('#lineageCandidate').setInputFiles({name:'replacement.onnx',mimeType:'application/octet-stream',buffer:await readFile('web/samples/mnist-8.onnx')});await page.locator('#pairedDrift').waitFor({state:'hidden'});

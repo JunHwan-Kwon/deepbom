@@ -34,11 +34,19 @@ export function taskEvidenceForGraph(graph,declarations=[]) {
       ...(normalized?{normalization:'classification + recorded image input',input:inputs[0],layout:image}:{} )};
   });
   // A shape estimate is a discovery hint, not a statement of intended use.
-  // Do not infer language generation, segmentation or detection from ambiguous
+  // Do not infer language generation or detection from ambiguous
   // embeddings, heatmaps or arbitrary multi-output tensors.
   if(!evidence.length&&image&&outputs.length===1){
     const shape=outputs[0].shape,vector=shape?.length===2&&Number.isSafeInteger(shape[1])&&shape[1]>1;
     const sameBatch=inputs[0].shape[0]==null||shape?.[0]==null||inputs[0].shape[0]===shape[0];
+    const spatial=image==='NHWC'?[1,2]:[2,3],channel=image==='NHWC'?3:1;
+    let producer=graph.nodes.find(n=>n.outputs.some(t=>t.tensor===outputs[0].tensor));
+    let scoreAxis=channel;
+    if(producer?.op==='Transpose')scoreAxis=producer.attributes?.find?.(a=>a.name==='perm')?.int_values?.[channel];
+    if(producer?.op==='Transpose'||producer?.op==='Identity')producer=graph.nodes.find(n=>n.outputs.some(t=>t.tensor===producer.inputs[0]?.tensor));
+    const axis=producer?.attributes?.find?.(a=>a.name==='axis')?.int_value??(producer?.opset>=13?-1:1),normalizedAxis=axis<0?axis+4:axis;
+    const pixelScores=shape?.length===4&&spatial.every(i=>shape[i]===inputs[0].shape[i])&&Number.isSafeInteger(shape[channel])&&shape[channel]>1&&producer?.op==='Softmax'&&['','ai.onnx'].includes(producer.domain)&&!producer.unexpanded_function&&producer.opset>=13&&normalizedAxis===scoreAxis;
+    if(pixelScores&&sameBatch)evidence.push({task:'image-segmentation',basis:'inferred',rule:'image-input-dense-softmax.v1',inputs,outputs,layout:image,reason:'Image-sized output with multiple scores per pixel and a terminal Softmax. This suggests segmentation; intended use is not declared.'});
     if(vector&&sameBatch)evidence.push({task:'image-classification',basis:'inferred',rule:'image-input-score-vector.v1',
       inputs,outputs,layout:image,reason:'One image-shaped input and one output vector per image; an embedding model can have the same shapes.'});
   }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v667";
+const CACHE_NAME = "tflite-wasm-static-audit-v674";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/drift-input-domain.js",
@@ -22,6 +22,7 @@ const APP_ASSETS = [
   "./data/bom-sizes.json",
   "./lib/model-search.js",
   "./lib/model-search-graph.js",
+  "./lib/model-search-integer.js",
   "./lib/model-search-io.js",
   "./lib/entry-discovery.js",
   "./lib/entry-model-card.js",
@@ -260,6 +261,7 @@ const APP_ASSETS = [
   "./lib/audit-ui.js",
   "./lib/auth-labels.js",
   "./lib/input-drift.js",
+  "./lib/drift-dimensions.js",
   "./lib/drift-output.js",
   "./lib/onnx-drift-runtime.js",
   "./lib/input-drift-panel.js",

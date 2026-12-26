@@ -14,7 +14,7 @@ import { runNode } from "./run-utils.mjs";
 import { sitemapLastmod } from "./sitemap-lastmod.mjs";
 import { buildModelPages } from "./build-model-pages.mjs";
 import { buildDocumentation } from "./build-documentation.mjs";
-import { buildAibomSkill } from "./build-aibom-skill.mjs";
+import { buildSkillArchives } from "./build-skill-archives.mjs";
 import { DOCUMENTATION_PAGES } from "../web/guides/docs-catalog.js";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -182,7 +182,7 @@ await copyFile(
   path.join(root, "skills", "deepbom", "SKILL.md"),
   path.join(dist, "skills", "deepbom", "SKILL.md"),
 );
-await buildAibomSkill(root, dist);
+await buildSkillArchives(root, dist);
 await copyProjectFile("plugin.json");
 await copyProjectFile("mcp.json");
 const webIndexHtml = await readFile(path.join(dist, "web", "index.html"), "utf8");
@@ -313,7 +313,7 @@ await writeFile(path.join(dist, "llms.txt"), [
   "- [CLI command reference](https://deepbom.org/guides/cli/reference/): executable-generated command inventory, output contracts, and complete option help",
   "- [AI agent setup](https://deepbom.org/for-agents/): local Agent Skill, npx, and stdio MCP paths",
   "- [ChatGPT integration](https://deepbom.org/chatgpt/): attached-file analysis in the ChatGPT browser sandbox",
-  "- [Claude integration](https://deepbom.org/claude/): separate local Desktop and browser-local remote paths",
+  "- [Claude integration](https://deepbom.org/claude/): Python conversation Skill, local Desktop and Claude Code, and browser MCP App",
   "- [Documentation](https://deepbom.org/guides/): shared navigation and local full-text search across contracts, calculations, standards, CLI/SDK and practical guides",
   "- [Formats and extraction](https://deepbom.org/guides/reference/formats/): source facts, package closure and explicit unsupported scope",
   "- [Calculation contracts](https://deepbom.org/guides/reference/calculations/): exact counts, partial MAC totals, logical bytes and numerical boundaries",
@@ -397,7 +397,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
     ...sitemapLastmod(`web/evaluate/${brief}/index.html`, { cwd: root }),
     "  </url>",
   ]),
-  ...modelPages.filter(page => page.indexable).flatMap(page => ["  <url>", `    <loc>https://deepbom.org${page.url}</loc>`, "  </url>"]),
+  ...modelPages.filter(page => page.indexable).flatMap(page => ["  <url>", `    <loc>https://deepbom.org${page.url}</loc>`, ...(page.lastmod?[`    <lastmod>${page.lastmod}</lastmod>`]:[]), "  </url>"]),
   "</urlset>",
 ].join("\n") + "\n");
 
@@ -820,7 +820,7 @@ async function stampServiceWorkerBuild(file, buildContentSha256) {
   await writeFile(file, rewritten);
 }
 
-function shellHtml(indexHtml, title = "DEEPBOM | Model Evidence for AI Deployment") {
+function shellHtml(indexHtml, title = "DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF") {
   const withBase = indexHtml.includes("<base ")
     ? indexHtml
     : indexHtml.replace("<head>", '<head>\n    <base href="/web/" />');

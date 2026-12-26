@@ -1,3 +1,4 @@
+import {integerComputeGraph} from './model-search-integer.js';
 import {perTensor8BitContract} from './quantization-math.js';
 import {graphObservations} from './search-graph-observations.js';
 import {canonicalJson} from './report-utils.js';
@@ -66,7 +67,8 @@ export function validateGraph(graph) {
 }
 function graphView(graph,view) {
   validateGraph(graph);
-  const nodes=graph.nodes.map(n=>({...n,inputs:n.inputs.map(t=>({...t})),outputs:n.outputs.map(t=>({...t}))})),removed=[],aliases=new Map();
+  const normalized=view==='compute_skeleton'?integerComputeGraph(graph):{nodes:graph.nodes,ledger:[]};
+  const nodes=normalized.nodes.map(n=>({...n,inputs:n.inputs.map(t=>({...t})),outputs:n.outputs.map(t=>({...t}))})),removed=[...normalized.ledger],aliases=new Map();
   const resolve=t=>{const seen=new Set();while(aliases.has(t)&&!seen.has(t)){seen.add(t);t=aliases.get(t);}return t;};
   if(view==='compute_skeleton')for(const n of nodes){
     // This view removes storage adapters for search only. It is never called an
@@ -127,7 +129,7 @@ function overlap(left,right,frequencies,documents) {
   for(const [k,n]of b)wb+=n*weight(k);
   return {matched_nodes:common,query_nodes:left.length,candidate_nodes:right.length,similarity:pct(2*common,left.length+right.length),query_coverage:pct(common,left.length),candidate_coverage:pct(common,right.length),rarity_weighted_similarity:pct(2*weightedCommon,wa+wb)};
 }
-const FAMILY_METHOD='deepbom.operator_family_neighborhoods.v3';
+const FAMILY_METHOD='deepbom.operator_family_neighborhoods.v4';
 function familyFeatures(graph,trace=false){
   const aliases=new Map(),omitted=[],constantOutputs=new Set(graph.nodes.filter(n=>standard(n)&&n.op==='Constant').flatMap(n=>n.outputs.map(t=>t.tensor)));
   const activations=new Set(['Relu','Relu6','Clip','Sigmoid','Tanh','LeakyRelu','Elu','HardSigmoid','HardSwish','RELU','RELU6','LOGISTIC','TANH','LEAKY_RELU','HARD_SWISH']);
@@ -159,7 +161,7 @@ function familyFeatures(graph,trace=false){
 // Retrieval has a separate contract from the strict alignment used by lineage.
 // Preserve spatial design and port topology, but omit width/storage annotations
 // and activation representation that conversion can fuse into an operator.
-export const SKELETON_METHOD='deepbom.compute_neighborhoods.v4';
+export const SKELETON_METHOD='deepbom.compute_neighborhoods.v5';
 function skeletonFeatures(skeleton,family,trace=false){
   const aliases=new Map(),omitted=[...skeleton.transformations.map(n=>({node:n.node,op:n.op,reason:n.rewrite||'storage adapter omitted for retrieval',parameter_ports:n.parameter_inputs?.length||0})),...family.omitted];
   const adapters=new Set(['QuantizeLinear','DequantizeLinear','Identity','QUANTIZE','DEQUANTIZE']);

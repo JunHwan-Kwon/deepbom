@@ -1,3 +1,4 @@
+import {gunzipSync} from 'node:zlib';
 import assert from 'node:assert/strict';
 import {readFile,stat,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
@@ -42,6 +43,11 @@ async function linkExists(href,from){
     let file;for(const name of candidates){try{if((await stat(name)).isFile()){file=name;break;}}catch{}}
     assert(file,`Missing link ${href} from ${from}`);
     if(file.endsWith('.html'))html=await readFile(file,'utf8');
+  }
+  if(pathname==='/search/'&&new URLSearchParams(url.hash.slice(1)).has('model')){
+    const params=new URLSearchParams(url.hash.slice(1)),catalog=JSON.parse(await readFile('dist/search/data/catalog.json')),index=JSON.parse(gunzipSync(await readFile('dist/search/data/'+catalog.index.file)));
+    for(const [key,id]of params){assert(['model','compare'].includes(key),'Unknown model link state');assert(index.models.some(m=>m.id===id),'Unknown model link identity: '+id);}
+    checkedLinks++;return;
   }
   if(url.hash&&html){const fragment=decodeURIComponent(url.hash.slice(1));assert([...html.matchAll(/\bid="([^"]+)"/g)].some(m=>m[1]===fragment),`Missing anchor ${href} from ${from}`);}
   checkedLinks++;

@@ -289,7 +289,7 @@ pub(super) fn build_residual_contract_distortion(
         residual_adds: rows,
         projection_definition: "For each legal 8-bit input-code pair, compute the ideal real sum and independently project it through the current and candidate output contracts with round_ties_away_from_zero followed by legal output-code clamping. Dequantize both projected codes before comparing represented values.",
         error_comparison_definition: "Candidate ideal-projection error is improved or worsened only when the absolute-error difference exceeds max(current_output_scale, candidate_output_scale) * 2^-40; all remaining pairs are equal within the declared binary64 tolerance.",
-        pair_ledger_hash_method: "SHA-256 over q0-major/q1-minor ordered pair rows. Each row encodes nine signed i64 little-endian fields (q0, q1, current_raw_code, current_projected_code, candidate_raw_code, candidate_projected_code, current_clipped_flag, candidate_clipped_flag, ideal_error_relation) followed by six IEEE-754 binary64 little-endian bit fields (ideal_real_sum, current_represented_real, candidate_represented_real, signed_contract_delta_current_steps, current_absolute_ideal_error, candidate_absolute_ideal_error).",
+        pair_ledger_hash_method: "SHA-256 over q0-major/q1-minor ordered pair rows. Raw codes saturate to i64 before final output clamping. Each row encodes nine signed i64 little-endian fields (q0, q1, current_raw_code, current_projected_code, candidate_raw_code, candidate_projected_code, current_clipped_flag, candidate_clipped_flag, ideal_error_relation) followed by six IEEE-754 binary64 little-endian bit fields (ideal_real_sum, current_represented_real, candidate_represented_real, signed_contract_delta_current_steps, current_absolute_ideal_error, candidate_absolute_ideal_error).",
         method: "Exhaustively compare both minimum-containment residual output contracts with the artifact contract over every legal input-code pair. Preserve clamp-state transitions, represented-value displacement, ideal-projection error direction, sign-class changes, exact quantiles, fixed spatial tiles, worst witnesses, and canonical pair ledgers.",
         interpretation_boundary: "This is a uniform legal-code-domain counterfactual, not an observed activation distribution, probability-weighted error, calibration recommendation, task-accuracy result, runtime mismatch count, or executed fixed-point kernel trace. Lower uniform-domain error does not establish a better deployed model; representative and adversarial task outputs must be measured after a complete re-export.",
     }
@@ -681,7 +681,7 @@ fn tensor_contract(tensors: &[TensorInfo], tensor_index: i32) -> Option<QuantCon
 }
 
 fn project(ideal_sum: f64, output: QuantContract) -> Projection {
-    let raw_code = round_ties_away_from_zero(ideal_sum / output.scale) + output.zero_point;
+    let raw_code = round_ties_away_from_zero(ideal_sum / output.scale).saturating_add(output.zero_point);
     let code = raw_code.clamp(output.qmin, output.qmax);
     let represented_real = (code - output.zero_point) as f64 * output.scale;
     Projection {
@@ -734,6 +734,17 @@ fn cmp_f64_desc(left: f64, right: f64) -> Ordering {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn extreme_projection_clamps_without_wrapping() {
+        for (value, zero_point, expected) in [(1e30, 128, 255), (-1e30, -1, -128)] {
+            let output = QuantContract { qmin: if zero_point < 0 { -128 } else { 0 },
+                qmax: if zero_point < 0 { 127 } else { 255 }, scale: 1.0, zero_point };
+            let result = project(value, output);
+            assert_eq!(result.code, expected);
+            assert!(result.clipped);
+        }
+    }
 
     fn contract(scale: f64) -> QuantContract {
         QuantContract {

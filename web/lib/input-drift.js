@@ -138,7 +138,7 @@ async function runInputDriftOnce({ analysis, modelBytes, runtime, sha256Hex, sig
     if (inputs.length !== analysis.inputs.length) throw new Error("Runtime and artifact input counts differ.");
     const pairs = inputs.map((details, i) => {
       const declared = analysis.inputs[i];
-      if (details.dtype !== declared.dtype.toLowerCase() || !Array.from(details.shape).every((dim,axis)=>dim===declared.shape[axis] || declared.shape_binding?.axis===axis && dim===declared.shape_binding.parameter && declared.shape[axis]===declared.shape_binding.value) || details.shape.length!==declared.shape.length) throw new Error("Runtime and recorded input contracts differ; prepare an explicit input binding.");
+      if (details.dtype !== declared.dtype.toLowerCase() || !Array.from(details.shape).every((dim,axis)=>dim===declared.shape[axis] || (declared.dimension_bindings||[declared.shape_binding]).some(b=>b?.axis===axis && dim===b.parameter && declared.shape[axis]===b.value)) || details.shape.length!==declared.shape.length) throw new Error("Runtime and recorded input contracts differ; prepare an explicit input binding.");
       return inputPairs ? inputPairs[i] : driftInputPair(declared, i === 0);
     });
     if (!pairs[0].contract.changed_values) throw new Error("The requested input change is fully clipped; no drift observation can be made.");

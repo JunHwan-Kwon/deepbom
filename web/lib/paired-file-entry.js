@@ -5,7 +5,6 @@ export const beginArtifactSelection=()=>++selectionRevision;
 export const isCurrentArtifactSelection=revision=>revision===selectionRevision;
 const isPackage=files=>files.some(f=>/(^|[\\/])Manifest\.json$|\.safetensors\.index\.json$/i.test(f.webkitRelativePath||f.name))||files.some(f=>/\.safetensors$/i.test(f.name))&&files.some(f=>/(^|[\\/])config\.json$/i.test(f.webkitRelativePath||f.name));
 
-// File chooser and drop use the same package/sidecar routing.
 export async function stageModelSelection(files,{model,bundle,data}){
  if(!files.length)return false;
  if(isPackage(files))return bundle(files);
@@ -16,25 +15,28 @@ export async function stageModelSelection(files,{model,bundle,data}){
  return /\.(onnx|pte)$/i.test(file.name)&&sidecars.length?data(sidecars):true;
 }
 
-// Two model roots are a comparison; package members and external data stay on
-// the existing bundle path. Selection order is explicit, never inferred lineage.
 export function mountPairedFileEntry(openComparison,doc=document,prepare=()=>{}){
  const input=doc.getElementById('fileInput'),entry=doc.getElementById('artifactEntry'),run=doc.getElementById('runAudit');
  if(!input||input.dataset.pairEntry)return;input.dataset.pairEntry='true';input.multiple=true;
- let pair=null;
+ let pair=null,selected=[];
  const card=doc.createElement('section');card.className='entry-pair';card.hidden=true;card.setAttribute('aria-label','Selected comparison files');
- const files=doc.createElement('dl'),swap=doc.createElement('button');swap.type='button';swap.textContent='Swap reference and deployment';card.append(files,swap);entry.append(card);
+ const files=doc.createElement('dl'),swap=doc.createElement('button');swap.type='button';swap.textContent='Swap reference and deployment';card.append(files,swap);entry.prepend(card);
  const clear=()=>{pair=null;card.hidden=true;delete entry.dataset.pair;};
  const show=()=>{
-  setArtifactEntryPhase('ready',{file:pair[1],message:'Two files ready. Check their roles, then analyze and compare. Files stay in your browser.'});entry.dataset.pair='true';card.hidden=false;files.replaceChildren();
-  for(const [i,role]of ['Reference','Deployment'].entries()){const label=doc.createElement('dt'),name=doc.createElement('dd');label.textContent=role;name.textContent=pair[i].name;files.append(label,name);}
-  run.textContent='Analyze and compare';run.disabled=false;doc.getElementById('workflowConsole').hidden=true;doc.getElementById('modelPlan').hidden=true;
+  setArtifactEntryPhase('ready',{file:pair[1],message:'Check the reference and deployment roles, then analyze. Files stay local.'});entry.dataset.pair='true';card.hidden=false;files.replaceChildren();
+  for(const [i,role]of ['Reference','Deployment'].entries()){const label=doc.createElement('dt'),name=doc.createElement('dd');label.textContent=role;name.textContent=pair[i].name;const remove=doc.createElement('button');remove.type='button';remove.textContent='×';remove.setAttribute('aria-label','Remove '+role.toLowerCase()+' model');remove.onclick=()=>stage([pair[1-i]]);name.append(remove);files.append(label,name);}
+  run.textContent='Analyze & compare';run.disabled=false;doc.getElementById('workflowConsole').hidden=true;doc.getElementById('modelPlan').hidden=true;
  };
- swap.onclick=()=>{pair.reverse();show();};
+ const stage=list=>{delete input.dataset.append;const data=new DataTransfer();list.forEach(f=>data.items.add(f));input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}));};
+ entry.addEventListener('artifact-file',event=>{if(!selected.includes(event.detail)){clear();selected=event.detail?[event.detail]:[];}});
+ doc.getElementById('changeModelFile').onclick=()=>{selected=[];clear();prepare(null);doc.getElementById('modelNameSearch').focus();};
+ swap.onclick=()=>stage([...pair].reverse());
  const receive=event=>{
-  const selected=[...(event.type==='drop'?event.dataTransfer?.files||[]:input.files||[])];if(!selected.length)return;
-  if(doc.body.dataset.workflowState==='running')return;
-  clear();
+  let incoming=[...(event.type==='drop'?event.dataTransfer?.files||[]:input.files||[])];if(!incoming.length)return;
+  if(entry.dataset.phase==='running'){event.preventDefault();event.stopImmediatePropagation();return;}
+  if(input.dataset.append==='true'||event.type==='drop'&&event.target.closest('#artifactEntry'))incoming=[...selected,...incoming];
+  delete input.dataset.append;selected=incoming;clear();
+  if(event.type==='change'){const data=new DataTransfer();selected.forEach(f=>data.items.add(f));input.files=data.files;}
   const roots=selected.filter(f=>/\.(onnx|tflite|gguf|safetensors|mlmodel|pte|pb|h5|hdf5|keras|pt2|pt|pth|ckpt)$/i.test(f.name));
   if(roots.length<2||isPackage(selected))return;
   event.preventDefault();event.stopImmediatePropagation();input.value='';doc.getElementById('dropzone').classList.remove('dragging');
@@ -45,7 +47,6 @@ export function mountPairedFileEntry(openComparison,doc=document,prepare=()=>{})
  };
  input.addEventListener('change',receive,{capture:true});doc.getElementById('dropzone').addEventListener('drop',receive,{capture:true});
  run.addEventListener('click',event=>{if(!pair)return;event.preventDefault();event.stopImmediatePropagation();openComparison(pair[1],{referenceFile:pair[0]});},{capture:true});
- // Samples and new single-file preparations restore the single-file surface.
- new MutationObserver(()=>{if(pair&&entry.dataset.phase!=='ready')clear();}).observe(entry,{attributes:true,attributeFilter:['data-phase']});
+ new MutationObserver(()=>{if(pair&&['empty','preparing','unavailable'].includes(entry.dataset.phase))clear();}).observe(entry,{attributes:true,attributeFilter:['data-phase']});
  return ()=>pair?.[1]||null;
 }

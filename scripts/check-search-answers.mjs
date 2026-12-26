@@ -44,7 +44,7 @@ for(const query of ['vlm','vision language'])for(const name of ['Qwen/Qwen3-VL-2
 assert.equal(matchModelEntry({kind:'model',title:'Robot policy',facts:{declared_tasks:['robotics']}},parseModelQuery('vla')),'no','Robotics alone does not declare a vision-language-action model');
 for(const [name,count,files,bytes]of [['Qwen/Qwen3-VL-2B-Instruct',625,1,4255140312],['lerobot/smolvla_base',512,3,906713800],['openvla/openvla-7b',982,3,15082600824]]){
  const e=entries.find(e=>e.title===name);assert.equal(e.facts.tensor_count,count);assert.equal(e.facts.file_count,files);assert.equal(e.facts.bytes,bytes);
- assert.equal(e.facts.operator_count,null);assert.equal(e.artifact_sha256,null);assert.equal(e.bom,null,'Do not borrow a BOM from another revision');
+ assert.equal(e.facts.operator_count,null);assert.equal(e.artifact_sha256,null);const bom=await read('web'+e.bom);assert.equal(bom.metadata.component.version,e.revision,'Inventory BOM binds this revision');assert(!bom.metadata.component.hashes);assert(bom.components.every(c=>!c.hashes),'Header-only inventory does not invent full-file hashes');
 }
 
 assert(matches('classification int8').some(e=>e.title==='onnxmodelzoo/mobilenetv2-12-int8'));

@@ -35,6 +35,13 @@ for (const [pathname, sourceType, expectedType] of [
   );
 }
 
+for(const path of ['/?embed=workspace','/search/','/search/?embed=workspace','/search/?embed=other']){
+ const response=await worker.fetch(new Request('https://deepbom.test'+path),{ASSETS:{fetch:async()=>new Response('fixture',{headers:{'content-type':'text/html'}})}});
+ const embedded=path==='/search/?embed=workspace';
+ expect(response.headers.get('x-frame-options')===(embedded?'SAMEORIGIN':'DENY'),'Only embedded Search permits same-origin framing.');
+ expect(response.headers.get('content-security-policy').includes(embedded?"frame-ancestors 'self'":"frame-ancestors 'none'"),'External framing stays blocked.');
+}
+
 // Canonical navigation must preserve workflow/query state without redirecting assets or POSTs.
 for (const pathname of ["/web/", "/web/index.html", "/evaluate/models", "/evaluate/models/", "/evaluate/models/index.html"]) {
   const destination = pathname.startsWith("/evaluate/") ? "/search/" : "/";
@@ -128,7 +135,7 @@ expect(
 const runWorkerFirst = new Set(config.assets?.run_worker_first || []);
 const expectedWorkerFirst = new Set([
   "/", "/index.html", "/web/", "/web/index.html",
-  "/get-started*", "/guides/*", "/evaluate/models*",
+  "/get-started*", "/guides/*", "/evaluate/models*", "/search/",
   "/mcp*",
   "/api/*",
   "/.well-known/openai-apps-challenge",

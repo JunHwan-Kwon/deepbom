@@ -9,7 +9,9 @@ import AdmZip from "adm-zip";
 import { resolveNpmCommand } from "./run-utils.mjs";
 
 const root = process.cwd();
-const releaseRoot = path.join(root, ".local-validation", "channel-release");
+const artifactFlag = process.argv.indexOf("--artifacts");
+if (artifactFlag >= 0 && !process.argv[artifactFlag + 1]) throw new Error("--artifacts requires a release directory");
+const releaseRoot = artifactFlag >= 0 ? path.resolve(process.argv[artifactFlag + 1]) : path.join(root, ".local-validation", "channel-release");
 const releaseManifest = JSON.parse(await readFile(path.join(releaseRoot, "channel-release-manifest.json"), "utf8"));
 const packageRoot = path.join(releaseRoot, "mcpb", "package");
 const bundlePath = path.join(releaseRoot, releaseManifest.channels.mcpb.path);

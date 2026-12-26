@@ -122,7 +122,13 @@ try {
   });
   await page.goto(`${origin}/host`);
   const frame = page.frame({ name: "widget" });
-  await frame.waitForFunction(() => !document.querySelector("#analyze")?.disabled);
+  await frame.waitForFunction(() => { const button = document.querySelector("#analyze"); return button && !button.disabled; });
+  assert.equal(await frame.evaluate(() => document.documentElement.dataset.theme), "light");
+  for (const [theme, expected] of [["dark", "dark"], ["invalid", "dark"], ["light", "light"]]) {
+    await page.evaluate(theme => document.querySelector("iframe").contentWindow.postMessage({jsonrpc:"2.0",method:"ui/notifications/host-context-changed",params:{theme}}, "*"), theme);
+    await frame.waitForFunction(expected => document.documentElement.dataset.theme === expected, expected);
+    assert.equal(await frame.evaluate(() => document.documentElement.style.colorScheme), expected);
+  }
   await frame.locator("#analyze").click();
   assert.match(await frame.locator(".error").textContent(), /file_selection_missing/);
   assert.equal(published.length, 0, "No model result is invented before file selection");

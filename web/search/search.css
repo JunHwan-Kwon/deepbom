@@ -61,3 +61,9 @@ button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .cont
 .score-basis select{box-sizing:border-box;min-width:0;width:min(100%,32rem);max-width:100%}
 
 .model-inspection{margin-top:1.25rem}.model-inspection .inspection-state{color:var(--accent)}.model-inspection .inspection-downloads{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center}.model-inspection .controls{grid-template-columns:repeat(auto-fit,minmax(180px,1fr))}.model-inspection p,.model-inspection a{overflow-wrap:anywhere}.model-table td:last-child button{display:block;margin-bottom:.5rem}#inspectionPanel{scroll-margin-top:1rem}.atlas-section-heading .actions{flex-wrap:wrap}
+
+.comparison-file-picker{position:relative;display:flex;flex-direction:column;gap:.55rem;min-width:0;padding:1.2rem;border:1px dashed var(--line-strong);border-radius:12px;background:var(--surface);cursor:pointer}.comparison-file-picker span{overflow-wrap:anywhere}.comparison-file-picker small{color:var(--muted)}.comparison-file-picker input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}.comparison-file-picker:focus-within,.comparison-file-picker[data-dragging]{outline:2px solid var(--accent);outline-offset:3px}.comparison-file-picker:has(input:disabled){opacity:.6;cursor:wait}
+
+#pairedDriftDimensions label{min-width:0;max-width:100%;overflow-wrap:anywhere}#pairedDriftDimensions input{width:min(12rem,100%);box-sizing:border-box}#pairedDriftNote,#pairedDriftResult p{overflow-wrap:anywhere}
+#lineageResult details:not([open])>:not(summary){display:none}#lineageResult .table-wrap{min-width:0;max-width:100%;overflow-x:auto}
+.lineage-inputs .comparison-file-picker{display:flex}.comparison-file-picker>strong,.comparison-file-picker>span,.comparison-file-picker>small{display:block}

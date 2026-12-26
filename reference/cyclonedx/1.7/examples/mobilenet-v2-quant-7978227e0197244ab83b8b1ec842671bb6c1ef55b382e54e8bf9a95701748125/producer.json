@@ -7,23 +7,23 @@
       "name": "deepbom",
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
-      "semanticVersion": "2.9.3",
-      "buildCommit": "14a213a1fb3092f63d674d279cba82bea96f9b74",
+      "semanticVersion": "2.9.4",
+      "buildCommit": "2a76494dddd778deded86c2f8bfdd11ac7da06a1",
       "buildSourceState": "clean",
-      "buildContentSha256": "59167a4f6b8de92de7d9debf6909ba7a96e1211e706883ae55845c5e7c864c2d",
+      "buildContentSha256": "d0291a751ab1113a6dd5e3610b30a685e41072daeba48443e84c79d3ebae891a",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
       "buildContentHashBasis": [
-        "1041 files",
+        "1102 files",
         "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
-        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 320d124c466fd4da535fcd38abdff937b35db47d150e12d688799d91b5fac997",
+        "manifest deepbom.analyzer_build_content_manifest.v1 SHA-256 fb484f88f28d8315b9a10750fcff2418989541c83b147f92239e1cdabc651248",
         "roots: web, pkg/gguf_lineage.wasm, pkg/tflite_wasm_audit.js, pkg/tflite_wasm_audit_bg.wasm, package.json, package-lock.json, Cargo.toml, Cargo.lock, build.rs, src",
         "file excludes: **/.gitignore, web/lib/build-metadata.js, web/samples/mobilenet_v1_025_224_float.tflite, web/samples/sample_cnn_float.onnx",
         "file exclude patterns: ^web\\/lib\\/cyclonedx-(?:20|draft|perspective)(?:-|\\.|$), ^web\\/vendor\\/jsonpath-rfc95\\d+(?:\\.|$)",
         "directory excludes: .git, .wrangler, dist, node_modules, target, web/protected"
       ],
-      "buildContentManifestSha256": "320d124c466fd4da535fcd38abdff937b35db47d150e12d688799d91b5fac997",
+      "buildContentManifestSha256": "fb484f88f28d8315b9a10750fcff2418989541c83b147f92239e1cdabc651248",
       "rulepackVersion": "deepbom.rulepack.2026-07-24.63",
-      "rulepackSha256": "f46f36e073d336370192fe6a126cc9d47b7ec55cb3b09bd2b453f8e562ebd0ee",
+      "rulepackSha256": "59ea1a4560013c068aafd7856a46d9bdd37351c383a294fd3380d824e51192b8",
       "rulepackHashBasis": [
         "web/lib/weight-similarity.js (graph search and complete-value lineage methods)",
         "web/lib/weight-permutation.js (graph search and complete-value lineage methods)",
@@ -394,7 +394,7 @@
         "regulatoryBundle": "deepbom.regulatory_bundle.v1.50"
       }
     },
-    "wasm_sha256": "e8e81d9be0a80c876721864b0ad0f8d65d375b36600e8dece4a46cc906287abb",
+    "wasm_sha256": "0fccce3838bdda95bfabbcf1170eae601bf5d80316ba8f49c94c192b08ff11ea",
     "metadata_toolchain": {
       "node": "v24.12.0",
       "npm": "11.6.2",
@@ -403,14 +403,14 @@
     }
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "640c2a1f1418af8d79c9cd74fd2196b2a2618411b3748fb0bc948b06c44355c8",
-    "deepbom_artifact_evidence_envelope.json": "49c1fa83dcc0cabcde6375632bd5c9cca2488d1fed8d15bc2c6da61ee9f4d9ce",
+    "deepbom_cyclonedx_evidence.cdx.json": "fb6c76fbba6324cebe3f8adc3a8a9ca584802c98f306ec059ceb7d40ed7b3045",
+    "deepbom_artifact_evidence_envelope.json": "28a4581ab1e89bd192b09c1cfba7c258e503c3ba9297b80355618180ba579d32",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "a7dc4901b43cac3fd5898fd9f622acf49097a4c630555cad9a87b4c5a1702e77",
-    "deepbom_observed_formulation.cdx.json": "8a4b98c0817ff5cf523b087452e2f99dc2f972e66826c85bd8ce53f36ee4862a",
-    "deepbom_runtime_requirements.json": "63537e290a79ed6cb82166516bbf4c0b9e991983e3e35de447328980119e16ee",
-    "deepbom_missing_provenance_fields.json": "3c0c193ee20c244c284ac62ae0de15fb2113b1b5f64c9bf627e469613730c693"
+    "deepbom_interface_contracts.json": "df73269b3a7e6719756790c0beb9e10be461be4dc0be4a6aa0803ab0e142b3be",
+    "deepbom_observed_formulation.cdx.json": "02e163350e35e1269ac6eedf22879bfbbd82b66747e44ddb260f7229de818345",
+    "deepbom_runtime_requirements.json": "a4ac26c746682b4f301c26fd8b513cf6f1354a35ebf08fea1ff0e07fe9b5b093",
+    "deepbom_missing_provenance_fields.json": "3add3aca6d0e92e0debe7b2acdcc518ea44be953a5a541ea38f97faabe8d5318"
   },
-  "directory": "mobilenet-v2-quant-de29487af1438d9729b772121944740f0c9b97de1a8f4b4200cc5ce277b30535"
+  "directory": "mobilenet-v2-quant-7978227e0197244ab83b8b1ec842671bb6c1ef55b382e54e8bf9a95701748125"
 }

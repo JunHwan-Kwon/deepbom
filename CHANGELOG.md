@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.4
+
+- Add a Python conversation Skill and an isolated Claude Code plugin; explain attachment, local Desktop and remote MCP App data boundaries.
+- Plan remote comparisons from stored encodings by default. Share every tested procedure and keep completed receipts shareable when display filters change.
+- Restore the CLI executable bit and handle a consumer closing stdout without an unhandled error.
+- Improve ONNX quantized structure retrieval, input-shape binding and quantization-aware paired probes.
+- Preserve model and component exploration while rotating the evidence globe, with recoverable navigation and keyboard alternatives.
+
 ## 2.9.3
 
 - Unify public model structures, inspection records and BOM downloads in Search, with revision-bound evidence and an interactive model map.

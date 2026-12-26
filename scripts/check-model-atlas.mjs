@@ -107,7 +107,7 @@ for(const model of index.models){
  for(const n of detail.neighbors)assert.equal(n.score,searchScore(ranked.get(n.id),detail.basis).value);
 }
 assert.equal(graphProfiles+tensorProfiles,index.models.length);
-assert.equal(SKELETON_METHOD,'deepbom.compute_neighborhoods.v4');
+assert.equal(SKELETON_METHOD,'deepbom.compute_neighborhoods.v5');
 
 const inventory=tensors=>globeSummary({tensors}),packed=inventory([{shape:[],dtype:'F32'},{shape:[3],dtype:'INT4'}]);assert.equal(packed.logical_bytes,'6');
 for(const t of [{shape:[0,null],dtype:'F32'},{shape:[3],dtype:'Q4_K'}])assert.equal(inventory([t]).logical_bytes,null);

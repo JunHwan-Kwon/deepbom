@@ -110,7 +110,7 @@ function fallbackQuestion(analysis, glance) {
     question: "Why could execution fall back to CPU?",
     state: breaks.length ? "issue" : "observed",
     answer: breaks.length
-      ? `${breaks.length} predicted break op(s) form ${glance?.delegation?.cpuIslandCount || 0} CPU island(s).`
+      ? `${breaks.length} predicted break ${breaks.length===1?'operator forms':'operators form'} ${glance?.delegation?.cpuIslandCount || 0} CPU ${(glance?.delegation?.cpuIslandCount || 0)===1?'island':'islands'}.`
       : "No predicted XNNPACK break op is present under the bound rulepack.",
     detail: reasonCounts.length
       ? `Leading serialized reason: ${reasonCounts.slice(0, 2).map(([reason, count]) => `${reason} (${count})`).join("; ")}. Runtime assignment remains unobserved.`
@@ -138,7 +138,7 @@ function quantQuestion(analysis, glance) {
     question: "Where is quantization loss risk visible?",
     state: actionable.length ? "issue" : "observed",
     answer: actionable.length
-      ? `${actionable.length} actionable quantization finding(s) require review.`
+      ? `${actionable.length} actionable quantization ${actionable.length===1?'finding requires':'findings require'} review.`
       : `${quantized} quantized tensor(s); no configured artifact-visible risk signal was emitted.`,
     detail: actionable.length
       ? findings.slice(0, 2).map((finding) => finding.title || finding.id).filter(Boolean).join("; ")

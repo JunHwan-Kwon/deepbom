@@ -248,7 +248,7 @@ export function isCorpusEvidenceSourcePath(relativePath) {
 export function isGeneratedRuntimeDataPath(relativePath) {
   if(relativePath.startsWith("web/lib/bom-validators/") || relativePath === "web/evaluate/models/inspection-progress.json")return true;
   const normalized = normalizePath(relativePath.trim());
-  return GENERATED_RUNTIME_DATA_PATHS.has(normalized)
+  return /^web\/search\/data\/boms\/[a-f0-9]{64}\.cdx\.json$/.test(normalized) || GENERATED_RUNTIME_DATA_PATHS.has(normalized)
     || /^web\/guides\/evidence-ir\/standards\/(?:catalog\/[^/]+|examples\/[^/]+|support|verification)\.json$/.test(normalized);
 }
 

@@ -1,6 +1,6 @@
 # Evidence IR compatibility catalog
 
-Catalog **0.58.44** · draft. Generated from [one mapping definition](../../../config/evidence-compatibility.mjs); do not edit this table.
+Catalog **0.58.45** · draft. Generated from [one mapping definition](../../../config/evidence-compatibility.mjs); do not edit this table.
 
 Core input-to-IR crosswalk and principal evidence exports. Field groups are navigation aids, not an exhaustive native-format field inventory or a claim of round-trip equivalence. Auxiliary CLI commands and runtime-specific profile fields are outside this catalog.
 
@@ -12,7 +12,7 @@ Implementation and regression-check references are traceability links, not test 
 
 Mapping status describes an implementation path. It is not a per-artifact pass result. Source and destination paths are grouped selectors; this is not an executable transformation specification.
 
-Field selectors, interpretation boundaries, implementation paths and checks are retained in the [versioned JSON](0.58.44.json) and the interactive catalog above.
+Field selectors, interpretation boundaries, implementation paths and checks are retained in the [versioned JSON](0.58.45.json) and the interactive catalog above.
 
 | Mapping | From → to | Status |
 | --- | --- | --- |

@@ -328,3 +328,11 @@ export function stableStringify(value) {
   }
   return JSON.stringify(value);
 }
+
+export async function collectTensorArrays(value) {
+  const arrays = [];
+  for (const tensor of Array.isArray(value) ? value : Object.values(value || {})) {
+    arrays.push(cloneTypedArray(await tensor.data()));
+  }
+  return arrays;
+}

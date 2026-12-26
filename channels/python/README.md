@@ -107,3 +107,23 @@ are authoritative. The current source inventory is maintained in the
 
 This public channel package is licensed under Apache-2.0. Protected analyzers
 and private rulepack-generation sources are not included.
+
+## Claude conversation workspace and local MCP
+
+The [Claude conversation Skill](https://deepbom.org/claude/#conversation) uses
+this Python package directly. It needs code execution and a supported wheel;
+Node.js and an MCP server are not prerequisites. Uploaded attachments run in
+Anthropic's conversation workspace, not on the user's computer. DEEPBOM does
+not upload those artifact bytes to its service.
+
+For a **local MCP client**, use the installed Python environment's absolute
+interpreter path with arguments `["-m", "deepbom", "mcp"]`. This avoids a PATH
+mismatch between the terminal and desktop application. `deepbom mcp` is also
+supported. It waits silently for newline-delimited JSON-RPC on stdin; a lack of
+a startup banner is expected. Verify installation separately with
+`python -m deepbom self-test --compact`. The MCP client's working directory is
+the default allowed model root. Do not broaden it to the whole home directory.
+
+The [Desktop extension](https://deepbom.org/claude/#desktop) bundles its analyzer
+and does not depend on a Python installation. Tool results enter Claude even
+when the artifact bytes remain local.

@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "deepbom": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "deepbom@2.9.3",
+        "mcp"
+      ]
+    }
+  }
+}

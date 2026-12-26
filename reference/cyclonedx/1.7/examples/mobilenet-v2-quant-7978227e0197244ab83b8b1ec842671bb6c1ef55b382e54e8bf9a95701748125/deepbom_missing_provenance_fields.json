@@ -714,14 +714,14 @@
   ],
   "provenance": {
     "analyzer": "deepbom",
-    "analyzer_semantic_version": "2.9.3",
+    "analyzer_semantic_version": "2.9.4",
     "analyzer_build_version": "2026-08-03",
-    "analyzer_build_commit": "14a213a1fb3092f63d674d279cba82bea96f9b74",
+    "analyzer_build_commit": "2a76494dddd778deded86c2f8bfdd11ac7da06a1",
     "analyzer_build_source_state": "clean",
-    "analyzer_bundle_content_sha256": "59167a4f6b8de92de7d9debf6909ba7a96e1211e706883ae55845c5e7c864c2d",
+    "analyzer_bundle_content_sha256": "d0291a751ab1113a6dd5e3610b30a685e41072daeba48443e84c79d3ebae891a",
     "analyzer_bundle_content_hash_method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
     "rulepack_version": "deepbom.rulepack.2026-07-24.63",
-    "rulepack_sha256": "f46f36e073d336370192fe6a126cc9d47b7ec55cb3b09bd2b453f8e562ebd0ee",
+    "rulepack_sha256": "59ea1a4560013c068aafd7856a46d9bdd37351c383a294fd3380d824e51192b8",
     "rulepack_hash_basis": [
       "web/lib/weight-similarity.js (graph search and complete-value lineage methods)",
       "web/lib/weight-permutation.js (graph search and complete-value lineage methods)",

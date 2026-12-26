@@ -15,7 +15,7 @@ async function load(){
  if(loaded)return loading;loading??=fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)}).then(async response=>{if(!response.ok)throw Error('Public catalog unavailable.');const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error('Unsupported catalog.');entries=data.entries;loaded=true;return data;}).catch(error=>{loading=null;throw error;});return loading;
 }
 async function render(){
- state.write();
+ state.write();document.getElementById('artifactEntry').dataset.query=String(Boolean(input.value.trim()));
  const value=input.value.trim(),term=value.toLocaleLowerCase();atlas?.filter(value);root.hidden=!term;document.body.dataset.publicQuery=String(Boolean(term));status.textContent='';
  if(!term){root.replaceChildren();return;}
  status.textContent=loaded?'':'Loading the public model catalog…';

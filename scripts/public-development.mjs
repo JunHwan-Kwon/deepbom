@@ -25,6 +25,7 @@ export const PUBLIC_CHECKS = Object.freeze([
   ["scripts/check-host-agent-evaluation.mjs"],
   ["scripts/check-chatgpt-app-metadata.mjs"],
   ["scripts/check-claude-app-metadata.mjs"],
+  ["scripts/check-claude-delivery.mjs"],
   ["scripts/check-external-review-ledger.mjs"],
   ["scripts/check-external-review-defect-gate.mjs"],
   ["scripts/check-finding-rule-registry.mjs"],

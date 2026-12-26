@@ -1,3 +1,4 @@
+import {downloadBlob} from '/web/lib/download.js';
 import {createPairedDriftPanel} from '/web/lib/paired-input-drift-panel.js';
 import {conversionReviewMarkup,conversionReviewDocument,procedureResultsMarkup} from '/web/lib/conversion-review.js';
 import {procedureLabel,procedureWarning,procedureBlocked,preferredProcedureIndex} from '/web/lib/comparison-procedures.js';
@@ -10,6 +11,13 @@ const pairedDrift=createPairedDriftPanel();
 for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>o.value===method)){const o=document.createElement('option');o.value=method;o.textContent=procedureLabel(method);$('lineageMethod').append(o);}
 const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
 const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
+for(const input of [$('lineageBaseline'),$('lineageCandidate')]){
+ const picker=input.closest('.comparison-file-picker'),caption=picker.querySelector('[data-file-name]');
+ input.addEventListener('change',()=>{caption.textContent=input.files[0]?.name||'Drop a model here or choose a file';});
+ picker.addEventListener('dragover',e=>{e.preventDefault();if(!input.disabled)picker.dataset.dragging='true';});
+ picker.addEventListener('dragleave',()=>{delete picker.dataset.dragging;});
+ picker.addEventListener('drop',e=>{e.preventDefault();delete picker.dataset.dragging;if(input.disabled)return;const files=[...e.dataTransfer.files];if(files.length!==1){status('Drop one model in each file field.',true);return;}const data=new DataTransfer();data.items.add(files[0]);input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}));});
+}
 let review = null, failedInput = null, session = null, plan = null, preparation = 0, prepareTimer = null, inspecting = false;
 let worker = null, workerUrl=null, receipt = null, policy = null, offset = 0, pending = null, sequence = 0, canExport = false;
 
@@ -51,6 +59,7 @@ function available(busy = false) {
   }
 }
 function clear() {
+  window.dispatchEvent(new Event('deepbom-lineage-invalidated'));
   pairedDrift.reset();
   failedInput=null;
   receipt = null; policy = null; review = null; session = null; canExport = false; offset = 0;
@@ -119,9 +128,9 @@ function request(payload) {
   });
 }
 function download(blob, name) {
-  const url = URL.createObjectURL(blob), link = el('a'); link.href = url; link.download = name; link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  downloadBlob(name, blob, window.frameElement?.ownerDocument || document);
 }
+
 function render() {
   if (!receipt) return;
   const filter = $('lineageFilter').value, query = $('lineageTensorSearch').value.trim().toLowerCase();
@@ -163,7 +172,7 @@ function present() {
   $('lineageReview').innerHTML=review?conversionReviewMarkup(review):'';
   $('lineageProcedures').innerHTML=session?procedureResultsMarkup(session.context):'';
   $('lineageDetailLabel').hidden=!session||session.entries.length<2;
-  window.dispatchEvent(new CustomEvent('deepbom-lineage-result',{detail:{receipt,policy,summary}}));
+  window.dispatchEvent(new CustomEvent('deepbom-lineage-result',{detail:{receipt,policy,summary,procedures:session?.context.outcomes||[]}}));
   $('lineagePolicyResult').hidden=!policy;$('lineagePolicyDownload').hidden=!policy;$('lineageReceipt').hidden=!!policy;
   $('lineagePolicyResult').textContent=policy?`${policy.policy.label}: ${policy.decision} — ${policy.reasons.length?policy.reasons.map(x=>x.replaceAll('_',' ')).join('; '):'Requirements satisfied for this policy.'}`:'';
   $('lineageConclusion').textContent = procedureLabel(receipt.hypothesis.method)+' — '+summary.arithmetic;
@@ -191,6 +200,7 @@ $('lineageRun').onclick = async () => {
   if (pending || inputError()) return;
   if(!plan){prepareFiles();return;}
   const ticket=preparation;
+  window.dispatchEvent(new Event('deepbom-lineage-invalidated'));
   pairedDrift.reset();
   receipt = null; policy = null; review = null; session = null; $('lineageErrorDetails').hidden=true; canExport = false; $('lineageResult').hidden = true; available(true); status('Preparing local comparison…');
   try {

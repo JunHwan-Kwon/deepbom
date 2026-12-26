@@ -70,23 +70,13 @@ try{
  const contextGroup=page.locator('#findingsBody .finding-group').filter({has:page.locator('[data-finding-id="EA-LIN-0001"]')});
  assert.equal(await contextGroup.getAttribute('open'),null);await contextGroup.locator('> summary').click();
  const lineage=page.locator('[data-finding-id="EA-LIN-0001"]');await lineage.locator('> summary').click();
- // A blocked popup must expose a visible recovery route, preserving the current file.
- await page.evaluate(()=>{window.originalOpen=window.open;window.open=()=>null;});
+ // Inline comparison keeps the analyzed file and never opens a second tab.
  await lineage.getByRole('button',{name:'Compare with a reference'}).click();
- assert(await page.locator('#comparisonTransferNotice[data-state=error]').isVisible());
- assert(await page.getByRole('button',{name:'Retry opening comparison'}).isVisible());
- assert.equal(await page.locator('#comparisonTransferNotice a').getAttribute('href'),'/search/?mode=compare#lineage');
- await page.evaluate(()=>{window.open=window.originalOpen;delete window.originalOpen;});
- const popupPromise=context.waitForEvent('page');await lineage.getByRole('button',{name:'Compare with a reference'}).click();const search=await popupPromise;await search.waitForLoadState('domcontentloaded');
- await search.waitForFunction(()=>document.getElementById('lineageCandidate')?.files?.length===1,null,{timeout:120000});
+ const search=page.frameLocator('#comparisonWorkspace iframe');
+ await search.locator('#lineageCandidate').evaluate(async e=>{while(!e.files.length)await new Promise(r=>setTimeout(r,100));});
  assert.equal(await search.locator('#lineageCandidate').evaluate(e=>e.files[0].name),'mobilenet_v2_1.0_224_quant.tflite');
- assert(await search.locator('#comparisonTransfer').isVisible());
- await search.waitForFunction(()=>document.activeElement===document.getElementById('lineageBaseline'),null,{timeout:30000}).catch(async error=>{console.error('Reference focus:',await search.evaluate(()=>({active:document.activeElement.outerHTML.slice(0,200),baseline:document.getElementById('lineageBaseline').outerHTML,ready:document.readyState,transfer:document.getElementById('transferDetail').textContent})));throw error;});
- assert.equal(await page.locator('#comparisonTransferNotice a').isVisible(),false,'Successful handoff hides failure recovery');
- result.compare_progress_and_popup_recovery=true;
- await search.waitForFunction(()=>document.getElementById('selectedTitle').textContent==='mobilenet_v2_1.0_224_quant.tflite'&&!document.getElementById('localFiles').disabled,null,{timeout:120000});
- result.cross_format_top=await search.locator('#modelRows tr').evaluateAll(es=>es.slice(0,8).map(e=>({model:e.querySelector('.model-name').textContent,score:e.querySelector('.score').textContent})));
- assert.equal(new URL(search.url()).hash,'');await search.close();
+ assert.equal(context.pages().length,1);assert(await search.locator('#lineageBaseline').isVisible());
+ result.inline_comparison=true;
  await tab('audit').click();assert(await page.locator('#analysisTopic').isVisible());
  await page.locator('#deploymentDecisionDetails > summary').click();const hotspot=page.locator('.glance-hotspot-row').last();await hotspot.scrollIntoViewIfNeeded();
  const selected=await hotspot.getAttribute('data-op-index'),previousY=await page.evaluate(()=>scrollY);await hotspot.click();

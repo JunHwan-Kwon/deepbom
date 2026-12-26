@@ -32,7 +32,7 @@
     button.dataset.nextTheme = next;
     button.setAttribute("aria-label", `Use ${next} theme`);
     button.title = `Use ${next} theme`;
-    button.setAttribute("aria-pressed", String(theme === "dark"));
+    button.removeAttribute("aria-pressed");
   }
 
   function updateBrowserChrome(theme) {

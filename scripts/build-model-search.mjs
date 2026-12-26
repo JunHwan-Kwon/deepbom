@@ -1,3 +1,5 @@
+import {searchProfileBom} from './search-profile-bom.mjs';
+import {assertCycloneDx17} from './cyclonedx-17-schema.mjs';
 import {graphCorpusStatistics} from '../web/lib/model-search-graph.js';
 import {validateWeightLineage} from '../web/lib/weight-lineage.js';
 import {modelReach} from '../web/lib/lineage-declaration.js';
@@ -19,7 +21,7 @@ const payloadMap=mergeSearchPayloadCatalogs(await Promise.all(payloadPaths.map(a
 const manifest=JSON.parse(await readFile(policy.manifest)),hub=JSON.parse(gunzipSync(await readFile(policy.hub_observations)));
 const observed=new Map(observations.models.map(r=>[r.repository,r]));
 const hubMap=new Map(hub.models.map(r=>[r.repository,r])),models=[],excluded={},expected=new Set(['catalog.json']);
-const producer=await Promise.all([policyPath,'scripts/build-model-search.mjs','scripts/model-search-payload-catalogs.mjs','web/lib/model-search.js','web/lib/model-search-graph.js','web/lib/search-graph-observations.js','web/lib/quantization-math.js','web/lib/tensor-size.js','web/lib/lineage-declaration.js'].map(async path=>({path,sha256:sha(await readFile(path))})));
+const producer=await Promise.all([policyPath,'scripts/build-model-search.mjs','scripts/search-profile-bom.mjs','scripts/model-search-payload-catalogs.mjs','web/lib/model-search.js','web/lib/model-search-graph.js','web/lib/model-search-integer.js','web/lib/search-graph-observations.js','web/lib/quantization-math.js','web/lib/tensor-size.js','web/lib/lineage-declaration.js'].map(async path=>({path,sha256:sha(await readFile(path))})));
 const sources=await Promise.all([policy.manifest,policy.observations,...payloadPaths,policy.hub_observations].map(async path=>({path,sha256:sha(await readFile(path))})));
 async function emit(file,bytes){expected.add(file);if(check){if(!Buffer.from(await readFile(`${output}/${file}`)).equals(bytes))throw Error(`Stale search artifact: ${file}`);}else{if(file!=='catalog.json'&&published.has(`${output}/${file}`)&&!Buffer.from(await readFile(`${output}/${file}`)).equals(bytes))throw Error(`Published search artifact is immutable: ${file}. Choose a new snapshot/method or content-addressed profile.`);await mkdir(dirname(`${output}/${file}`),{recursive:true});await writeFile(`${output}/${file}`,bytes);}}
 async function checked(path,record){const bytes=await readFile(path);if(sha(bytes)!==record.sha256)throw Error(`Receipt digest mismatch: ${path}`);const raw=gunzipSync(bytes,{maxOutputLength:512*1024*1024});if(sha(raw)!==record.decoded_sha256)throw Error(`Decoded receipt digest mismatch: ${path}`);return JSON.parse(raw);}
@@ -100,10 +102,12 @@ for(const path of [policy.graph_records,policy.header_records].filter(Boolean)){
   const profile=validateSearchProfile(JSON.parse(raw));
   if(profile.identity.artifact_sha256!==entry.artifact_sha256||profile.identity.repository!==entry.repository||profile.identity.revision!==entry.revision)throw Error('Search artifact identity mismatch.');
   if(entry.artifact_sha256&&artifacts.has(entry.artifact_sha256)){artifacts.get(entry.artifact_sha256).aliases.push({repository:entry.repository,revision:entry.revision,source_url:entry.source_url});continue;}
-  const derived=Buffer.from(JSON.stringify(profile)),packed=gzipSync(derived,{level:9}),file=`profiles/${entry.id}-${sha(derived).slice(0,16)}.json.gz`;
+  // Recompute summaries, but retain immutable observation bytes instead of cloning the graph.
+  const derived=raw,packed=bytes,file=entry.profile.file;
   await emit(file,packed);
   const {layout_features,modules,...summary}=profile.summary;
   const row={...entry,profile:{file,sha256:sha(packed),decoded_sha256:sha(derived),bytes:packed.length,decoded_bytes:derived.length},summary,aliases:[],evidence:{...entry.evidence}};
+  if(!row.evidence.bom_directory){const bom=searchProfileBom(row,profile);assertCycloneDx17(bom);const data=Buffer.from(JSON.stringify(bom)+'\n'),file='boms/'+sha(data)+'.cdx.json';await emit(file,data);row.evidence.public_bom='/search/data/'+file;}
   const observation=entry.evidence.observation_path;
   if(observation?.startsWith(records.root+'/headers/')){
    const proof=await readFile(observation),digest=sha(proof),file=`observations/${digest}.json.gz`;
@@ -134,5 +138,5 @@ const raw=Buffer.from(JSON.stringify(data)),compressed=gzipSync(raw,{level:9}),f
 await emit(file,compressed);
 const catalog={schema:'deepbom.model_search_catalog.v1',method:SEARCH_METHOD,snapshot:policy.snapshot,index:{file,sha256:sha(compressed),decoded_sha256:sha(raw),bytes:compressed.length,decoded_bytes:raw.length},scope:data.scope,producer,sources};
 await emit('catalog.json',Buffer.from(JSON.stringify(catalog,null,2)+'\n'));
-for(const file of await readdir(output))if(!['profiles','observations'].includes(file)&&!/^index-[\w.-]+\.json\.gz$/.test(file)&&!expected.has(file))throw Error(`Unexpected search data asset: ${file}`);
+for(const file of await readdir(output))if(!['profiles','observations','boms'].includes(file)&&!/^index-[\w.-]+\.json\.gz$/.test(file)&&!expected.has(file))throw Error(`Unexpected search data asset: ${file}`);
 console.log(JSON.stringify({mode:check?'verified':'built',models:models.length,publishers:data.scope.indexed_publishers,index_bytes:compressed.length,decoded_index_bytes:raw.length,excluded,top:impact.slice(0,3).map(r=>({id:r.id,score:r.score}))}));

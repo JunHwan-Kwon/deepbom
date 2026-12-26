@@ -274,9 +274,10 @@ if(transferNonce){
  const progress=$('comparisonTransfer'),detail=$('transferDetail');progress.hidden=false;progress.dataset.state='waiting';progress.setAttribute('aria-busy','true');
  detail.textContent='Receiving your candidate from Workspace. No file upload is involved.';
  $('lineage').scrollIntoView({block:'start'});
- if(!window.opener){progress.dataset.state='error';progress.setAttribute('aria-busy','false');detail.textContent='The Workspace tab is unavailable. Select your candidate file below to continue.';}
+ const transferSource=window.opener||(new URLSearchParams(location.search).get('embed')==='workspace'&&window.parent!==window?window.parent:null);
+ if(!transferSource){progress.dataset.state='error';progress.setAttribute('aria-busy','false');detail.textContent='The Workspace tab is unavailable. Select your candidate file below to continue.';}
  else {
-  const source=window.opener;
+  const source=transferSource;
   const timeout=setTimeout(()=>{window.removeEventListener('message',receive);progress.dataset.state='error';progress.setAttribute('aria-busy','false');detail.textContent='No file was received. Return to Workspace and retry, or select the candidate below.';},60000);
   const receive=async event=>{
    if(event.origin!==location.origin||event.source!==source||event.data?.type!=='deepbom-comparison-file'||event.data.nonce!==transferNonce||!(event.data.file instanceof File))return;

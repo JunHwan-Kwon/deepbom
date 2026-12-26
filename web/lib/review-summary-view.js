@@ -45,6 +45,9 @@ export function renderReviewSummary(root, summary) {
     counts.append(item);
   }
 
+  const high=Object.values(summary.findings||{}).flat().filter(r=>['high','critical'].includes(r.severity)).length;
+  const priority=doc.createElement('p');priority.className='review-summary-priority';
+  priority.textContent=`${high} high-priority ${high===1?'finding':'findings'} across the categories above. Priority describes severity; it is not an additional category.`;
   const coverage = doc.createElement("p");
   coverage.className = "review-summary-coverage";
   coverage.textContent = `${storageCopy(summary)} ${graphCopy(summary)} ${coverageCopy(summary)} ${targetCopy(summary)}`.replace(/\s+/g, " ").trim();
@@ -62,7 +65,7 @@ export function renderReviewSummary(root, summary) {
 
   const reproduction = reproductionBlock(doc, summary.reproduction);
 
-  root.replaceChildren(heading, counts, coverage, actions, reproduction);
+  root.replaceChildren(heading, counts, priority, coverage, actions, reproduction);
   root.hidden = false;
 }
 
