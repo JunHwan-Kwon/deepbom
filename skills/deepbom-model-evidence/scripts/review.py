@@ -1,4 +1,5 @@
 """Write a factual Markdown table from explicit DEEPBOM numerical receipts."""
+from collections import Counter
 import argparse
 import datetime
 import importlib.metadata
@@ -24,7 +25,9 @@ for filename in args.receipts:
     c = r["coverage"]
     values = [r["hypothesis"]["method"], r["status"], *[c[k] for k in
               ("matched", "out_of_bound", "unmatched", "not_assessed", "compared_values")],
-              len(c["unmatched_baseline"]), len(c["other_tensor_scopes"])]
+              len(c["unmatched_baseline"]), len(c["other_tensor_scopes"]),
+              "; ".join(f"{reason} ({count})" for reason, count in sorted(Counter(
+                  t["reason"] for t in r.get("tensors", []) if t.get("reason")).items())) or "None recorded"]
     rows.append("| " + " | ".join(html.escape(str(v)).replace("|", "&#124;").replace("\n", " ") for v in values) + " |")
 try:
     version = importlib.metadata.version("deepbom")
@@ -35,8 +38,8 @@ text = "\n".join([
     "Generated (UTC): " + datetime.datetime.now(datetime.timezone.utc).isoformat(),
     "Report environment DEEPBOM: " + version, "",
     "Reference SHA-256: " + identity[0], "Candidate SHA-256: " + identity[1], "",
-    "| Procedure | Receipt status | Matched tensors | Different | Unmatched | Unassessed | Compared values | Reference gaps | Other scopes |",
-    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |", *rows, "",
+    "| Procedure | Receipt status | Matched tensors | Different | Unmatched | Unassessed | Compared values | Reference gaps | Other scopes | Tensor reasons (count) |",
+    "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |", *rows, "",
     "Agreement is conditional on the named procedure and assessed scope. Reference gaps and other scopes remain separate.",
     "No inference, accuracy test, historical ancestry verification or regulatory approval is established.",
     "Retain all original receipts, numerical exceptions, process exits and the installation receipt alongside this summary.", "",

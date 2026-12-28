@@ -25,12 +25,6 @@ assert.equal((await json(".mcp.json")).mcpServers["deepbom-artifact-evidence"].u
 const page = await readFile("web/claude/index.html", "utf8");
 assert(page.includes(`/channels-v${published.mcpb}/deepbom-${published.mcpb}.mcpb`));
 assert(page.includes(`deepbom==${published.python}`));
-if (published.python_find_links) {
-  assert.equal(published.python_find_links, `https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v${published.python}`);
-  for (const file of ["web/claude/index.html", "web/get-started/index.html", "docs/PUBLIC_README.md"]) {
-    assert((await readFile(file, "utf8")).includes(`deepbom==${published.python} --find-links ${published.python_find_links}`), `${file}: Python installation must retain its verified wheel source`);
-  }
-}
 assert(page.includes('href="/skills/deepbom-model-evidence.zip"'));
 const output = await mkdtemp(path.join(tmpdir(), "deepbom-skills-"));
 try {
@@ -41,8 +35,9 @@ try {
     const skill = archive.readAsText(name + "/SKILL.md");
     assert.equal(skill, await readFile(`skills/${name}/SKILL.md`, "utf8"));
     if (name === "deepbom-model-evidence") {
-      assert(skill.includes(`deepbom==${published.python}`));
-      assert(!skill.includes("verify-deepbom.mjs"), "Python Skill must not require the Node resolver");
+      assert(skill.includes(`deepbom==${published.python_release ?? published.python}`));
+      assert(archive.readFile(name+"/vendor/deepbom.tgz").length > 0);
+      assert(!archive.readAsText(name+"/requirements.txt").includes("--find-links"));
       assert.equal(archive.getEntries().filter(e=>e.entryName.endsWith('/SKILL.md')).length,1);
       assert(archive.getEntries().reduce((n,e)=>n+e.header.size,0)<30*1024*1024);
       assert(archive.readAsText(name+'/requirements.txt').includes('--hash=sha256:'));
@@ -62,7 +57,7 @@ try {
       const receipt=await verifyWeightLineage({baselineSource:a,candidateSource:b,
         baselineAnalysis:analyzeOnnxModel(a,'fp32.onnx'),candidateAnalysis:analyzeOnnxModel(b,'int8.onnx')});
       assert.equal(receipt.status,'consistent');assert.equal(receipt.coverage.compared_values,'4');
-      assert.deepEqual(await readFile(path.join(output,'skills/deepbom-claude.zip')),await readFile(path.join(output,'skills',name+'.zip')));
+      assert((await readFile(path.join(output,'_redirects'),'utf8')).includes('/skills/deepbom-claude.zip /skills/deepbom-model-evidence.zip 302'));
 
     }
   }

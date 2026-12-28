@@ -181,11 +181,12 @@ for (const file of ["web/claude/index.html", "web/get-started/index.html", "docs
   await updateRegex(file, /deepbom==[\w.-]+(?: --find-links [^\s<]+)?/g,
     `deepbom==${published.python}${published.python_find_links ? ` --find-links ${published.python_find_links}` : ""}`);
 }
-await updateRegex("skills/deepbom-model-evidence/references/procedures.md", /published engine [\w.-]+/g, `published engine ${published.python}`);
+await updateRegex("skills/deepbom-model-evidence/references/procedures.md", /published engine [\w.-]+/g, `published engine ${published.npm}`);
 updates.set("channels/claude-code/skills/deepbom/references/procedures.md", updates.get("skills/deepbom-model-evidence/references/procedures.md"));
-await updateRegex("skills/deepbom-model-evidence/SKILL.md", /deepbom==[\w.-]+/g, `deepbom==${published.python}`);
+await updateRegex("skills/deepbom-model-evidence/SKILL.md", /deepbom==[\w.-]+/g, `deepbom==${published.python_release ?? published.python}`);
+await updateRegex("skills/deepbom-model-evidence/SKILL.md", /expanded_assets\/python-v[\w.-]+/g, `expanded_assets/python-v${published.python_release ?? published.python}`);
 for (const file of ["web/get-started/index.html", "docs/PUBLIC_README.md"])
-  await updateRegex(file, /releases\/tag\/python-v[\w.-]+/g, `releases/tag/python-v${published.python}`);
+  await updateRegex(file, /releases\/tag\/python-v[\w.-]+/g, `releases/tag/python-v${published.python_release ?? published.python}`);
 await updateRegex("examples/expected-output/gpu-partition-probe.human.txt", /^DEEPBOM\s+\S+\s+deployment-artifact audit/m,
   `DEEPBOM ${contract.displayVersion} deployment-artifact audit`);
 for (const [relativePath, content] of buildAgentSkillFiles()) {

@@ -191,7 +191,7 @@ from the browser Structure IDE's source-bound graph proposals.
 
 The published npm, Python, and Cargo channels share the same analysis implementation.
 Native engines and Python wheels cover Windows, macOS, and Linux on x64 and ARM64.
-The Python command also checks [verified GitHub wheels](https://github.com/JunHwan-Kwon/deepbom/releases/tag/python-v2.9.4); PyPI publication is partial due to its project storage limit.
+The install command uses the latest complete PyPI release. Newer [verified GitHub wheels](https://github.com/JunHwan-Kwon/deepbom/releases/tag/python-v2.9.4) remain a separate fallback while PyPI storage quota blocks completion. The Claude Skill bundles the current npm engine for network-free execution with Node.js 20+.
 
 ```bash
 npx deepbom@2.9.4 audit model.onnx --format cyclonedx
@@ -201,7 +201,7 @@ deepbom self-test
 deepbom audit model.onnx --list-sections --compact
 deepbom audit model.onnx --section quantization,memory --compact
 deepbom explain-rule onnx.conv.output-shape
-python -m pip install deepbom==2.9.4 --find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v2.9.4
+python -m pip install deepbom==2.9.3
 deepbom audit model.gguf --compact
 deepbom verify model.tflite --contract production-interface.json
 deepbom verify model.onnx --bom supplied.cdx.json --render markdown

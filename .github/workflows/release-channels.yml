@@ -435,6 +435,8 @@ jobs:
           name: deepbom-python-release
           path: dist
       - uses: pypa/gh-action-pypi-publish@v1.14.2
+        with:
+          skip-existing: true
 
   publish-npm:
     name: Publish npm with Trusted Publishing
@@ -532,6 +534,10 @@ jobs:
             sleep 10
           done
           [[ "$verified" == "true" ]]
+      - uses: actions/download-artifact@v6
+        with:
+          name: deepbom-python-skill-lock
+          path: verified-python
       - name: Verify PyPI integrity records and one wheel cryptographically
         env:
           RELEASE_VERSION: ${{ inputs.expected_version }}
@@ -545,13 +551,20 @@ jobs:
           project = "deepbom"
           version = os.environ["RELEASE_VERSION"]
           headers = {"Accept": "application/vnd.pypi.integrity.v1+json"}
+          with open("verified-python/python-wheels.json", encoding="utf-8") as handle:
+              expected = json.load(handle)
+          assert expected["version"] == version
+          expected = {row["filename"]: row for row in expected["wheels"]}
           for attempt in range(18):
               try:
                   release = json.load(urllib.request.urlopen(f"https://pypi.org/pypi/{project}/{version}/json"))
                   wheels = [row for row in release["urls"] if row["packagetype"] == "bdist_wheel"]
                   if len(wheels) != 6:
                       raise RuntimeError(f"expected six wheels, observed {len(wheels)}")
+                  assert set(expected) == {row["filename"] for row in wheels}
                   for wheel in wheels:
+                      pin = expected[wheel["filename"]]
+                      assert not wheel["yanked"] and wheel["size"] == pin["size"] and wheel["digests"]["sha256"] == pin["sha256"], "PyPI bytes differ from verified wheel"
                       url = f"https://pypi.org/integrity/{project}/{version}/{wheel['filename']}/provenance"
                       provenance = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=headers)))
                       if not provenance.get("attestation_bundles"):

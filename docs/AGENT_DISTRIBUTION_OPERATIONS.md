@@ -160,3 +160,23 @@ ZIP and Skills over MCP; it does not modify users' uploaded copies.
 Real Claude web/Desktop/mobile acceptance and connector-directory submission
 remain account-owned checks. Preserve the host version and actual observations;
 protocol tests are not evidence that a directory listing was approved.
+
+### Claude conversation Skill release
+
+`release/published-channels.json` records the complete PyPI install channel in
+`python`; `python_release` separately records the newer verified GitHub wheel
+release, if registry publication is incomplete. Never promote `python` from a tag
+alone: run `node scripts/check-python-registry.mjs --release` first. Deployment
+checks the advertised complete registry version. Resume partial PyPI uploads with
+the release workflow after the project quota is resolved; do not delete releases
+to make space without reviewing dependent users and explicit approval.
+
+After npm publication, run `node scripts/update-skill-engine.mjs`. Review the npm
+SHA-512 pin, version and size in `skills/deepbom-model-evidence/engine.json`; the
+single vendor archive replaces the previous one. Run `node scripts/sync-version.mjs`,
+`python3 scripts/check-skill-offline.py` and `node scripts/check-claude-delivery.mjs`.
+The deployment workflow repeats the executable test in a network namespace without
+egress. Keep license and third-party notices inside the unchanged npm archive.
+The obsolete Skill ZIP URL redirects to the current ZIP; do not deploy duplicate
+engine ZIPs. Instructions and the engine are served on demand through the MCP
+manifest, and hosts may ask users to approve changed Skill resources.

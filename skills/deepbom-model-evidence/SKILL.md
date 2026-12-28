@@ -1,6 +1,6 @@
 ---
 name: deepbom-model-evidence
-description: Compare these FP32 and INT8 ONNX files; make a CycloneDX AI BOM for a TFLite model; explain what changed between two model files. Use for .onnx, .tflite, .gguf and .safetensors identity, quantization evidence and BOM requests, including “양자화 후 바뀐 게 있나”. Static artifact evidence does not establish accuracy or historical ancestry.
+description: Compare these FP32 and INT8 ONNX files; make a CycloneDX AI BOM for a TFLite model; explain what changed between two model files; check whether this BOM matches this model file. Use for .onnx, .tflite, .gguf and .safetensors identity, quantization evidence and BOM requests, including “양자화 후 바뀐 게 있나”. Static artifact evidence does not establish accuracy or historical ancestry.
 ---
 
 # Review model artifact evidence
@@ -10,8 +10,8 @@ Do not execute model code, unpickle checkpoints or install model repositories.
 
 ## Choose the execution route
 
-- Files already attached to a conversation: use Python in that conversation workspace,
-  subject to its code-execution and package-installation policy. Attachments are
+- Files already attached to a conversation: use the bundled engine in that conversation workspace,
+  subject to its code-execution and Skill policy. Attachments are
   already uploaded to Anthropic; this is not analysis on the user's computer.
   Do not send model bytes to DEEPBOM or another external service.
 - Files on the user's device, with this remote MCP connector: call
@@ -22,46 +22,62 @@ Do not execute model code, unpickle checkpoints or install model repositories.
   the local CLI. If upload fails, use this route; do not promise a host size limit.
   Local MCP tools and this remote connector have different file-access contracts.
 
-## Python setup and output
+## Offline setup and output
 
 Choose a NEW per-review directory under `/mnt/user-data/outputs` when that folder
-exists; otherwise use `results/`. Preserve the attachment paths (often under
-`/mnt/user-data/uploads`). Quote paths or use subprocess argument lists. Never
-write over an input.
-In the examples below replace `RESULTS` with that new directory.
+exists; otherwise use `results/`. Preserve attachment paths, often under
+`/mnt/user-data/uploads`. Quote paths or use argument lists. Never overwrite inputs.
+Replace `RESULTS` below with the new directory. Run from this extracted Skill folder.
+Use `python`, or `python3` if absent (Python 3.9+).
 
+The default route bundles the published npm engine, with no dependencies or package
+installation. It needs Node.js 20+ already available; do not assume every Claude
+workspace provides it. The launcher verifies the archive's SHA-512 against
+`engine.json`, extracts fresh bytes into a temporary directory, checks package
+identity and preserves CLI exit codes. It does not download anything.
 
-Use `python`, or `python3` if absent, with Python 3.9+. No Node prerequisite.
-Check the installed DEEPBOM version first. Do not silently replace another version;
-record it and inspect its own help. Read the bundled `requirements.txt` before
-installing. From this skill directory, for the pinned version use:
+```bash
+python scripts/deepbom.py --engine-info > "RESULTS/installation.json"
+python scripts/deepbom.py self-test --compact
+python scripts/deepbom.py audit --help
+python scripts/deepbom.py lineage --help
+```
+
+Keep `installation.json` with the evidence: it records engine version, archive
+integrity and Node version. `engine.json` contains the published npm SHA-512 pin.
+Do not bypass a failed integrity check or silently install a different version.
+An installation failure is not a model finding.
+
+### Explicit fallback when Node is unavailable
+
+If workspace policy permits package installation, try the hash-locked PyPI wheel:
 
 ```bash
 python -m pip install --require-hashes --only-binary=:all: -r requirements.txt --report "RESULTS/installation.json"
 python -m deepbom self-test --compact
-python -m deepbom audit --help
-python -m deepbom lineage --help
 ```
 
-If pip reports `externally-managed-environment`, create an isolated environment:
-`python -m venv /tmp/deepbom-review-venv`, then use that environment's Python
-(`bin/python` on Unix, `Scripts/python.exe` on Windows) for installation and all
-commands. Do not use `--break-system-packages`. If venv, a wheel or network access
-is unavailable, report the failure and offer Desktop/CLI; never invent evidence.
+The fallback is pinned to deepbom==2.9.4 Its PyPI upload is currently incomplete
+because of the project's storage quota. If no matching wheel is available and
+GitHub access is allowed, repeat the install with
+`--find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v2.9.4`.
+Keep the same hash lock. Never assume package-manager access includes GitHub releases.
+For this route replace `python scripts/deepbom.py` below with `python -m deepbom`.
 
-The lock is pinned to deepbom==2.9.4 with verified release-wheel hashes. Retain
-`installation.json`: `install[].download_info.archive_info.hashes.sha256` records
-the downloaded wheel, and `install[].metadata.version` its version. A preinstalled
-package may have no wheel receipt; disclose that instead of inventing a hash.
-
+If pip reports `externally-managed-environment`, create an isolated environment
+with `python -m venv /tmp/deepbom-review-venv` and use its Python for installation
+and execution. Never use `--break-system-packages`. If Node, a compatible wheel,
+or permitted network access is unavailable, explain and offer Desktop/CLI.
+Do not relax an organization's controls. A network-free engine does not itself
+establish HIPAA/BAA coverage; extensions and connectors have separate boundaries.
 
 ## Inspect and compare
 
 For each selected file, save its Evidence IR and BOM:
 
 ```bash
-python -m deepbom audit "model.onnx" --output-format envelope -o "RESULTS/model.evidence.json"
-python -m deepbom audit "model.onnx" --output-format cyclonedx -o "RESULTS/model.cdx.json"
+python scripts/deepbom.py audit "model.onnx" --output-format envelope -o "RESULTS/model.evidence.json"
+python scripts/deepbom.py audit "model.onnx" --output-format cyclonedx -o "RESULTS/model.cdx.json"
 ```
 
 Scan modes are `auto`, `structure`, `integrity`, `full`; confirm with `audit --help`.
@@ -78,13 +94,32 @@ explicitly, retaining each receipt and exit code, rather than relying on its def
 Do not select procedures by which result wins. Different formats may be unsupported.
 
 ```bash
-python -m deepbom diff "reference.onnx" "deployment.onnx" --compact -o "RESULTS/structure-diff.json"
-python -m deepbom lineage "reference.onnx" "deployment.onnx" --lineage-method symmetric_int8_range --compact -o "RESULTS/symmetric-int8.receipt.json"
+python scripts/deepbom.py diff "reference.onnx" "deployment.onnx" --compact -o "RESULTS/structure-diff.json"
+python scripts/deepbom.py lineage "reference.onnx" "deployment.onnx" --lineage-method symmetric_int8_range --compact -o "RESULTS/symmetric-int8.receipt.json"
 ```
 
 A nonzero exit may accompany a valid mismatch/incomplete receipt. Preserve it;
 do not stop the remaining applicable checks just because a hypothesis mismatches.
 A missing/invalid receipt is a failed command, not an assessed model.
+
+## BOM verification, contracts and summaries
+
+For “Check whether this BOM matches this model file”, retain the supplied BOM and
+run reconciliation. Do not turn partial coverage into a verified whole-model claim.
+CycloneDX 1.7 is the accepted reconciliation format; SPDX export is a separate flow.
+
+```bash
+python scripts/deepbom.py verify "model.onnx" --bom "supplied.cdx.json" --compact -o "RESULTS/bom-check.json"
+python scripts/deepbom.py audit "model.onnx" --output-format spdx -o "RESULTS/model.spdx.json"
+python scripts/deepbom.py contract capture "reference.onnx" -o "RESULTS/interface.json"
+python scripts/deepbom.py verify "deployment.onnx" --contract "RESULTS/interface.json" --compact -o "RESULTS/interface-check.json"
+python scripts/deepbom.py model-summary "model.onnx" --format markdown -o "RESULTS/model-summary.md"
+```
+
+Use contract capture/verify for recorded input/output interface changes, not task
+accuracy. Preserve blocked/incomplete exit codes and their reasons. A summary is a
+projection of Model IR, not runtime profiling. Use `spdx-3.0.1` only when requested;
+`spdx` exports SPDX 2.3. Consult command help for supported scope.
 
 ## Give the answer and downloadable files
 
@@ -113,4 +148,4 @@ when supported; do not dump large JSON into the conversation.
 On “try an example”, use `examples/fp32.onnx` and `examples/int8.onnx` from this
 bundle. They are a tiny synthetic MatMul pair, NOT a trained MNIST model. Read
 `examples/SOURCES.md`. Run the same inspection and three INT8 hypotheses above;
-report the actual results, including disagreement. No model download is needed.
+report the actual results, including the unassessed reference-range hypothesis and its reason. No model download is needed.

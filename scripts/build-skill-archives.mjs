@@ -6,20 +6,25 @@ import { createZipBlob } from "../web/lib/zip.js";
 export const CONVERSATION_SKILL = "deepbom-model-evidence";
 const SKILLS = {
   "deepbom-aibom": ["SKILL.md", "assets/SOURCES.md", "references/field-map.md", "scripts/manifest.mjs", "LICENSE", "NOTICE"],
-  [CONVERSATION_SKILL]: ["SKILL.md", "LICENSE", "requirements.txt", "references/procedures.md", "scripts/review.py", "examples/fp32.onnx", "examples/int8.onnx", "examples/SOURCES.md"],
+  [CONVERSATION_SKILL]: ["SKILL.md", "LICENSE", "requirements.txt", "references/procedures.md", "scripts/review.py", "examples/fp32.onnx", "examples/int8.onnx", "examples/SOURCES.md", "engine.json", "scripts/deepbom.py", "vendor/deepbom.tgz"],
 };
 export async function skillRequirements(root) {
   const published = JSON.parse(await readFile(path.join(root, "release/published-channels.json"), "utf8"));
   const release = JSON.parse(await readFile(path.join(root, "release/python-wheels.json"), "utf8"));
-  if (release.version !== published.python || release.wheels.length !== 6 || new Set(release.wheels.map(w=>w.filename)).size !== 6
-      || release.wheels.some(w => !/^[a-f0-9]{64}$/.test(w.sha256) || !w.filename.startsWith(`deepbom-${published.python}-`)))
+  if (release.version !== (published.python_release ?? published.python) || release.wheels.length !== 6 || new Set(release.wheels.map(w=>w.filename)).size !== 6
+      || release.wheels.some(w => !/^[a-f0-9]{64}$/.test(w.sha256) || !w.filename.startsWith(`deepbom-${release.version}-`)))
     throw new Error("Publish and verify the complete Python wheel manifest before updating the Skill pin.");
   return ["# Verified release wheels; update release/python-wheels.json with published-channels.json.",
-    ...(published.python_find_links ? [`--find-links ${published.python_find_links}`] : []),
-    `deepbom==${published.python} ` + release.wheels.map(w => `--hash=sha256:${w.sha256}`).join(" "), ""].join("\n");
+    `deepbom==${release.version} ` + release.wheels.map(w => `--hash=sha256:${w.sha256}`).join(" "), ""].join("\n");
 }
 export async function buildSkillArchives(root, dist) {
   const manifest = [];
+  const engine = JSON.parse(await readFile(path.join(root, "skills", CONVERSATION_SKILL, "engine.json"), "utf8"));
+  const published = JSON.parse(await readFile(path.join(root, "release/published-channels.json"), "utf8"));
+  const archive = await readFile(path.join(root, "skills", CONVERSATION_SKILL, engine.archive));
+  if (engine.version !== published.npm || engine.archive !== "vendor/deepbom.tgz"
+      || archive.length !== engine.size || 'sha512:'+createHash('sha512').update(archive).digest('base64') !== engine.integrity.replace('sha512-', 'sha512:'))
+    throw new Error("Bundled Skill engine does not match the published integrity pin.");
   if (await readFile(path.join(root, "skills", CONVERSATION_SKILL, "requirements.txt"), "utf8") !== await skillRequirements(root))
     throw new Error("Skill requirements drift; run scripts/sync-version.mjs.");
   for (const [name, names] of Object.entries(SKILLS)) {
@@ -43,7 +48,7 @@ export async function buildSkillArchives(root, dist) {
     await writeFile(path.join(dist, "skills", `${name}.zip`), archive);
     if (name === CONVERSATION_SKILL) {
       // Old links install the renamed, valid root directory too.
-      await writeFile(path.join(dist, "skills", "deepbom-claude.zip"), archive);
+      await writeFile(path.join(dist, "_redirects"), "/skills/deepbom-claude.zip /skills/deepbom-model-evidence.zip 302\n");
       manifest.push({ uri: `skill://${name}/SKILL.md`, frontmatter, resources });
     }
   }

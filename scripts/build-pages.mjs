@@ -261,7 +261,7 @@ await writeFile(path.join(dist, "llms.txt"), [
   "## Claude model evidence Skill",
   "",
   "https://deepbom.org/claude/ explains conversation attachments, the browser MCP App,",
-  "Desktop and Claude Code. Download: https://deepbom.org/skills/deepbom-model-evidence.zip",
+  "Desktop and Claude Code. The conversation Skill bundles the npm engine for offline use with Node.js 20+. Download: https://deepbom.org/skills/deepbom-model-evidence.zip",
   "The remote connector serves the same Skill through Skills over MCP. Uploaded ZIPs",
   "are copies; compatible connector hosts discover updated manifests on demand.",
   "Try: Compare these FP32 and INT8 ONNX files; Make a CycloneDX AI BOM for this TFLite model;",
