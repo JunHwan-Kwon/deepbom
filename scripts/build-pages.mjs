@@ -489,7 +489,7 @@ async function bundleApplicationEntry() {
     if (!relative.startsWith(".")) relative = "./" + relative;
     await writeFile(file, code.replaceAll(JSON.stringify(hdf5Marker), JSON.stringify(relative)));
   }
-  await writeFile(path.join(dist, "web", "app.js"), 'import "./app.bundle.js";\n');
+  await writeFile(path.join(dist, "web", "app.js"), 'export * from "./app.bundle.js";\n');
   return { outputFiles };
 }
 

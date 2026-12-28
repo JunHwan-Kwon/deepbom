@@ -3,16 +3,18 @@ import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {createStaticTestServer} from './static-test-server.mjs';
 const out=process.env.DEEPBOM_REVIEW_OUTPUT||'.local-validation/webmcp';await mkdir(out,{recursive:true});
-const server=createStaticTestServer(process.cwd(),{directoryIndexes:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
+const built=process.argv.includes('--dist');
+const source=!built&&!process.env.LIVE_URL;
+const server=createStaticTestServer(built?'dist':process.cwd(),{directoryIndexes:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
 const base=process.env.LIVE_URL||`http://127.0.0.1:${server.address().port}`;
 const browser=await chromium.launch({args:['--no-sandbox','--enable-experimental-web-platform-features']});
 const context=await browser.newContext({serviceWorkers:'block',viewport:{width:1280,height:900},extraHTTPHeaders:{'x-deepbom-usage-test':'1'}});
 const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-if(!process.env.LIVE_URL)await page.route('**/search/**',async route=>{const url=new URL(route.request().url());const file='web'+url.pathname+(url.pathname.endsWith('/')?'index.html':'');try{const body=await readFile(file);await route.fulfill({body,contentType:file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':file.endsWith('.json')?'application/json':file.endsWith('.css')?'text/css':'application/octet-stream'});}catch{await route.continue();}});
+if(source)await page.route('**/search/**',async route=>{const url=new URL(route.request().url());const file='web'+url.pathname+(url.pathname.endsWith('/')?'index.html':'');try{const body=await readFile(file);await route.fulfill({body,contentType:file.endsWith('.html')?'text/html':file.endsWith('.js')?'text/javascript':file.endsWith('.json')?'application/json':file.endsWith('.css')?'text/css':'application/octet-stream'});}catch{await route.continue();}});
 const tools=()=>page.evaluate(async()=>{const m=document.modelContext||navigator.modelContext;return (await m.getTools()).map(t=>t.name);});
 const call=(name,input={})=>page.evaluate(async({name,input})=>{const m=document.modelContext||navigator.modelContext;const t=(await m.getTools()).find(t=>t.name===name);if(!t)throw Error('Tool missing: '+name);const value=await m.executeTool(t,JSON.stringify(input));return typeof value==='string'?JSON.parse(value):value;},{name,input});
 try{
- await page.goto(base+(process.env.LIVE_URL?'/':'/web/'));
+ await page.goto(base+(source?'/web/':'/'));
  assert.deepEqual(await tools(),[]);
  await page.locator('#webMcpControls > summary').click();await page.locator('#webMcpEnabled').check();
  await page.waitForFunction(()=>document.getElementById('webMcpStatus').textContent.includes('are ready'));
@@ -56,7 +58,7 @@ try{
  const fallbackBrowser=await chromium.launch({args:['--no-sandbox']});
  try {
   const fallback=await fallbackBrowser.newPage({serviceWorkers:'block'});
-  await fallback.goto(base+(process.env.LIVE_URL?'/':'/web/'));
+  await fallback.goto(base+(source?'/web/':'/'));
   await fallback.locator('#webMcpControls > summary').click();await fallback.locator('#webMcpEnabled').check();
   await fallback.waitForFunction(()=>document.getElementById('webMcpEnabled').disabled);
   assert.match(await fallback.locator('#webMcpStatus').textContent(),/unavailable in this browser/);

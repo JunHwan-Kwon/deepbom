@@ -334,8 +334,8 @@ function checkFrontendDelivery() {
     throw new Error(`Frontend delivery manifest is invalid: ${JSON.stringify(manifest)}`);
   }
   const appShim = readFileSync(path.join(distRoot, "web", "app.js"), "utf8");
-  if (!/import\s*["']\.\/app\.bundle\.js["']/.test(appShim)) {
-    throw new Error("dist/web/app.js must be the stable shim for the bundled application entry.");
+  if (!/export\s*\*\s*from\s*["']\.\/app\.bundle\.js["']/.test(appShim)) {
+    throw new Error("dist/web/app.js must preserve the bundled application exports for lazy browser tools.");
   }
   if (!existsSync(path.join(distRoot, "web", "app.bundle.js"))) {
     throw new Error("dist/web/app.bundle.js is missing.");
