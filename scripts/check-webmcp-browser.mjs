@@ -40,6 +40,12 @@ try{
  const incomplete=pair.procedures.find(p=>p.method==='symmetric_int8_range');
  assert.equal(incomplete.outcome,'incomplete');assert(incomplete.tensor_reasons.some(r=>r.reason==='reference_range_scale_does_not_round_to_serialized_scale'));
  assert(pair.tensor_reasons);console.log('paired procedures',pair.procedures.map(p=>({method:p.method,outcome:p.outcome})));
+ // Changing the procedure inside the embedded workspace invalidates its result.
+ await page.frameLocator('#comparisonWorkspace iframe').locator('#lineageMethod').selectOption('nearest_even_fp32');
+ assert.equal((await call('deepbom_workspace_state')).phase,'ready');
+ assert.equal((await call('deepbom_analyze_selected')).status,'started');
+ await page.waitForFunction(()=>document.querySelector('#comparisonWorkspace iframe')?.contentDocument?.getElementById('lineageResult')?.hidden===false,null,{timeout:90000});
+ const updated=await call('deepbom_read_evidence',{section:'comparison'});assert.equal(updated.method,'nearest_even_fp32');assert.equal(updated.procedures.length,1);
  await page.locator('#webMcpEnabled').uncheck();assert.deepEqual(await tools(),[]);
  for(const width of [390,1280])for(const theme of ['light','dark']){await page.setViewportSize({width,height:900});await page.evaluate(theme=>document.documentElement.dataset.theme=theme,theme);await page.waitForTimeout(100);assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));}
  // Chromium 149 also reports deliberately rejected tool calls as page errors.

@@ -8,8 +8,14 @@ export function createAnalyzerBrowserWorkspace({ context, analysis, runtimeEvide
   const evidence = () => finishArtifactEvidenceWorkflow(context(), { hash: analysis().model_sha256, fileSizeBytes: analysis().file_size_bytes ?? analysis().file_size, runtimeEvidence: runtimeEvidence() });
   return {
     evidence,
-    state: () => ({ phase: phase(), mode: doc.getElementById('comparisonWorkspace') || doc.getElementById('artifactEntry')?.dataset.pair ? 'comparison' : 'analysis', message: doc.getElementById('entryStateLabel')?.textContent || '' }),
+    state: () => {
+      const frame = doc.querySelector('#comparisonWorkspace iframe');
+      if (frame) return requestBrowserWorkspace(frame.contentDocument, 'state', {}).catch(error => ({ phase: 'preparing', mode: 'comparison', message: error.message }));
+      return { phase: phase(), mode: doc.getElementById('artifactEntry')?.dataset.pair ? 'comparison' : 'analysis', message: doc.getElementById('entryStateLabel')?.textContent || '' };
+    },
     run: () => {
+      const frame = doc.querySelector('#comparisonWorkspace iframe');
+      if (frame) return requestBrowserWorkspace(frame.contentDocument, 'run', {});
       if (phase() === 'complete') return { status: 'already_complete' };
       const button = doc.getElementById('runAudit');
       if (phase() !== 'ready' || !button || button.disabled) throw new Error('Select supported files and wait until the visible Analyze button is ready.');
