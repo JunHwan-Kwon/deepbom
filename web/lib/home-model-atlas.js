@@ -4,10 +4,16 @@ import {createSearchWorkerClient} from './search-worker-client.js';
 export async function mountHomeAtlas({load,searchRecords,reset}) {
  const root=document.getElementById('modelAtlas'),input=document.getElementById('modelNameSearch');
  let client,view,restore,lastTerm=input.value.trim();
+ const section=document.getElementById('atlasSection'),toggle=document.createElement('button');toggle.type='button';toggle.className='secondary-action';toggle.textContent='Show model map';toggle.setAttribute('aria-controls','modelAtlas');toggle.setAttribute('aria-expanded','false');section.querySelector('.atlas-section-heading').append(toggle);
+ const sync=()=>{const done=document.body.dataset.workflowState==='complete'||!document.getElementById('workflowConsole').hidden;toggle.hidden=!done;root.hidden=done&&toggle.getAttribute('aria-expanded')!=='true';};
+ toggle.onclick=()=>{toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));sync();};
+ const observer=new MutationObserver(sync);observer.observe(document.getElementById('workflowConsole'),{attributes:true,attributeFilter:['hidden']});sync();
+ const explore=document.querySelector('a[href="#atlasSection"]'),expand=()=>{toggle.setAttribute('aria-expanded','true');sync();};explore?.addEventListener('click',expand);
  const setSelection=(id,state,options)=>{if(!id&&input.value!==state.term){input.value=state.term;input.dispatchEvent(new Event('input'));}writeAtlasLocation(id,state,options);};
  const compare=(id,peer)=>import('./workspace-comparison.js').then(m=>m.openCatalogComparison(id,peer,nodes.get(id).graph?'skeleton':'tensor'));
  let nodes;
  function failure(message){
+  observer.disconnect();toggle.remove();explore?.removeEventListener('click',expand);
   view?.destroy();view=null;window.removeEventListener('popstate',restore);window.removeEventListener('hashchange',restore);root.replaceChildren();
   const note=document.createElement('p'),retry=document.createElement('button');note.textContent='The model map could not load. '+message;note.setAttribute('role','status');
   retry.type='button';retry.textContent='Retry model map';retry.onclick=()=>{retry.disabled=true;reset();};root.append(note,retry);

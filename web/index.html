@@ -174,7 +174,7 @@
 
       </div>
       <div class="topbar-meta">
-        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a href="/about/">About</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Docs</a></nav>
+        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a href="/about/">About</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Use dark theme" title="Use dark theme">
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span id="themeToggleLabel">Dark</span>
@@ -536,10 +536,6 @@
         </section>
 
         <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
-        <section id="atlasSection" class="home-atlas" aria-labelledby="atlasTitle"><div class="atlas-section-heading"><h2 id="atlasTitle">A map of model evidence</h2><a href="/search/#catalog">Full model library →</a></div><div id="modelAtlas"><p role="status">Loading the model map…</p></div></section>
-
-        <details id="webMcpControls" class="workspace-disclosure"><summary>Advanced: browser agent access (WebMCP)</summary><label><input id="webMcpEnabled" type="checkbox" /> Allow browser agents to use this workspace</label><p>Shares selected-file evidence with your browser agent and allows it to start the selected static analysis. Model bytes stay in this page; the agent provider may process the returned evidence. Access resets when you leave this page.</p><p id="webMcpStatus" role="status" aria-live="polite">Optional. Regular browser analysis, ChatGPT and Claude do not require WebMCP. <a href="/get-started/#webmcp">How it works</a>.</p></details>
-        <section class="web-usage-controls" id="webUsageControls" aria-label="Optional usage statistics"></section>
         <details class="format-capability-panel" id="formatCapabilityPanel">
           <summary>
             <span>Evidence capability</span>
@@ -1232,7 +1228,7 @@
                 </article>
                 <article class="export-contract-row export-contract-primary">
                   <div class="export-contract-code"><span>SPDX 3.0.1</span><strong>Artifact Evidence</strong></div>
-                  <div><h3>Version 3 JSON-LD</h3><p>Core, Software and SimpleLicensing inventory with observed license declarations; Extended also includes the complete analysis. Missing AI release and supplier declarations remain explicit. <a href="./guides/evidence-ir/standards/">Compare supported versions and fields</a>.</p></div>
+                  <div><h3>Version 3 JSON-LD</h3><p>Core, Software and SimpleLicensing inventory with observed license declarations; Extended also includes the complete analysis. Missing AI release and supplier declarations remain explicit. <a href="/guides/evidence-ir/standards/">Compare supported versions and fields</a>.</p></div>
                   <button id="downloadSpdx30Inventory" class="bundle-action" type="button" disabled>Download SPDX 3.0.1 JSON-LD</button>
                 </article>
               </div>
@@ -2149,6 +2145,10 @@
           </div>
         </div>
       </section>
+        <section id="atlasSection" class="home-atlas" aria-labelledby="atlasTitle"><div class="atlas-section-heading"><h2 id="atlasTitle">A map of model evidence</h2><a href="/models/">Full model library →</a></div><div id="modelAtlas"><p role="status">Loading the model map…</p></div></section>
+
+        <details id="webMcpControls" class="workspace-disclosure"><summary>Advanced: browser agent access (WebMCP)</summary><label><input id="webMcpEnabled" type="checkbox" /> Allow browser agents to use this workspace</label><p>Shares selected-file evidence with your browser agent and allows it to start the selected static analysis. Model bytes stay in this page; the agent provider may process the returned evidence. Access resets when you leave this page.</p><p id="webMcpStatus" role="status" aria-live="polite">Optional. Regular browser analysis, ChatGPT and Claude do not require WebMCP. <a href="/get-started/#webmcp">How it works</a>.</p></details>
+        <section class="web-usage-controls" id="webUsageControls" aria-label="Optional usage statistics"></section>
     </main>
 
     <aside id="evidenceWhyDrawer" class="evidence-why-drawer" role="dialog" hidden aria-hidden="true" tabindex="-1" aria-labelledby="evidenceWhyTitle">

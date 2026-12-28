@@ -14,7 +14,7 @@ await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.o
 const tab=name=>page.locator(`[data-navigation-role=workflow][data-workflow-step=${name}]`);
 const result={};
 try{
- await page.goto(base+'/web/');await page.waitForFunction(()=>document.body.dataset.workflowState==='idle');
+ await page.goto(base+(process.argv.includes('--dist')?'/':'/web/'));await page.waitForFunction(()=>document.body.dataset.workflowState==='idle');
  assert.equal(await page.locator('#runAudit').isVisible(),false);
  assert.equal(await page.locator('#modelPlan').isVisible(),false);
  assert.equal(await page.locator('#authLogout').isVisible().catch(()=>false),false);
@@ -30,6 +30,12 @@ try{
  await page.locator('#fileInput').setInputFiles('web/samples/mobilenet_v2_1.0_224_quant.tflite');await page.locator('#runAudit:not(:disabled)').waitFor();assert.equal(await page.locator('.artifact-intro #fileInput').count(),1);
  const started=Date.now();await page.locator('#runAudit').click();await page.waitForFunction(()=>document.body.dataset.workflowState==='audited',null,{timeout:120000});await page.waitForTimeout(500);
  result.elapsed_seconds=(Date.now()-started)/1000;
+ await page.evaluate(()=>window.auditNavigationSentinel=true);
+ await page.locator('a.skip-link').focus();await page.keyboard.press('Enter');
+ assert(await page.evaluate(()=>window.auditNavigationSentinel===true&&document.body.dataset.workflowState==='audited'),'Skip link must preserve the analyzed session');
+ assert.equal(await page.locator('a[href="/guides/evidence-ir/standards/"]').first().evaluate(a=>new URL(a.href).pathname),'/guides/evidence-ir/standards/');
+ assert(await page.locator('#modelAtlas').isHidden(),'Map collapses while the audit is active');
+
  const observed=await page.evaluate(()=>window.progressObservations);assert(observed.length>0);assert(!observed.some(r=>/ready to run/i.test(`${r.plan} ${r.mode} ${r.action}`)));
  const reviewHeadline=await page.locator('#reviewSummaryPanel h2').textContent();assert.match(reviewHeadline,/0 artifact defects.*high-priority findings to review/);
  await page.locator('[data-review-summary-action=similar]').click();
@@ -107,7 +113,7 @@ try{
  const zoomedOut=await page.locator('#nodeViewPanel .nv-node.selected').evaluate(n=>{const a=n.getBoundingClientRect(),v=n.closest('.nv-viewport').getBoundingClientRect();return {selected:n.dataset.opIndex,visible:a.bottom>v.top&&a.top<v.bottom&&a.right>v.left&&a.left<v.right};});
  assert(zoomedOut.visible,'Zooming out must retain the selected operation in view');
  result.graph_extent={overview,zoomed_out:zoomedOut};
- await tab('output').click();await page.locator('[data-module-tab=engineering_report]').click();const pending=page.waitForEvent('download');await page.locator('#downloadEvidenceJson').click();const d=await pending;const evidence=JSON.parse(await readFile(await d.path()));
+ await tab('output').click();await page.locator('[data-module-tab=engineering_report]').click();assert(await page.locator('#actions').evaluate(n=>document.getElementById('workflowConsole').contains(n)));assert(await page.evaluate(()=>document.getElementById('actions').getBoundingClientRect().top<document.getElementById('atlasSection').getBoundingClientRect().top),'Report precedes discovery');const pending=page.waitForEvent('download');await page.locator('#downloadEvidenceJson').click();const d=await pending;const evidence=JSON.parse(await readFile(await d.path()));
  assert.deepEqual(ids.sort(),evidence.findings.map(f=>f.id).sort());result.artifact_sha256=evidence.identity.sha256;
  const priority=evidence.findings.filter(f=>['high','critical'].includes(f.severity)).length;assert(reviewHeadline.includes(`${priority} high-priority findings`),'Headline count comes from the exported evidence');
  const cliRun=spawnSync(process.execPath,['bin/deepbom.mjs','audit','web/samples/mobilenet_v2_1.0_224_quant.tflite','--target','android_mid_a55','--format','envelope'],{encoding:'utf8',maxBuffer:32*1024*1024,timeout:90000});assert.equal(cliRun.status,0,cliRun.stderr);const cli=JSON.parse(cliRun.stdout);assert.equal(evidence.identity.sha256,cli.identity.sha256);assert.deepEqual(evidence.findings,cli.findings,'UI regrouping must preserve complete CLI findings');result.cli_finding_parity=true;

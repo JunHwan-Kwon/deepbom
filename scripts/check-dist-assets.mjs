@@ -201,29 +201,31 @@ for (const brief of ["regulatory", "quality", "engineering"]) {
   }
 }
 
-const medicalShellPath = path.join(distRoot, "medical.html");
-if (!existsSync(medicalShellPath)) {
-  throw new Error("dist/medical.html is missing. Build should generate the /medical static shell from web/index.html.");
+const medicalShell = readFileSync(path.join(distRoot, "medical.html"), "utf8");
+const homeShell = readFileSync(path.join(distRoot, "index.html"), "utf8");
+for (const [name, html] of [["home", homeShell], ["medical", medicalShell]]) {
+  if (/<base\b/i.test(html) || !html.includes('/web/bootstrap.js')) {
+    throw new Error(`${name} must use absolute assets and same-document hash links without a base URL.`);
+  }
 }
-const medicalShell = readFileSync(medicalShellPath, "utf8");
-if (!medicalShell.includes('<base href="/web/" />')) {
-  throw new Error("dist/medical.html must include <base href=\"/web/\" /> so shared web assets resolve from /medical.");
-}
-if (!medicalShell.includes("./bootstrap.js")) {
-  throw new Error("dist/medical.html must reuse the shared web/bootstrap.js entrypoint.");
+if (!medicalShell.includes('Medical model evidence workspace') || !medicalShell.includes('/evaluate/regulatory/')) {
+  throw new Error("The medical workspace must explain its scope and link to public review guidance.");
 }
 if (medicalShell.includes("Regulatory Bundle ZIP")) {
-  throw new Error("dist/medical.html should not duplicate medical/regulatory UI; app-surface.js injects it at runtime.");
+  throw new Error("The medical shell must retain shared runtime injection without duplicating regulatory controls.");
 }
 
-// Deploy only the two reviewed Skill demos, using the same pins as source privacy checks.
+// Exact reviewed demo bytes may be served in the Skill and validation kit.
 const fixturePins = JSON.parse(readFileSync("config/public-synthetic-fixtures.v1.json", "utf8")).files;
 const skillDemoPins = new Map(["fp32", "int8"].map(name => {
   const source = `skills/deepbom-model-evidence/examples/${name}.onnx`;
   const pin = fixturePins.find(row => row.path === source);
   if (!pin) throw new Error(`Missing reviewed Skill demo pin: ${source}`);
-  return [`dist/${source}`, pin];
-}));
+  const kitSource = `web/evaluate/quality/validation-kit/${name}.onnx`;
+  const kitPin = fixturePins.find(row => row.path === kitSource);
+  if (!kitPin || kitPin.sha256 !== pin.sha256 || kitPin.byte_length !== pin.byte_length) throw new Error(`Validation kit fixture differs from reviewed demo: ${name}`);
+  return [[`dist/${source}`, pin], [`dist/evaluate/quality/validation-kit/${name}.onnx`, kitPin]];
+}).flat());
 const blockedDistPaths = collectDistPaths(distRoot).filter(isBlockedDistPath);
 if (blockedDistPaths.length) {
   throw new Error(`dist contains private/generated local artifacts:\n${blockedDistPaths.map((file) => `  - ${file}`).join("\n")}`);

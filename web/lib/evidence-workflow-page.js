@@ -1,4 +1,6 @@
+import {mountFilePickers} from './file-picker.js';
 if (typeof document !== "undefined") {
+mountFilePickers({onError:text=>document.getElementById('status').textContent=text});
 const $=id=>document.getElementById(id);let state=null,offset=0,worker=null;const limit=25;
 $('run').onclick=()=>{
   const request=$('request-file').files[0];if(!request){$('status').textContent='Select a request or result JSON first.';return;}

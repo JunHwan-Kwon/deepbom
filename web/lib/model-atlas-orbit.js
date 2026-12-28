@@ -1,4 +1,4 @@
-import {ribbonPath} from './model-atlas-relationships.js';
+import {ribbonPath,ribbonPoint} from './model-atlas-relationships.js';
 // One retained scene. Coordinates organize evidence; they are not learned embeddings.
 const svg=(tag,attrs={},text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n;};
 const turn=Math.PI*2;
@@ -74,7 +74,7 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
   const paths=new Map();
   for(const e of edges.values()){
    if(e.exit)continue;
-   const ids=[e.from,...(e.via||[]),e.to],path=ids.map(id=>map.get(id));if(!path.every(Boolean))continue;const d=ribbonPath(path);
+   const ids=[e.from,...(e.via||[]),e.to],path=ids.map(id=>map.get(id));if(!path.every(Boolean))continue;const d=ribbonPath(path);e.points=path;
    const lit=allowTour?Boolean(front&&(ids.includes(front)||e.topic===front)):!e.context&&e.kind!=='cooccurrence';
    const dim=Boolean(focus&&!ids.includes(focus)),group=(e.context||e.kind==='cooccurrence')&&!lit,key=[e.kind,e.color,e.displayScore,dim].join('|');
    if(group){if(!batches.has(key)){const p=e.node.cloneNode(false);p.classList.remove('atlas-edge');p.style.display='';p.dataset.active='false';p.dataset.dim=String(dim);batches.set(key,p);background.append(p);}paths.set(key,(paths.get(key)||'')+d);}else e.node.setAttribute('d',d);
@@ -84,7 +84,7 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
   for(const [key,d]of paths)batches.get(key).setAttribute('d',d);
   for(const [key,p]of batches)if(!paths.has(key)){p.remove();batches.delete(key);}
   for(const n of nodes.values())data(n.element,'ambient',String(allowTour&&litNodes.has(n.id)));
-  particles.forEach((n,i)=>{const e=active[i];n.style.display=e&&!reduce.matches?'':'none';if(!e||reduce.matches)return;const p=e.node.getPointAtLength(e.node.getTotalLength()*((phase+i/particles.length)%1));n.setAttribute('cx',p.x);n.setAttribute('cy',p.y);n.dataset.color=e.color||'teal';});
+  particles.forEach((n,i)=>{const e=active[i];n.style.display=e&&!reduce.matches?'':'none';if(!e||reduce.matches)return;const p=ribbonPoint(e.points,(phase+i/particles.length)%1);n.setAttribute('cx',p.x);n.setAttribute('cy',p.y);n.dataset.color=e.color||'teal';});
  }
  function holder(n){
   const a=n.angle+ring,right=Math.cos(a)>=0;
@@ -125,7 +125,7 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
   }
   const edgeIds=new Set();for(const l of links){if(!ids.has(l.from)||!ids.has(l.to))continue;const key=(l.context?'context:':'')+l.kind+'|'+l.from+'|'+l.to+'|'+(l.via||[]).join('|');edgeIds.add(key);let e=edges.get(key);if(!e){e={node:svg('path',{class:'atlas-edge atlas-ribbon'})};edges.set(key,e);linkLayer.append(e.node);e.fresh=true;}if(e.exit){e.exit.cancel();e.exit=null;e.node.classList.add('atlas-edge');}Object.assign(e,l);e.node.dataset.from=l.from;e.node.dataset.to=l.to;e.node.dataset.kind=l.kind;e.node.dataset.context=String(Boolean(l.context));e.node.dataset.topic=l.topic||'';e.node.dataset.via=(l.via||[]).join('|');e.node.dataset.color=l.color||nodes.get(l.to).color||'slate';e.node.setAttribute('stroke-width',.6+3*(l.displayScore??l.score??50)/100);if(Number.isFinite(l.score))e.node.dataset.score=l.score;else delete e.node.dataset.score;e.node.style.setProperty('--strength',(l.displayScore??l.score??50)/100);}
   for(const [key,e]of edges)if(!edgeIds.has(key)&&!e.exit){if(reduce.matches||e.node.style.display==='none'){e.node.remove();edges.delete(key);}else{e.node.classList.remove('atlas-edge');e.exit=e.node.animate({opacity:0},{duration:180,fill:'forwards'});e.exit.onfinish=()=>{e.node.remove();edges.delete(key);};}}paint();
-  for(const e of edges.values())if(e.fresh){e.fresh=false;if(!reduce.matches&&e.node.style.display!=='none')e.node.animate([{opacity:0},{opacity:getComputedStyle(e.node).opacity}],{duration:220,easing:'ease-out'});}schedule();
+  for(const e of edges.values())if(e.fresh){e.fresh=false;if(!reduce.matches&&e.node.style.display!=='none')e.node.animate([{opacity:0},{}],{duration:220,easing:'ease-out'});}schedule();
  }
  function nearest(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());let best=null,distance=Infinity;for(const n of nodes.values())if(n.kind!=='model'){const v=n.screen||project(n.xyz),d=Math.hypot(p.x-v.x,p.y-v.y);if(d<distance&&d<=Number(n.hit.getAttribute('r'))){best=n;distance=d;}}return best;}
  root.onclick=e=>{if(moved||e.target.closest('[data-layer=holder]'))return;const n=nearest(e);if(n){pause();activate(n);}else{pause();browse('globe');paint();onRest();}};

@@ -7,9 +7,10 @@
   <meta name="description" content="Support, reproducible bug reports, and vulnerability reporting for DEEPBOM." />
   <link rel="canonical" href="https://deepbom.org/support" />
   <link rel="stylesheet" href="/evaluate/evaluation.css" />
+  <script src="/web/lib/theme-ui.js"></script>
 </head>
 <body class="agent-guide">
-  <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav"><a href="/chatgpt/">ChatGPT</a><a href="/privacy">Privacy</a></nav></header>
+  <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/models/">Models</a><a href="/evaluate/">For reviewers</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a></nav></header>
   <main class="brief-main">
     <p class="eyebrow">Support</p>
     <h1>Report a reproducible issue without sharing confidential model bytes.</h1>
@@ -25,6 +26,6 @@
       <h2>ChatGPT connection checks</h2>
       <p>Confirm that <code>https://deepbom.org/mcp</code> initializes, lists <code>deepbom_analyze_file</code> and <code>deepbom_capabilities</code>, opens the analyzer for an attached supported file, and returns a hash-bound result. Tool discovery alone is not a completed analysis.</p>
     </section>
-  </main>
-</body>
+  <section class="brief-section"><h2>Claude and local installation checks</h2><p>Choose the <a href="/claude/">Claude connector, bundled Skill or Desktop extension</a> for your organization. The Skill checks its bundled engine before processing files; retain installation.json and the engine version with the result. Files attached in Claude are processed in its conversation workspace; this is not device-local processing.</p><p>If installation or tool discovery fails, keep the exact error and use the <a href="/get-started/">browser or CLI route</a>. For confidential files, review your provider and organization policies before attaching anything. A successful connector handshake does not establish a completed analysis.</p></section></main>
+<footer class="brief-footer"><a href="/">Workspace</a> · <a href="/models/">Model library</a> · <a href="/evaluate/">For reviewers</a> · <a href="/support">Support</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer></body>
 </html>

@@ -1,0 +1,11 @@
+# DEEPBOM tool validation starter kit
+
+This kit is a starting point for an organization's validation of its intended use, not certification or a completed validation. It contains a synthetic 2×2 ONNX pair, not a trained or medical model. No inference is performed. The example self-test is from the publishing environment; replace it with your own results.
+
+1. Complete intended-use.md and approve acceptance criteria before execution.
+2. Install and pin an approved DEEPBOM release and runtime. Retain package hashes and installation records. The runner uses an already installed CLI and does not install or fetch packages.
+3. Run `node run.mjs`. With a checked-out CLI, use `DEEPBOM_CLI=/absolute/path/bin/deepbom.mjs node run.mjs`. Node 20+ is required.
+4. Review results/record.json, self-test.json and each receipt against expected.json. Review the explicit unassessed reason, not just the exit code.
+5. Complete result-record.md, record deviations and obtain your organization's approval. Add representative positive and negative cases for your actual formats and workflows.
+
+This kit covers installation and a small numerical-contract scope. It does not validate all parsers, clinical performance, a device, target execution or your QMS. Revalidate relevant cases after engine, runtime, configuration or intended-use changes. See https://deepbom.org/evaluate/quality/ and SOURCES.md.

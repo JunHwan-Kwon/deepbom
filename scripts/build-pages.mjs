@@ -59,6 +59,7 @@ await runNode("scripts/generate-development-analysis-schema.mjs", ["--check"]);
 await runNode("scripts/generate-evidence-ir-catalog.mjs", ["--check"]);
 await runNode("scripts/check-evidence-compatibility.mjs");
 await runNode("scripts/generate-bom-validators.mjs", ["--check"]);
+await runNode("scripts/build-reviewer-resources.mjs", ["--check"]);
 await runNode("scripts/generate-standard-field-support.mjs", ["--check"]);
 
 await rm(dist, { recursive: true, force: true });
@@ -187,7 +188,10 @@ await copyProjectFile("plugin.json");
 await copyProjectFile("mcp.json");
 const webIndexHtml = await readFile(path.join(dist, "web", "index.html"), "utf8");
 await writeFile(path.join(dist, "index.html"), shellHtml(webIndexHtml));
-await writeFile(path.join(dist, "medical.html"), shellHtml(webIndexHtml, "Medical Evidence Workspace / DEEPBOM"));
+const medicalShell = shellHtml(webIndexHtml, "Medical Evidence Workspace / DEEPBOM")
+  .replace('</head>', '<meta name="robots" content="noindex"></head>')
+  .replace(/(<main\b[^>]*>)/, '$1<section class="brief-section"><h2>Medical model evidence workspace</h2><p>Inspect or compare files for a SaMD / MDSW change review. Review the evidence scope before relying on outputs.</p><p><a href="/evaluate/regulatory/">Review scope and limits</a> · <a href="/guides/compare-model-artifacts/example/review">Open a public comparison record</a></p></section>');
+await writeFile(path.join(dist, "medical.html"), medicalShell);
 
 // Standalone report-verification page served at the clean URL /verify
 await writeFile(path.join(dist, "verify.html"), await readFile(path.join(dist, "web", "verify.html"), "utf8"));
@@ -401,6 +405,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "    <loc>https://deepbom.org/evaluate/</loc>",
   ...sitemapLastmod("web/evaluate/index.html", { cwd: root }),
   "  </url>",
+  ...["/guides/compare-model-artifacts/example/review", "/reports/evidence/", "/reports/optimization/"].flatMap(url=>["  <url>",`    <loc>https://deepbom.org${url}</loc>`,...sitemapLastmod(`web${url.endsWith('/')?url+'index.html':url+'.html'}`,{cwd:root}),"  </url>"]),
   ...["regulatory", "quality", "engineering"].flatMap((brief) => [
     "  <url>",
     `    <loc>https://deepbom.org/evaluate/${brief}/</loc>`,
@@ -448,9 +453,11 @@ async function bundleApplicationEntry() {
   // vendor/. Do not embed a second multi-megabyte copy in application chunks.
   // Resolve relative to each emitted chunk, preserving subdirectory hosting.
   const hdf5Marker = "__deepbom_hdf5_browser_module__";
+  const assetRootMarker = "__deepbom_browser_asset_root__";
   const result = await build({
     absWorkingDir: root,
     entryPoints: ["web/app.js"],
+    define: { __DEEPBOM_BROWSER_ASSET_ROOT__: JSON.stringify(assetRootMarker) },
     outdir: path.join(dist, "web"),
     outbase: "web",
     entryNames: "[name].bundle",
@@ -483,8 +490,10 @@ async function bundleApplicationEntry() {
   const entry = path.join(dist, "web", "app.bundle.js");
   if (!outputFiles.includes(entry)) throw new Error("esbuild did not emit dist/web/app.bundle.js.");
   for (const file of outputFiles) {
-    const code = await readFile(file, "utf8");
-    if (!code.includes(hdf5Marker)) continue;
+    let code = await readFile(file, "utf8");
+    const assetRoot = path.relative(path.dirname(file), path.join(dist, "web")).replaceAll(path.sep, "/");
+    code = code.replaceAll(JSON.stringify(assetRootMarker), JSON.stringify(assetRoot ? assetRoot + "/" : "./"));
+    if (!code.includes(hdf5Marker)) { await writeFile(file, code); continue; }
     let relative = path.relative(path.dirname(file), path.join(dist,"vendor/h5wasm/dist/esm/hdf5_hl.js")).replaceAll(path.sep,"/");
     if (!relative.startsWith(".")) relative = "./" + relative;
     await writeFile(file, code.replaceAll(JSON.stringify(hdf5Marker), JSON.stringify(relative)));
@@ -831,10 +840,8 @@ async function stampServiceWorkerBuild(file, buildContentSha256) {
 }
 
 function shellHtml(indexHtml, title = "DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF") {
-  const withBase = indexHtml.includes("<base ")
-    ? indexHtml
-    : indexHtml.replace("<head>", '<head>\n    <base href="/web/" />');
-  return withBase.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  const withAssets = indexHtml.replace(/(src|href)="\.\//g, '$1="/web/');
+  return withAssets.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
 }
 
 function runtimeFileFromNodeModulesSuffix(suffix) {

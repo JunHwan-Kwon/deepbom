@@ -77,7 +77,7 @@
 <body>
   <header class="brief-header">
     <a class="brand" href="/">DEEPBOM</a>
-    <nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a></nav>
+    <nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav>
   </header>
   <main class="brief-main">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/evaluate/">Evaluate</a></li><li><span aria-current="page">Quality</span></li></ol></nav>
@@ -88,10 +88,15 @@
 
     <section class="brief-section">
       <h2>Official model artifact evidence</h2>
-      <p><a href="/evaluate/models/">Review the current model corpus</a>: exact publisher revisions, independently checked tensor cardinality, whole-file versus header-only inspection, and CycloneDX/SPDX validation examples.</p>
+      <p><a href="/models/">Review the current model corpus</a>: exact publisher revisions, independently checked tensor cardinality, whole-file versus header-only inspection, and CycloneDX/SPDX validation examples.</p>
       <p>Access restrictions, unsupported architecture projections and analyzer input limits remain visible. This evidence checks serialized artifacts; it does not rank model quality.</p>
     </section>
 
+    <section class="brief-section" id="validation-kit"><h2>Tool validation kit</h2>
+      <p><a href="./tool-validation-kit.zip">Download the validation starter kit</a>. It contains an intended-use template, hash-pinned synthetic acceptance cases, expected results, a result-record form and an example self-test. Run the cases in your own installed environment; the included example is not your validation.</p>
+      <p>Assess the kit within your QMS, including <a href="https://www.iso.org/standard/13485">ISO 13485:2016 §4.1.6</a> where applicable. <a href="https://committee.iso.org/cms/live/live/en/sites/isoorg/contents/data/standard/06/00/60044.html">ISO/TR 80002-2:2017</a> concerns software used in medical-device quality systems; it does not validate the medical device itself. Define risk-based acceptance criteria and revalidation triggers.</p>
+      <p><a href="/guides/compare-model-artifacts/example/review">Inspect a sample comparison record</a> · <a href="/verify">Verify a registered report fingerprint</a></p>
+    </section>
     <section class="brief-section">
       <h2>Installation check</h2>
       <pre><code>npx deepbom self-test

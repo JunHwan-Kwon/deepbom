@@ -2,10 +2,14 @@ import {graphFromAnalysis,graphView,graphSummary,compareGraphSummaries} from './
 // Procedure planning is based on parsed storage, never on which verdict wins.
 // Each run retains the existing numerical receipt and separate policy result.
 import {methodLabel} from './lineage-profiles.js';
-import {summarizeWeightLineage} from './weight-lineage-summary.js';
+import {summarizeWeightLineage,isObservationProcedure} from './weight-lineage-summary.js';
 const affine=['nearest_even','nearest_even_fp32','symmetric_int8_range'];
 const channel=['fp32_divide','bf16_divide','fp32_reciprocal','bf16_reciprocal'].map(x=>'fp8_e4m3fn_channel_'+x);
 export function procedureLabel(method){return method==='nearest_even'?'Exact quotient / nearest-even conversion':methodLabel(method);}
+export function trainingNameHints(model){
+ const names=(model.tensors||[]).map(t=>String(t.name||''));
+ return {fake_quant:names.filter(n=>/fake[_-]?quant/i.test(n)).length,fold:names.filter(n=>/(?:^|[\W_])fold(?:ed)?(?:$|[\W_])/i.test(n)).length};
+}
 export function comparisonProcedurePlan(reference,deployment){
  const tensors=deployment.tensors||[],types=[...new Set(tensors.map(t=>t.dtype))].sort();
  const paired=format=>reference.format===format&&deployment.format===format;
@@ -24,7 +28,10 @@ export function comparisonProcedurePlan(reference,deployment){
  }else if(types.some(t=>['INT8','UINT8','I8','U8'].includes(t))&&['onnx','tflite'].includes(deployment.format)){
   methods=affine.filter(m=>m!=='symmetric_int8_range'||types.some(t=>['INT8','I8'].includes(t)));reason='8-bit storage: compare supported exact-quotient, FP32 and signed INT8 reference-range hypotheses. Stored-value differences distinguish these hypotheses; they do not identify a defective model.';
  }
- return {schema:'deepbom.comparison_procedure_plan.v1',reference_format:reference.format,deployment_format:deployment.format,storage_types:types,methods,reason};
+ const hints=trainingNameHints(deployment);
+ if(hints.fake_quant){if(!methods.includes('qat'))methods.push('qat');reason+=` ${hints.fake_quant} tensor names contain FakeQuant: add QAT observations without a half-step verdict. Names are hints, not proof of training history.`;}
+ if(hints.fold)reason+=` ${hints.fold} tensor names contain a Fold token. ${paired('onnx')?'Review the optional folded Conv/BatchNorm comparison against the recorded graph.':'Already-folded tensors do not retain a reconstructable BatchNorm recipe; the folding option requires supported ONNX graphs.'}`;
+ return {schema:'deepbom.comparison_procedure_plan.v1' ,reference_format:reference.format,deployment_format:deployment.format,storage_types:types,methods,reason,name_hints:hints};
 }
 export function comparisonPreflight(reference,deployment){
  // Restore parameter roles through adapter aliases for this diagnostic.
@@ -38,7 +45,8 @@ export function comparisonPreflight(reference,deployment){
  const a=graph(reference),b=graph(deployment);
  const score=a&&b?compareGraphSummaries(graphSummary(a),graphSummary(b)).width_independent?.similarity:null;
  const shapes=(model,key)=>(model[key]||[]).map(t=>t.shape||[]),inputs=[shapes(reference,'inputs'),shapes(deployment,'inputs')],outputs=[shapes(reference,'outputs'),shapes(deployment,'outputs')];
- const differs=pair=>pair.every(rows=>rows.length&&rows.every(s=>s.length&&s.every(d=>Number.isSafeInteger(d)&&d>0)))&&JSON.stringify(pair[0])!==JSON.stringify(pair[1]);
+ const known=d=>Number.isSafeInteger(d)&&d>0;
+ const differs=([a,b])=>!!(a.length&&b.length&&(a.length!==b.length||a.some((s,i)=>s.length&&b[i]?.length&&(s.length!==b[i].length||s.some((d,j)=>known(d)&&known(b[i][j])&&d!==b[i][j])))));
  const quant=model=>(model.tensors||[]).some(t=>(t.constant_buffer||t.is_initializer||t.is_constant)&&['INT8','UINT8','I8','U8'].includes(t.dtype));
  const warnings=[];
  if(score!=null&&score<20)warnings.push(`Little recorded compute structure overlaps (${score.toFixed(1)}%). Confirm that these are the intended reference and deployment files. Low overlap does not prove unrelated origin.`);
@@ -66,13 +74,14 @@ export function procedureOutcome(receipt,policy=null){
  const summary=summarizeWeightLineage(receipt),c=receipt.coverage;
  const complete=c.matched>0&&BigInt(summary.values.assessed)>0n&&!c.out_of_bound&&!c.unmatched&&!c.not_assessed;
  return {method:receipt.hypothesis.method,label:procedureLabel(receipt.hypothesis.method),receipt_sha256:receipt.receipt_sha256,
-  outcome:c.out_of_bound?'differences':complete?'agreement':'incomplete',matched:c.matched,different:c.out_of_bound,
+  outcome:isObservationProcedure(receipt.hypothesis.method)?'observations':c.out_of_bound?'differences':complete?'agreement':'incomplete',matched:c.matched,different:c.out_of_bound,
   unassessed:c.not_assessed+c.unmatched,reference_gaps:c.unmatched_baseline.length,other_scopes:c.other_tensor_scopes.length,
   compared_values:summary.values.assessed,numerical:summary.numerical.status,policy:policy?{decision:policy.decision,label:policy.policy.label}:null};
 }
 export function procedureHeadline(outcomes){
  const matches=outcomes.filter(r=>r.outcome==='agreement');
  if(matches.length)return `Candidate records agree under ${matches.map(r=>r.label).join('; ')}.`;
+ if(outcomes.length&&outcomes.every(r=>r.outcome==='observations'))return 'Numerical observations only; no conversion verdict was requested.';
  return outcomes.some(r=>r.outcome==='differences')?'No tested procedure matches all candidate records.':'Comparison incomplete: no procedure assessed all candidate records.';
 }
 

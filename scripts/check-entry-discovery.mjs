@@ -100,7 +100,7 @@ try {
  await page.locator('#modelNameSearch').fill('');await page.locator('.advanced-artifact-inputs > summary').click();assert(await page.locator('#huggingFacePicker').isVisible());assert(await page.locator('#artifactBundleInput').count()===1);
  for(const route of ['/about/','/search/','/evaluate/models/','/for-agents/',...(built?['/guides/quickstart/']:[])]){
   await page.goto(origin+route);await page.locator('#themeToggle').waitFor();
-  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.slice(0,5).map(e=>e.textContent.trim())),['Workspace','About','Get started','Docs']);
+  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.map(e=>e.textContent.trim())),['Workspace',...(new URL(page.url()).pathname==='/search/'?['Compare']:[]),'About','Get started','Docs','For reviewers']);
   const before=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
   await page.locator('#themeToggle').click();const after=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.notEqual(before,after,'Theme paints on '+route);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width);}

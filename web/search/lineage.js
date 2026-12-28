@@ -1,3 +1,4 @@
+import {mountFilePickers} from '/web/lib/file-picker.js';
 import {mountWebMcp} from '/web/lib/webmcp.js';
 import {publishBrowserWorkspace} from '/web/lib/browser-workspace.js';
 import {buildLineageChatSummary, lineageReasons} from '/web/lib/lineage-chat-summary.js';
@@ -14,13 +15,7 @@ const pairedDrift=createPairedDriftPanel();
 for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>o.value===method)){const o=document.createElement('option');o.value=method;o.textContent=procedureLabel(method);$('lineageMethod').append(o);}
 const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
 const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
-for(const input of document.querySelectorAll('.comparison-file-picker input[type=file]')){
- const picker=input.closest('.comparison-file-picker'),caption=picker.querySelector('[data-file-name]');
- input.addEventListener('change',()=>{caption.textContent=input.files[0]?.name||'Drop a file here or choose a file';});
- picker.addEventListener('dragover',e=>{e.preventDefault();if(!input.disabled)picker.dataset.dragging='true';});
- picker.addEventListener('dragleave',()=>{delete picker.dataset.dragging;});
- picker.addEventListener('drop',e=>{e.preventDefault();delete picker.dataset.dragging;if(input.disabled)return;const files=[...e.dataTransfer.files];if(files.length!==1){status('Drop one model in each file field.',true);return;}const data=new DataTransfer();data.items.add(files[0]);input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}));});
-}
+mountFilePickers({onError:text=>status(text,true)});
 let review = null, failedInput = null, session = null, plan = null, preparation = 0, prepareTimer = null, inspecting = false;
 let worker = null, workerUrl=null, receipt = null, policy = null, offset = 0, pending = null, sequence = 0, canExport = false;
 
@@ -75,7 +70,8 @@ function clear() {
 function updatePlan(){
  const method=$('lineageMethod').value,warning=[...(plan?.preflight?.warnings||[]),procedureWarning(plan,method)].filter(Boolean).join(' ');
  $('lineageProcedurePlan').textContent=plan?`${plan.deployment_format.toUpperCase()} deployment · ${plan.storage_types.join(', ')}. ${method==='auto'?plan.reason+' Planned: '+plan.methods.map(procedureLabel).join('; ')+'.':'Manual procedure: '+procedureLabel(method)+'. Other procedures will not be tested in this run.'}`:'Select both files to identify their storage and plan the comparisons.';
- $('lineageProcedureWarning').hidden=!warning;$('lineageProcedureWarning').textContent=warning;
+ const box=$('lineageProcedureWarning');box.hidden=!warning;box.replaceChildren(document.createTextNode(warning));
+ if(warning&&plan?.preflight?.warnings.length){const swap=el('button','Swap files');swap.type='button';swap.disabled=pending!=null||inspecting;swap.onclick=()=>$('lineageSwap').click();box.append(document.createTextNode(' '),swap);}
 }
 function showFailure(error){
  const failure=artifactFailure(error);failedInput=!failure.retry&&['reference','deployment'].includes(error.fileRole)?(error.fileRole==='reference'?'lineageBaseline':'lineageCandidate'):null;
@@ -87,11 +83,11 @@ function prepareFiles({run=false}={}){
  if(pending){clearTimeout(pending.timer);pending.reject(Error('Selected files changed.'));pending=null;}
  plan=null;inspecting=false;clear();
  if(inputError()||!$('lineageBaseline').files.length||!$('lineageCandidate').files.length)return;
- inspecting=true;available();status('Preparing the comparison plan…');
+ inspecting=true;available();$('lineageProgress').removeAttribute('value');status('Preparation 1/4 · Loading the local analysis engine…');
  prepareTimer=setTimeout(async()=>{
   try{const next=await request({operation:'inspect',baseline:$('lineageBaseline').files[0],candidate:$('lineageCandidate').files[0]});
    if(ticket!==preparation)return;plan=next;updatePlan();status(plan.preflight?.warnings.length?'Review the file-pair warning before starting numerical comparison.':'Comparison plan ready. Review the procedures, then compare the files.');
-  }catch(error){if(ticket===preparation)showFailure(error);}finally{if(ticket===preparation){inspecting=false;available();}}
+  }catch(error){if(ticket===preparation)showFailure(error);}finally{if(ticket===preparation){inspecting=false;available();updatePlan();}}
   if(run&&ticket===preparation&&plan&&!plan.preflight?.warnings.length&&!$('lineageRun').disabled)await $('lineageRun').onclick();
  },120);
 }

@@ -69,7 +69,7 @@
 }</script>
 </head><body>
 <a class="about-skip" href="#about-title">Skip to About DEEPBOM</a>
-<header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/" aria-current="page">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a></nav><button id="themeToggle" class="theme-toggle" type="button"><span id="themeToggleLabel">Theme</span></button></header>
+<header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/" aria-current="page">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav><button id="themeToggle" class="theme-toggle" type="button"><span id="themeToggleLabel">Theme</span></button></header>
 <main class="product-about about-page">
       <div class="product-about-intro">
         <p class="product-about-kicker">About DEEPBOM</p>
@@ -117,6 +117,8 @@
           </article>
         </div>
       </section>
+      <section class="brief-section" id="research">      <h2>Research context</h2>
+      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea. It addresses an evidence gap between the model described during development and the exact artifact deployed after export or quantization. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p></section>
       <section class="product-about-scope" id="capabilities" aria-labelledby="capabilities-title">
         <h2 id="capabilities-title">Analysis capabilities, implementation and evidence limits</h2>
       <h3>Key capabilities</h3>
@@ -143,8 +145,7 @@
       <p>Analysis runs locally in the browser using Rust/WebAssembly and format-specific JavaScript runtimes. Local inspection and export do not upload model bytes to DEEPBOM. Optional sharing, signed reports and AI connections have separate data paths, described in the <a href="/privacy">privacy policy</a>. De-identified structural telemetry is sent only after explicit opt-in and can be disabled at any time; structural patterns may still be distinctive. Synthetic Device Benchmark is a separate explicit queue path: a registered device agent receives a zero-weight reconstruction from consented structure metadata, not the original artifact or weights.</p>
       <h3>Technical implementation</h3>
       <p>The TFLite analysis core is written in Rust and compiled to WebAssembly via wasm-pack. ONNX graph parsing and static shape/MAC assessment are implemented in browser JavaScript, while ONNX inference uses ONNX Runtime Web's WebAssembly backend. Viewer rendering and local exports run in the browser. Local analysis and supported browser perturbation checks do not require an account. Saved requests and controlled device services use separate access controls.</p>
-      <h3 id="research">Research context</h3>
-      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, Republic of Korea. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p>
+
       </section>
       <nav class="product-about-links product-about-resources" aria-label="Project information"><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a><a href="/evaluate/">Evaluation briefs</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
 </main>

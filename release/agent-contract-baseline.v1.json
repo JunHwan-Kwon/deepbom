@@ -47,11 +47,11 @@
   },
   "surfaces": {
     "openai": {
-      "fingerprint": "b52803b9260b57f27bd7390bd0577ac6a3c5adcc318cd13e92577d81d7af12c9",
+      "fingerprint": "9d3cf92aa27268aed39f616c00fb8538c948e058889dc9a6419ddb6e3ff5e778",
       "sections": {
         "endpoint": "65d495bd038797ad035c1c8d302f1c3d8cdb925acc605134d7a4ad72e1b2c066",
         "plugin_package": "ace05f8620a544748a645416ce4f7ed2acbd2c8295f15c3317ac1c6e659aab12",
-        "privacy_and_transfer": "ab4eb2401888e3e866594895904d44f979afb1f5e60fb5d937c77f7116637812",
+        "privacy_and_transfer": "e08bd7cf922014f5bf01d771eeb5e37800d19117d483567762e2f95371a31595",
         "mcp_metadata": "8a5721385475716c5bc639da50ba695963b8bf5595f27c55ff2f45097359051c"
       }
     },

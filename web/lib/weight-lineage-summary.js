@@ -3,6 +3,13 @@
 const decimal = value => typeof value === 'string' && /^(0|[1-9][0-9]*)$/.test(value);
 const metric = (row, key) => decimal(row[key]) ? BigInt(row[key]) : 0n;
 
+export const isObservationProcedure = method => ['qat','adaround','fine_tune','distillation'].includes(method);
+
+// Linear-interpolated tensor quantiles; every eligible tensor has equal weight.
+export function tensorObservationSummary(rows) {
+ const stats=values=>{const a=values.filter(Number.isFinite).sort((a,b)=>a-b);if(!a.length)return null;const q=p=>{const i=(a.length-1)*p,j=Math.floor(i);return a[j]+(a[Math.ceil(i)]-a[j])*(i-j);};return {count:a.length,min:a[0],p10:q(.1),median:q(.5),p90:q(.9),max:a.at(-1)};};
+ return {cosine:stats(rows.map(r=>r.numerical_similarity?.cosine)),maximum_error_steps:stats(rows.map(r=>r.maximum_error_steps)),scope:'Equal weight per tensor with a finite observation; quantiles use linear interpolation. Step errors are per-tensor maxima, not per-value error quantiles.'};
+}
 export function summarizeWeightLineage(receipt) {
   const rows = receipt.tensors;
   let total = 0n, assessed = 0n, agreed = 0n, unknownShapes = 0;
@@ -24,7 +31,7 @@ export function summarizeWeightLineage(receipt) {
   const c = receipt.coverage;
   const percentage = !unknownShapes && total > 0n
     ? Number(assessed * 10000n / total) / 100 : null;
-  const arithmetic = c.out_of_bound ? 'Differences under the selected procedure'
+  const arithmetic = isObservationProcedure(receipt.hypothesis?.method) ? 'Numerical observations only; no conversion verdict' : c.out_of_bound ? 'Differences under the selected procedure'
     : c.unmatched || c.not_assessed ? 'Some candidate tensors remain unverified'
       : assessed > 0n ? 'Compared values match the selected procedure' : 'No values assessed';
   const review = domainExceedances > 0n || saturationContradictions > 0n || clipped > 0n || residuals > 0n || nonfinite > 0n || cautionRows > 0;
@@ -32,6 +39,7 @@ export function summarizeWeightLineage(receipt) {
     && !c.unmatched && !c.not_assessed && !c.unmatched_baseline.length && !c.other_tensor_scopes.length;
   return {
     arithmetic,
+    observations: tensorObservationSummary(rows),
     values: {candidate: unknownShapes ? null : String(total), assessed: String(assessed),
       observed: c.compared_values, agreed: String(agreed), assessed_percent: percentage,
       unknown_shape_tensors: unknownShapes,

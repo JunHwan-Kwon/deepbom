@@ -12,7 +12,7 @@ export function applyAuthConfigView(elements, config) {
     elements.message.textContent = "Authentication is not configured yet. Add D1 and Worker secrets to enable signups.";
   } else {
     elements.widget.classList.remove("auth-unavailable");
-    elements.openButton.textContent = "Sign in";
+    elements.openButton.textContent = "Account";
     elements.message.textContent = passwordEnabled
       ? "Analysis and local exports are open. Sign in only for optional research access and saved requests."
       : "Continue with Google only for optional research access and saved requests.";

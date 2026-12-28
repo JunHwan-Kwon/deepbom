@@ -29,7 +29,7 @@ export function prepareServiceWorkspace(doc = document, comparisonFile=()=>null,
   fold('advancedToolsDisclosure', 'Additional analysis tools', [palette], palette);
   // Keep the top-level workspace navigation independent from the input panel.
   $('workflowConsole').prepend($('workflowRail'));
-  for (const id of ['summary','insightDashboard','perfVisuals','tables','diagramSection','findingsPanel','graphExplorer','metadataWorkspace','weightWorkspace','redesignPanel','inferencePanel']) {
+  for (const id of ['summary','insightDashboard','perfVisuals','tables','diagramSection','findingsPanel','graphExplorer','metadataWorkspace','weightWorkspace','redesignPanel','inferencePanel','moduleRunConsole','actions']) {
     const panel = $(id);
     if (panel && !$('workflowConsole').contains(panel)) $('workflowConsole').append(panel);
   }

@@ -77,7 +77,7 @@
 <body>
   <header class="brief-header">
     <a class="brand" href="/">DEEPBOM</a>
-    <nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a></nav>
+    <nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav>
   </header>
   <main class="brief-main">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/evaluate/">Evaluate</a></li><li><span aria-current="page">Regulatory</span></li></ol></nav>
@@ -87,15 +87,15 @@
     <p class="decision-line">Use it as supporting technical evidence in a controlled process, not as a compliance, safety, performance, or approval determination.</p>
 
     <section class="brief-section" id="samd-deployment">
-      <h2>Use case: SaMD deployment</h2>
-      <p>For teams developing Software as a Medical Device (SaMD), an export, quantization change or model update creates a candidate that needs review. DEEPBOM supplies technical evidence for that review through the same model analysis and comparison workflow used for other AI deployments.</p>
+      <h2>Use case: SaMD / MDSW deployment</h2>
+      <p>For teams developing Software as a Medical Device (SaMD), including Medical Device Software (MDSW) in the EU, an export, quantization change or model update creates a candidate that needs review. DEEPBOM supplies technical evidence for that review through the same model analysis and comparison workflow used for other AI deployments.</p>
       <ol class="plain-list">
         <li><strong>Identify the versions.</strong> Preserve the baseline and candidate model hashes, analyzer version, and available conversion records.</li>
         <li><strong>Review the changes.</strong> Compare serialized structure, input and output contracts, tensor storage and findings. Record unassessed properties explicitly.</li>
         <li><strong>Connect the review record.</strong> Keep the exported evidence alongside separately conducted output, target-runtime, population and clinical evaluations, with their own conditions and model identifiers.</li>
       </ol>
       <p>These records support development and change review; they do not decide whether a medical device is safe, clinically equivalent or authorized for use.</p>
-      <p><a href="/medical">Open the medical evidence workspace</a> · <a href="/guides/compare-model-artifacts/">Compare a baseline and candidate</a></p>
+      <p><a href="/guides/compare-model-artifacts/example/review">Read a public comparison record</a> · <a href="/guides/compare-model-artifacts/">Compare a baseline and candidate</a></p>
     </section>
 
     <section class="brief-section">
@@ -120,11 +120,37 @@
       </ul>
     </section>
 
-    <section class="brief-section">
-      <h2>Standards context</h2>
-      <p>Organizations may assess these records within processes that reference <strong>IEC 62304</strong>, <strong>ISO 13485</strong>, and <strong>ISO 14971</strong>. These identifiers are provided only as evaluation context; DEEPBOM does not reproduce licensed requirements or claim conformity.</p>
+    <section class="brief-section" id="review-map">
+      <h2>Map an artifact record to your review.</h2><p>Quality and risk processes may reference ISO 13485 and ISO 14971. DEEPBOM does not reproduce licensed requirements or claim conformity.</p>
+      <p>This is an engineering cross-reference, not a conformity checklist. Determine applicability, editions and transition dates for your device and jurisdiction. DEEPBOM is not endorsed by a regulator or notified body.</p>
+      <div class="review-table-wrap"><table class="fact-table"><thead><tr><th>Review topic / source</th><th>DEEPBOM supplies</th><th>Still required from your process</th></tr></thead><tbody>
+        <tr><th><a href="https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng">MDR Annex II §6.1(b)</a><br>Software verification and validation</th><td>Exact file hashes, serialized input/output contracts, comparison receipts and explicit gaps.</td><td>Device-level V&amp;V, representative inputs, clinical evaluation and approval of the controlled record.</td></tr>
+        <tr><th><a href="https://webstore.iec.ch/en/publication/22794">IEC 62304:2006+A1:2015</a><br>§6 maintenance; §8 configuration management</th><td>Baseline/candidate identification, recorded changes and versioned analyzer evidence.</td><td>Lifecycle procedures, impact analysis, configuration status and authorized change control.</td></tr>
+        <tr><th><a href="https://webstore.iec.ch/en/publication/63293">IEC 81001-5-1:2021</a> and <a href="https://health.ec.europa.eu/system/files/2022-01/md_cybersecurity_en.pdf">MDCG 2019-16 rev.1</a><br>Security lifecycle</th><td>Model inventory, observed metadata, provenance boundaries and CycloneDX/SPDX exports.</td><td>Complete product SBOM, threat analysis, vulnerability management and security testing.</td></tr>
+        <tr><th><a href="https://www.fda.gov/medical-devices/medical-device-cybersecurity/cybersecurity-resources-medical-device-manufacturers-guidance-resources-and-faqs">FD&amp;C Act §524B(b)(3)</a><br>SBOM for cyber devices</th><td>A model component record that can be integrated into a product SBOM.</td><td>All commercial, open-source and off-the-shelf device software components; model inventory alone is incomplete.</td></tr>
+        <tr><th><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act Annex IV</a><br>Technical documentation</th><td>Versioned model identity, calculation methods, comparison scope and limitations.</td><td>System design, data governance, validation, risk management and other applicable documentation.</td></tr>
+        <tr><th><a href="https://www.team-nb.org/wp-content/uploads/2024/12/Joint-Team-NB-IG-NB-PositionPaper-AI-in-MD-Questionnaire-V1.1.pdf">IG-NB / Team-NB AI questionnaire v1.1</a><br>Process review prompts</th><td>Traceable artifact evidence for answering relevant change and verification questions.</td><td>Lifecycle and organizational evidence. This questionnaire is not mandatory certification criteria and does not cover all AI Act requirements.</td></tr>
+      </tbody></table></div>
+      <p>Terminology: <a href="https://health.ec.europa.eu/system/files/2025-06/mdcg_2019_11_en.pdf">MDCG 2019-11 rev.1</a> addresses EU software qualification/classification. Intended purpose determines applicability; DEEPBOM does not classify your device.</p>
     </section>
-
+    <section class="brief-section" id="change-scope">
+      <h2>Change scope gate</h2>
+      <p>Declare what may change before comparing files. <code>preserve_interface_and_structure</code> checks recorded interfaces and structure; <code>weights_only</code> restricts changes to supported parameter payloads. An enforced gate returns <strong>pass (0), block (2), or pending (3)</strong>. Missing required evidence stays pending.</p>
+      <p>Keep the policy, file hashes and gate result with your change record. This can support a declared change-control workflow, but it is not an FDA PCCP or regulatory approval. <a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">AI Act Article 43(4) and Annex IV §2(f)</a> address predetermined changes in a specific conformity-assessment context; passing an artifact gate does not establish that context or exemption.</p>
+      <p><a href="/guides/weight-lineage/#change-policy">Read the policy contract and commands</a> · <a href="/reports/optimization/">Review a saved model diff</a></p>
+    </section>
+    <section class="brief-section" id="review-record">
+      <h2>Start with the record.</h2>
+      <p><a href="/guides/compare-model-artifacts/example/summary.pdf">Download the one-page review PDF</a> · <a href="/guides/compare-model-artifacts/example/review">Open the full example</a> · <a href="/reports/evidence/">Review saved evidence</a> · <a href="/evaluate/quality/#validation-kit">Tool validation kit</a></p>
+      <p>The example identifies its original evidence separately from the current document renderer. A parameter-scope match does not close reference-only records or establish clinical equivalence.</p>
+      <h3>Capability maturity and adoption boundary</h3>
+      <table class="fact-table"><thead><tr><th>Capability</th><th>Published status / scope</th><th>Before relying on it</th></tr></thead><tbody>
+        <tr><th>Core artifact inspection and evidence export</th><td>Existing supported formats, with regression-tested contracts; format-specific gaps remain explicit.</td><td>Validate the installed release for your intended formats and uses.</td></tr>
+        <tr><th>Numerical conversion comparison and change gate</th><td>Named, versioned procedures; only supported tensors and explicit policies are assessed.</td><td>Retain the procedure and coverage, check applicability and producer records.</td></tr>
+        <tr><th>Input drift, geometry and sensitivity investigations</th><td>Research preview / synthetic observations; no task-performance certificate.</td><td>Use representative data and target execution for safety or performance claims.</td></tr>
+        <tr><th>Model map and similarity retrieval</th><td>Exploration aid; scores organize recorded features.</td><td>Confirm identity and conversion separately; similarity is not ancestry.</td></tr>
+      </tbody></table>
+    </section>
     <section class="brief-section">
       <h2>Boundary</h2>
       <p class="boundary">The output does not replace clinical validation, risk management, usability engineering, cybersecurity assessment, manufacturing controls, or validation of DEEPBOM for an organization's intended use.</p>

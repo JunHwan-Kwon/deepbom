@@ -2,6 +2,16 @@ import assert from "node:assert/strict";
 
 import { createStaticAuditWorkerClient } from "../web/lib/static-audit-worker-client.js";
 
+// A root, nested or misleading document base must never relocate source workers.
+const { browserAssetUrl } = await import("../web/lib/browser-asset-url.js");
+for (const baseURI of ["https://example.org/", "https://example.org/medical", "https://example.org/sub/web/"]) {
+  globalThis.document = { baseURI };
+  assert.equal(browserAssetUrl("./workers/static-audit-worker.js", "../workers/static-audit-worker.js",
+    "https://example.org/sub/web/lib/static-audit-worker-client.js").href,
+    "https://example.org/sub/web/workers/static-audit-worker.js");
+}
+delete globalThis.document;
+
 class FakeWorker {
   constructor(mode) {
     this.mode = mode;

@@ -85,6 +85,20 @@
       "sha256": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
       "validation": "scripts/check-claude-delivery.mjs",
       "purpose": "Synthetic 2x2 MatMul comparison demo, no trained or downloaded weights."
+    },
+    {
+      "path": "web/evaluate/quality/validation-kit/fp32.onnx",
+      "byte_length": 156,
+      "sha256": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
+      "validation": "web/evaluate/quality/validation-kit/run.mjs",
+      "purpose": "Synthetic 2x2 MatMul validation kit fixture; identical to the reviewed Skill demo; no trained or downloaded weights."
+    },
+    {
+      "path": "web/evaluate/quality/validation-kit/int8.onnx",
+      "byte_length": 286,
+      "sha256": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
+      "validation": "web/evaluate/quality/validation-kit/run.mjs",
+      "purpose": "Synthetic 2x2 MatMul validation kit fixture; identical to the reviewed Skill demo; no trained or downloaded weights."
     }
   ]
 }

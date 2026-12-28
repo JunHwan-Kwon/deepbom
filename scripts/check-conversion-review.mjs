@@ -59,3 +59,21 @@ assert.equal(preferredProcedureIndex([out,out]),0);
 assert.equal(preferredProcedureIndex([]),-1);
 assert(doc.indexOf('Results for every tested procedure')<doc.indexOf('1. Files and calculation'));
 console.log('Default receipt: agreement, inspection scope, discrepancy count and stable ties; exported procedure table precedes detail.');
+
+// Presentation must not turn name hints or high cosine into producer history.
+const {comparisonPreflight,trainingNameHints}=await import('../web/lib/comparison-procedures.js');
+const hinted={format:'tflite',tensors:[{name:'layer/FakeQuantWithMinMaxVars',dtype:'UINT8'},{name:'layer/Fold/bias',dtype:'INT32'}]};
+assert.deepEqual(trainingNameHints(hinted),{fake_quant:1,fold:1});
+assert(comparisonProcedurePlan({format:'tflite'},hinted).methods.includes('qat'));
+assert(!comparisonProcedurePlan({format:'tflite'},hinted).methods.includes('symmetric_int8_range'));
+assert(comparisonPreflight({inputs:[{shape:[1,1,28,28]}]},{inputs:[{shape:['N',3,224,224]}]}).warnings.some(w=>w.includes('shapes differ')));
+assert(!comparisonPreflight({inputs:[{shape:[1,3,224,224]}]},{inputs:[{shape:['N',3,224,224]}]}).warnings.length);
+const observationReceipt={...receipt,hypothesis:{method:'qat'},tensors:[{shape:[2],status:'not_assessed',compared_value_count:'2',maximum_error_steps:50,numerical_similarity:{cosine:.99}}]};
+assert.equal(procedureOutcome(observationReceipt).outcome,'observations');
+assert.match(summarizeWeightLineage(observationReceipt).arithmetic,/observations only/);
+const stats=summarizeWeightLineage({...receipt,tensors:[{maximum_error_steps:0,numerical_similarity:{cosine:0}},{maximum_error_steps:100,numerical_similarity:{cosine:1}},{maximum_error_steps:null,numerical_similarity:{cosine:null}}]}).observations;
+assert.equal(stats.cosine.median,.5);assert.equal(stats.cosine.count,2);assert.equal(stats.maximum_error_steps.p90,90);
+console.log('Observed distributions, QAT-only semantics, name hints and symbolic-axis interface warnings passed.');
+
+assert.match(conversionReviewDocument(buildConversionReview({receipt:observationReceipt,baselineAnalysis:graph,candidateAnalysis:graph})),/Observations only; no conversion verdict/);
+assert.match(conversionReviewDocument(buildConversionReview({receipt,policy:{...versioned,decision:'ACCEPT'},baselineAnalysis:graph,candidateAnalysis:graph})),/Policy conditions satisfied/);

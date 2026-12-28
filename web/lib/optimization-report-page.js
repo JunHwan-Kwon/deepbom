@@ -1,8 +1,10 @@
+import {mountFilePickers} from './file-picker.js';
 import { initializeNumericalWasm } from "./numerical-wasm.js";
 import {queryOptimizationReport,REPORT_MAX_BYTES} from './optimization-report-access.js';
 import {optimizationFacts} from './analysis-facts.js';
 import {optimizationReportHtml} from './optimization-report-html.js';
 export function initializeOptimizationReportPage() {
+mountFilePickers({onError:text=>document.getElementById('report-status').textContent=text});
 const $=id=>document.getElementById(id),node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);return el;};
 const json=x=>JSON.stringify(x,null,2);
 let data=null,offset=0,treePage=0,selected=null,worker=null,loadId=0,currentQuery=null,previousOffsets=[];
