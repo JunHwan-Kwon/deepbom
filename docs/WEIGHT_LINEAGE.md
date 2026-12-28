@@ -13,7 +13,7 @@ The receipt checks complete paired numeric values under a conversion hypothesis.
 - Limits: QAT/AdaRound/unspecified methods retain differences without a half-step verdict. Other conversions, nested scopes, missing external data and ambiguous alignment remain explicit.
 - Standard BOM projections omit custom receipt data. Extended CycloneDX 1.7/SPDX 2.3/SPDX 3.0.1 preserve it using standards-valid mechanisms.
 
-Browser preparation reports each file-reading stage and checks structure overlap, recorded interfaces and possible reversed file roles. Warnings pause automatic execution; a user can review them and continue. UINT8-only storage does not select the signed symmetric INT8 range procedure automatically.
+Browser preparation reports each file-reading stage and checks structure overlap, recorded interfaces and possible reversed file roles. Its diagnostic skeleton restores constant-input markers after removing storage adapters, so a dequantized weight is not counted as a second dynamic input. This preparation diagnostic does not change the catalog retrieval metric. Warnings pause automatic execution; a user can review them and continue. UINT8-only storage does not select the signed symmetric INT8 range procedure automatically.
 
 ## Commands
 

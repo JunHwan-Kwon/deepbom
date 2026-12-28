@@ -136,7 +136,6 @@ assert.equal(orderedGraphDiff(before,before).coverage.changed,0);
 assert.equal(orderedPairs([1,2],[1,2],()=>1,{maxCells:8}),null,'Bound quadratic memory');
 const wrong=structuredClone(before);for(const n of wrong.nodes)n.domain='different.vendor';
 assert.equal(orderedGraphDiff(before,wrong).coverage.paired,0,'Do not alias custom operator domains');
-// Numerical parameter proposals require unique input-anchored paths, not DP order.
 const {anchoredParameterPairs}=await import('../web/lib/model-ordered-diff.js');
 const {comparisonPreflight,comparisonProcedurePlan}=await import('../web/lib/comparison-procedures.js');
 assert.equal(anchoredParameterPairs(before,after).size,107);
@@ -154,5 +153,6 @@ const ba=wasm.analyze_tflite_for_target(bytes,'a.tflite','android_mid_a55'),ca=s
 const receipt=await verifyWeightLineage({baselineSource:bytes,candidateSource:bytes,baselineAnalysis:ba,candidateAnalysis:ca});assert.equal(receipt.status,'consistent');assert.equal(receipt.coverage.unmatched,0);assert(receipt.parameter_coverage.weight.total>0);assert(receipt.tensors.every(t=>t.matching_basis==='unique_input_anchored_graph_ports'));
 assert.equal(comparisonPreflight(ba,ca).warnings.length,0);
 const other=structuredClone(ca);other.inputs[0].shape=[1,28,28,1];for(const op of other.ops)op.name='RESHAPE';assert(comparisonPreflight(ba,other).warnings.some(w=>w.includes('Little recorded compute')));assert(comparisonPreflight(ba,other).warnings.some(w=>w.includes('input')));
-console.log(JSON.stringify({status:'passed',graph_retrieval:mq.similarity,ordered_pairs:65,port_pairs:173,anchored_constants:107}));
+console.log('Graph search and comparison passed.');
 assert(!comparisonProcedurePlan({}, {format:'tflite',tensors:[{dtype:'UINT8'}]}).methods.includes('symmetric_int8_range'));
+assert.equal(comparisonPreflight(...['fp32','int8'].map(n=>analyzeOnnxModel(readFileSync('skills/deepbom-model-evidence/examples/'+n+'.onnx'),n))).compute_overlap,100);

@@ -1,4 +1,4 @@
-import {graphFromAnalysis,graphSummary,compareGraphSummaries} from './model-search-graph.js';
+import {graphFromAnalysis,graphView,graphSummary,compareGraphSummaries} from './model-search-graph.js';
 // Procedure planning is based on parsed storage, never on which verdict wins.
 // Each run retains the existing numerical receipt and separate policy result.
 import {methodLabel} from './lineage-profiles.js';
@@ -26,9 +26,16 @@ export function comparisonProcedurePlan(reference,deployment){
  }
  return {schema:'deepbom.comparison_procedure_plan.v1',reference_format:reference.format,deployment_format:deployment.format,storage_types:types,methods,reason};
 }
-// Diagnostic overlap is not an ancestry test or a conversion verdict.
 export function comparisonPreflight(reference,deployment){
- const a=graphFromAnalysis(reference),b=graphFromAnalysis(deployment);
+ // Restore parameter roles through adapter aliases for this diagnostic.
+ const graph=model=>{
+  const g=graphFromAnalysis(model);if(!g)return g;
+  const v=graphView(g,'compute_skeleton');
+  const constants=new Set(g.nodes.flatMap(n=>n.inputs.filter(t=>t.initializer).map(t=>t.tensor)));
+  for(const n of v.nodes)for(const t of n.inputs)t.initializer ||= constants.has(t.tensor);
+  return v;
+ };
+ const a=graph(reference),b=graph(deployment);
  const score=a&&b?compareGraphSummaries(graphSummary(a),graphSummary(b)).width_independent?.similarity:null;
  const shapes=(model,key)=>(model[key]||[]).map(t=>t.shape||[]),inputs=[shapes(reference,'inputs'),shapes(deployment,'inputs')],outputs=[shapes(reference,'outputs'),shapes(deployment,'outputs')];
  const differs=pair=>pair.every(rows=>rows.length&&rows.every(s=>s.length&&s.every(d=>Number.isSafeInteger(d)&&d>0)))&&JSON.stringify(pair[0])!==JSON.stringify(pair[1]);
