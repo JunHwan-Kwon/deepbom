@@ -2642,10 +2642,9 @@
         "producer.json": "0b566d83a3673991966e1d7d0f13d90ea41e496496481fd8d6f400cb93d3fbf3"
       },
       "recovery": {
-        "kind": "local_recovery_bundle",
-        "file": "mobilenet-v2-quant-901174970bc3d7f623ad0139a3e2ae6b4eadfacd2a138f267071869cc1515ef1.json.gz",
-        "sha256": "eeed7ef788edaf1d952351b4bc85a05d015452120d35116c28d0e48351ddad30",
-        "published": false
+        "kind": "git",
+        "commit": "c8538a46b9907bc3db619346b417bfb7bf84089e",
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-901174970bc3d7f623ad0139a3e2ae6b4eadfacd2a138f267071869cc1515ef1"
       }
     },
     {
@@ -2951,6 +2950,26 @@
         "kind": "git",
         "commit": "ec5e40bb3510c0ca18408825f93ef4d69e97c068",
         "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-a1ea5f2923a32441d510dfa03bfca9919e10a1d1bcbc03dd924ad6cc1c921be6"
+      }
+    },
+    {
+      "directory": "mobilenet-v2-quant-a208c8a634cf700fc40daa8654bc3be0b8741cf637d0a78a7937befcb0439fb6",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "632377c7839a0d2f56ac87c3e02ab1cf6a81ff4a8dc8073f59688a0f5c637e5b",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "367985e2f296cbce7a46933737988b11f930b74c442035b00a7e8989e2ede8dc",
+        "deepbom_interface_contracts.json": "5df3553ab6b9b7df734ca167e57ac4b2c35ecdd171a7a2506761fda44cfa1a2f",
+        "deepbom_missing_provenance_fields.json": "f62b647f33691b6592884576ff74f54839d47a35e7e9ba1c07f63c23701e8b9e",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "0ef81846c0a1efdcddfe3f8bc90fd4165e26bfa5ae680f39ea57be7f7a3018f1",
+        "deepbom_runtime_requirements.json": "ac262eb5bdf72cc370ff7baf6879f1a1ccb2e719847228fab2d282e2269f74fd",
+        "producer.json": "9c711e6420d4f78d0a0b64d79a39ef836a545d837beeb235a16cc99f99facdae"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-a208c8a634cf700fc40daa8654bc3be0b8741cf637d0a78a7937befcb0439fb6.json.gz",
+        "sha256": "f88e986150d549ea9682ed17db2df55aa337eaaafa1a4e99f60a6bd47523933e",
+        "published": false
       }
     },
     {
