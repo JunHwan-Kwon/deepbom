@@ -10,6 +10,7 @@ const CHATGPT_MCP_CONTRACT = existsSync("worker/chatgpt-mcp.js")
   : null;
 
 const page = await readFile("web/chatgpt/index.html", "utf8");
+const setupPage = await readFile("web/get-started/index.html", "utf8");
 const privacy = await readFile("web/legal/privacy.html", "utf8");
 const terms = await readFile("web/legal/terms.html", "utf8");
 const support = await readFile("web/legal/support.html", "utf8");
@@ -28,7 +29,11 @@ assert.match(page, /rel="canonical" href="https:\/\/deepbom\.org\/chatgpt\/"/);
 assert.match(page, /application\/ld\+json/);
 assert.match(page, /https:\/\/deepbom\.org\/mcp/);
 assert.match(page, /deepbom-app-icon\.svg/);
-assert.match(page, /Public discovery in ChatGPT begins only after OpenAI plugin review and listing/);
+const directoryUrl = "https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb";
+for (const source of [page, setupPage]) {
+  assert.ok(source.includes(`href="${directoryUrl}"`), "ChatGPT setup must link to the public listing");
+  assert.doesNotMatch(source, /Directory review pending|Connect during review|Public discovery in ChatGPT begins only after/);
+}
 for (const prompt of ["attached ONNX model", "tensor encodings", "runtime latency or accuracy"]) assert.ok(page.includes(prompt));
 
 for (const [source, label] of [[privacy, "privacy"], [terms, "terms"], [support, "support"]]) {

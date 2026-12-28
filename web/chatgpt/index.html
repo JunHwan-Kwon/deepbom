@@ -22,7 +22,8 @@
     "url": "https://deepbom.org/chatgpt/",
     "image": "https://deepbom.org/web/chatgpt/deepbom-app-icon.svg",
     "isAccessibleForFree": true,
-    "softwareRequirements": "ChatGPT developer mode or a reviewed ChatGPT plugin listing",
+    "softwareRequirements": "ChatGPT with the DEEPBOM Artifact Evidence plugin enabled; account and workspace policies apply",
+    "installUrl": "https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb",
     "author": { "@id": "https://deepbom.org/#author" }
   }
   </script>
@@ -41,13 +42,14 @@
     <p class="lede">The ChatGPT integration opens DEEPBOM in a sandboxed browser component. It downloads the file already authorized in ChatGPT, analyzes it in that component, and returns a bounded, hash-bound result to the conversation.</p>
 
     <section class="brief-section">
-      <h2>Connect during review</h2>
+      <h2>Open DEEPBOM in ChatGPT</h2>
+      <p><a href="https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb">Open the DEEPBOM Artifact Evidence listing</a> and install the plugin. Availability depends on your ChatGPT account and workspace policies.</p>
       <ol>
-        <li>Enable developer mode in ChatGPT.</li>
-        <li>Add <code>https://deepbom.org/mcp</code> as a Streamable HTTP plugin endpoint.</li>
+        <li>Start a new chat with DEEPBOM enabled. You can select it by typing <code>@</code> in the prompt box.</li>
         <li>Attach one supported deployment artifact and ask: <em>Use DEEPBOM to inspect this file. Keep defects, cautions, and evidence gaps separate.</em></li>
+        <li>When the component shows <strong>Static evidence ready</strong>, choose <strong>Report in chat</strong>.</li>
       </ol>
-      <p>The endpoint is ready for private developer-mode testing. Public discovery in ChatGPT begins only after OpenAI plugin review and listing.</p>
+      <details><summary>Connect the MCP endpoint manually (developers)</summary><p>For custom connection testing, open ChatGPT Plugins, choose <strong>Add custom MCP server</strong>, and enter <code>https://deepbom.org/mcp</code> with no DEEPBOM authentication. Account and workspace policies apply. Follow the <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">OpenAI connection instructions</a>; a manual connection is optional when using the directory listing.</p></details>
     </section>
 
     <section class="brief-section">
