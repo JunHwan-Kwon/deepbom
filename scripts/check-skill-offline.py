@@ -59,6 +59,12 @@ with tempfile.TemporaryDirectory(prefix="deepbom-skill-test-") as temporary:
     assert changed_diff["status"] == "recorded_interface_changes"
     assert changed_diff["ports"][0]["differences"][0]["field"] == "dtype"
     assert any(p["status"] == "reference_only" for p in changed_diff["ports"])
+    for name in ("contract", "candidate-contract"):
+        partial = json.loads((out / f"{name}.json").read_text())
+        partial["parameters"][0]["quantization"]["scale_values_complete"] = False
+        (out / f"{name}-partial.json").write_text(json.dumps(partial))
+    subprocess.run([sys.executable, str(skill / "scripts/compare_interfaces.py"), str(out / "contract-partial.json"), str(out / "candidate-contract-partial.json"), "--output", str(out / "partial-interfaces.json")], check=True)
+    assert json.loads((out / "partial-interfaces.json").read_text())["status"] == "incomplete_recorded_interface"
     run("--version", code=70, env={**os.environ, "PATH": str(out)})
     copy = out / "tampered"
     shutil.copytree(skill, copy)

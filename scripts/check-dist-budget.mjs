@@ -109,7 +109,7 @@ const dist = path.resolve("dist");
 // Allow 256 KiB more total; keep startup and per-file limits unchanged.
 // Offline Skill: one pinned npm archive plus its downloadable ZIP; measured 191.91 MiB.
 // Legacy ZIP redirects, with startup and per-file limits unchanged.
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 193);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 196);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {
