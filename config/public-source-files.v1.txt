@@ -3913,15 +3913,15 @@ reference/cyclonedx/1.7/examples/README.md
 reference/cyclonedx/1.7/examples/archived-sets.json
 reference/cyclonedx/1.7/examples/current-reference.json
 reference/cyclonedx/1.7/examples/historical-reference.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_artifact_evidence_envelope.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_artifact_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_cyclonedx_evidence.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_interface_contracts.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_missing_provenance_fields.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_model_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_observed_formulation.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/deepbom_runtime_requirements.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-7fb9558908b377a54d89ebf1dc99258ec89211c5e2517b526cddb759be542682/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-49f735acf56fb5774fa5c4dc482fa7987eeee7c4d7da30117996d93a108e2ba3/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_cyclonedx_evidence.cdx.json
@@ -4432,6 +4432,8 @@ scripts/check-wasm-onnx-semantics.mjs
 scripts/check-wasm-owner-migration.mjs
 scripts/check-web-imports.mjs
 scripts/check-web-usage.mjs
+scripts/check-webmcp-browser.mjs
+scripts/check-webmcp.mjs
 scripts/check-weight-analysis.mjs
 scripts/check-weight-lineage-browser.mjs
 scripts/check-weight-lineage-integration.mjs
@@ -4953,6 +4955,7 @@ web/lib/analysis-depth-mode.js
 web/lib/analysis-facts.js
 web/lib/analysis-summary-contract.js
 web/lib/analysis.js
+web/lib/analyzer-browser-workspace.js
 web/lib/app-config.js
 web/lib/app-deepbom-workspace.js
 web/lib/app-graph-workspace.js
@@ -5012,6 +5015,7 @@ web/lib/bom-validators/spdx-cardinalities.js
 web/lib/bom-validators/spdx-identity-terms.js
 web/lib/bom-variants.js
 web/lib/browser-asset-url.js
+web/lib/browser-workspace.js
 web/lib/builtin-metrics.js
 web/lib/bundle.js
 web/lib/calibration-validation-ledger.js
@@ -5152,6 +5156,7 @@ web/lib/ir-value-type.js
 web/lib/kernel-inspector.js
 web/lib/kernel-witness-worker.js
 web/lib/kernel-witness.js
+web/lib/lineage-chat-summary.js
 web/lib/lineage-declaration.js
 web/lib/lineage-payload.js
 web/lib/lineage-policy.js
@@ -5476,6 +5481,7 @@ web/lib/transformation-correspondence.js
 web/lib/transformer-architecture-projection.js
 web/lib/visual-export.js
 web/lib/web-usage.js
+web/lib/webmcp.js
 web/lib/weight-analysis-view.js
 web/lib/weight-analysis.js
 web/lib/weight-hist.js

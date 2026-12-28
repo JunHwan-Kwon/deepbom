@@ -177,3 +177,14 @@ for(const name of ['dragover','drop'])document.addEventListener(name,async event
  event.preventDefault();if(name!=='drop'||document.body.dataset.workflowState==='running')return;
  const dataTransfer=event.dataTransfer;setArtifactEntryPhase('preparing',{file:dataTransfer.files?.[0]});try{await loadApp();}catch(error){reportAppFailure(error);return;}document.getElementById('dropzone').dispatchEvent(new DragEvent('drop',{bubbles:true,cancelable:true,dataTransfer}));
 });
+
+// Optional agent bridge: keep the first screen and unsupported browsers lightweight.
+document.getElementById('webMcpEnabled')?.addEventListener('change', async () => {
+  try {
+    const { mountWebMcp } = await import('./lib/webmcp.js');
+    mountWebMcp(async () => (await loadApp()).browserAgentWorkspace);
+  } catch {
+    document.getElementById('webMcpEnabled').checked = false;
+    document.getElementById('webMcpStatus').textContent = 'Browser tools could not load. Use the page controls.';
+  }
+});

@@ -27,6 +27,7 @@ const CHECKS = [
   "scripts/check-claude-app-metadata.mjs",
   "scripts/check-claude-remote-mcp.mjs",
   "scripts/check-claude-delivery.mjs",
+  "scripts/check-webmcp.mjs",
   "scripts/check-evaluation-briefs.mjs",
   "scripts/generate-browser-target-profiles.mjs --check",
   "scripts/check-browser-delivery-boundary.mjs",

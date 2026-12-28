@@ -1,3 +1,6 @@
+import {mountWebMcp} from '/web/lib/webmcp.js';
+import {publishBrowserWorkspace} from '/web/lib/browser-workspace.js';
+import {buildLineageChatSummary, lineageReasons} from '/web/lib/lineage-chat-summary.js';
 import {downloadBlob} from '/web/lib/download.js';
 import {createPairedDriftPanel} from '/web/lib/paired-input-drift-panel.js';
 import {conversionReviewMarkup,conversionReviewDocument,procedureResultsMarkup} from '/web/lib/conversion-review.js';
@@ -172,7 +175,7 @@ function present() {
   $('lineageReview').innerHTML=review?conversionReviewMarkup(review):'';
   $('lineageProcedures').innerHTML=session?procedureResultsMarkup(session.context):'';
   $('lineageDetailLabel').hidden=!session||session.entries.length<2;
-  window.dispatchEvent(new CustomEvent('deepbom-lineage-result',{detail:{receipt,policy,summary,procedures:session?.context.outcomes||[]}}));
+  window.dispatchEvent(new CustomEvent('deepbom-lineage-result',{detail:{receipt,policy,summary,procedures:comparisonOutcomes()}}));
   $('lineagePolicyResult').hidden=!policy;$('lineagePolicyDownload').hidden=!policy;$('lineageReceipt').hidden=!!policy;
   $('lineagePolicyResult').textContent=policy?`${policy.policy.label}: ${policy.decision} — ${policy.reasons.length?policy.reasons.map(x=>x.replaceAll('_',' ')).join('; '):'Requirements satisfied for this policy.'}`:'';
   $('lineageConclusion').textContent = procedureLabel(receipt.hypothesis.method)+' — '+summary.arithmetic;
@@ -253,3 +256,22 @@ export function compareTransferredFiles(reference,candidate){
  $('lineageMethod').value='auto';prepareFiles({run:true});
 }
 $('lineageSwap').onclick=()=>{const a=$('lineageBaseline'),b=$('lineageCandidate'),first=a.files;a.files=b.files;b.files=first;prepareFiles();};
+
+function comparisonOutcomes() {
+  return (session?.context.outcomes || []).map((outcome, i) => ({ ...outcome, tensor_reasons: lineageReasons(session.entries[i].receipt) }));
+}
+const browserComparison = {
+  state: () => ({ phase: pending || inspecting ? 'running' : receipt ? 'complete' : plan ? 'ready' : 'empty', mode: 'comparison', message: $('lineageStatus').textContent }),
+  run: () => {
+    if (receipt) return { status: 'already_complete' };
+    if ($('lineageRun').disabled || failedInput || !plan) throw new Error('Select both files and resolve the visible comparison requirements first.');
+    $('lineageRun').click(); return { status: 'started', next: 'Poll deepbom_workspace_state.' };
+  },
+  read: ({ section }) => {
+    if (pending || inspecting || !receipt || !session) throw new Error('Complete the current comparison before reading its evidence.');
+    if (!['summary', 'comparison'].includes(section)) throw new Error('Use section=comparison here. Inspect individual files in the analyzer for findings and Model Summary rows.');
+    return buildLineageChatSummary({ receipt, policy, summary: summarizeWeightLineage(receipt), procedures: comparisonOutcomes() });
+  },
+};
+publishBrowserWorkspace(browserComparison);
+mountWebMcp(async () => browserComparison);
