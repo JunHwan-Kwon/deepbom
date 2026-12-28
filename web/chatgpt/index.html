@@ -28,6 +28,8 @@
   }
   </script>
   <link rel="stylesheet" href="../evaluate/evaluation.css" />
+  <link rel="stylesheet" href="/get-started/setup.css" />
+  <script type="module" src="/get-started/setup.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Get started","item":"https://deepbom.org/get-started/"},{"@type":"ListItem","position":2,"name":"AI connections","item":"https://deepbom.org/get-started/#ai"},{"@type":"ListItem","position":3,"name":"ChatGPT","item":"https://deepbom.org/chatgpt/"}]}</script>
 <script src="/web/lib/theme-ui.js"></script></head>
 <body class="agent-guide">
@@ -39,16 +41,17 @@
     <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/get-started/">Get started</a></li><li><a href="/get-started/#ai">AI connections</a></li><li><span aria-current="page">ChatGPT</span></li></ol></nav>
     <p class="eyebrow">ChatGPT integration</p>
     <h1>Attach a deployed model and ask for its static evidence.</h1>
-    <p class="lede">The ChatGPT integration opens DEEPBOM in a sandboxed browser component. It downloads the file already authorized in ChatGPT, analyzes it in that component, and returns a bounded, hash-bound result to the conversation.</p>
+    <p class="lede">Open DEEPBOM, attach your model and ask for a review. No browser extension, WebMCP or developer setup is needed for the listed plugin. Your ChatGPT account and workspace control availability.</p>
 
     <section class="brief-section">
       <h2>Open DEEPBOM in ChatGPT</h2>
-      <p><a href="https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb">Open the DEEPBOM Artifact Evidence listing</a> and install the plugin. Availability depends on your ChatGPT account and workspace policies.</p>
+      <p><a class="action primary" href="https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb" target="_blank" rel="noopener noreferrer">Open DEEPBOM in ChatGPT ↗</a></p><p>Install the plugin on your first visit. If your workspace does not offer it, <a href="/#artifactEntry">analyze in this browser</a>.</p>
       <ol>
         <li>Start a new chat with DEEPBOM enabled. You can select it by typing <code>@</code> in the prompt box.</li>
         <li>Attach one supported deployment artifact and ask: <em>Use DEEPBOM to inspect this file. Keep defects, cautions, and evidence gaps separate.</em></li>
         <li>When the component shows <strong>Static evidence ready</strong>, choose <strong>Report in chat</strong>.</li>
       </ol>
+      <div class="code-block"><button type="button" class="copy-button" data-copy="chatgpt-first-request" data-copy-message="Request copied. Paste it into ChatGPT with your model attached and DEEPBOM enabled." hidden>Copy first request</button><pre><code id="chatgpt-first-request">Use DEEPBOM to inspect this model without executing it. Summarize its identity, quantization, findings and evidence gaps, and offer a CycloneDX BOM.</code></pre></div>
       <details><summary>Connect the MCP endpoint manually (developers)</summary><p>For custom connection testing, open ChatGPT Plugins, choose <strong>Add custom MCP server</strong>, and enter <code>https://deepbom.org/mcp</code> with no DEEPBOM authentication. Account and workspace policies apply. Follow the <a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">OpenAI connection instructions</a>; a manual connection is optional when using the directory listing.</p></details>
     </section>
 
@@ -105,6 +108,7 @@ Can this attached file establish runtime latency or accuracy?</code></pre>
     </section>
   <section><h2>BOM files for existing tools</h2><p>Use <code>deepbom_export_bom</code> to prepare model evidence for your BOM workflow. Merge an existing CycloneDX product BOM and download the combined JSON or integration ZIP. <a href="/guides/reference/bom-integration/">Web, MCP, CLI and Dependency-Track instructions</a>.</p></section>
 </main>
+  <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
   <footer class="brief-footer">DEEPBOM is an independent engineering tool. Static evidence supports review; it is not a compliance verdict.</footer>
 </body>
 </html>

@@ -13,7 +13,7 @@
 .status.available { color: var(--accent); }
 .status.preview { color: var(--warn); }
 .status.community { color: var(--blue); }
-.channel-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line-strong); background: var(--surface); }
+.channel-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border: 1px solid var(--line-strong); background: var(--surface); }
 .channel-card { display: flex; flex-direction: column; padding: 1.4rem; color: var(--ink); text-decoration: none; min-width: 0; }
 .channel-card + .channel-card { border-left: 1px solid var(--line); }
 .channel-card:hover { background: var(--surface-tint); }
@@ -33,7 +33,7 @@
 .context-note a, .section-links { font-size: .8rem; }
 .action { display: inline-flex; justify-content: center; align-items: center; gap: 1rem; border: 1px solid var(--line-strong); border-radius: 4px; padding: .7rem 1rem; font: 600 .83rem var(--ui-sans); color: var(--ink); background: var(--surface); text-decoration: none; }
 .action:hover { border-color: var(--accent); }
-.action.primary { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+.action.primary { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
 .download-actions, .section-links { display: flex; flex-wrap: wrap; gap: .7rem; }
 .section-links { gap: .7rem 1.5rem; margin-top: 1.5rem; }
 .os-tabs { display: none; gap: .25rem; margin-top: 1.5rem; border-bottom: 1px solid var(--line-strong); }
@@ -52,7 +52,7 @@
 .detail-body a { font-size: .87rem; }
 .code-block { position: relative; min-width: 0; margin: .8rem 0; background: var(--surface-tint); border: 1px solid var(--line); }
 .code-block pre { border: 0; border-radius: 0; margin: 0; padding: 1.05rem 1.1rem; padding-top: 2.5rem; overflow-x: auto; background: transparent; color: var(--ink); font: .76rem/1.75 var(--mono); }
-.copy-button { position: absolute; right: .4rem; top: .35rem; border: 1px solid var(--line); border-radius: 3px; padding: .2rem .5rem; font: .68rem var(--ui-sans); color: var(--muted); background: var(--surface); cursor: pointer; }
+.copy-button { position: absolute; right: .4rem; top: .35rem; border: 1px solid var(--line); border-radius: 3px; padding: .2rem .5rem; min-height: 32px; min-width: 44px; font: .68rem var(--ui-sans); color: var(--muted); background: var(--surface); cursor: pointer; }
 button:focus-visible, summary:focus-visible, .os-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 .copy-button:hover { color: var(--accent); border-color: var(--accent); }
 .fingerprint { overflow-wrap: anywhere; }
@@ -72,11 +72,11 @@ button:focus-visible, summary:focus-visible, .os-panel:focus-visible { outline: 
 .data-grid article { background: var(--surface); border-top: 3px solid var(--accent); padding: 1.3rem; }
 .data-grid p { font-size: .84rem; margin-bottom: 0; }
 .boundary { margin: 1.5rem 0; padding-left: 1rem; border-left: 2px solid var(--line-strong); font-size: .81rem !important; }
-.copy-status { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 5; padding: .7rem 1rem; color: var(--surface); background: var(--accent); border-radius: 5px; font-size: .8rem; margin: 0; max-width: calc(100% - 2rem); }
+.copy-status { position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 5; padding: .7rem 1rem; color: var(--on-accent); background: var(--accent); border-radius: 5px; font-size: .8rem; margin: 0; max-width: calc(100% - 2rem); width: max-content; }
 .copy-status:empty { display: none; }
 @media (max-width: 850px) {
   .channel-grid { grid-template-columns: repeat(2, 1fr); }
-  .channel-card:nth-child(3) { border-left: 0; }
+  .channel-card:nth-child(3) { border-left: 0; grid-column: 1 / -1; }
   .channel-card:nth-child(n+3) { border-top: 1px solid var(--line); }
   .split-layout { gap: 1.5rem; }
   .setup-hero { gap: 1.5rem; }
@@ -104,3 +104,5 @@ button:focus-visible, summary:focus-visible, .os-panel:focus-visible { outline: 
   .setup-section { padding-top: 2.4rem; }
   .section-heading { align-items: flex-start; }
 }
+
+.quick-steps{padding-left:1.4rem}.quick-steps li{padding:.6rem 0}.quick-steps .action{margin:.4rem .5rem .4rem 0}.channel-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.quick-steps p{margin:.4rem 0}.quick-steps code{overflow-wrap:anywhere}

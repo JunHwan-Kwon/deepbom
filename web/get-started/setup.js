@@ -10,10 +10,10 @@ function selectOS(tab, focus = false) {
     item.tabIndex = selected ? 0 : -1;
     document.getElementById(item.getAttribute("aria-controls")).hidden = !selected;
   }
-  if (focus) tab.focus();
+  if (focus) tab?.focus();
 }
 
-tabList.setAttribute("role", "tablist");
+tabList?.setAttribute("role", "tablist");
 for (const [index, tab] of tabs.entries()) {
   tab.setAttribute("role", "tab");
   const panel = document.getElementById(tab.getAttribute("aria-controls"));
@@ -39,7 +39,7 @@ for (const button of document.querySelectorAll("[data-copy]")) {
     if (!code) return;
     try {
       await navigator.clipboard.writeText(code.textContent);
-      status.textContent = "Copied to clipboard.";
+      status.textContent = button.dataset.copyMessage || "Copied to clipboard.";
     } catch {
       const range = document.createRange();
       range.selectNodeContents(code);

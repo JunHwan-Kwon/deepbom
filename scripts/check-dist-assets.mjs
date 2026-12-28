@@ -325,6 +325,20 @@ function checkDeploymentHardening() {
 }
 
 function checkFrontendDelivery() {
+  // Validate public URLs, not source-tree paths: guide assets move during build.
+  for (const page of ["index.html", "get-started/index.html", "chatgpt/index.html", "claude/index.html"]) {
+    const html = readFileSync(path.join(distRoot, page), "utf8");
+    const base = new URL(/<base\b[^>]*href=["']([^"']+)["']/i.exec(html)?.[1] || "./", "https://deepbom.org/" + page);
+    for (const [tag] of html.matchAll(/<(?:script|link)\b[^>]*>/gi)) {
+      const attrs = Object.fromEntries([...tag.matchAll(/([\w-]+)=["']([^"']*)["']/g)].map(([, key, value]) => [key.toLowerCase(), value]));
+      const asset = /^<script/i.test(tag) ? attrs.src : attrs.rel === "stylesheet" ? attrs.href : null;
+      if (!asset) continue;
+      const url = new URL(asset, base);
+      if (url.origin === "https://deepbom.org" && !existsSync(path.join(distRoot, decodeURIComponent(url.pathname)))) {
+        throw new Error(`${page} references a missing deployed script or stylesheet: ${asset}`);
+      }
+    }
+  }
   if (!existsSync(frontendDeliveryManifest)) throw new Error("dist/frontend-delivery.json is missing.");
   const manifest = JSON.parse(readFileSync(frontendDeliveryManifest, "utf8"));
   if (manifest.schema !== "deepbom.frontend_delivery.v1"

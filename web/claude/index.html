@@ -25,6 +25,8 @@
   }
   </script>
   <link rel="stylesheet" href="../evaluate/evaluation.css" />
+  <link rel="stylesheet" href="/get-started/setup.css" />
+  <script type="module" src="/get-started/setup.js"></script>
   <link rel="stylesheet" href="/web/claude/setup.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Get started","item":"https://deepbom.org/get-started/"},{"@type":"ListItem","position":2,"name":"AI connections","item":"https://deepbom.org/get-started/#ai"},{"@type":"ListItem","position":3,"name":"Claude","item":"https://deepbom.org/claude/"}]}</script>
 <script src="/web/lib/theme-ui.js"></script></head>
@@ -37,22 +39,17 @@
     <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/get-started/">Get started</a></li><li><a href="/get-started/#ai">AI connections</a></li><li><span aria-current="page">Claude</span></li></ol></nav>
     <p class="eyebrow">DEEPBOM for Claude</p>
     <h1>Inspect a model. Compare two files.</h1>
-    <p class="lede">Use the files in your conversation or keep them on your own device. DEEPBOM reports identity, structural changes, quantization evidence and what remains unassessed.</p>
-    <div class="claude-routes" aria-label="Choose your Claude workflow">
-      <article><h2>Files attached to a conversation</h2><p>The bundled analyzer runs in Anthropic's conversation workspace without a package download. Requires code execution and Node.js 20+.</p><a class="route-action" href="/skills/deepbom-model-evidence.zip" download>Download Claude Skill</a><a href="#conversation">Set up the Skill</a></article>
-      <article><h2>Files on your computer</h2><p>The Desktop extension reads a model directory you choose. Model bytes stay on your device; tool results go to Claude.</p><a class="route-action" href="https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.4/deepbom-2.9.4.mcpb">Download Desktop extension</a><a href="#desktop">Set up Desktop</a></article>
-      <article><h2>A developer's project folder</h2><p>The Claude Code plugin bundles a Skill and local MCP configuration. Requires Node.js 20+; the first launch installs the pinned npm analyzer.</p><a class="route-action" href="#code">Install Claude Code plugin</a></article>
-      <article><h2>A file selected inside the app</h2><p>The remote MCP App analyzes files in the host browser sandbox. Add the connector, then choose your files inside its panel.</p><a class="route-action" href="#connector">Set up the remote connector</a></article>
-    </div>
+    <p class="lede">Review files and changes inside Claude. Add the Skill once, then ask in plain language. <a href="#desktop">Keep files on your computer with the Desktop extension</a>.</p>
 
     <section class="brief-section" id="conversation">
       <h2>Compare attachments in claude.ai</h2>
-      <ol>
-        <li>Enable code execution in Claude, subject to your workspace policy.</li>
-        <li>Open <a href="https://claude.ai/plugins">Plugins</a>, choose Add → Upload plugin, and upload <a href="/skills/deepbom-model-evidence.zip" download>deepbom-model-evidence.zip</a>.</li>
-        <li>Attach your model files. Say which is the reference and which is the deployment file.</li>
+      <p>Set up once, then use DEEPBOM from your conversation. No experimental Chrome features or terminal commands are needed.</p>
+      <ol class="quick-steps">
+        <li><strong>Download the Skill.</strong><br /><a class="action primary" href="/skills/deepbom-model-evidence.zip" download>1. Download Claude Skill</a><p>Keep the ZIP file as downloaded.</p></li>
+        <li><strong>Add it in Claude.</strong><br /><a class="action" href="https://claude.ai/plugins" target="_blank" rel="noopener noreferrer">2. Open Claude Plugins ↗</a><p>Choose Add → Upload plugin and select the ZIP. Enable code execution in Claude settings if needed; your organization may require an administrator.</p></li>
+        <li><strong>Start a conversation.</strong><p>Attach one model to inspect, or two to compare. For a quick test, use the bundled example below without uploading a model.</p><div class="code-block"><button type="button" class="copy-button" data-copy="claude-first-request" data-copy-message="Request copied. Paste it into Claude after adding the Skill." hidden>Copy example request</button><pre><code id="claude-first-request">Use DEEPBOM to try the bundled FP32/INT8 example. Summarize each procedure, coverage and unassessed reasons, and give me the review and BOM downloads.</code></pre></div><a class="action" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">3. Open a Claude chat ↗</a></li>
       </ol>
-      <p class="decision-line">“Compare these FP32 and INT8 ONNX files” · “Make a CycloneDX AI BOM for this TFLite model” · “What changed between these two model files?”</p>
+      <p>Already installed? <a href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">Open Claude</a> and ask “Compare these FP32 and INT8 ONNX files”, “Make a CycloneDX AI BOM for this TFLite model”, or “What changed between these two model files?”.</p>
       <p>If your interface still has Customize → Skills, use Upload a skill there. The bundle includes a tiny synthetic comparison example; ask “Try the bundled example” without uploading a model.</p>
       <p>The Skill includes the published npm engine and verifies its SHA-512 before execution. No package installation is needed when Node.js 20+ and Python 3.9+ are available. It saves engine identity, evidence, BOMs and a readable review in the conversation output directory.</p>
       <pre><code>python scripts/deepbom.py --engine-info
@@ -67,6 +64,13 @@ python -m deepbom self-test --compact</code></pre>
       <p><strong>Where the files run:</strong> attachments are already uploaded to Anthropic and are analyzed in the conversation workspace. Artifact bytes are not sent to a DEEPBOM service. If your files must remain on your computer, use the Desktop route before attaching them.</p>
       <p>For two files, the Skill inspects both, compares supported structures, and tests explicitly applicable numerical procedures. A structural match does not establish that one file was historically derived from the other. <a href="https://support.claude.com/en/articles/12512198-how-to-create-custom-skills">Claude's Skill setup guide</a>.</p>
     </section>
+
+    <details class="brief-section"><summary>Other ways to use Claude: Desktop, Code and remote connector</summary><div class="claude-routes" aria-label="Other Claude workflows">
+      <article><h2>Files on your computer</h2><p>The Desktop extension reads a model directory you choose. Model bytes stay on your device; tool results go to Claude.</p><a class="route-action" href="https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.4/deepbom-2.9.4.mcpb">Download Desktop extension</a><a href="#desktop">Set up Desktop</a></article>
+      <article><h2>A developer's project folder</h2><p>The Claude Code plugin bundles a Skill and local MCP configuration. Requires Node.js 20+; the first launch installs the pinned npm analyzer.</p><a class="route-action" href="#code">Install Claude Code plugin</a></article>
+      <article><h2>A file selected inside the app</h2><p>The remote MCP App analyzes files in the host browser sandbox. Add the connector, then choose your files inside its panel.</p><a class="route-action" href="#connector">Set up the remote connector</a></article>
+    </div>
+    </details>
 
     <section class="brief-section" id="desktop">
       <h2>Keep artifact bytes on your device</h2>
@@ -135,6 +139,7 @@ python -m deepbom self-test --compact</code></pre>
       <p><a href="/guides/compare-model-artifacts/">Comparison guide</a> · <a href="/guides/reference/bom-integration/">BOM integration</a> · <a href="/privacy">Privacy</a> · <a href="/terms">Terms</a> · <a href="/support">Support</a></p>
     </section>
   </main>
+  <p id="copy-status" class="copy-status" role="status" aria-live="polite"></p>
   <footer class="brief-footer">DEEPBOM is an independent engineering tool. Static evidence supports review; it is not a compliance verdict.</footer>
 </body>
 </html>
