@@ -141,7 +141,7 @@ async function chooseCandidate(id,{push=true}={}){
   $('moduleRows').replaceChildren(...comparison.modules.map(m=>{const row=text('tr'),cell=text('td'),button=text('button',m.name);button.type='button';button.onclick=()=>{$('tensorDetails').open=true;$('moduleFilter').value=m.name;tensorOffset=0;renderTensorRows();$('moduleFilter').focus();};cell.append(button);row.append(cell,...[`${m.query_tensors} / ${m.candidate_tensors}`,m.matched_tensors,pct(m.similarity),`${m.equal_payload} / ${m.compared_payload}`].map(v=>text('td',v)));return row;}));
   tensorOffset=0;$('tensorFilter').value='';await renderTensorRows();
   if(queryId)libraryUrl(`model=${encodeURIComponent(queryId)}&compare=${encodeURIComponent(id)}&metric=${$('scoreBasis').value}`,{push});
-  status('All recorded tensors are retained. Name-based alignment and graph retrieval are separate; the download contains every row.');$('comparisonTitle').focus({preventScroll:true});$('comparisonPanel').scrollIntoView({behavior:'smooth',block:'start'});return true;
+  status('Comparison ready. Review structure changes below, or compare the public files numerically.');$('comparisonTitle').focus({preventScroll:true});$('comparisonPanel').scrollIntoView({behavior:'smooth',block:'start'});return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);}
 }
 function renderGraphComparison(){

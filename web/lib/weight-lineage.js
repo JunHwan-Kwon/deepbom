@@ -1,3 +1,4 @@
+import {anchoredParameterPairs} from './model-ordered-diff.js';
 import {validateProfileObservation} from './lineage-profile-validation.js';
 import {compareStoredScalar} from './lineage-payload.js';
 import {ggufMethod,compareGguf,readImportance} from './gguf-lineage.js';
@@ -94,12 +95,12 @@ function auxiliary(analysis,extraPorts=new Map()) {
 }
 function weightUses(analysis) {
   const producers = uniqueMap(analysis.ops || [], op => op.output_names?.length === 1 ? op.output_names[0] : '\0' + op.index);
-  const result = new Map();
+  const result = new Map(), tensors=new Map((analysis.tensors||[]).map(t=>[t.index,t.name]));
   for (const op of analysis.ops || []) {
-    if (!standard(op)&&!qgemm(op)) continue;
-    const slots = {BatchNormalization:[1,2], QGemm:[3,6], Conv:[1,2], ConvTranspose:[1,2], Gemm:[1,2], MatMul:[1], QLinearConv:[3,8], QLinearMatMul:[3], MatMulInteger:[1]}[op.name] || [];
+    if (analysis.format!=='tflite'&&!standard(op)&&!qgemm(op)) continue;
+    const slots = {CONV_2D:[1,2],DEPTHWISE_CONV_2D:[1,2],FULLY_CONNECTED:[1,2],TRANSPOSE_CONV:[1,3],BatchNormalization:[1,2], QGemm:[3,6], Conv:[1,2], ConvTranspose:[1,2], Gemm:[1,2], MatMul:[1], QLinearConv:[3,8], QLinearMatMul:[3], MatMulInteger:[1]}[op.name] || [];
     for (const [position,slot] of slots.entries()) {
-      let name = op.input_names[slot]; if (!name) continue;
+      let name = op.input_names?.[slot] ?? tensors.get(op.inputs?.[slot]); if (!name) continue;
       const dq = producers.get(name);
       if (dq?.name === 'DequantizeLinear' && standard(dq)) name = dq.input_names[0];
       const use = {op, role:position === 0 ? op.name==='BatchNormalization'?'other_initializer':'weight' : 'bias'};
@@ -377,7 +378,11 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     if(!m||Object.keys(m).some(k=>!['baseline','candidate'].includes(k))||!left.main.get(m.baseline)||!right.main.get(m.candidate)||explicit.has(m.candidate)||reserved.has(m.baseline))throw Error('Invalid, duplicate or ambiguous lineage mapping.');
     explicit.set(m.candidate,m.baseline);reserved.add(m.baseline);
   }
-  const structural=compareGraphs(graphFromAnalysis(baselineAnalysis),graphFromAnalysis(candidateAnalysis),{view:'compute_skeleton'});
+  const baselineGraph=graphFromAnalysis(baselineAnalysis),candidateGraph=graphFromAnalysis(candidateAnalysis);
+  const structural=compareGraphs(baselineGraph,candidateGraph,{view:'compute_skeleton'});
+  const tensorNames=a=>new Map((a.tensors||[]).map(t=>['tensor:'+t.index,t.name]));
+  const ln=tensorNames(baselineAnalysis),rn=tensorNames(candidateAnalysis);
+  const anchored=baselineAnalysis.format==='tflite'&&candidateAnalysis.format==='tflite'?new Map([...anchoredParameterPairs(baselineGraph,candidateGraph)].map(([c,b])=>[rn.get(c),ln.get(b)])):new Map();
   const nodePairs=new Map((structural.pairs||[]).filter(p=>p.basis==='unique_two_hop_neighborhood'||p.basis==='unique_width_independent_neighborhood').map(p=>[p.candidate,p.query]));
   const plans=foldBatchNorm?foldPlan(baselineAnalysis,left.main):new Map(), used=new Set(),rows=[],folds=new Map(),foldConsumed=new Set();
   const contexts=baselineAnalysis.format==='onnx'&&candidateAnalysis.format==='onnx' ? await Promise.all([onnxTransformContext(baselineAnalysis,left.main,decode),onnxTransformContext(candidateAnalysis,right.main,decode)]) : null;
@@ -386,6 +391,7 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
   for(const [name,source] of right.main) {
     signal?.throwIfAborted();if(auxRight.has(name))continue;
     let baseName=explicit.get(name), basis='explicit_tensor_mapping';
+    if(!baseName&&anchored.has(name)&&left.main.get(anchored.get(name))&&!reserved.has(anchored.get(name))){baseName=anchored.get(name);basis='unique_input_anchored_graph_ports';}
     if(!baseName){
       const candidates=[name,name.replace(/_quantized$/,'')].filter((n,i,all)=>all.indexOf(n)===i&&left.main.get(n)&&!reserved.has(n));
       if(candidates.length===1){baseName=candidates[0];basis=baseName===name?'unique_exact_tensor_name':'unique_quantized_name_convention';}
@@ -504,7 +510,7 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
     excluded_quantization_parameters:{baseline:[...auxLeft].sort(),candidate:[...auxRight].sort()},folded_baseline_parameters:[...foldConsumed].sort(),
     other_tensor_scopes:nested.map(r=>({scope:r.scope,role:r.role,name:r.name}))};
   const complete=BigInt(coverage.compared_values)>0n&&rows.length>0&&!coverage.unmatched&&!coverage.not_assessed&&!unmatchedBaseline.length&&!nested.length;
-  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.5.0',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
+  const body={schema:WEIGHT_LINEAGE_SCHEMA,method_version:'1.6.0',baseline:{filename:baselineAnalysis.filename||null,sha256:baselineHash},candidate:{filename:candidateAnalysis.filename||null,sha256:candidateHash},
     hypothesis:{method,...(importance?{importance:importance.identity}:{}),...(biasMethod?{bias_method:biasMethod}:{}),fold_batchnorm:foldBatchNorm,mapping,...(lineageProfile(method)?{profile:lineageProfile(method)}:{})},status:coverage.out_of_bound?'mismatch':complete?'consistent':'incomplete',
     coverage, parameter_coverage:Object.fromEntries(['weight','bias','other_initializer'].map(role=>{const selected=rows.filter(r=>r.parameter_role===role);return [role,{total:selected.length,matched:selected.filter(r=>r.status==='match').length,out_of_bound:selected.filter(r=>r.status==='out_of_bound').length,unmatched:selected.filter(r=>r.status==='unmatched').length,not_assessed:selected.filter(r=>r.status==='not_assessed').length}];})), tensors:rows, structural_comparison:structural, weight_regions:weightRegions(rows), historical_derivation:'not_established',model_execution:false,interpretation_boundary:BOUNDARY};
   if(controls)body.control_comparison=compareLineageControls(body,controls);
@@ -514,7 +520,7 @@ export async function verifyWeightLineage({baselineSource,candidateSource,baseli
   return {...body,receipt_sha256:sha256TextHex(canonicalJson(body))};
 }
 export function validateWeightLineage(receipt) {
-  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0','1.2.0','1.2.1','1.3.0','1.4.0','1.5.0'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
+  if(receipt?.schema!==WEIGHT_LINEAGE_SCHEMA||!['1.0.0','1.0.1','1.1.0','1.2.0','1.2.1','1.3.0','1.4.0','1.5.0','1.6.0'].includes(receipt.method_version)||receipt.interpretation_boundary!==BOUNDARY)throw Error('Unsupported lineage receipt.');
   if(!METHODS.has(receipt.hypothesis?.method))throw Error('Unsupported lineage arithmetic hypothesis.');
   if(lineageProfile(receipt.hypothesis.method)&&canonicalJson(receipt.hypothesis.profile)!==canonicalJson(lineageProfile(receipt.hypothesis.method)))throw Error('Producer profile identity mismatch.');
   if(receipt.hypothesis.bias_method&&(!['nearest_even','nearest_even_fp32'].includes(receipt.hypothesis.bias_method)||!['nearest_even','nearest_even_fp32','symmetric_int8_range'].includes(receipt.hypothesis.method)))throw Error('Unsupported bias arithmetic hypothesis.');

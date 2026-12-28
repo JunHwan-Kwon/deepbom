@@ -39,7 +39,7 @@ function inputError() {
 const usesImportance=()=> $('lineageMethod').value==='gguf_scalar_production'||($('lineageMethod').value==='auto'&&plan?.methods.includes('gguf_scalar_production'));
 function available(busy = false) {
   $('lineage').setAttribute('aria-busy', String(busy||inspecting));
-  $('lineageRun').textContent=failedInput?'Choose another '+(failedInput==='lineageBaseline'?'reference':'deployment')+' file':'Compare model files';
+  $('lineageRun').textContent=failedInput?'Choose another '+(failedInput==='lineageBaseline'?'reference':'deployment')+' file':plan?.preflight?.warnings.length?'Compare despite these differences':'Compare model files';
   $('lineageRun').disabled = busy || inspecting || procedureBlocked(plan,$('lineageMethod').value) || !!inputError() || !$('lineageBaseline').files.length || !$('lineageCandidate').files.length;
   $('lineageSwap').disabled=busy||inspecting||!$('lineageBaseline').files.length||!$('lineageCandidate').files.length;
   $('lineageCancel').hidden = !busy&&!inspecting;
@@ -73,7 +73,7 @@ function clear() {
   status(inputError() || (plan?'Comparison settings changed. Review the plan, then compare the files.':'Select a reference model and a candidate. Files stay in your browser.'), !!inputError());
 }
 function updatePlan(){
- const method=$('lineageMethod').value,warning=procedureWarning(plan,method);
+ const method=$('lineageMethod').value,warning=[...(plan?.preflight?.warnings||[]),procedureWarning(plan,method)].filter(Boolean).join(' ');
  $('lineageProcedurePlan').textContent=plan?`${plan.deployment_format.toUpperCase()} deployment · ${plan.storage_types.join(', ')}. ${method==='auto'?plan.reason+' Planned: '+plan.methods.map(procedureLabel).join('; ')+'.':'Manual procedure: '+procedureLabel(method)+'. Other procedures will not be tested in this run.'}`:'Select both files to identify their storage and plan the comparisons.';
  $('lineageProcedureWarning').hidden=!warning;$('lineageProcedureWarning').textContent=warning;
 }
@@ -90,9 +90,9 @@ function prepareFiles({run=false}={}){
  inspecting=true;available();status('Preparing the comparison plan…');
  prepareTimer=setTimeout(async()=>{
   try{const next=await request({operation:'inspect',baseline:$('lineageBaseline').files[0],candidate:$('lineageCandidate').files[0]});
-   if(ticket!==preparation)return;plan=next;updatePlan();status('Comparison plan ready. Review the procedures, then compare the files.');
+   if(ticket!==preparation)return;plan=next;updatePlan();status(plan.preflight?.warnings.length?'Review the file-pair warning before starting numerical comparison.':'Comparison plan ready. Review the procedures, then compare the files.');
   }catch(error){if(ticket===preparation)showFailure(error);}finally{if(ticket===preparation){inspecting=false;available();}}
-  if(run&&ticket===preparation&&plan&&!$('lineageRun').disabled)await $('lineageRun').onclick();
+  if(run&&ticket===preparation&&plan&&!plan.preflight?.warnings.length&&!$('lineageRun').disabled)await $('lineageRun').onclick();
  },120);
 }
 function stopWorker() {worker?.terminate(); worker = null; if(workerUrl)URL.revokeObjectURL(workerUrl);workerUrl=null;canExport = false;}

@@ -1,6 +1,6 @@
 import {inputDriftRuntimeContract} from '/web/lib/input-drift.js';
 import {buildConversionReview} from '/web/lib/conversion-review.js';
-import {comparisonProcedurePlan,procedureOutcome,procedureWarning} from '/web/lib/comparison-procedures.js';
+import {comparisonProcedurePlan,comparisonPreflight,procedureOutcome,procedureWarning} from '/web/lib/comparison-procedures.js';
 import {assessLineagePolicy} from '/web/lib/lineage-policy.js';
 import {initializeNumericalWasm} from '/web/lib/numerical-wasm.js';
 import {analyzeOnnxModel} from '/web/onnx.js';
@@ -11,7 +11,8 @@ let current=null,prepared=null,busy=false;
 async function prepare(data){
  const {baseline,candidate}=data;
  for(const file of [baseline,candidate])if(!file||!file.size||!/\.(onnx|tflite|safetensors|gguf)$/i.test(file.name)||file.size>512*1024*1024)throw Error('Choose ONNX, TFLite, SafeTensors or GGUF files, each at most 512 MiB. For larger packages use the CLI.');
- self.postMessage({id:data.id,progress:'Reading model storage locally to plan the comparison…'});
+ const progress=(completed,text)=>self.postMessage({id:data.id,progress:`Preparation ${completed+1}/4 · ${text}`,completed,total:4});
+ progress(0,'Loading the local analysis engine…');
  await initializeNumericalWasm();
  const bytes=async file=>/\.(onnx|tflite)$/i.test(file.name)?new Uint8Array(await file.arrayBuffer()):file;
  const [a,b]=await Promise.all([bytes(baseline),bytes(candidate)]);
@@ -22,8 +23,10 @@ async function prepare(data){
   const {readMetadataModelFile}=await import('/web/lib/metadata-model-adapters.js');
   return (await readMetadataModelFile(file,format,{scanMode:'structure'})).analysis;
  }catch(error){throw Object.assign(new Error(error?.message||String(error)),{fileRole:file===baseline?'reference':'deployment'});}};
- const [ba,ca]=await Promise.all([parse(baseline,a),parse(candidate,b)]);
- return {a,b,ba,ca,bytes:candidate.size,plan:comparisonProcedurePlan(ba,ca)};
+ progress(1,`Reading reference: ${baseline.name}…`);const ba=await parse(baseline,a);
+ progress(2,`Reading deployment: ${candidate.name}…`);const ca=await parse(candidate,b);
+ progress(3,'Checking structures, interfaces and stored precision…');
+ return {a,b,ba,ca,bytes:candidate.size,plan:{...comparisonProcedurePlan(ba,ca),preflight:comparisonPreflight(ba,ca)}};
 }
 self.onmessage=async({data})=>{
  if(busy){self.postMessage({id:data.id,error:'A lineage operation is already running.'});return;}
@@ -56,7 +59,7 @@ self.onmessage=async({data})=>{
   }
   const context={schema:'deepbom.comparison_session.v1',created_at:new Date().toISOString(),analyzer_version:ANALYZER_SEMANTIC_VERSION,
    build_commit:ANALYZER_BUILD_COMMIT,source_state:ANALYZER_BUILD_SOURCE_STATE,bundle_sha256:ANALYZER_BUNDLE_CONTENT_SHA256,mode:method==='auto'?'storage_planned':'manual',
-   plan,warning:procedureWarning(plan,method),outcomes:entries.map(e=>procedureOutcome(e.receipt,e.policy)),
+   plan,warning:[...(plan.preflight?.warnings||[]),procedureWarning(plan,method)].filter(Boolean).join(' '),outcomes:entries.map(e=>procedureOutcome(e.receipt,e.policy)),
    interpretation:'Procedures are hypotheses, not identified producer history. Each policy applies to its own receipt; a matching procedure is not automatic release approval.'};
   ca.model_sha256=entries[0].receipt.candidate.sha256;current={entries,analysis:ca,bytes};
   self.postMessage({id:data.id,result:{entries,context,runtime:{reference:inputDriftRuntimeContract(ba),deployment:inputDriftRuntimeContract(ca)}}});

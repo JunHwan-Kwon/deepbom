@@ -27,7 +27,6 @@ const partial=compareGraphSummaries(graphSummary(chain(20)),graphSummary(chain(4
 const wasm=await initializeNumericalWasm(),bytes=readFileSync('corpus/external-review/fixtures/quant-scale-risk.tflite');
 const tg=graphFromAnalysis(wasm.analyze_tflite_for_target(bytes,'sample.tflite','android_mid_a55'));assert.equal(tg.inputs[0],'tensor:0');assert.equal(tg.outputs[0],'tensor:3');assert(tg.nodes[0].attributes.spatial);
 const local=await profileFromSearchFiles([new File([bytes],'local.tflite')]);assert(local.graph);assert.equal(local.identity.local,true);assert.equal(local.identity.artifact_sha256.length,64);
-console.log(JSON.stringify({status:'passed',checks:['order-sensitive topology','port bindings','attributes','width-only score','renamed nodes','normalization ledger','ambiguous graph rejection','rarity corpus','repeated chain alignment','directional containment','TFLite local import and options']}));
 // Pinned real conversions must remain retrievable despite fused activations,
 // missing intermediate shapes and storage-only parameter ports.
 const {gunzipSync}=await import('node:zlib');
@@ -37,7 +36,6 @@ const mobile=graphSummary(publicGraph('mobilenetv2-12')),mobileQuant=graphSummar
 const mq=compareGraphSummaries(mobile,mobileQuant).operator_family_graph,rq=compareGraphSummaries(resnet,resnetQuant).operator_family_graph;
 assert(mq.similarity>90);assert(rq.similarity>90);assert(mq.similarity>compareGraphSummaries(mobile,resnet).operator_family_graph.similarity);assert(mobile.family_normalization.some(n=>n.reason.includes('activation')));
 assert(!compareGraphs(publicGraph('mobilenetv2-12'),publicGraph('mobilenetv2-12-int8')).correspondence.exact_serialized_main_graph);
-console.log(JSON.stringify({public_conversion_retrieval:'passed',method:mq.method,mobilenetv2:mq.similarity,resnet50:rq.similarity,not_graph_equivalence:true}));
 // Cross-format depthwise retrieval is conditional on the serialized contract.
 const dw=graph(model([nodeWithIntegerAttributes('Conv','dw',['x','w'],['y'],{group:2})],[tensor('w',1,[2,1,1,1],float32([1,1]))],[valueInfo('x',1,[1,2,4,4])],[valueInfo('y',1,[1,2,4,4])],13));
 assert(graphSummary(dw).family_normalization.some(n=>n.reason.startsWith('depthwise family')));
@@ -51,7 +49,6 @@ const tfliteMobile=await profileFromSearchFiles([new File([readFileSync('web/sam
 const crossMobile=compareGraphSummaries(graphSummary(tfliteMobile.graph),mobile).operator_family_graph;
 const crossResnet=compareGraphSummaries(graphSummary(tfliteMobile.graph),resnet).operator_family_graph;
 assert(crossMobile.similarity>crossResnet.similarity);assert(crossMobile.similarity<100);
-console.log(JSON.stringify({cross_format_depthwise:'passed',mobilenet:crossMobile.similarity,resnet:crossResnet.similarity,strict_graph_unchanged:true}));
 
 // Retrieval must survive real conversion changes without weakening lineage alignment.
 for(const [left,right]of [[mobile,mobileQuant],[resnet,resnetQuant]]){
@@ -69,7 +66,6 @@ const permuted=structuredClone(publicGraph('mobilenetv2-12'));
 for(const n of permuted.nodes){n.name='renamed_'+n.id;n.attributes.reverse();for(const t of [...n.inputs,...n.outputs])t.tensor='alias_'+t.tensor;}
 permuted.inputs=permuted.inputs.map(x=>'alias_'+x);permuted.outputs=permuted.outputs.map(x=>'alias_'+x);
 assert.equal(compareGraphSummaries(mobile,graphSummary(permuted)).width_independent.similarity,100);
-console.log('Compute retrieval: real conversions, stride sensitivity, name/attribute-order invariance and mixed-version rejection passed.');
 
 const custom=structuredClone(dw);custom.nodes[0].domain='vendor.custom';
 const customGroup=structuredClone(custom);customGroup.nodes[0].attributes.find(a=>a.name==='group').int_value=4;
@@ -94,7 +90,6 @@ const crossCompute=compareGraphSummaries(graphSummary(tfliteMobile.graph),mobile
 assert(crossCompute.similarity>25,'Real cross-format MobileNet retains shared geometry');
 assert(crossCompute.similarity<100,'Different classifier and padding are retained');
 assert(!compareGraphs(tfliteMobile.graph,publicGraph('mobilenetv2-12')).correspondence.exact_serialized_main_graph);
-console.log(JSON.stringify({cross_format_compute:crossCompute.similarity,padding_equivalence:true,padding_difference_preserved:true}));
 
 const conflicting=structuredClone(auto);conflicting.nodes[0].attributes.push({name:'pads',int_values:[1,1,1,1]});assert(metric(conflicting,liteConv)<100,'Invalid conflicting padding is not normalized away');
 
@@ -109,7 +104,6 @@ const catalog=JSON.parse(readFileSync('web/search/data/catalog.json')),index=JSO
 const ranked=index.models.filter(m=>m.id!==query.id&&m.summary.graph).map(m=>({name:m.repository,score:compareGraphSummaries(query.summary.graph,m.summary.graph,index.graph_corpus).width_independent.rarity_weighted_similarity})).sort((a,b)=>b.score-a.score);
 assert.deepEqual(ranked.slice(0,3).map(r=>r.name),['imacdonald/mobilenet_v2_1.0_224-tflite','onnxmodelzoo/mobilenetv2-12','onnxmodelzoo/mobilenetv2-12-int8']);
 assert.equal(compareGraphSummaries(mobile,{...mobile,width_independent_method:'deepbom.compute_neighborhoods.v3'}).width_independent.status,'not_assessed');
-console.log(JSON.stringify({commutative_retrieval:ranked.slice(0,3),raw_ports_preserved:true}));
 
 const {integerComputeGraph}=await import('../web/lib/model-search-integer.js');
 const profileFor=m=>JSON.parse(gunzipSync(readFileSync('web/search/data/'+m.profile.file))).graph;
@@ -142,4 +136,23 @@ assert.equal(orderedGraphDiff(before,before).coverage.changed,0);
 assert.equal(orderedPairs([1,2],[1,2],()=>1,{maxCells:8}),null,'Bound quadratic memory');
 const wrong=structuredClone(before);for(const n of wrong.nodes)n.domain='different.vendor';
 assert.equal(orderedGraphDiff(before,wrong).coverage.paired,0,'Do not alias custom operator domains');
-console.log('Ordered conversion review: 65 operator pairs, 173 port tensors, 35 fused-field differences; raw evidence and strict scores preserved.');
+// Numerical parameter proposals require unique input-anchored paths, not DP order.
+const {anchoredParameterPairs}=await import('../web/lib/model-ordered-diff.js');
+const {comparisonPreflight,comparisonProcedurePlan}=await import('../web/lib/comparison-procedures.js');
+assert.equal(anchoredParameterPairs(before,after).size,107);
+assert.equal(diff.rows.filter(r=>r.change_category==='precision').length,30);
+assert.equal(diff.rows.filter(r=>r.change_category==='activation').length,35);
+assert.equal(diff.rows.filter(r=>r.change_category==='structure').length,0);
+const fork=structuredClone(before);fork.nodes.push({...structuredClone(fork.nodes[0]),id:999,outputs:fork.nodes[0].outputs.map(t=>({...t,tensor:'ambiguous:'+t.tensor}))});
+assert.equal(anchoredParameterPairs(before,fork).size,0,'Identical sibling branches cannot be assigned by array position');
+const changedInput=structuredClone(before);changedInput.nodes[0].inputs[0].shape=[1,28,28,1];assert.equal(anchoredParameterPairs(changedInput,after).size,0);
+const changedStride=structuredClone(before);changedStride.nodes[0].attributes.spatial.strides=[1,1];assert.equal(anchoredParameterPairs(changedStride,after).size,0);
+const reordered=structuredClone(after);reordered.nodes.reverse();assert.equal(anchoredParameterPairs(before,reordered).size,107,'Bindings follow edges, not serialized order');
+const shared=structuredClone(after);shared.nodes.push({...structuredClone(shared.nodes[0]),id:999,op:'CUSTOM_USE',outputs:[],inputs:[shared.nodes[0].inputs[1]]});assert.equal(anchoredParameterPairs(before,shared).size,106,'Unpaired consumers prevent a shared constant from being bound');
+const {verifyWeightLineage}=await import('../web/lib/weight-lineage.js');
+const ba=wasm.analyze_tflite_for_target(bytes,'a.tflite','android_mid_a55'),ca=structuredClone(ba);for(const t of ca.tensors)t.name='renamed:'+t.name;
+const receipt=await verifyWeightLineage({baselineSource:bytes,candidateSource:bytes,baselineAnalysis:ba,candidateAnalysis:ca});assert.equal(receipt.status,'consistent');assert.equal(receipt.coverage.unmatched,0);assert(receipt.parameter_coverage.weight.total>0);assert(receipt.tensors.every(t=>t.matching_basis==='unique_input_anchored_graph_ports'));
+assert.equal(comparisonPreflight(ba,ca).warnings.length,0);
+const other=structuredClone(ca);other.inputs[0].shape=[1,28,28,1];for(const op of other.ops)op.name='RESHAPE';assert(comparisonPreflight(ba,other).warnings.some(w=>w.includes('Little recorded compute')));assert(comparisonPreflight(ba,other).warnings.some(w=>w.includes('input')));
+console.log(JSON.stringify({status:'passed',graph_retrieval:mq.similarity,ordered_pairs:65,port_pairs:173,anchored_constants:107}));
+assert(!comparisonProcedurePlan({}, {format:'tflite',tensors:[{dtype:'UINT8'}]}).methods.includes('symmetric_int8_range'));

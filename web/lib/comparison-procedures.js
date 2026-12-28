@@ -1,3 +1,4 @@
+import {graphFromAnalysis,graphSummary,compareGraphSummaries} from './model-search-graph.js';
 // Procedure planning is based on parsed storage, never on which verdict wins.
 // Each run retains the existing numerical receipt and separate policy result.
 import {methodLabel} from './lineage-profiles.js';
@@ -21,9 +22,22 @@ export function comparisonProcedurePlan(reference,deployment){
   if(!methods.length)methods=['unspecified'];
   reason='FP8 procedures require E4M3FN matrices, a BF16 reference and supported BF16 scale layouts. Other encodings and unmatched tensors remain unassessed.';
  }else if(types.some(t=>['INT8','UINT8','I8','U8'].includes(t))&&['onnx','tflite'].includes(deployment.format)){
-  methods=[...affine];reason='INT8 storage: compare exact-quotient, FP32 and symmetric reference-range hypotheses. Stored-value differences distinguish these hypotheses; they do not identify a defective model.';
+  methods=affine.filter(m=>m!=='symmetric_int8_range'||types.some(t=>['INT8','I8'].includes(t)));reason='8-bit storage: compare supported exact-quotient, FP32 and signed INT8 reference-range hypotheses. Stored-value differences distinguish these hypotheses; they do not identify a defective model.';
  }
  return {schema:'deepbom.comparison_procedure_plan.v1',reference_format:reference.format,deployment_format:deployment.format,storage_types:types,methods,reason};
+}
+// Diagnostic overlap is not an ancestry test or a conversion verdict.
+export function comparisonPreflight(reference,deployment){
+ const a=graphFromAnalysis(reference),b=graphFromAnalysis(deployment);
+ const score=a&&b?compareGraphSummaries(graphSummary(a),graphSummary(b)).width_independent?.similarity:null;
+ const shapes=(model,key)=>(model[key]||[]).map(t=>t.shape||[]),inputs=[shapes(reference,'inputs'),shapes(deployment,'inputs')],outputs=[shapes(reference,'outputs'),shapes(deployment,'outputs')];
+ const differs=pair=>pair.every(rows=>rows.length&&rows.every(s=>s.length&&s.every(d=>Number.isSafeInteger(d)&&d>0)))&&JSON.stringify(pair[0])!==JSON.stringify(pair[1]);
+ const quant=model=>(model.tensors||[]).some(t=>(t.constant_buffer||t.is_initializer||t.is_constant)&&['INT8','UINT8','I8','U8'].includes(t.dtype));
+ const warnings=[];
+ if(score!=null&&score<20)warnings.push(`Little recorded compute structure overlaps (${score.toFixed(1)}%). Confirm that these are the intended reference and deployment files. Low overlap does not prove unrelated origin.`);
+ if(differs(inputs)||differs(outputs))warnings.push(`Recorded ${[differs(inputs)?'input':null,differs(outputs)?'output':null].filter(Boolean).join(' and ')} shapes differ. Review the interface before interpreting a weight-conversion test.`);
+ if(quant(reference)&&!quant(deployment))warnings.push('The reference stores integer parameters while the deployment does not. Check the file roles; use Swap files if the floating-point original belongs on the reference side.');
+ return {compute_overlap:score??null,input_shapes:inputs,output_shapes:outputs,warnings};
 }
 export function procedureBlocked(plan,method){
  if(!plan)return false;
@@ -37,7 +51,7 @@ export function procedureWarning(plan,method){
  if(method.startsWith('fp8_')&&!plan.methods.includes(method))return 'The parsed files do not expose the FP8 storage and scale layout required by this procedure. Its unsupported tensors will remain unassessed.';
  if(method.startsWith('inc_')&&[plan.reference_format,plan.deployment_format].some(f=>f!=='onnx'))return 'This INC profile requires two ONNX files. Choose Automatic procedures or two ONNX files.';
  if(affine.includes(method)&&plan.methods.some(m=>m.startsWith('gguf_')||m.startsWith('fp8_')))return 'This affine / scalar procedure does not test the recorded block or FP8 encoding. Choose Automatic procedures to test the supported encoders.';
- if(method==='symmetric_int8_range'&&!plan.methods.includes(method))return 'No INT8 graph storage was detected. The symmetric INT8 range rule does not apply to floating-point conversion.';
+ if(method==='symmetric_int8_range'&&!plan.methods.includes(method))return 'No signed INT8 graph storage was detected. The symmetric INT8 range rule does not apply to floating-point conversion.';
  if(plan.methods.includes('unspecified')&&affine.includes(method))return 'No supported conversion profile was detected for this encoding. Unsupported values will remain unassessed.';
  return '';
 }

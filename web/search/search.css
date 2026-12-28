@@ -71,13 +71,15 @@ button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .cont
 .ordered-diff {margin-block:1.5rem;border-top:1px solid var(--line);padding-top:1rem}
 .ordered-graph svg {display:block;width:100%;min-width:560px;height:auto;max-height:none}
 .ordered-graph>div:has(>svg) {overflow:auto}
-.ordered-graph svg text {font:13px var(--font-sans,system-ui);fill:var(--ink)}
+.ordered-graph svg text {font:13px var(--ui-sans,system-ui);fill:var(--ink)}
 .ordered-flow,.ordered-pair {fill:none;stroke:var(--muted);stroke-width:1;opacity:.5}
 .ordered-pair {stroke-dasharray:3 4}
 .ordered-node {cursor:pointer;outline:none}
 .ordered-node rect {fill:var(--surface);stroke:var(--muted)}
 .ordered-node[data-status=changed] rect {fill:color-mix(in srgb,#b77c25 18%,var(--surface));stroke:#b77c25}
 .ordered-node[data-status=query_only] rect,.ordered-node[data-status=candidate_only] rect {fill:color-mix(in srgb,#c64d45 15%,var(--surface));stroke:#c64d45}
+.ordered-node[data-category=precision] rect {fill:color-mix(in srgb,#417ea7 16%,var(--surface));stroke:#417ea7}
+.ordered-node[data-category=activation] rect {fill:color-mix(in srgb,#8b65b5 16%,var(--surface));stroke:#8b65b5}
 .ordered-node:focus rect,.ordered-node[aria-pressed=true] rect {stroke:var(--accent);stroke-width:3}
 .ordered-inspector {border:1px solid var(--line);border-radius:12px;padding:1rem;overflow:auto}
 .ordered-diff table {width:100%;table-layout:fixed}.ordered-diff td,.ordered-diff th {overflow-wrap:anywhere;text-align:left;vertical-align:top;padding:.6rem}

@@ -1,17 +1,19 @@
 # Weight lineage consistency
 
-Paired ONNX conversion shipped in 2.7.1; the graph, multi-format and declaration extensions below are available in 2.8.0. Read the [guide](https://deepbom.org/guides/weight-lineage/) or open [Search](https://deepbom.org/search/#lineage).
+Compare supported stored parameters under explicit numerical hypotheses. Read the [guide](https://deepbom.org/guides/weight-lineage/) or open [Search](https://deepbom.org/search/#lineage).
 
 The receipt checks complete paired numeric values under a conversion hypothesis. It does not prove historical derivation, authenticate a publisher, establish executable graph equivalence or measure accuracy. Receipt hashes are integrity metadata, not signatures.
 
 - Inputs: ONNX embedded dense initializers, TFLite constant buffers, SafeTensors and supported GGUF values.
-- Alignment: unique exact names, explicit quantized naming convention, unique operator-name/parameter-port pairs, or explicit one-to-one mappings. No shape-only pairing.
+- Alignment: unique exact names, explicit quantized naming convention, unique operator-name/parameter-port pairs, or explicit one-to-one mappings. TFLite method 1.6.0 also binds constants through unique input-anchored operator paths, equal concrete shapes and corresponding ports. All uses of a shared constant must agree. Reordered nodes are supported; duplicate branches, changed geometry and ambiguous consumers remain unpaired. The ordered graph preview includes activations and is not itself a numerical mapping. No shape-only pairing.
 - Affine comparison: floating reference to INT8/UINT8/INT16/UINT16/INT32, per-tensor or per-axis. Exact binary-rational half-step and ties-to-even boundary decisions.
 - Same dtype: exact decoded value equality. Changed quantized-baseline contracts remain unassessed.
 - Optional fold: unambiguous inference Conv→BatchNormalization with recorded FP32 arithmetic and contributing parameters.
 - Coverage: every candidate initializer, unmatched references, excluded affine parameters and other tensor scopes. No sampling. ONNX/folding uses a 100-million-value per-tensor decode limit; large SafeTensors/GGUF tensors use bounded windows.
 - Limits: QAT/AdaRound/unspecified methods retain differences without a half-step verdict. Other conversions, nested scopes, missing external data and ambiguous alignment remain explicit.
 - Standard BOM projections omit custom receipt data. Extended CycloneDX 1.7/SPDX 2.3/SPDX 3.0.1 preserve it using standards-valid mechanisms.
+
+Browser preparation reports each file-reading stage and checks structure overlap, recorded interfaces and possible reversed file roles. Warnings pause automatic execution; a user can review them and continue. UINT8-only storage does not select the signed symmetric INT8 range procedure automatically.
 
 ## Commands
 
