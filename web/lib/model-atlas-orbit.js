@@ -7,6 +7,13 @@ let instance=0;
 export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic=()=>{},onBrowse=()=>{},onDrop=()=>{},onRest=()=>{}}){
  const reduce=matchMedia('(prefers-reduced-motion:reduce)'),compact=matchMedia('(max-width:600px)'),uid='globe-'+ ++instance;
  const nodes=new Map(),edges=new Map(),batches=new Map(),grid=[],particles=[];
+ const measure=document.createElement("canvas").getContext("2d"),labelCache=new Map();
+ function labelMetrics(value,size,family,max=Infinity){
+  const key=JSON.stringify([value,size,family,max]);if(labelCache.has(key))return labelCache.get(key);
+  measure.font=`${size}px ${family}`;let text=value;
+  if(measure.measureText(text).width>max){let low=0,high=text.length;while(low<high){const mid=Math.ceil((low+high)/2);if(measure.measureText(value.slice(0,mid)+"…").width<=max)low=mid;else high=mid-1;}text=value.slice(0,low)+"…";}
+  const result={text,width:measure.measureText(text).width};if(labelCache.size>2048)labelCache.clear();labelCache.set(key,result);return result;
+ }
  let topics=[],phase=0,presenting=true,allowTour=true,ring=0,viewpoint='globe',front='',wheelTimer=0;
  let yaw=0,pitch=.32,frame=0,last=0,drag=null,moved=false,disposed=false,visible=false,motionState='',wantsMotion=true,tween=null,order=[],hover=null;
  const state=()=>tween?'settling':wantsMotion&&!reduce.matches&&visible&&!document.hidden&&!drag&&!root.matches(':hover')&&!root.contains(document.activeElement)?'running':'paused';
@@ -98,12 +105,13 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
   return n;
  }
  function build(combined,links,nextMode,tourAllowed=true){
+  const width=Math.max(1,root.getBoundingClientRect().width),family=getComputedStyle(root).fontFamily;
   allowTour=tourAllowed;
   const ids=new Set(combined.map(n=>n.id));
   for(const [id,n]of nodes)if(!ids.has(id)){n.element.remove();nodes.delete(id);}
   if(hover&&!ids.has(hover))hover=null;
   root.dataset.lens=nextMode;order=combined.map(n=>n.id);root.setAttribute('viewBox',compact.matches?'15 10 670 670':'-135 -140 970 970');
-  const unit=(compact.matches?670:970)/Math.max(1,root.getBoundingClientRect().width);root.style.setProperty('--globe-text-size',12*unit+'px');
+  const unit=(compact.matches?670:970)/width;root.style.setProperty('--globe-text-size',12*unit+'px');
   for(const row of combined){
    const n=nodeFor(row);Object.assign(n,row);const layoutKey=JSON.stringify([unit,row.kind,row.label,row.shortLabel,row.angle,row.color,row.selected,row.related,row.muted,row.hub,row.strength,ring]);if(n.layoutKey===layoutKey)continue;n.layoutKey=layoutKey;const model=n.kind==='model',a=(row.angle??0)+ring;n.ring=ring;
    n.fixed={x:350+Math.cos(a)*275,y:345+Math.sin(a)*258,z:0};n.xyz=row.xyz||[0,0,0];
@@ -111,8 +119,8 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
    n.title.textContent=row.label;n.hit.setAttribute('r',model?8:Math.max(12,22*unit));n.dot.setAttribute('r',model?(n.selected?7:n.related?4.8:3.2):n.kind==='evidence'?(n.hub?10:3+3*(n.strength||.2)):8);
    if(model)n.element.dataset.modelId=n.id;else if(n.kind==='component')n.element.dataset.componentId=n.id;
    n.text.setAttribute('class',model?'atlas-node-label':'atlas-core-label');n.text.setAttribute('text-anchor','middle');n.text.setAttribute('x',0);n.text.setAttribute('y',-21);n.text.textContent=row.shortLabel||row.label;n.leader.setAttribute('d','');n.labelElement.removeAttribute('transform');
-   n.labelHeight=14*unit;n.labelWidth=n.text.getComputedTextLength();n.labelHit.setAttribute('width',0);n.labelHit.setAttribute('height',0);
-   if(model){const right=Math.cos(a)>=0,flip=right?0:180;n.labelElement.setAttribute('transform',`rotate(${a*180/Math.PI+flip})`);n.text.setAttribute('text-anchor',right?'start':'end');n.text.setAttribute('x',right?13:-13);n.text.setAttribute('y',4);n.text.style.fontSize=10*unit+'px';let limit=n.text.textContent.length;const full=n.text.textContent;while(n.text.getComputedTextLength()>150&&limit>10)n.text.textContent=full.slice(0,--limit)+'…';n.labelHit.setAttribute('x',right?10:-165);n.labelHit.setAttribute('y',-8*unit);n.labelHit.setAttribute('width',155);n.labelHit.setAttribute('height',15*unit);n.labelElement.style.visibility=compact.matches?'hidden':'visible';}
+   n.labelHeight=14*unit;n.labelWidth=labelMetrics(n.text.textContent,12*unit,family).width;n.labelHit.setAttribute('width',0);n.labelHit.setAttribute('height',0);
+   if(model){const right=Math.cos(a)>=0,flip=right?0:180;n.labelElement.setAttribute('transform',`rotate(${a*180/Math.PI+flip})`);n.text.setAttribute('text-anchor',right?'start':'end');n.text.setAttribute('x',right?13:-13);n.text.setAttribute('y',4);n.text.style.fontSize=10*unit+'px';n.text.textContent=labelMetrics(n.text.textContent,10*unit,family,150).text;n.labelHit.setAttribute('x',right?10:-165);n.labelHit.setAttribute('y',-8*unit);n.labelHit.setAttribute('width',155);n.labelHit.setAttribute('height',15*unit);n.labelElement.style.visibility=compact.matches?'hidden':'visible';}
    n.element.tabIndex=n.id===(root.contains(document.activeElement)?document.activeElement.dataset.orbitId:order[0])?0:-1;
   }
   const edgeIds=new Set();for(const l of links){if(!ids.has(l.from)||!ids.has(l.to))continue;const key=(l.context?'context:':'')+l.kind+'|'+l.from+'|'+l.to+'|'+(l.via||[]).join('|');edgeIds.add(key);let e=edges.get(key);if(!e){e={node:svg('path',{class:'atlas-edge atlas-ribbon'})};edges.set(key,e);linkLayer.append(e.node);e.fresh=true;}if(e.exit){e.exit.cancel();e.exit=null;e.node.classList.add('atlas-edge');}Object.assign(e,l);e.node.dataset.from=l.from;e.node.dataset.to=l.to;e.node.dataset.kind=l.kind;e.node.dataset.context=String(Boolean(l.context));e.node.dataset.topic=l.topic||'';e.node.dataset.via=(l.via||[]).join('|');e.node.dataset.color=l.color||nodes.get(l.to).color||'slate';e.node.setAttribute('stroke-width',.6+3*(l.displayScore??l.score??50)/100);if(Number.isFinite(l.score))e.node.dataset.score=l.score;else delete e.node.dataset.score;e.node.style.setProperty('--strength',(l.displayScore??l.score??50)/100);}

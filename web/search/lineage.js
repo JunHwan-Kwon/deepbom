@@ -14,9 +14,9 @@ const pairedDrift=createPairedDriftPanel();
 for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>o.value===method)){const o=document.createElement('option');o.value=method;o.textContent=procedureLabel(method);$('lineageMethod').append(o);}
 const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
 const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
-for(const input of [$('lineageBaseline'),$('lineageCandidate')]){
+for(const input of document.querySelectorAll('.comparison-file-picker input[type=file]')){
  const picker=input.closest('.comparison-file-picker'),caption=picker.querySelector('[data-file-name]');
- input.addEventListener('change',()=>{caption.textContent=input.files[0]?.name||'Drop a model here or choose a file';});
+ input.addEventListener('change',()=>{caption.textContent=input.files[0]?.name||'Drop a file here or choose a file';});
  picker.addEventListener('dragover',e=>{e.preventDefault();if(!input.disabled)picker.dataset.dragging='true';});
  picker.addEventListener('dragleave',()=>{delete picker.dataset.dragging;});
  picker.addEventListener('drop',e=>{e.preventDefault();delete picker.dataset.dragging;if(input.disabled)return;const files=[...e.dataTransfer.files];if(files.length!==1){status('Drop one model in each file field.',true);return;}const data=new DataTransfer();data.items.add(files[0]);input.files=data.files;input.dispatchEvent(new Event('change',{bubbles:true}));});
@@ -251,11 +251,11 @@ $('lineageReviewPrint').onclick=()=>{
  tab.focus();setTimeout(()=>{if(!tab.closed)tab.print();},300);
 };
 
-export function compareTransferredFiles(reference,candidate){
- for(const [id,file]of [['lineageBaseline',reference],['lineageCandidate',candidate]]){const data=new DataTransfer();data.items.add(file);$(id).files=data.files;}
- $('lineageMethod').value='auto';prepareFiles({run:true});
+export function compareTransferredFiles(reference,candidate,{run=true}={}){
+ for(const [id,file]of [['lineageBaseline',reference],['lineageCandidate',candidate]]){const data=new DataTransfer();data.items.add(file);$(id).files=data.files;$(id).closest('.comparison-file-picker').querySelector('[data-file-name]').textContent=file.name;}
+ $('lineageMethod').value='auto';prepareFiles({run});
 }
-$('lineageSwap').onclick=()=>{const a=$('lineageBaseline'),b=$('lineageCandidate'),first=a.files;a.files=b.files;b.files=first;prepareFiles();};
+$('lineageSwap').onclick=()=>{const a=$('lineageBaseline'),b=$('lineageCandidate'),first=a.files;a.files=b.files;b.files=first;for(const input of [a,b])input.closest('.comparison-file-picker').querySelector('[data-file-name]').textContent=input.files[0]?.name||'Drop a file here or choose a file';prepareFiles();};
 
 function comparisonOutcomes() {
   return (session?.context.outcomes || []).map((outcome, i) => ({ ...outcome, tensor_reasons: lineageReasons(session.entries[i].receipt) }));

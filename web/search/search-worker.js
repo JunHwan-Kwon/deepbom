@@ -1,3 +1,4 @@
+import {orderedGraphDiff} from '/web/lib/model-ordered-diff.js';
 import {explainGraphSearch,compareGraphSummaries} from '/web/lib/model-search-graph.js';
 import {rankSearch,compareSearchProfiles,validateSearchProfile,SEARCH_METHOD} from '/web/lib/model-search.js';
 import {fetchSearchAsset,profileFromSearchFiles} from '/web/lib/model-search-io.js';
@@ -55,6 +56,7 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
     result={query:present(query),queryId,ranked};
    }else if(operation==='compare'){
     if(!query)throw Error('Choose a query model first.');const candidate=await profile(payload.id);comparison=compareSearchProfiles(query,candidate,{corpus:index.graph_corpus});
+    comparison.ordered_diff=orderedGraphDiff(query.graph,candidate.graph);
     result={...comparison,rows:undefined,candidate:present(candidate),row_count:comparison.rows.length};
    }else if(operation==='features'){
     if(!query||!comparison)throw Error('Choose a comparison first.');
@@ -62,7 +64,7 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
     comparison.feature_explanation=result;
    }else if(operation==='rows'){
     if(!comparison)throw Error('Choose a comparison first.');const offset=Number.isSafeInteger(payload.offset)&&payload.offset>=0?payload.offset:0;
-    const term=String(payload.term||'').slice(0,4096).toLowerCase(),rows=comparison.rows.filter(r=>(!payload.module||r.module===payload.module)&&(!term||`${r.query?.name||''} ${r.candidate?.name||''}`.toLowerCase().includes(term)));
+    const term=String(payload.term||'').slice(0,4096).toLowerCase(),rows=comparison.rows.filter(r=>(payload.includeUnpaired||r.query&&r.candidate)&&(!payload.module||r.module===payload.module)&&(!term||`${r.query?.name||''} ${r.candidate?.name||''}`.toLowerCase().includes(term)));
     result={total:rows.length,offset,rows:rows.slice(offset,offset+100)};
    }else if(operation==='export'){
     const value=payload.kind==='query'?query:comparison;if(!value)throw Error('Choose a model first.');

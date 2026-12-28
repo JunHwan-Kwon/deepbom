@@ -1037,6 +1037,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-358a7c3471be84ab6f7f08145a594104e2fbde312b7cc73e81767ac0144f565e",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "e89ad4feddcb8709dae90515b93e205965f8060df3981fe332b72fb3b812d31a",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "7598b42b1653f8ee9119e0220aa8b1b8751bdb175f74e90fefba523c524a19f5",
+        "deepbom_interface_contracts.json": "41b5ea2127c0c063af753dc516997858ca144155ce0712f6802c252ca8275b8d",
+        "deepbom_missing_provenance_fields.json": "a68eeea1362f8823d23f3119e20918bc8817a5cec14f92737da3171614925506",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "f4717105391d86ba70ae0edb9ce587e6a62fee5fc1bf1762f8190c36a676858f",
+        "deepbom_runtime_requirements.json": "1c628a97bf3b1a7cfaa60ce3ba5649b5e52c4ef624f6e84164f7e5e8449de398",
+        "producer.json": "5237919544b161935019c9d4426f54dafead24dea67c1d4aecf9a2551434b795"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-358a7c3471be84ab6f7f08145a594104e2fbde312b7cc73e81767ac0144f565e.json.gz",
+        "sha256": "34aec4ea6b3b9a7bc4851baa921e8de80f9e66a45aaa87ba83fea5f3d1ac52f0",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-3696e13e4f496ee205bd103e9b3a0675d4d9678856053b816bad258c966e4e37",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "a151e35974f25f980746eaab404cec9b918cb49881f4ab0bb3da8660557349bb",
@@ -1339,10 +1359,9 @@
         "producer.json": "9e1ac4e2b919e4fdaadffa413cea20119affbbae77f3bd25ab08ca65b44c2758"
       },
       "recovery": {
-        "kind": "local_recovery_bundle",
-        "file": "mobilenet-v2-quant-442cfd7d568c654b77eb322f879bacd08d68225db38095c05f3c59768656c0b2.json.gz",
-        "sha256": "23d8d2fd2780d5cefd2d175c6717d0d67c00d9669e9b0d6cf3409ea87385506d",
-        "published": false
+        "kind": "git",
+        "commit": "1a443df609467b8dadf02568e2d3f51766a7ef4f",
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-442cfd7d568c654b77eb322f879bacd08d68225db38095c05f3c59768656c0b2"
       }
     },
     {
@@ -3042,6 +3061,26 @@
         "kind": "git",
         "commit": "ec5e40bb3510c0ca18408825f93ef4d69e97c068",
         "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-b283a02d5fcbb84ff70ab20e5535458cfe8bedb447baca12f0cf614091a5ae9d"
+      }
+    },
+    {
+      "directory": "mobilenet-v2-quant-b2eab9d3567aa2cd7500f5ba82ec1e5adf1861a7ac6bbea61effe317985038ff",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "80ec82457ed4381f8a6efd9efad0cb9e5dab588bffbee92d1f39e98387df14c5",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "61f36158f24555dc1143f34134b2f110d24a4f9db4b5a5a8ed3491e07f8c5035",
+        "deepbom_interface_contracts.json": "cba6fb6777dcd04d949f2fd5407a0f7f13a9dfafa97ba1032ffa637072ed287f",
+        "deepbom_missing_provenance_fields.json": "488671a923259d7d90107ec2819a7c6bd7320bc462a9223ea1bf04b4b0b010b5",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "d66ead0467dc7ba9b8d5318659c0b6b65416c4c23f025473041fd2e343c1bc8d",
+        "deepbom_runtime_requirements.json": "5e1218c8832f864058cc3b45817398c4ca08434e4b2777477b6442535701fb4b",
+        "producer.json": "b182806e96feab9f28ea0716c69cbd62843bbeb26391a0de7e0db43a1c14b1da"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-b2eab9d3567aa2cd7500f5ba82ec1e5adf1861a7ac6bbea61effe317985038ff.json.gz",
+        "sha256": "3686e3f144df194484ef6c12a4910c7d563498f31e3600fb66364a069cf29ea9",
+        "published": false
       }
     },
     {

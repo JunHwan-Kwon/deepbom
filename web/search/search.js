@@ -1,3 +1,5 @@
+import {mountPublicPairDownload} from '/web/lib/public-pair-download.js';
+import {renderOrderedDiff} from '/web/lib/model-ordered-diff-view.js';
 import {createSearchWorkerClient} from '/web/lib/search-worker-client.js';
 import {loadModelInspections,inspectionLabel,mountModelInspection} from '/web/lib/model-inspection-view.js';
 import {modelPagePath} from '/web/lib/model-presentation.js';
@@ -10,7 +12,7 @@ import {searchScore, pairReceipts, comparisonListState} from '/web/lib/search-pr
 const $=id=>document.getElementById(id),fmt=value=>Number(value).toLocaleString('en-US'),pct=value=>value==null?'Not assessed':`${value.toFixed(2)}%`;
 const text=(tag,value,className)=>{const node=document.createElement(tag);if(value!=null)node.textContent=String(value);if(className)node.className=className;return node;};
 const link=(label,url)=>{const node=text('a',label);node.href=url;return node;};
-let pendingHash=null,drainingHash=false;
+let pendingHash=null,drainingHash=false,disposePublicDownload=()=>{};
 let atlasView,relationshipView,answerFacts=new Map(),scoreExamples=[],libraryModels=[],inspectionStore=null;
 let client,models=[],modelMap=new Map(),catalog,query=null,queryId=null,ranked=new Map(),comparison=null,candidateId=null,modelOffset=0,tensorOffset=0,busy=false;
 function status(message,error=false){$('status').textContent=message;$('status').dataset.error=String(error);if($('comparisonTransfer')?.dataset.state==='inspecting')$('transferDetail').textContent=message;}
@@ -98,7 +100,7 @@ function openEvidence(id,{navigate=true,reveal=true}={}){
  if(reveal){$('inspectionTitle').focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'smooth'});}
 }
 async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
- if(busy)return;setBusy(true);status(payload.files?'Inspecting the selected files locally…':'Loading the model profile and ranking public structures…');
+ if(busy)return;disposePublicDownload();setBusy(true);status(payload.files?'Inspecting the selected files locally…':'Loading the model profile and ranking public structures…');
  const previousHadGraph=Boolean(query?.summary.graph?.node_count);
  query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();featureRequest++;tensorRequest++;
  for(const id of ['queryPanel','comparisonPanel','relationshipPanel','inspectionPanel'])$(id).hidden=true;delete $('queryPanel').dataset.queryId;
@@ -120,12 +122,13 @@ async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);renderCatalog();}
 }
 async function chooseCandidate(id,{push=true}={}){
- if(busy||!query)return false;setBusy(true);status('Checking the candidate receipt and aligning all recorded tensors…');
+ if(busy||!query)return false;disposePublicDownload();setBusy(true);status('Checking the candidate receipt and aligning all recorded tensors…');
  try{
   comparison=await request('compare',{id});candidateId=id;$('comparisonPanel').hidden=false;
   $('comparisonTitle').textContent=`Compared with ${modelMap.get(id).repository}`;
   renderComparisonScore();
   renderPairEvidence();
+  renderOrderedDiff($("orderedDiff"),comparison.ordered_diff,comparison);
   $('tensorDetails').open=false;
   const matched=comparison.positions.matched_tensors;
   $('tensorDetailsSummary').textContent=`Tensor names and shapes: ${fmt(matched)} paired; ${fmt(comparison.positions.query_tensors-matched)} query and ${fmt(comparison.positions.candidate_tensors-matched)} candidate tensors unpaired`;
@@ -150,6 +153,7 @@ function renderGraphComparison(){
  $('graphRegions').replaceChildren(...graph.regions.map(r=>{const tr=text('tr');tr.append(text('td',`${r.query_start+1}–${r.query_end+1}`),text('td',`${r.candidate_start+1}–${r.candidate_end+1}`),text('td',r.relation.replaceAll('_',' ')));return tr;}));
 }
 $('graphView').onchange=renderGraphComparison;
+$('includeUnpairedTensors').onchange=()=>{tensorOffset=0;renderTensorRows();};
 $('scoreBasis').onchange=()=>{
  $('scoreHelp').textContent={family:'Format-normalized graph compares broad operator families across formats, omitting spatial settings and activations.',skeleton:'Width-independent compute skeleton compares topology and spatial settings across ONNX and TFLite. Channel widths and storage types are omitted; real padding differences remain.',raw:'Strict serialized neighborhoods compares identical operator descriptors within two hops. Conversion and changed attributes can leave no shared neighborhoods.',tensor:'Tensor names and shapes compares normalized tensor names and exact shapes. Renamed tensors can remain unpaired.'}[$('scoreBasis').value]+' The selected metric controls the list and comparison heading; it does not compare weights.';
  modelOffset=0;renderCatalog();renderComparisonScore();renderRelationships();if(queryId&&!busy)libraryUrl('model='+encodeURIComponent(queryId)+(candidateId?'&compare='+encodeURIComponent(candidateId):'')+'&metric='+$('scoreBasis').value);};
@@ -175,6 +179,7 @@ function renderComparisonScore(){
 function renderPairEvidence(){
  const root=$('pairEvidence');root.replaceChildren(text('h3','Recorded weight comparisons'));
  const pairs=pairReceipts(models,query.identity,comparison.candidate.identity);
+ disposePublicDownload();disposePublicDownload=mountPublicPairDownload(root,[modelMap.get(queryId),modelMap.get(candidateId)],async(a,b)=>{const lineage=await import('./lineage.js');lineage.compareTransferredFiles(a,b,{run:false});$('lineage').scrollIntoView({behavior:'smooth',block:'start'});});
  if(!pairs.length){root.append(text('p','No paired-weight receipt binds these two exact file hashes. Compare the reference and candidate files below to create one.'));root.append(link('Compare model weights', '#lineage'));return;}
  root.append(text('p','Archived full-value comparisons for these exact file hashes. Each result applies to its stated arithmetic hypothesis; incomplete coverage stays incomplete.'));
  const button=text('button',`Inspect ${pairs.length} arithmetic hypotheses in the relationship map`);button.type='button';button.onclick=()=>{
@@ -187,8 +192,8 @@ function renderPairEvidence(){
 let tensorRequest=0;
 async function renderTensorRows(){
  if(!comparison)return;const generation=++tensorRequest,module=$('moduleFilter').value;
- try{const result=await request('rows',{module,term:$('tensorFilter').value,offset:tensorOffset});if(generation!==tensorRequest)return;
-  const m=comparison.modules.find(m=>m.name===module);$('moduleSummary').textContent=m?`${m.name}: ${m.matched_tensors} same-position/shape matches · query ${m.query_tensors}, candidate ${m.candidate_tensors} · ${pct(m.similarity)} similarity`:'All modules. Missing and additional tensors remain visible.';
+ try{const result=await request('rows',{module,term:$('tensorFilter').value,offset:tensorOffset,includeUnpaired:$('includeUnpairedTensors').checked});if(generation!==tensorRequest)return;
+  const m=comparison.modules.find(m=>m.name===module);$('moduleSummary').textContent=m?`${m.name}: ${m.matched_tensors} same-position/shape matches · query ${m.query_tensors}, candidate ${m.candidate_tensors} · ${pct(m.similarity)} similarity`:'All modules. Unpaired name/shape rows are hidden unless requested; all rows remain in the download.';
   $('tensorRows').replaceChildren(...result.rows.map(row=>{const tr=text('tr');tr.append(text('td',row.query?.name||'— No name/shape match in query'),text('td',row.candidate?.name||'— No name/shape match in candidate'));const shape=text('td');for(const [label,t] of [['Query',row.query],['Candidate',row.candidate]])if(t)shape.append(text('div',`${label}: [${t.shape.join(', ')}] ${t.dtype}`));const payload=text('td',null);payload.append(text('span',row.payload==='not_compared'?'Not compared':row.payload==='equal'?'Equal bytes':'Different bytes','badge'));tr.append(shape,payload);return tr;}));
   if(!result.rows.length){const row=text('tr'),cell=text('td','No tensors match this filter.');cell.colSpan=4;row.append(cell);$('tensorRows').append(row);}
   $('tensorPage').textContent=result.total?`${result.offset+1}–${Math.min(result.offset+100,result.total)} of ${fmt(result.total)} tensors`:'0 tensors';$('previousTensors').disabled=tensorOffset===0;$('nextTensors').disabled=tensorOffset+100>=result.total;

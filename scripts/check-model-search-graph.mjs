@@ -127,3 +127,19 @@ for(const repo of ['onnx-community/yolov10n','onnx-community/whisper-tiny']){
 const {taskEvidenceForGraph}=await import('../web/lib/model-task.js'),camus=profileFor(index.models.find(m=>m.repository.includes('camus')));
 assert.equal(taskEvidenceForGraph(camus)[0]?.task,'image-segmentation');assert.equal(taskEvidenceForGraph(camus)[0]?.basis,'inferred');
 for(const change of [g=>g.nodes.find(n=>n.op==='Softmax').op='Identity',g=>g.nodes.find(n=>n.op==='Softmax').attributes[0].int_value=2,g=>g.nodes.find(n=>n.op==='Softmax').domain='vendor']){const g=structuredClone(camus);change(g);assert.equal(taskEvidenceForGraph(g).length,0,'Shape alone does not establish segmentation');}
+
+// Conversion correspondence is a separate review hypothesis, not the strict score.
+const {orderedGraphDiff,orderedPairs}=await import('../web/lib/model-ordered-diff.js');
+const converted=index.models.find(m=>m.repository==='imacdonald/mobilenet_v2_1.0_224-tflite');
+const before=profileFor(converted),after=profileFor(query),saved=JSON.stringify([before,after]),diff=orderedGraphDiff(before,after);
+assert.equal(diff.coverage.paired,65);assert.equal(diff.coverage.paired_tensors,173);
+assert.equal(diff.coverage.query_only,1);assert.equal(diff.coverage.candidate_only,0);
+assert.equal(new Set(diff.rows.filter(r=>r.query&&r.candidate).map(r=>r.candidate.id)).size,65);
+assert.equal(diff.rows.filter(r=>r.query?.attributes.fused_activation!==r.candidate?.attributes.fused_activation&&r.query&&r.candidate).length,35);
+assert(diff.tensors.some(t=>t.query?.dtype==='FLOAT32'&&t.candidate?.dtype==='UINT8'));
+assert.equal(JSON.stringify([before,after]),saved,'Pairing does not rewrite original graph evidence');
+assert.equal(orderedGraphDiff(before,before).coverage.changed,0);
+assert.equal(orderedPairs([1,2],[1,2],()=>1,{maxCells:8}),null,'Bound quadratic memory');
+const wrong=structuredClone(before);for(const n of wrong.nodes)n.domain='different.vendor';
+assert.equal(orderedGraphDiff(before,wrong).coverage.paired,0,'Do not alias custom operator domains');
+console.log('Ordered conversion review: 65 operator pairs, 173 port tensors, 35 fused-field differences; raw evidence and strict scores preserved.');

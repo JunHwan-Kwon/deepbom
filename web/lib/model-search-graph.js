@@ -65,7 +65,7 @@ export function validateGraph(graph) {
   if(!['inputs','outputs'].every(k=>Array.isArray(graph[k])&&graph[k].every(x=>typeof x==='string')))throw Error('Invalid graph interface.');
   return graph;
 }
-function graphView(graph,view) {
+export function graphView(graph,view) {
   validateGraph(graph);
   const normalized=view==='compute_skeleton'?integerComputeGraph(graph):{nodes:graph.nodes,ledger:[]};
   const nodes=normalized.nodes.map(n=>({...n,inputs:n.inputs.map(t=>({...t})),outputs:n.outputs.map(t=>({...t}))})),removed=[...normalized.ledger],aliases=new Map();

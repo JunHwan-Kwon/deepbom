@@ -2,7 +2,6 @@
 from collections import Counter
 import argparse
 import datetime
-import importlib.metadata
 import html
 from urllib.parse import quote
 import json
@@ -11,7 +10,14 @@ from pathlib import Path
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("receipts", nargs="+")
 parser.add_argument("--output", required=True)
+parser.add_argument("--installation", help="Engine installation receipt; defaults to installation.json beside the review")
 args = parser.parse_args()
+installation_path = Path(args.installation) if args.installation else Path(args.output).parent / "installation.json"
+installation = json.loads(installation_path.read_text()) if installation_path.exists() else {}
+engine_version = installation.get("version") if installation.get("name") == "deepbom" else None
+if not engine_version:
+    engine_version = next((item.get("metadata", {}).get("version") for item in installation.get("install", []) if item.get("metadata", {}).get("name", "").lower() == "deepbom"), None)
+versions = set()
 rows = []
 identity = None
 for filename in args.receipts:
@@ -22,6 +28,9 @@ for filename in args.receipts:
     if identity is not None and identity != pair:
         raise SystemExit("Receipts belong to different directional file pairs")
     identity = pair
+    producer = r.get("analyzer") or r.get("producer") or {}
+    version = producer.get("semantic_version") or producer.get("version") or engine_version
+    versions.add(str(version) if version else "not recorded; retain the engine installation receipt")
     c = r["coverage"]
     values = [r["hypothesis"]["method"], r["status"], *[c[k] for k in
               ("matched", "out_of_bound", "unmatched", "not_assessed", "compared_values")],
@@ -29,14 +38,10 @@ for filename in args.receipts:
               "; ".join(f"{reason} ({count})" for reason, count in sorted(Counter(
                   t["reason"] for t in r.get("tensors", []) if t.get("reason")).items())) or "None recorded"]
     rows.append("| " + " | ".join(html.escape(str(v)).replace("|", "&#124;").replace("\n", " ") for v in values) + " |")
-try:
-    version = importlib.metadata.version("deepbom")
-except importlib.metadata.PackageNotFoundError:
-    version = "not available in report environment; retain producer version separately"
 text = "\n".join([
     "# DEEPBOM model evidence review", "",
     "Generated (UTC): " + datetime.datetime.now(datetime.timezone.utc).isoformat(),
-    "Report environment DEEPBOM: " + version, "",
+    "Evidence engine DEEPBOM: " + "; ".join(sorted(versions)), "",
     "Reference SHA-256: " + identity[0], "Candidate SHA-256: " + identity[1], "",
     "| Procedure | Receipt status | Matched tensors | Different | Unmatched | Unassessed | Compared values | Reference gaps | Other scopes | Tensor reasons (count) |",
     "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- |", *rows, "",

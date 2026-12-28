@@ -23,7 +23,7 @@ function sectionsFor(main) {
       ids.add(id); attrs += ` id="${esc(id)}"`;
     }
     headings.push({level:Number(level), id, title});
-    return `<h${level}${attrs}>${body}<a class="docs-permalink" href="#${esc(id)}" aria-label="Link to ${esc(title)}">#</a></h${level}>`;
+    return `<h${level}${attrs}>${body}<a class="docs-permalink" href="#${esc(id)}" aria-label="Link to ${esc(title)}"><span aria-hidden="true" class="docs-anchor-symbol"></span></a></h${level}>`;
   });
   return { content, headings };
 }
@@ -48,7 +48,7 @@ export async function buildDocumentation({root, dist, buildMetadata, packageVers
     for (const [n, chunk] of chunks.entries()) {
       const heading = n ? headings[n-1] : null;
       const text = plainText(chunk.replace(/<a class="docs-permalink"[\s\S]*?<\/a>/g, ''));
-      if (text) records.push({url:page.path + (heading ? `#${heading.id}` : ''), page:page.title, title:heading?.title || title, group, keywords:page.keywords, text});
+      if (text) records.push({url:page.path + (heading ? `#${heading.id}` : ''), page:page.title, title:heading?.title || title, group, keywords:page.keywords, text, excerpt:plainText(chunk.replace(/<(pre|table)\b[\s\S]*?<\/\1>/gi,'').replace(/<a class="docs-permalink"[\s\S]*?<\/a>/g,''))});
     }
     const head = raw.slice(0, raw.indexOf('</head>')).replace(/<link\b[^>]*href="[^"]*docs\.css"[^>]*>/g,'');
     const tail = raw.slice(raw.indexOf('</main>')+7).replace(/<\/body>[\s\S]*/i,'').replace(/^\s*<\/div>/,'').replace(/<footer\b[\s\S]*?<\/footer>/gi,'');

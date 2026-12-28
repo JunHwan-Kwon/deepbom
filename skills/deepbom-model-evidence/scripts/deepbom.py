@@ -60,4 +60,4 @@ if __name__ == "__main__":
         sys.exit(main())
     except (OSError, ValueError, KeyError, tarfile.TarError, subprocess.SubprocessError) as error:
         print("DEEPBOM setup: " + str(error), file=sys.stderr)
-        sys.exit(2)
+        sys.exit(70)

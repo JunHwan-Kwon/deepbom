@@ -20,6 +20,7 @@ with tempfile.TemporaryDirectory(prefix="deepbom-skill-test-") as temporary:
         return result
     info = json.loads(run("--engine-info").stdout)
     assert info["version"] == json.loads((skill / "engine.json").read_text())["version"] and info["execution"] == "bundled-offline"
+    (out / "installation.json").write_text(json.dumps(info))
     run("self-test", "--compact")
     for kind in ("envelope", "cyclonedx", "spdx", "spdx-3.0.1"):
         run("audit", reference, "--output-format", kind, "-o", out / f"{kind}.json")
@@ -43,11 +44,26 @@ with tempfile.TemporaryDirectory(prefix="deepbom-skill-test-") as temporary:
     subprocess.run([sys.executable, str(skill / "scripts/review.py"), "--output", str(out / "review.md"), *map(str, receipts)], check=True, capture_output=True)
     assert reason in (out / "review.md").read_text()
     assert "Tensor reasons (count)" in (out / "review.md").read_text()
-    run("--version", code=2, env={**os.environ, "PATH": str(out)})
+    assert "Evidence engine DEEPBOM: " + info["version"] in (out / "review.md").read_text()
+    run("contract", "capture", candidate, "-o", out / "candidate-contract.json")
+    subprocess.run([sys.executable, str(skill / "scripts/compare_interfaces.py"), str(out / "contract.json"), str(out / "candidate-contract.json"), "--output", str(out / "interfaces.json")], check=True)
+    interface_diff = json.loads((out / "interfaces.json").read_text())
+    assert interface_diff["status"] == "same_recorded_interface" and not interface_diff["same_artifact"]
+    assert interface_diff["paired_ports"] == 2
+    changed = json.loads((out / "candidate-contract.json").read_text())
+    changed["parameters"][0]["dtype"] = "INT8"
+    changed["parameters"].pop()
+    (out / "changed-contract.json").write_text(json.dumps(changed))
+    subprocess.run([sys.executable, str(skill / "scripts/compare_interfaces.py"), str(out / "contract.json"), str(out / "changed-contract.json"), "--output", str(out / "changed-interfaces.json")], check=True)
+    changed_diff = json.loads((out / "changed-interfaces.json").read_text())
+    assert changed_diff["status"] == "recorded_interface_changes"
+    assert changed_diff["ports"][0]["differences"][0]["field"] == "dtype"
+    assert any(p["status"] == "reference_only" for p in changed_diff["ports"])
+    run("--version", code=70, env={**os.environ, "PATH": str(out)})
     copy = out / "tampered"
     shutil.copytree(skill, copy)
     archive = copy / "vendor/deepbom.tgz"
     archive.write_bytes(archive.read_bytes() + b"tamper")
     result = subprocess.run([sys.executable, str(copy / "scripts/deepbom.py"), "--version"], text=True, capture_output=True)
-    assert result.returncode == 2 and "integrity failed" in result.stderr
+    assert result.returncode == 70 and "integrity failed" in result.stderr
 print("Offline Skill passed: exports, BOM agreement/rejection, contract, summary, diff, three procedures, review reasons, missing Node and tamper rejection.")

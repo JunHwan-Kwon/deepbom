@@ -401,7 +401,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "    <loc>https://deepbom.org/evaluate/</loc>",
   ...sitemapLastmod("web/evaluate/index.html", { cwd: root }),
   "  </url>",
-  ...["regulatory", "quality", "engineering", "models"].flatMap((brief) => [
+  ...["regulatory", "quality", "engineering"].flatMap((brief) => [
     "  <url>",
     `    <loc>https://deepbom.org/evaluate/${brief}/</loc>`,
     ...sitemapLastmod(`web/evaluate/${brief}/index.html`, { cwd: root }),

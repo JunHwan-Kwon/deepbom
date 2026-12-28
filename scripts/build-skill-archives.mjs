@@ -6,7 +6,7 @@ import { createZipBlob } from "../web/lib/zip.js";
 export const CONVERSATION_SKILL = "deepbom-model-evidence";
 const SKILLS = {
   "deepbom-aibom": ["SKILL.md", "assets/SOURCES.md", "references/field-map.md", "scripts/manifest.mjs", "LICENSE", "NOTICE"],
-  [CONVERSATION_SKILL]: ["SKILL.md", "LICENSE", "requirements.txt", "references/procedures.md", "scripts/review.py", "examples/fp32.onnx", "examples/int8.onnx", "examples/SOURCES.md", "engine.json", "scripts/deepbom.py", "vendor/deepbom.tgz"],
+  [CONVERSATION_SKILL]: ["SKILL.md", "LICENSE", "requirements.txt", "references/procedures.md", "scripts/review.py", "scripts/compare_interfaces.py", "examples/fp32.onnx", "examples/int8.onnx", "examples/SOURCES.md", "engine.json", "scripts/deepbom.py", "vendor/deepbom.tgz"],
 };
 export async function skillRequirements(root) {
   const published = JSON.parse(await readFile(path.join(root, "release/published-channels.json"), "utf8"));

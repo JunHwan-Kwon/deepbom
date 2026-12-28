@@ -5,3 +5,5 @@
 @media(max-width:620px){.brief-header{flex-direction:row;align-items:center;gap:.5rem}.brief-header .brand{margin-right:auto}.model-facts{gap:.5rem}.model-facts>div{flex-basis:130px;padding:.75rem}.model-page h2{font-size:1.25rem}.model-page section{margin-top:1.75rem}}
 
 @media(max-width:620px){:root[data-navigation-pending=true] .brief-header nav[aria-label="Main navigation"]{display:none}}
+
+.model-file-variant{display:block;font-weight:400;margin-top:.4rem;overflow-wrap:anywhere}#modelDirectoryControls{display:flex;flex-wrap:wrap;gap:.8rem;margin-block:1.5rem}#modelDirectoryControls input,#modelDirectoryControls select{font:inherit;padding:.65rem;max-width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}

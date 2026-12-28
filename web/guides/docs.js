@@ -55,8 +55,8 @@ input.addEventListener('input',async()=>{
       const url = new URL(r.url,location.origin); if (url.origin!==location.origin || !url.pathname.startsWith('/guides/')) continue;
       const li=document.createElement('li'),link=document.createElement('a'),meta=document.createElement('small'),title=document.createElement('strong'),snippet=document.createElement('p');
       link.href=url.href; meta.textContent=`${r.group} / ${r.page}`; title.textContent=r.title;
-      const offset=Math.max(0,r.text.toLowerCase().indexOf(terms[0])-60);
-      snippet.textContent=`${offset?'…':''}${r.text.slice(offset,offset+230)}${r.text.length>offset+230?'…':''}`;
+      const prose=r.excerpt||r.text,sentences=prose.match(/[^.!?]+[.!?]?(?:\s|$)/g)||[prose],sentence=(sentences.find(s=>terms.some(t=>s.toLowerCase().includes(t)))||sentences[0]).trim();
+      snippet.textContent=sentence.length>230?sentence.slice(0,230).replace(/\s+\S*$/,'')+'…':sentence;
       link.append(meta,title,snippet);li.append(link);results.append(li);
       link.addEventListener('click',()=>dialog.close());
     }

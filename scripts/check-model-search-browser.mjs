@@ -61,7 +61,7 @@ try{
  await page.locator('.feature-occurrences summary').click();
  await page.locator('.feature-op[data-shared=true]').first().click();assert((await page.locator('.feature-op[aria-pressed=true]').count())>=2);assert.match(await page.locator('.feature-selection').textContent(),/repeated neighborhoods do not identify unique block pairs/);
 
- await page.locator('#pairEvidence button').click();
+ await page.getByRole('button',{name:/Inspect .* arithmetic hypotheses/}).click();
  assert((await page.locator('.relationship-receipts tbody tr').count())>=2);
  assert.match(await page.locator('.relationship-detail').textContent(),/different outcomes/);
  assert.match(await page.locator('.relationship-detail').textContent(),/unmatched reference tensors/);
@@ -79,6 +79,12 @@ assert.equal(await page.locator('#tensorDetails').getAttribute('open'),null);ass
  assert.equal(await page.locator('#comparisonStats strong').first().textContent(),await page.locator('#modelRows .score').first().textContent());
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Graph comparison must fit viewport '+width);}
  const graphDownload=page.waitForEvent('download');await page.locator('#exportComparison').click();const graphReport=JSON.parse(await readFile(await(await graphDownload).path()));assert(graphReport.graph.raw);assert(graphReport.graph.compute_skeleton);assert(graphReport.graph_similarity.corpus.documents>=30);
+ await page.locator('#clearQuery').click();await page.waitForFunction(()=>document.getElementById('queryPanel').hidden);
+ await page.locator('#filter').fill('imacdonald/mobilenet_v2_1.0_224-tflite');await page.locator('#modelRows [data-model-action=query]').first().click();await page.waitForFunction(()=>!document.getElementById('localFiles').disabled);
+ await page.locator('#filter').fill('google/tflite-mobilenet-v2-int8');await page.locator('#modelRows [data-model-action=compare]').first().click();await page.waitForFunction(()=>!document.getElementById('comparisonPanel').hidden&&document.getElementById('status').textContent.includes('All recorded tensors'));
+ assert.match(await page.locator('#orderedDiff').textContent(),/65 proposed operator pairs/);assert.match(await page.locator('#orderedDiff').textContent(),/173 proposed tensor pairs/);
+ await page.locator('.ordered-node').nth(2).focus();await page.keyboard.press('Enter');assert.equal(await page.locator('.ordered-node[aria-pressed=true]').count(),2);
+ assert(await page.getByRole('button',{name:/Use public files/}).isVisible());
  await page.goto(tensorSharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  const sharedURL=page.url();assert(sharedURL.includes('&compare='));await page.goto(sharedURL);await page.waitForFunction(()=>document.getElementById('status').textContent.includes('All recorded tensors'),{timeout:90000});
  if(out)await page.screenshot({path:out+'/search-comparison.png',fullPage:true});

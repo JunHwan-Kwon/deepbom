@@ -79,10 +79,10 @@ export function renderModelHierarchySvg(view, { theme = "light", selected = null
 }
 
 export function renderModelHierarchyTable(view, format = "markdown") {
-  const rows = [["Subject", "Source / operation", "Operations", "Serialized elements", "Serialized bytes", "MACs", "MAC status", "Input values", "Output values"],
-    ...view.rows.map(row => [row.id, row.label, row.member_refs.length, exact(row.aggregation.serialized_element_count),
+  const rows = [[format === "csv" ? "Subject" : "Block / operation", "Source / operation", "Operations", "Serialized elements", "Serialized bytes", "MACs", "MAC status", "Input values", "Output values", ...(format === "csv" ? [] : ["Evidence reference"])],
+    ...view.rows.map((row,index) => [format === "csv" ? row.id : `${index+1} · ${row.native_type || "Block"}`, row.label, row.member_refs.length, exact(row.aggregation.serialized_element_count),
       exact(row.aggregation.serialized_byte_length), exact(row.aggregation.macs), row.aggregation.macs.status,
-      row.aggregation.boundary.input_value_refs.join("; "), row.aggregation.boundary.output_value_refs.join("; ")])];
+      row.aggregation.boundary.input_value_refs.join("; "), row.aggregation.boundary.output_value_refs.join("; "), ...(format === "csv" ? [] : [row.id])])];
   if (format === "csv") return rows.map(row => row.map(value => {
     let text = String(value); if (/^[=+@-]/.test(text)) text = `'${text}`;
     return `"${text.replaceAll('"', '""')}"`;

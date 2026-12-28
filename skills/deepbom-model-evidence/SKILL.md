@@ -46,6 +46,7 @@ python scripts/deepbom.py lineage --help
 Keep `installation.json` with the evidence: it records engine version, archive
 integrity and Node version. `engine.json` contains the published npm SHA-512 pin.
 Do not bypass a failed integrity check or silently install a different version.
+Setup failures exit **70**, distinct from CLI validation exit 2 and incomplete exit 3.
 An installation failure is not a model finding.
 
 ### Explicit fallback when Node is unavailable
@@ -111,13 +112,18 @@ CycloneDX 1.7 is the accepted reconciliation format; SPDX export is a separate f
 ```bash
 python scripts/deepbom.py verify "model.onnx" --bom "supplied.cdx.json" --compact -o "RESULTS/bom-check.json"
 python scripts/deepbom.py audit "model.onnx" --output-format spdx -o "RESULTS/model.spdx.json"
-python scripts/deepbom.py contract capture "reference.onnx" -o "RESULTS/interface.json"
-python scripts/deepbom.py verify "deployment.onnx" --contract "RESULTS/interface.json" --compact -o "RESULTS/interface-check.json"
-python scripts/deepbom.py model-summary "model.onnx" --format markdown -o "RESULTS/model-summary.md"
+python scripts/deepbom.py contract capture "reference.onnx" -o "RESULTS/reference-interface.json"
+python scripts/deepbom.py contract capture "deployment.onnx" -o "RESULTS/deployment-interface.json"
+python scripts/compare_interfaces.py "RESULTS/reference-interface.json" "RESULTS/deployment-interface.json" --output "RESULTS/interface-diff.json"
+python scripts/deepbom.py model-summary "model.onnx" --level operation --format markdown -o "RESULTS/model-summary.md"
 ```
 
-Use contract capture/verify for recorded input/output interface changes, not task
-accuracy. Preserve blocked/incomplete exit codes and their reasons. A summary is a
+For two different files, capture BOTH interfaces and compare their recorded fields
+by direction and port ordinal with the helper above. It retains both file identities
+and lists changed names, shapes, dtypes and quantization fields. It is not a deployment
+compatibility verdict. `verify --contract` checks a contract against the SAME bound
+file: a hash mismatch means a different artifact, not an input/output change. Never
+remove or replace the bound hash to make verification pass. Preserve blocked/incomplete exit codes and their reasons. A summary is a
 projection of Model IR, not runtime profiling. Use `spdx-3.0.1` only when requested;
 `spdx` exports SPDX 2.3. Consult command help for supported scope.
 
@@ -134,7 +140,7 @@ version, both file hashes, procedure-results table, assessed scope, missing evid
 and links to all receipts/BOMs. For a pair, the bundled helper makes a factual table:
 
 ```bash
-python scripts/review.py --output "RESULTS/review.md" "RESULTS/nearest-even.receipt.json" "RESULTS/symmetric-int8.receipt.json"
+python scripts/review.py --installation "RESULTS/installation.json" --output "RESULTS/review.md" "RESULTS/nearest-even.receipt.json" "RESULTS/symmetric-int8.receipt.json"
 ```
 
 Add the plain-language conclusion, installation identity, command failures and exit

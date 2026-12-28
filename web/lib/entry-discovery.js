@@ -14,6 +14,8 @@ const link=(label,url)=>{const a=node('a',label);a.href=url;return a;};
 async function load(){
  if(loaded)return loading;loading??=fetch('/web/data/discovery.json',{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(30000)}).then(async response=>{if(!response.ok)throw Error('Public catalog unavailable.');const data=await response.json();if(data.schema!=='deepbom.entry_discovery.v1')throw Error('Unsupported catalog.');entries=data.entries;loaded=true;return data;}).catch(error=>{loading=null;throw error;});return loading;
 }
+const inspectId=new URLSearchParams(location.search).get('inspect');
+if(inspectId)void load().then(()=>{const record=entries.find(e=>e.id===inspectId&&e.kind==='model');if(!record)return;const note=node('p',`Select your local copy of ${record.title}${record.variant?' · '+record.variant:''}. The catalog file SHA-256 is ${record.artifact_sha256||'not recorded'}. Analysis checks the file you select; this link does not download or select a file.`);note.className='entry-inspection-context';note.append(link(' Return to recorded evidence',record.href));document.getElementById('artifactEntry').append(note);}).catch(()=>{status.textContent='The linked catalog record could not load. You can still select and inspect your local file.';});
 async function render(){
  state.write();document.getElementById('artifactEntry').dataset.query=String(Boolean(input.value.trim()));
  const value=input.value.trim(),term=value.toLocaleLowerCase();atlas?.filter(value);root.hidden=!term;document.body.dataset.publicQuery=String(Boolean(term));status.textContent='';

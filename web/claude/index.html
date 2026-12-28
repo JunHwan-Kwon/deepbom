@@ -45,7 +45,7 @@
       <h2>Compare attachments in claude.ai</h2>
       <p>Set up once, then use DEEPBOM from your conversation. No experimental Chrome features or terminal commands are needed.</p>
       <ol class="quick-steps">
-        <li><strong>Download the Skill.</strong><br /><a class="action primary" href="/skills/deepbom-model-evidence.zip" download>1. Download Claude Skill</a><p>Keep the ZIP file as downloaded.</p></li>
+        <li><strong>Download the Skill.</strong><br /><a class="action primary" href="/skills/deepbom-model-evidence.zip" download>Download Claude Skill</a><p>Keep the ZIP file as downloaded.</p></li>
         <li><strong>Add it in Claude.</strong><br /><a class="action" href="https://claude.ai/plugins" target="_blank" rel="noopener noreferrer">2. Open Claude Plugins ↗</a><p>Choose Add → Upload plugin and select the ZIP. Enable code execution in Claude settings if needed; your organization may require an administrator.</p></li>
         <li><strong>Start a conversation.</strong><p>Attach one model to inspect, or two to compare. For a quick test, use the bundled example below without uploading a model.</p><div class="code-block"><button type="button" class="copy-button" data-copy="claude-first-request" data-copy-message="Request copied. Paste it into Claude after adding the Skill." hidden>Copy example request</button><pre><code id="claude-first-request">Use DEEPBOM to try the bundled FP32/INT8 example. Summarize each procedure, coverage and unassessed reasons, and give me the review and BOM downloads.</code></pre></div><a class="action" href="https://claude.ai/new" target="_blank" rel="noopener noreferrer">3. Open a Claude chat ↗</a></li>
       </ol>
@@ -108,7 +108,7 @@ python -m deepbom self-test --compact</code></pre>
 
     <section class="brief-section" id="updates">
       <h2>Updates and organization rollout</h2>
-      <p>The download and connector share the same maintained Skill. A ZIP uploaded to your personal account is a copy: download and upload the new bundle to update it. For Team and Enterprise, an owner can publish an approved version through Organization settings → Plugins &amp; skills. <a href="https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization">Organization provisioning</a>.</p>
+      <p>The download and connector share the same maintained Skill. A ZIP uploaded to your personal account is a copy: download and upload the new bundle to update it. For Team and Enterprise, an owner can publish an approved version through Organization settings → Library (Plugins and Policy; older screens: Plugins &amp; skills). <a href="https://support.claude.com/en/articles/13119606-provision-and-manage-skills-for-your-organization">Organization provisioning</a>.</p>
       <p>Skills over MCP availability depends on the host and organization policy. Eligible Team and Enterprise organizations can enable it; Anthropic schedules a default change for January 21, 2027. <a href="https://claude.com/changelog/skills-from-mcp-servers-are-generally-available">Current availability</a>.</p>
       <p>The Claude Code marketplace installs the local MCP plugin separately. Updating that plugin does not replace a ZIP you uploaded to claude.ai. Check the installed version before a review and retain it with the evidence.</p>
     </section>
@@ -118,7 +118,7 @@ python -m deepbom self-test --compact</code></pre>
       <p>Members may need an owner to enable these routes. Share this checklist with your administrator:</p>
       <ul>
         <li>Enable code execution and file creation in Organization settings → Capabilities.</li>
-        <li>Permit Skills under Plugins &amp; skills → Policy, or publish the reviewed Skill to your organization library.</li>
+        <li>Permit Skills under Organization settings → Library → Policy (or Plugins &amp; skills → Policy), or publish the reviewed Skill to your organization library.</li>
         <li>Confirm Node.js 20+ is available for the bundled engine. Network access is needed only for the optional Python fallback.</li>
         <li>Approve a custom connector or Desktop extension separately if that route is permitted.</li>
       </ul>

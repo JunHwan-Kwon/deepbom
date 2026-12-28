@@ -1,6 +1,7 @@
 export function mountSiteNavigation(){
  const nav=document.querySelector('header nav[aria-label="Main navigation"]');
  if(!nav||nav.dataset.collapsible)return;
+ const brand=document.querySelector('header .brand,header .docs-brand');if(brand&&!brand.querySelector('img')){const icon=document.createElement('img');icon.src='/chatgpt/deepbom-app-icon.svg';icon.width=icon.height=30;icon.alt='';icon.style.verticalAlign='middle';icon.style.marginRight='8px';brand.prepend(icon);}
  const button=document.createElement('button');button.type='button';button.className='site-menu-toggle';button.textContent='Menu';
  nav.id||='siteNavigation';button.setAttribute('aria-controls',nav.id);button.setAttribute('aria-expanded','false');
  const theme=document.getElementById('themeToggle');if(theme){theme.className='shared-theme-toggle';nav.after(theme);}
