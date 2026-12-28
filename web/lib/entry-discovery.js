@@ -44,7 +44,7 @@ async function render(){
   for(const row of rows.slice(0,12)){
    const item=node('article'),title=node('h4',row.title),details=node('p',row.kind==='guide'?row.description:`${({weights:'Format not recorded',safetensors:'SafeTensors',gguf:'GGUF',onnx:'ONNX',tflite:'TFLite'})[row.format]||row.format} · revision ${row.revision.slice(0,12)}${row.variant?' · '+row.variant:''}`),actions=node('nav');actions.setAttribute('aria-label',`${row.title} actions`);
    if(row.structure){const show=node('button','Show on map');show.type='button';show.onclick=async()=>{await mounted.map();await atlas?.select(row.id);document.getElementById('atlasSection').scrollIntoView({block:'start'});};actions.append(show);}
-   if(row.structure)actions.append(link(row.facts?.operator_count==null?'Compare tensors':'Compare structure',row.structure));
+   if(row.structure){const compare=node('button','Compare');compare.type='button';compare.onclick=()=>import('./workspace-comparison.js').then(m=>m.openCatalogComparison(row.id,null,row.facts?.operator_count==null?'tensor':'skeleton'));actions.append(compare);}
    if(row.bom){
     const bom=link('Download BOM',row.bom);let downloading=false;
     bom.onclick=async event=>{
@@ -80,7 +80,7 @@ mounted={map(){
   return entries.filter(e=>e.kind==='model'&&matchModelEntry(e,intent)==='match');
  }})).then(view=>atlas=view).catch(()=>{atlasLoading=null;if(!document.querySelector('#modelAtlas button'))document.getElementById('modelAtlas').textContent='The model map could not load. Reload this page or open the full model library.';});return atlasLoading;
 }};
-input?.addEventListener('input',render);form?.addEventListener('submit',event=>{event.preventDefault();render();});
+input?.addEventListener('input',render);form?.addEventListener('submit',event=>{event.preventDefault();render().then(()=>{if(root.hidden)return;const heading=root.querySelector('h3');if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true});}root.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'});});});
 if(new URL(location.href).searchParams.has('q'))state.restore();else render();
 return mounted;
 }

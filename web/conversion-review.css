@@ -45,3 +45,6 @@ html[data-embedded=workspace] body>:is(header,footer){display:none}
 html[data-embedded=workspace] main{padding:16px;margin:0;max-width:none;min-height:0}
 html[data-embedded=workspace] #lineage{margin:0 auto;padding-top:16px}
 html[data-embedded=workspace][data-paired=true] #lineage>:is(.lineage-inputs,#lineageSwap,#comparisonTransfer,p:nth-of-type(2)){display:none}
+
+html[data-embedded=workspace] main>:is(.eyebrow,h1,.lede,#atlasSection,.catalog-context,.query-section){display:none}
+html[data-embedded=workspace] main:has(#comparisonPanel:not([hidden]))>:is(#catalog,#relationshipPanel){display:none}

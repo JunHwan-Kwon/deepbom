@@ -3,6 +3,7 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {chromium,webkit} from 'playwright';
 import {createStaticTestServer} from './static-test-server.mjs';
+import {embeddedEvidence,decodeEvidenceBlock} from '../web/lib/bom-variants.js';
 const catalog=JSON.parse(await readFile('web/search/data/catalog.json')),out=process.env.DEEPBOM_ATLAS_OUTPUT_DIR;
 if(out)await mkdir(out,{recursive:true});
 const server=createStaticTestServer(resolve('dist'),{directoryIndexes:true});await new Promise(r=>server.listen(0,'127.0.0.1',r));
@@ -27,6 +28,7 @@ try{
  await rememberScene();const original=await model();await shot('home-model');
  const slider=page.getByRole('slider',{name:'Minimum relationship strength'}),peerScores=()=>page.locator('.atlas-peer-row .atlas-related').evaluateAll(ns=>ns.map(n=>Number(n.dataset.score)));
  assert.equal(await slider.inputValue(),'5');
+ await page.mouse.move(0,0);await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
  const scoresBefore=await peerScores(),widths=()=>page.locator('.atlas-edge[data-kind=structure]').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('stroke-width'))));const absoluteWidths=await widths();
  await page.getByRole('button',{name:'Relative',exact:true}).click();await loaded();assert(page.url().includes('scale=relative'));assert.deepEqual(await peerScores(),scoresBefore);assert.equal(await slider.inputValue(),'5');assert((await widths()).some((v,i)=>v>absoluteWidths[i]));
  await page.getByRole('button',{name:'Absolute',exact:true}).click();await loaded();assert.deepEqual(await widths(),absoluteWidths);
@@ -97,7 +99,13 @@ try{
  assert.equal(await page.locator('#selectedTitle').textContent(),localTitle,'A public comparison must not replace the uploaded file');
  await page.goto(base+'/');const pairBytes=await readFile('web/samples/mnist-8.onnx');await page.locator('#fileInput').setInputFiles({name:'reference.onnx',mimeType:'application/octet-stream',buffer:pairBytes});await page.waitForFunction(()=>document.querySelector('#artifactEntry').dataset.phase==='ready');const chooser=context.pages()[0].waitForEvent('filechooser');await page.locator('.artifact-picker').click();await(await chooser).setFiles({name:'deployment.onnx',mimeType:'application/octet-stream',buffer:pairBytes});
  await page.locator('#artifactEntry[data-pair=true]').waitFor();assert.equal(await page.locator('#runAudit').textContent(),'Analyze & compare');await page.getByRole('button',{name:'Swap reference and deployment',exact:true}).click();assert.match(await page.locator('.entry-pair dd').first().textContent(),/deployment/);
- await page.locator('#modelNameSearch').press('Enter');const pairTab=page.frameLocator('#comparisonWorkspace iframe');await pairTab.locator('#lineageResult:not([hidden])').waitFor({timeout:90000});assert.equal(await pairTab.locator('#lineageBaseline').evaluate(n=>n.files[0].name),'deployment.onnx');assert.match(await pairTab.locator('#lineageReview').textContent(),/Recorded structure and quantization/);assert.equal(await pairTab.locator('#lineageDetail').isDisabled(),false);assert.equal(context.pages().length,1);const saved=page.waitForEvent('download');await pairTab.locator('#lineageReviewDownload').click();assert.equal((await saved).suggestedFilename(),'deepbom-conversion-review.html');await page.locator('[aria-label="Remove deployment model"]').click();await page.waitForFunction(()=>document.querySelector('#artifactEntry').dataset.phase==='ready');assert.equal(await page.locator('#comparisonWorkspace').count(),0);await page.locator('#changeModelFile').click();assert.equal(await page.locator('#entrySearchSubmit').isVisible(),true);
+ await page.locator('#modelNameSearch').press('Enter');const pairTab=page.frameLocator('#comparisonWorkspace iframe');await pairTab.locator('#lineageResult:not([hidden])').waitFor({timeout:90000});assert.equal(await pairTab.locator('#lineageBaseline').evaluate(n=>n.files[0].name),'deployment.onnx');assert.match(await pairTab.locator('#lineageReview').textContent(),/Recorded structure and quantization/);assert.equal(await pairTab.locator('#lineageDetail').isDisabled(),false);assert.equal(context.pages().length,1);
+ await page.waitForFunction(()=>document.querySelector('#artifactEntry').dataset.phase==='complete');
+ await pairTab.locator('#lineage').evaluate(n=>{n.dataset.receiptRetained='true';});
+ await page.getByRole('button',{name:'← Back to workspace',exact:true}).click();assert(!await page.locator('#comparisonWorkspace').isVisible());
+ await page.locator('#runAudit').click();assert(await page.locator('#comparisonWorkspace').isVisible());
+ assert.equal(await pairTab.locator('#lineage').getAttribute('data-receipt-retained'),'true','View results keeps the existing receipt and iframe');
+ const saved=page.waitForEvent('download');await pairTab.locator('#lineageReviewDownload').click();assert.equal((await saved).suggestedFilename(),'deepbom-conversion-review.html');const bomDownload=page.waitForEvent('download');await pairTab.locator('#lineageBom').click();const bom=JSON.parse(await readFile(await(await bomDownload).path(),'utf8'));assert.equal(bom.bomFormat,'CycloneDX');assert.equal((await decodeEvidenceBlock(embeddedEvidence(bom).blocks[0])).analysis.weight_lineage.status,'consistent');await page.locator('[aria-label="Remove deployment model"]').click();await page.waitForFunction(()=>document.querySelector('#artifactEntry').dataset.phase==='ready');assert.equal(await page.locator('#comparisonWorkspace').count(),0);await page.locator('#changeModelFile').click();assert.equal(await page.locator('#entrySearchSubmit').isVisible(),true);
  // Name and group filtering retain display preferences; categorical evidence remains unscored.
  await page.goto(base+'/search/#catalog&threshold=60&scale=relative');await loaded();
  await filter.fill('mobilenet');assert.equal(await slider.inputValue(),'60');assert.equal(await page.getByRole('button',{name:'Relative',exact:true}).getAttribute('aria-pressed'),'true');

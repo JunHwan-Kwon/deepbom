@@ -14,6 +14,7 @@ let releaseMap;const mapGate=new Promise(resolve=>{releaseMap=resolve;});
 await context.route('**/web/lib/home-model-atlas.js',async route=>{await mapGate;return route.continue();});
 try {
  await page.goto(origin+'/web/');
+ assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Empty mobile entry fits before the analyzer is loaded');
  assert.equal(await page.locator('#homeSearchStatus').evaluate(e=>getComputedStyle(e).display),'block','Live result status must exist before results arrive');
  for(const id of ['modelPlan','runAudit','reviewSummaryPanel'])assert.equal(await page.locator('#'+id).isVisible(),false,id);
  assert.equal(await page.locator('#huggingFacePicker').isVisible(),false,'Advanced sources start collapsed');
@@ -44,7 +45,7 @@ try {
  assert.match(await page.locator('#homeSearchStatus').textContent(),/\d+ results/);
  await page.locator('#homeSearchResults article').nth(2).scrollIntoViewIfNeeded();
  const position=await page.evaluate(()=>scrollY);
- await page.locator('#homeSearchResults article').nth(2).locator('a').filter({hasText:'Compare structure'}).click();await page.goBack();
+ const homeURL=page.url();await page.locator('#homeSearchResults article').nth(2).getByRole('button',{name:'Compare',exact:true}).click();await page.frameLocator('#comparisonWorkspace iframe').locator('#queryPanel:not([hidden])').waitFor({timeout:90000});assert.equal(page.url(),homeURL);await page.getByRole('button',{name:'← Back to workspace',exact:true}).click();
  await page.waitForFunction(y=>Math.abs(scrollY-y)<12,position);
  assert.equal(await page.locator('#modelNameSearch').inputValue(),'mobilenet');
  await page.reload();await page.locator('#homeSearchResults article').first().waitFor();
@@ -58,19 +59,21 @@ try {
   const data=entries.find(e=>e.title===title),graph=data.facts.operator_count!=null;
   assert.match(await card.locator('.entry-composition-caption').textContent(),graph?/Operator composition/:/Storage composition/);
   assert.equal(await card.locator('.entry-operator-legend span').count(),Math.min(6,graph?data.facts.operators.length:data.facts.dtype_inventory.length));
-  if(data.structure)assert.equal(await card.getByRole('link',{name:graph?'Compare structure':'Compare tensors',exact:true}).count(),1);
+  if(data.structure)assert.equal(await card.getByRole('button',{name:'Compare',exact:true}).count(),1);
   for(const width of [320,1440])for(const theme of ['light','dark']){
    await page.setViewportSize({width,height:1000});await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);
    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),title+' card overflow');
    const colors=await card.locator('.entry-operator-glyph span').evaluateAll(es=>es.map(e=>getComputedStyle(e).backgroundColor));assert(colors.every(c=>c!=='rgba(0, 0, 0, 0)'));
   }
  }
- await page.getByRole('link',{name:'Compare tensors',exact:true}).click();
- await page.waitForFunction(()=>document.getElementById('selectedTitle')?.textContent.includes('openai/whisper-large-v3-turbo')&&!document.getElementById('scoreBasis').disabled,null,{timeout:90000});
- assert.equal(await page.locator('#scoreBasis').inputValue(),'tensor','Weight-only profiles start with a comparable metric');
- await page.getByRole('button',{name:'Browse models by name',exact:true}).click();
- await page.locator('[data-model-action=compare]').first().click();await page.locator('#comparisonPanel').waitFor();
- assert.match(await page.locator('#comparisonStats').textContent(),/Tensor names/);
+ await page.getByRole('button',{name:'Compare',exact:true}).click();
+ const embedded=page.frameLocator('#comparisonWorkspace iframe');
+ await embedded.locator('#selectedTitle').filter({hasText:'openai/whisper-large-v3-turbo'}).waitFor({timeout:90000});
+ assert.equal(await embedded.locator('#scoreBasis').inputValue(),'tensor','Weight-only profiles start with a comparable metric');
+ await embedded.getByRole('button',{name:'Browse models by name',exact:true}).click();
+ await embedded.locator('[data-model-action=compare]').first().click();await embedded.locator('#comparisonPanel').waitFor();
+ assert.match(await embedded.locator('#comparisonStats').textContent(),/Tensor names/);
+ assert(!await embedded.locator('#catalog').isVisible(),'Comparison foregrounds the selected pair');
  // Real TFLite graphs exercise the worker and range disclosure at phone width.
  const mobile=entries.find(e=>e.title==='google/tflite-mobilenet-v2-int8'),efficient=entries.find(e=>e.title==='google/tflite-efficientnet-lite0-int8');
  await page.setViewportSize({width:390,height:844});

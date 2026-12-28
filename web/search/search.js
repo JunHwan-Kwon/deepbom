@@ -308,6 +308,7 @@ if(transferNonce){
    await ensureCatalog();
    const ok=catalog?await chooseQuery({files:[file]},{reveal:false}):false;
    const publicReady=Boolean(ok&&transferPublicId&&modelMap.has(transferPublicId)&&await chooseCandidate(transferPublicId));
+   if(publicReady)delete document.documentElement.dataset.searchMode;
    progress.dataset.state=ok&&(!transferPublicId||publicReady)?'ready':'error';progress.setAttribute('aria-busy','false');
    detail.textContent=publicReady?'Your local file is compared with the selected public structure. Weight arithmetic requires the actual reference file and a declared conversion procedure.':ok&&transferPublicId?'Your local file is ready, but the public comparison could not load. Select the public model again to retry.':ok?'Candidate prepared. Choose the reference file and a conversion hypothesis, then compare the weights.':'The candidate is selected. Structure matching could not finish; you can still choose a reference and run the separate weight comparison.';
   };

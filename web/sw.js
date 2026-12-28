@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v677";
+const CACHE_NAME = "tflite-wasm-static-audit-v678";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/model-directory.js",
@@ -41,6 +41,7 @@ const APP_ASSETS = [
   "./service-workspace.css",
   "./operator-family.css",
   "./lib/service-workspace.js",
+  "./lib/workspace-comparison.js",
   "./lib/report-history-view.js",
   "./lib/search-presentation.js",
   "./lib/model-relationships.js",

@@ -1,4 +1,5 @@
-import {setArtifactEntryPhase} from './artifact-entry.js';
+import {openLocalWeightComparison} from './workspace-comparison.js';
+export {openLocalWeightComparison} from './workspace-comparison.js';
 import {mountPairedFileEntry} from './paired-file-entry.js';
 import {buildModelAtGlance} from './model-glance.js';
 import {renderExplorerQuestionEntry} from './explorer-question-view.js';
@@ -67,35 +68,6 @@ export function renderSummaryDecisions(root, analysis, runtimeEvidence, onOpen) 
   actions?.after(progress);
 }
 
-let closeComparisonTransfer=()=>{};
-export function openLocalWeightComparison(file,{publicModelId=null,referenceFile=null}={}) {
- if(!(file instanceof File)){openArtifactInput();return;}
- const entry=document.getElementById('artifactEntry'),root=document.createElement('section'),message=document.createElement('p'),frame=document.createElement('iframe'),nonce=crypto.randomUUID();
- if(entry.dataset.phase==='running')return;closeComparisonTransfer();
- root.id='comparisonWorkspace';root.className='comparison-workspace';root.setAttribute('aria-label','Model comparison');
- message.setAttribute('role','status');message.textContent='Preparing comparison…';frame.title='Model comparison';
- frame.src='/search/?mode=compare&embed=workspace#'+new URLSearchParams({transfer:nonce,...(publicModelId?{public:publicModelId}:{})});
- root.append(message,frame);document.getElementById('artifactInputDisclosure').after(root);
- let sizeObserver,themeObserver,busyObserver,timer;
- const cleanup=()=>{clearTimeout(timer);window.removeEventListener('message',receive);entry.removeEventListener('artifact-file',cleanup);sizeObserver?.disconnect();themeObserver?.disconnect();busyObserver?.disconnect();root.remove();closeComparisonTransfer=()=>{};};
- const receive=event=>{
-  if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.nonce!==nonce)return;
-  if(event.data.type==='deepbom-comparison-ready')frame.contentWindow.postMessage({type:'deepbom-comparison-file',nonce,file,...(referenceFile instanceof File?{referenceFile}:{})},location.origin);
-  if(event.data.type==='deepbom-comparison-received'){clearTimeout(timer);message.hidden=true;root.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
- };
- const failed=()=>{message.hidden=false;message.textContent='Comparison could not load. Select Analyze again to retry.';};
- frame.onload=()=>{
-  const child=frame.contentDocument;if(!child?.getElementById('lineage')){failed();return;}
-  child.documentElement.dataset.embedded='workspace';
-  child.documentElement.dataset.paired=String(referenceFile instanceof File);
-  if(referenceFile){const panel=child.getElementById('lineage'),status=child.getElementById('lineageStatus');let started=false;busyObserver=new MutationObserver(()=>{const busy=panel.getAttribute('aria-busy')==='true';if(busy)started=true;if(started){setArtifactEntryPhase(busy?'running':status.dataset.error==='true'?'error':'complete',{message:status.textContent});document.getElementById('runAudit').disabled=busy;}});busyObserver.observe(panel,{attributes:true,attributeFilter:['aria-busy']});}
-  const sync=()=>{child.documentElement.dataset.theme=document.documentElement.dataset.theme||'';};sync();themeObserver=new MutationObserver(sync);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
-  const main=child.querySelector('main');
-  sizeObserver=new ResizeObserver(()=>requestAnimationFrame(()=>{frame.style.height=Math.ceil(main.getBoundingClientRect().height)+32+'px';}));sizeObserver.observe(main);
- };
- timer=setTimeout(failed,60000);
- window.addEventListener('message',receive);entry.addEventListener('artifact-file',cleanup);closeComparisonTransfer=cleanup;
-}
 
 function compactViewChoice(doc, id, text, buttons, key, containerSelector) {
   if (!buttons.length) return;

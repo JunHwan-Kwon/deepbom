@@ -5,7 +5,7 @@ export async function mountHomeAtlas({load,searchRecords,reset}) {
  const root=document.getElementById('modelAtlas'),input=document.getElementById('modelNameSearch');
  let client,view,restore,lastTerm=input.value.trim();
  const setSelection=(id,state,options)=>{if(!id&&input.value!==state.term){input.value=state.term;input.dispatchEvent(new Event('input'));}writeAtlasLocation(id,state,options);};
- const compare=(id,peer)=>{if(!peer&&!window.dispatchEvent(new CustomEvent('deepbom:compare-public',{cancelable:true,detail:{id}})))return;const params=new URLSearchParams({model:id,metric:nodes.get(id).graph?'skeleton':'tensor'});if(peer)params.set('compare',peer);location.assign('/search/#'+params);};
+ const compare=(id,peer)=>import('./workspace-comparison.js').then(m=>m.openCatalogComparison(id,peer,nodes.get(id).graph?'skeleton':'tensor'));
  let nodes;
  function failure(message){
   view?.destroy();view=null;window.removeEventListener('popstate',restore);window.removeEventListener('hashchange',restore);root.replaceChildren();

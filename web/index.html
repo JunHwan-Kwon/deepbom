@@ -384,7 +384,7 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Search public models. Inspect your own.</p><p id="entrySearchHelp">Search a name, properties, SHA-256 or Hugging Face link. Drop one file for analysis, or two for analysis and comparison.</p></div>
+            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Search models. Drop one file to inspect, or two to compare.</p><p id="entrySearchHelp" class="visually-hidden">Search a name, properties, SHA-256 or Hugging Face link. Drop one file for analysis, or two for analysis and comparison.</p></div>
             <form id="modelSearchForm" role="search" aria-label="Search models or inspect a local file">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
@@ -401,7 +401,6 @@
                     <input id="fileInput" type="file" multiple aria-label="Attach model files" accept=".tflite,.onnx,.gguf,.safetensors,.mlmodel,.pte,.ptd,.pb,.h5,.hdf5,.keras,.pt2,.pt,.pth,.ckpt,.bin,application/octet-stream" />
                     <span aria-hidden="true">+</span>
                   </label>
-                  <span class="entry-input-hint">Attach or drop · 1 file to inspect, 2 to compare</span>
                   <button id="entrySearchSubmit" type="submit">Search</button>
                   <button class="run-audit-button" id="runAudit" type="button" disabled>Analyze</button>
                 </div>
@@ -414,14 +413,11 @@
               </div>
             </form>
 
-            <p class="start-boundary">For your file: identity, similar models, deployment findings and a BOM. Analysis stays on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Run an example:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
+            <p class="start-boundary">Identity, differences and a BOM. Your files stay on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Try:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
             <p id="artifactContextCopy">Drop a supported file into this panel, or select it below.</p>
 
           </div>
-          <nav class="entry-collections" aria-label="Use DEEPBOM with your assistant">Use with <a href="https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a> · <a href="/claude/#conversation">Claude</a> · <a href="/get-started/">More ways to start</a></nav>
-          <p class="entry-catalog-link"><a href="#atlasSection">Explore the model map</a> · <a href="/about/">What can DEEPBOM tell me?</a></p>
-          <p class="entry-collections">Explore: <a href="/?q=classification">Classification</a> · <a href="/?q=object%20detection">Detection</a> · <a href="/?q=segmentation">Segmentation</a> · <a href="/?q=whisper">Speech</a> · <a href="/?q=gguf">GGUF</a></p><details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
           <div class="upload-controls">
             <select id="targetSelect" hidden aria-hidden="true"></select>
 
@@ -482,6 +478,11 @@
                 <output id="conversionReceiptStatus" class="onnx-external-status" aria-live="polite">No conversion receipt selected</output>
               </div>
             </details>
+            <details class="entry-help"><summary>Help</summary>
+          <nav class="entry-collections" aria-label="Use DEEPBOM with your assistant">Use with <a href="https://chatgpt.com/plugins/plugin_asdk_app_6aa8935a002c8191a3b3d80407716bbb" target="_blank" rel="noopener noreferrer">ChatGPT ↗</a> · <a href="/claude/#conversation">Claude</a> · <a href="/get-started/">More ways to start</a></nav>
+          <p class="entry-catalog-link"><a href="#atlasSection">Explore the model map</a> · <a href="/about/">What can DEEPBOM tell me?</a></p>
+          <p class="entry-collections">Explore: <a href="/?q=classification">Classification</a> · <a href="/?q=object%20detection">Detection</a> · <a href="/?q=segmentation">Segmentation</a> · <a href="/?q=whisper">Speech</a> · <a href="/?q=gguf">GGUF</a></p><details class="entry-preview"><summary>What does a result look like?</summary><div id="entryPreview"><strong>Recorded example: MobileNet V2 UINT8</strong><p>65 serialized operators · 3.41 MiB · input 1 × 224 × 224 × 3 · declared apache-2.0</p><a href="/models/google/tflite-mobilenet-v2-int8/">Inspect this public artifact</a><p>For your file: inspect findings and deployment assumptions, compare structures, and download a BOM.</p></div></details>
+            </details>
             <p class="local-analysis-notice">Your artifact stays on this device. Optional telemetry remains off unless you enable it.</p>
           </div>
           <details class="pre-audit-reference" id="preAuditReference">
@@ -534,8 +535,9 @@
           <div class="target-switcher-bar accelerator-switcher-bar" id="acceleratorSwitcherBar" aria-label="Source-backed accelerator eligibility profiles" hidden></div>
         </section>
 
-        <section id="atlasSection" class="home-atlas" aria-labelledby="atlasTitle"><div class="atlas-section-heading"><h2 id="atlasTitle">A map of model evidence</h2><a href="/search/#catalog">Full model library →</a></div><div id="modelAtlas"><p role="status">Loading the model map…</p></div></section>
         <section id="homeSearchResults" class="entry-results" aria-label="Public model search results" hidden></section><p id="homeSearchStatus" role="status" aria-live="polite" aria-atomic="true"></p>
+        <section id="atlasSection" class="home-atlas" aria-labelledby="atlasTitle"><div class="atlas-section-heading"><h2 id="atlasTitle">A map of model evidence</h2><a href="/search/#catalog">Full model library →</a></div><div id="modelAtlas"><p role="status">Loading the model map…</p></div></section>
+
         <details id="webMcpControls" class="workspace-disclosure"><summary>Advanced: browser agent access (WebMCP)</summary><label><input id="webMcpEnabled" type="checkbox" /> Allow browser agents to use this workspace</label><p>Shares selected-file evidence with your browser agent and allows it to start the selected static analysis. Model bytes stay in this page; the agent provider may process the returned evidence. Access resets when you leave this page.</p><p id="webMcpStatus" role="status" aria-live="polite">Optional. Regular browser analysis, ChatGPT and Claude do not require WebMCP. <a href="/get-started/#webmcp">How it works</a>.</p></details>
         <section class="web-usage-controls" id="webUsageControls" aria-label="Optional usage statistics"></section>
         <details class="format-capability-panel" id="formatCapabilityPanel">

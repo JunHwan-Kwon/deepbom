@@ -38,6 +38,13 @@ try{
  assert(!(await page.locator('#workspaceSimilarModels article').allTextContents()).some(t=>t.includes('tflite-mobilenet-v2-int8')));
  assert.equal(await page.locator('[data-review-summary-action=similar]').textContent(),'Similar public models');
  assert(await page.locator('#workspaceSimilarModels h3').evaluate(e=>{const r=e.getBoundingClientRect();return document.activeElement===e&&r.top>=0&&r.top<innerHeight}));
+ const localName=await page.locator('#selectedModelName').textContent(),workspaceURL=page.url();
+ await page.locator('#workspaceSimilarModels article').first().getByRole('button',{name:'Compare with my file',exact:true}).click();
+ const publicPair=page.frameLocator('#comparisonWorkspace iframe');
+ await publicPair.locator('#comparisonPanel:not([hidden])').waitFor({timeout:90000});
+ assert.equal(await publicPair.locator('#lineageCandidate').evaluate(n=>n.files[0].name),localName);
+ assert.equal(page.url(),workspaceURL);assert.equal(context.pages().length,1);
+ await page.getByRole('button',{name:'← Back to workspace',exact:true}).click();assert(!await page.locator('#comparisonWorkspace').isVisible());
  result.inline_structure_comparison=true;
 
  assert.equal(await page.locator('body').getAttribute('data-workspace'),'input');
