@@ -1,5 +1,5 @@
-ARG DEEPBOM_VERSION=2.9.7
-FROM node:24.12.0-bookworm-slim@sha256:7326fb2dbdce998edd72140946851be64ef4a643e8715e138ca467e8e9d92c99
+ARG DEEPBOM_VERSION=2.9.8
+FROM node:24.24.0-bookworm-slim@sha256:57701ab7c5e907b8a28c043c4ae5dad66156fc2016bc05602f07d688cf2c0202
 ARG DEEPBOM_VERSION
 RUN npm install --global --omit=dev "deepbom@${DEEPBOM_VERSION}" \
     && npm cache clean --force

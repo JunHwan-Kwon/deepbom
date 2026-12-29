@@ -1,6 +1,8 @@
 # Changelog
 
-## 2.9.7
+## 2.9.8
+
+- The unpublished 2.9.7 candidate exposed Node 24.24 Intel Mac SEA packaging regression. Intel Mac native builds use the security-maintained Node 22.24 LTS; other builds retain Node 24.24. The failed tag is retained and never reassigned.
 
 - Use operating-system TLS trust in the Cargo launcher, with a validated SSL_CERT_FILE override and unchanged certificate/hostname verification. Refresh dependencies and audit the release lock.
 - Keep Python installation automatic with a separately verified Node dependency; widen optional ML integration ranges to avoid unnecessary downgrades and monitor runtime updates weekly.

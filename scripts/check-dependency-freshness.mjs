@@ -7,3 +7,7 @@ console.log(`Pinned runtime: ${lock.version}; PyPI runtime: ${python.info.versio
 if(python.info.version!==lock.version||latest?.version!=='v'+lock.node_version){
  console.error('Review runtime updates with scripts/update-python-runtime.py and the six-platform release matrix. Upstream/package lag requires maintainer review; do not bypass integrity pins.');process.exitCode=1;
 }
+
+const workflow=await readFile('.github/workflows/release-channels.yml','utf8');
+const versions=new Set(workflow.split('\n').filter(line=>line.includes('node-version:')).flatMap(line=>line.match(/\d+[.]\d+[.]\d+/g)||[]));
+for(const version of versions){const current=node.find(r=>r.version.startsWith('v'+version.split('.')[0]+'.'));console.log(`CI runtime ${version}: upstream ${current?.version}`);if(current?.version!=='v'+version)process.exitCode=1;}

@@ -59,7 +59,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.12.0
+          node-version: 24.24.0
           cache: npm
       - name: Install locked documentation and sample dependencies
         run: npm ci --ignore-scripts --no-audit --no-fund

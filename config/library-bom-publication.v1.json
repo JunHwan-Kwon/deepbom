@@ -1,5 +1,6 @@
 {
   "schema": "deepbom.library_bom_publication.v1",
   "timestamp": "2026-12-29T11:40:49Z",
-  "scope": "Standards metadata publication; source analyses retain their original identity and timestamps."
+  "scope": "Standards metadata publication; source analyses retain their original identity and timestamps.",
+  "exporter_version": "2.9.7"
 }

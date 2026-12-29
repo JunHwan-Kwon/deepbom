@@ -122,7 +122,9 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.24.0
+          # Node 24.24 Intel Mach-O lacks SEA header space (nodejs/node#68460).
+          # Node 22.24 is the current security release of a supported LTS.
+          node-version: ${{ matrix.id == 'macos-x64' && '22.24.0' || '24.24.0' }}
           cache: npm
           package-manager-cache: true
       - name: Pin npm for Windows npm-exec lock stability
@@ -353,6 +355,10 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          sparse-checkout: |
+            channels/cargo
+            scripts/check-cargo-tls.py
+          sparse-checkout-cone-mode: false
       - name: Install declared Cargo MSRV
         run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
       - name: Test launcher and explicit CA handling

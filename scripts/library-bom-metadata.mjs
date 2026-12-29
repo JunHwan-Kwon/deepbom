@@ -2,8 +2,10 @@ import {createHash} from 'node:crypto';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 const licenses=JSON.parse(await readFile(new URL('../reference/cyclonedx/1.7/spdx.schema.json',import.meta.url)));
 const licenseIds=new Map(licenses.enum.map(id=>[id.toLowerCase(),id]));
-const version=JSON.parse(await readFile(new URL('../package.json',import.meta.url))).version;
 const publication=JSON.parse(await readFile(new URL('../config/library-bom-publication.v1.json',import.meta.url)));
+// Preserve the actual publication producer across unrelated application releases.
+const version=publication.exporter_version;
+if(!/^\d+[.]\d+[.]\d+$/.test(version))throw Error('Invalid library publication exporter version');
 const raw='https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/main/';
 const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
 function uuid(name){

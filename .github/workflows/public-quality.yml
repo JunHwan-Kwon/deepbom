@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.12.0
+          node-version: 24.24.0
           cache: npm
           package-manager-cache: true
       - name: Verify published base bytes
