@@ -1,10 +1,13 @@
 # DEEPBOM Python SDK and launcher
 
-Static artifact analysis calls the same platform-specific DEEPBOM engine used
-by the npm CLI release. Each wheel binds its operating
-system, architecture, engine SHA-256, and canonical TFLite WASM SHA-256 in an
-installed manifest. Artifact parsers and static calculation rules are not
-reimplemented in Python. Optional local framework adapters collect native
+Install with `python -m pip install deepbom`. pip automatically installs the pinned
+`nodejs-wheel-binaries` runtime for your platform; a separate Node installation
+is not needed. The common DEEPBOM wheel contains Python, the canonical JavaScript
+CLI and WASM modules. Runtime and code identities are verified before execution.
+The runtime is reused on updates while its pinned version remains unchanged.
+Both packages can be downloaded together for offline installation; execution
+never downloads a missing runtime. Artifact parsers and static calculation rules
+are not reimplemented in Python. Optional local framework adapters collect native
 model state and training observations. Built-in SSIM and Generalized Dice use
 the common WASM engine; optional external metric adapters retain their explicit
 library version and aggregation contract.
@@ -27,8 +30,7 @@ producer identities are rejected. The managed recovery path is qualified on
 Linux CPU; legacy writer markers require explicit inspection.
 
 The `inspect()` method and supported SDK policy are included from **2.1.0**.
-Install the matching wheel for your platform from the release assets, or build
-from source. Previously published 2.0.0 wheels do not include these additions. See the
+Use pip to resolve both the common wheel and its platform runtime dependency. Previously published 2.0.0 wheels do not include these additions. See the
 [SDK contract](https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/SDK_CONTRACT.md)
 and [three runnable examples](https://github.com/JunHwan-Kwon/deepbom/blob/main/examples/integrations/README.md).
 

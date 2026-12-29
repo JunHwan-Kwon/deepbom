@@ -4,17 +4,29 @@ import { readFile } from 'node:fs/promises';
 const published = JSON.parse(await readFile('release/published-channels.json', 'utf8'));
 const manifest = JSON.parse(await readFile('release/python-wheels.json', 'utf8'));
 const version = process.argv.includes('--release') ? manifest.version : published.python;
-let response;
-for (let attempt = 0; attempt < 3; attempt++) {
-  try {
-    response = await fetch(`https://pypi.org/pypi/deepbom/${version}/json`, {signal: AbortSignal.timeout(15000)});
-    if (!response.ok) throw new Error(`PyPI HTTP ${response.status}`);
-    break;
-  } catch (error) { if (attempt === 2) throw error; }
+async function registry(project, version) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    try {
+      const response = await fetch(`https://pypi.org/pypi/${project}/${version}/json`, {signal: AbortSignal.timeout(15000)});
+      if (!response.ok) throw new Error(`PyPI HTTP ${response.status}`);
+      return await response.json();
+    } catch (error) { if (attempt === 2) throw error; }
+  }
 }
-const data = await response.json();
-const expected = manifest.wheels.map(w => ({...w, filename:w.filename.replace(`-${manifest.version}-`, `-${version}-`)}));
-const missing = expected.filter(w => !data.urls.some(r => r.filename === w.filename && !r.yanked && r.packagetype === 'bdist_wheel'
-  && (version !== manifest.version || r.digests.sha256 === w.sha256 && r.size === w.size)));
-assert.equal(missing.length, 0, `PyPI ${version} is incomplete or differs from verified wheels: ${missing.map(w=>w.filename).join(', ')}. Do not promote published-channels.json; GitHub assets are a separate fallback.`);
-console.log(`PyPI channel ${version}: all ${expected.length} platform wheels available${version === manifest.version ? ' with verified release hashes' : ''}.`);
+const data = await registry('deepbom', version);
+const available = data.urls.filter(r => !r.yanked && r.packagetype === 'bdist_wheel');
+if (version === manifest.version) {
+  const missing = manifest.wheels.filter(w => !available.some(r => r.filename === w.filename && r.digests.sha256 === w.sha256 && r.size === w.size));
+  assert.equal(missing.length, 0, `PyPI ${version} differs from verified wheels: ${missing.map(w=>w.filename).join(', ')}. Do not promote published-channels.json.`);
+  const runtime = manifest.runtime_dependency;
+  if (runtime) {
+    assert((data.info.requires_dist ?? []).includes(`${runtime.distribution}==${runtime.version}`), 'PyPI must declare the automatic runtime dependency');
+    const records = (await registry(runtime.distribution, runtime.version)).urls;
+    for (const w of runtime.wheels) assert(records.some(r => !r.yanked && r.filename === w.filename && r.size === w.size && r.digests.sha256 === w.sha256), `Runtime wheel unavailable or changed: ${w.filename}`);
+  }
+} else {
+  // Before promotion, the published pin may still be a legacy six-wheel release.
+  for (const suffix of ['manylinux_2_28_x86_64', 'manylinux_2_28_aarch64', 'macosx_14_0_x86_64', 'macosx_14_0_arm64', 'win_amd64', 'win_arm64'])
+    assert(available.some(r => r.filename.endsWith(`-${suffix}.whl`)), `PyPI ${version} is incomplete: missing ${suffix}`);
+}
+console.log(`PyPI channel ${version}: ${available.length} wheels available${version === manifest.version ? ' with verified release hashes and dependencies' : ''}.`);

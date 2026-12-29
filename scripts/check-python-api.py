@@ -196,4 +196,35 @@ with patch.object(api, "_verified_engine", return_value=(Path(sys.executable), N
         pass
     else:
         raise AssertionError("temporary filesystem failures need the public exception contract")
-print("Python SDK contract checks passed.")
+# Runtime dependencies must be selected by pinned distribution identity, never PATH.
+import hashlib
+from types import SimpleNamespace
+engine_module = importlib.import_module("deepbom._engine")
+with tempfile.TemporaryDirectory(prefix="deepbom-runtime-path with spaces-") as directory:
+    root = Path(directory)
+    relative = "nodejs_wheel/node.exe" if sys.platform == "win32" else "nodejs_wheel/bin/node"
+    executable = root / relative
+    executable.parent.mkdir(parents=True)
+    executable.write_bytes(b"reviewed runtime")
+    record = {"path": relative, "byte_length": 16, "sha256": hashlib.sha256(executable.read_bytes()).hexdigest()}
+    lock = {"schema": "deepbom.python_runtime.v1", "distribution": "nodejs-wheel-binaries", "version": "24.12.0",
+            "wheels": [{"tag": "py2.py3-none-reviewed", "executable": record,
+                        "platform": engine_module._runtime_identity()[0], "arch": engine_module._runtime_identity()[1]}]}
+    distribution = SimpleNamespace(version="24.12.0", locate_file=lambda path: root/path,
+                                   read_text=lambda name: "Tag: py2.py3-none-reviewed\n")
+    with patch.object(engine_module.metadata, "distribution", return_value=distribution):
+        expect(engine_module._dependency_runtime(lock) == executable, "resolve exact runtime inside the installed dependency")
+        command = engine_module._engine_argv((executable, "--", root/"engine entry.mjs"), ["audit", "file with spaces.onnx"])
+        expect(command == [str(executable), "--", str(root/"engine entry.mjs"), "audit", "file with spaces.onnx"], "preserve argv boundaries")
+        for mutation in ("version", "hash", "tag"):
+            distribution.version = "0" if mutation == "version" else "24.12.0"
+            distribution.read_text = lambda name: "Tag: bad\n" if mutation == "tag" else "Tag: py2.py3-none-reviewed\n"
+            executable.write_bytes(b"untrusted runtim" if mutation == "hash" else b"reviewed runtime")
+            try: engine_module._dependency_runtime(lock)
+            except RuntimeError: pass
+            else: raise AssertionError(f"unreviewed dependency {mutation} was accepted")
+    with patch.object(engine_module.metadata, "distribution", side_effect=engine_module.metadata.PackageNotFoundError):
+        try: engine_module._dependency_runtime(lock)
+        except RuntimeError as error: expect("--no-deps" in str(error), "explain how to repair a missing runtime")
+        else: raise AssertionError("a missing runtime must not be silently downloaded")
+print("Python SDK and pinned runtime dependency contract checks passed.")

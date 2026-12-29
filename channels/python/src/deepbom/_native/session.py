@@ -8,7 +8,7 @@ from pathlib import Path
 import tempfile
 import threading
 import time
-from .._engine import _verified_engine, _strict_json
+from .._engine import _verified_engine, _strict_json, _engine_argv
 from .._process import RunControl, execution_control, remaining_seconds, run_process
 
 
@@ -30,7 +30,7 @@ class NativeSession:
             def serve():
                 try:
                     with execution_control(self.control):
-                        result = run_process([str(executable), "evidence-native", "--serve", str(self.path)],
+                        result = run_process(_engine_argv(executable, ["evidence-native", "--serve", str(self.path)]),
                             environment=environment, timeout=365*86400, file_limit=128*1024*1024,
                             memory_bytes=None)
                         if not self.closed:

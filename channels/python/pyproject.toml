@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deepbom"
-version = "2.9.4"
+version = "2.9.5"
 description = "Check what changed between a reference model and its deployment file, with evidence you can review and export."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Jun-Hwan Kwon" }]
-dependencies = []
+dependencies = ["nodejs-wheel-binaries==24.12.0"]
 keywords = ["tflite", "onnx", "gguf", "safetensors", "coreml", "executorch", "tensorrt", "quantization", "on-device", "ml-bom", "cyclonedx", "sarif", "mcp", "model-context-protocol", "chatgpt"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -48,4 +48,4 @@ deepbom = "deepbom.__main__:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-deepbom = ["py.typed", "SKILL.md", "_engine/*", "_engine/pkg/*", "training/board.js", "optimization/report-diff.js", "optimization/report-diff.css"]
+deepbom = ["py.typed", "SKILL.md", "_engine/*", "_engine/bin/*", "_engine/pkg/*", "training/board.js", "optimization/report-diff.js", "optimization/report-diff.css"]

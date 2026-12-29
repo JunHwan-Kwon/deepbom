@@ -16,7 +16,7 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any, Iterable, Optional
 
-from ._engine import _verified_engine
+from ._engine import _verified_engine, _engine_argv
 
 DEFAULT_TIMEOUT_SECONDS = 300.0
 DEFAULT_MAX_OUTPUT_BYTES = 64 * 1024 * 1024
@@ -451,7 +451,7 @@ def _run_engine_json(engine, environment, argv, timeout, output_limit):
     from ._process import run_process, remaining_seconds, managed_execution_active
     with tempfile.TemporaryDirectory(prefix="deepbom-python-") as directory:
         output_path = Path(directory) / "result.json"
-        command = [str(engine), *argv, "--output", str(output_path)]
+        command = _engine_argv(engine, [*argv, "--output", str(output_path)])
         try:
             import sys
             if sys.platform == "linux" or managed_execution_active():

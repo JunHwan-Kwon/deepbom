@@ -212,16 +212,37 @@ await copySourceTree(path.join(root, "channels", "python"), pythonRoot, {
 await copyFile(publicLicense, path.join(pythonRoot, "LICENSE"));
 await copyFile(path.join(root, "THIRD_PARTY_NOTICES.md"), path.join(pythonRoot, "THIRD_PARTY_NOTICES.md"));
 const pythonEngineRoot = path.join(pythonRoot, "src", "deepbom", "_engine");
+// The Python distribution reuses the canonical npm CLI and WASM bytes.
+// Its platform runtime is a pinned pip dependency, not a copied Node binary.
 await mkdir(path.join(pythonEngineRoot, "pkg"), { recursive: true });
-await copyFile(executable, path.join(pythonEngineRoot, executableName));
-if (process.platform !== "win32") await chmod(path.join(pythonEngineRoot, executableName), 0o755);
-await copyFile(path.join(engineRoot, "pkg", "tflite_wasm_audit_bg.wasm"), path.join(pythonEngineRoot, "pkg", "tflite_wasm_audit_bg.wasm"));
-await copyFile(path.join(engineRoot,"pkg","gguf_lineage.wasm"),path.join(pythonEngineRoot,"pkg","gguf_lineage.wasm"));
-await copyFile(engineSelfTestPath, path.join(pythonEngineRoot, "deepbom-self-test.onnx"));
-await copyFile(path.join(engineRoot, "manifest.json"), path.join(pythonEngineRoot, "manifest.json"));
+await mkdir(path.join(pythonEngineRoot, "bin"), { recursive: true });
+for (const relative of ["bin/deepbom.mjs", "bin/deepbom-self-test.onnx", "bin/capture-activation-evidence.py", "pkg/tflite_wasm_audit_bg.wasm", "pkg/gguf_lineage.wasm"])
+  await copyFile(path.join(npmRoot, relative), path.join(pythonEngineRoot, relative));
+const runtimeLock = JSON.parse(await readFile(path.join(root, "config/python-runtime.v1.json"), "utf8"));
+const pythonMetadata = await readFile(path.join(pythonRoot, "pyproject.toml"), "utf8");
+if (!pythonMetadata.includes(`dependencies = ["${runtimeLock.distribution}==${runtimeLock.version}"]`))
+  throw new Error("Python runtime dependency differs from its reviewed lock.");
+await copyFile(path.join(root, "config/python-runtime.v1.json"), path.join(pythonEngineRoot, "runtime.json"));
+await writeFile(path.join(pythonEngineRoot, "manifest.json"), `${JSON.stringify({
+  schema: "deepbom.python_engine.v2", version: packageDocument.version,
+  version_contract: engineManifest.version_contract,
+  entrypoint: await fileRecord(pythonEngineRoot, path.join(pythonEngineRoot, "bin/deepbom.mjs")),
+  tflite_wasm: await fileRecord(pythonEngineRoot, path.join(pythonEngineRoot, "pkg/tflite_wasm_audit_bg.wasm")),
+  gguf_lineage_wasm: await fileRecord(pythonEngineRoot, path.join(pythonEngineRoot, "pkg/gguf_lineage.wasm")),
+  self_test: await fileRecord(pythonEngineRoot, path.join(pythonEngineRoot, "bin/deepbom-self-test.onnx")),
+  capture_helper: await fileRecord(pythonEngineRoot, path.join(pythonEngineRoot, "bin/capture-activation-evidence.py")),
+  runtime_lock: await fileRecord(pythonEngineRoot, path.join(pythonEngineRoot, "runtime.json")),
+  source: { git_commit: gitCommit, git_state: gitState },
+}, null, 2)}\n`);
 const pythonDist = path.join(output, "python-dist");
 await mkdir(pythonDist, { recursive: true });
-if (!process.argv.includes("--skip-wheel")) {
+const commonWheelFlag = process.argv.indexOf("--python-wheel");
+if (commonWheelFlag >= 0) {
+  const commonWheel = path.resolve(process.argv[commonWheelFlag + 1] || "");
+  if (path.basename(commonWheel) !== `deepbom-${packageDocument.version}-py3-none-any.whl`)
+    throw new Error("The shared Python wheel must match the release version.");
+  await copyFile(commonWheel, path.join(pythonDist, path.basename(commonWheel)));
+} else if (!process.argv.includes("--skip-wheel")) {
   run("python", ["-m", "build", "--wheel", "--outdir", pythonDist, pythonRoot]);
 }
 const wheelName = (await readdir(pythonDist)).find((name) => name.endsWith(".whl")) || null;
@@ -261,7 +282,7 @@ const manifest = {
   build_runtime: { node: process.versions.node, platform: process.platform, arch: process.arch },
   channels: {
     npm: { status: "built", runtime: "node>=20", package: relative(output, path.join(output, "npm", `deepbom-${packageDocument.version}.tgz`)) },
-    python: { status: wheelName ? "platform_wheel_built" : "platform_wheel_source_built", runtime: "packaged_single_executable_engine", path: wheelName ? relative(output, path.join(pythonDist, wheelName)) : relative(output, pythonRoot) },
+    python: { status: wheelName ? "universal_wheel_built" : "universal_wheel_source_built", runtime: "pinned_python_dependency", path: wheelName ? relative(output, path.join(pythonDist, wheelName)) : relative(output, pythonRoot) },
     cargo: { status: "launcher_ready_for_immutable_engine_matrix", runtime: "sha256_verified_release_engine", path: relative(output, cargoRoot) },
     mcpb: { status: "local_desktop_extension_built", runtime: "claude_desktop_node", path: relative(output, mcpb.bundlePath) },
     huggingface: { status: withDist ? "static_space_built" : "recipe_built", runtime: "browser", path: relative(output, hfRoot) },

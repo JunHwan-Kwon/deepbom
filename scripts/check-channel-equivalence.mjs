@@ -335,7 +335,7 @@ if (platformSmoke) {
     assert.notEqual(corruptPip.status, 0);
     assert.match(corruptPip.stderr, /failed its SHA-256 check/);
     await writeFile(installedWasm, originalWasm);
-    await corruptLastByte(path.join(installedRoot, "_engine", "deepbom-self-test.onnx"));
+    await corruptLastByte(path.join(installedRoot, "_engine", "bin", "deepbom-self-test.onnx"));
     const corruptPipSelfTest = run(python, ["-m", "deepbom", "--version"], {}, false);
     assert.notEqual(corruptPipSelfTest.status, 0);
     assert.match(corruptPipSelfTest.stderr, /failed its SHA-256 check/);
@@ -389,8 +389,9 @@ async function installPythonWheel(release) {
   run("python", ["-m", "venv", directory]);
   const python = path.join(directory, process.platform === "win32" ? "Scripts/python.exe" : "bin/python");
   const wheel = path.join(releaseRoot, release.channels.python.path);
-  run(python, ["-m", "pip", "install", "--disable-pip-version-check", "--no-deps", wheel]);
-  const moduleVersion = run(python, ["-m", "deepbom", "--version"]);
+  run(python, ["-m", "pip", "install", "--disable-pip-version-check", "--only-binary=:all:", wheel]);
+  run(python, ["-m", "pip", "check"]);
+  const moduleVersion = run(python, ["-m", "deepbom", "--version"], { PATH: "" });
   assert.equal(moduleVersion.stdout.trim(), release.version);
   assert.equal(moduleVersion.stderr, "", "python -m deepbom must not emit an import-cycle RuntimeWarning");
   return python;

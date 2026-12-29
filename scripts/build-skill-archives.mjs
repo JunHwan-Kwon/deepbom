@@ -11,11 +11,16 @@ const SKILLS = {
 export async function skillRequirements(root) {
   const published = JSON.parse(await readFile(path.join(root, "release/published-channels.json"), "utf8"));
   const release = JSON.parse(await readFile(path.join(root, "release/python-wheels.json"), "utf8"));
-  if (release.version !== (published.python_release ?? published.python) || release.wheels.length !== 6 || new Set(release.wheels.map(w=>w.filename)).size !== 6
+  if (release.version !== (published.python_release ?? published.python) || release.wheels.length !== (release.distribution === "universal" ? 1 : 6) || new Set(release.wheels.map(w=>w.filename)).size !== release.wheels.length
       || release.wheels.some(w => !/^[a-f0-9]{64}$/.test(w.sha256) || !w.filename.startsWith(`deepbom-${release.version}-`)))
     throw new Error("Publish and verify the complete Python wheel manifest before updating the Skill pin.");
+  const runtime = release.runtime_dependency;
+  if (release.distribution === "universal" && (!runtime || runtime.distribution !== "nodejs-wheel-binaries"
+      || !runtime.version || !runtime.wheels?.length || runtime.wheels.some(w => !/^[a-f0-9]{64}$/.test(w.sha256))))
+    throw new Error("Universal Python release requires its reviewed runtime dependency hashes.");
   return ["# Verified release wheels; update release/python-wheels.json with published-channels.json.",
-    `deepbom==${release.version} ` + release.wheels.map(w => `--hash=sha256:${w.sha256}`).join(" "), ""].join("\n");
+    `deepbom==${release.version} ` + release.wheels.map(w => `--hash=sha256:${w.sha256}`).join(" "),
+    ...(runtime ? [`${runtime.distribution}==${runtime.version} ` + runtime.wheels.map(w => `--hash=sha256:${w.sha256}`).join(" ")] : []), ""].join("\n");
 }
 export async function buildSkillArchives(root, dist) {
   const manifest = [];

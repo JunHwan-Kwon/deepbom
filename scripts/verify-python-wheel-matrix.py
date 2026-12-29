@@ -6,7 +6,9 @@ import csv
 import hashlib
 import io
 import json
-import re
+import shutil
+import subprocess
+from email.parser import BytesParser
 import zipfile
 from pathlib import Path
 
@@ -31,6 +33,7 @@ def main() -> None:
     parser.add_argument("directory", type=Path)
     parser.add_argument("--expected", default=",".join(sorted(EXPECTED_DEFAULT)))
     parser.add_argument("--require-clean", action="store_true")
+    parser.add_argument("--output", type=Path, help="Copy the verified common wheel for publication")
     parser.add_argument("--manifest", type=Path, help="Write verified wheel hashes for the conversation Skill release lock")
     args = parser.parse_args()
 
@@ -39,36 +42,65 @@ def main() -> None:
     if not wheels:
         raise SystemExit("No DEEPBOM wheels were found.")
     package_version = json.loads(Path("package.json").read_text(encoding="utf-8"))["version"]
+    source_commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
     observed = {}
+    canonical = None
+    runtime = None
     for wheel in wheels:
         with zipfile.ZipFile(wheel) as archive:
-            names = set(archive.namelist())
-            manifest_name = "deepbom/_engine/manifest.json"
-            if manifest_name not in names:
-                raise ValueError(f"{wheel.name}: packaged engine manifest is missing")
-            manifest = json.loads(archive.read(manifest_name), object_pairs_hook=unique_object)
-            identity = f"{manifest.get('platform')}-{manifest.get('arch')}"
-            if identity in observed:
-                raise ValueError(f"duplicate wheel identity {identity}: {wheel.name} and {observed[identity]}")
-            if manifest.get("schema") != "deepbom.packaged_engine.v1" or manifest.get("version") != package_version:
+            if len(archive.namelist()) != len(set(archive.namelist())):
+                raise ValueError(f"{wheel.name}: duplicate archive members")
+            manifest = json.loads(archive.read("deepbom/_engine/manifest.json"), object_pairs_hook=unique_object)
+            if manifest.get("schema") != "deepbom.python_engine.v2" or manifest.get("version") != package_version:
                 raise ValueError(f"{wheel.name}: engine schema/version mismatch")
+            if manifest.get("source", {}).get("git_commit") != source_commit:
+                raise ValueError(f"{wheel.name}: source commit differs from the tested release")
             if args.require_clean and manifest.get("source", {}).get("git_state") != "clean":
                 raise ValueError(f"{wheel.name}: dirty source state is not publishable")
-            validate_platform_tag(wheel.name, identity)
-            validate_artifact(archive, manifest["executable"], "deepbom/_engine/")
-            validate_artifact(archive, manifest["tflite_wasm"], "deepbom/_engine/")
-            validate_artifact(archive, manifest["self_test"], "deepbom/_engine/")
+            if not wheel.name.endswith("-py3-none-any.whl") or wheel.stat().st_size > 6 * 1024 * 1024:
+                raise ValueError(f"{wheel.name}: expected a common code wheel below 6 MiB")
+            if any(name.endswith(("/deepbom-core", "/deepbom-core.exe", "/node", "/node.exe")) for name in archive.namelist()):
+                raise ValueError("A standalone runtime must not be duplicated in the common wheel")
+            for field in ("entrypoint", "tflite_wasm", "gguf_lineage_wasm", "self_test", "capture_helper", "runtime_lock"):
+                validate_artifact(archive, manifest[field], "deepbom/_engine/")
+            runtime = json.loads(archive.read("deepbom/_engine/runtime.json"), object_pairs_hook=unique_object)
+            reviewed = json.loads(Path("config/python-runtime.v1.json").read_text())
+            if runtime != reviewed:
+                raise ValueError("The packaged runtime dependency differs from its reviewed pin")
+            meta = BytesParser().parsebytes(archive.read(next(n for n in archive.namelist() if n.endswith(".dist-info/METADATA"))))
+            dependency = f"{runtime['distribution']}=={runtime['version']}"
+            if dependency not in meta.get_all("Requires-Dist", []):
+                raise ValueError("pip would not automatically install the pinned runtime")
+            wheel_meta = archive.read(next(n for n in archive.namelist() if n.endswith(".dist-info/WHEEL"))).decode()
+            if "Root-Is-Purelib: true" not in wheel_meta or "Tag: py3-none-any" not in wheel_meta:
+                raise ValueError("The Python adapter must use a platform-independent wheel tag")
             validate_record(archive, wheel.name)
+            # Zip timestamps can differ between runners; every installed member
+            # must be byte-identical before selecting one wheel for publication.
+            contents = {n: sha256(archive.read(n)) for n in archive.namelist()}
+            if canonical is not None and contents != canonical:
+                raise ValueError("Common wheel content differs across platform builders")
+            canonical = contents
+            parent = wheel.parent.name.removeprefix("deepbom-wheel-").replace("windows-", "win32-").replace("macos-", "darwin-")
+            identity = parent if parent in EXPECTED_DEFAULT else next(iter(expected)) if len(expected) == 1 else None
+            if identity is None or identity in observed:
+                raise ValueError(f"Missing or duplicate platform build evidence for {wheel}")
             observed[identity] = wheel.name
-
-    actual = set(observed)
-    if actual != expected:
-        raise ValueError(f"wheel matrix mismatch: expected {sorted(expected)}, observed {sorted(actual)}")
+    if set(observed) != expected:
+        raise ValueError(f"wheel matrix mismatch: expected {sorted(expected)}, observed {sorted(observed)}")
+    # Select the same runner deterministically; never overwrite divergent files.
+    selected = next((w for w in wheels if w.parent.name == "deepbom-wheel-linux-x64"), wheels[0])
+    if args.output:
+        args.output.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(selected, args.output / selected.name)
     if args.manifest:
-        args.manifest.write_text(json.dumps({"version": package_version, "wheels": [
-            {"filename": w.name, "size": w.stat().st_size, "sha256": sha256(w.read_bytes())}
-            for w in wheels]}, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"status": "pass", "version": package_version, "wheel_count": len(wheels), "matrix": observed}, indent=2))
+        args.manifest.write_text(json.dumps({
+            "version": package_version, "distribution": "universal",
+            "verified_platforms": sorted(observed),
+            "runtime_dependency": runtime,
+            "wheels": [{"filename": selected.name, "size": selected.stat().st_size, "sha256": sha256(selected.read_bytes())}],
+        }, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"status": "pass", "version": package_version, "publish_wheels": 1, "verified_builds": observed}, indent=2))
 
 
 def unique_object(pairs):
@@ -78,19 +110,6 @@ def unique_object(pairs):
             raise ValueError(f"duplicate JSON key {key!r}")
         result[key] = value
     return result
-
-
-def validate_platform_tag(filename: str, identity: str) -> None:
-    patterns = {
-        "win32-x64": r"-win_amd64\.whl$",
-        "win32-arm64": r"-win_arm64\.whl$",
-        "linux-x64": r"-manylinux_2_28_x86_64\.whl$",
-        "linux-arm64": r"-manylinux_2_28_aarch64\.whl$",
-        "darwin-x64": r"-macosx_[0-9_]+_x86_64\.whl$",
-        "darwin-arm64": r"-macosx_[0-9_]+_arm64\.whl$",
-    }
-    if identity not in patterns or not re.search(patterns[identity], filename):
-        raise ValueError(f"{filename}: wheel tag does not match {identity}")
 
 
 def validate_artifact(archive: zipfile.ZipFile, record: dict, prefix: str) -> None:

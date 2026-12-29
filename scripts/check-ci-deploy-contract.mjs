@@ -196,7 +196,7 @@ for (const snippet of [
   "npm audit signatures --json",
   '[[ "$verified" == "true" ]]',
   "https://pypi.org/integrity/",
-  "expected six wheels",
+  "expected {len(expected)} verified wheels",
   "npm publish ./dist/deepbom-${{ inputs.expected_version }}.tgz --access public --tag \"$npm_tag\"",
   "node scripts/build-cargo-engine-release.mjs",
   "node scripts/build-release-supply-chain-evidence.mjs",

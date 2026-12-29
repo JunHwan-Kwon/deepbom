@@ -6,7 +6,7 @@ import os
 import subprocess
 import sys
 
-from ._engine import _verified_engine
+from ._engine import _verified_engine, _engine_argv
 
 
 def main() -> int:
@@ -39,7 +39,7 @@ def main() -> int:
         if asset_root is not None:
             environment["DEEPBOM_RUNTIME_ASSET_DIR"] = str(asset_root)
         completed = subprocess.run(
-            [str(engine), *sys.argv[1:]], check=False, env=environment
+            _engine_argv(engine, sys.argv[1:]), check=False, env=environment
         )
         if (
             len(sys.argv) == 2

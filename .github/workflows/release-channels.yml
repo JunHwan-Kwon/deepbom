@@ -54,9 +54,39 @@ jobs:
             test "$REPOSITORY_PRIVATE" = "false"
           fi
 
+  build-common-wheel:
+    name: Build the shared Python wheel once
+    needs: release-boundary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.12.0
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Build pinned release sources
+        run: |
+          node scripts/sync-version.mjs --release "${{ inputs.expected_version }}"
+          npm ci
+          python -m pip install --disable-pip-version-check -r channels/python/requirements-build.txt
+          npm run build:channels
+          python scripts/verify-python-wheel-matrix.py .local-validation/channel-release/python-dist --expected linux-x64 ${{ inputs.publish && '--require-clean' || '' }}
+      - uses: actions/upload-artifact@v6
+        with:
+          name: deepbom-common-wheel
+          path: .local-validation/channel-release/python-dist/*.whl
+          if-no-files-found: error
+          retention-days: 7
+
   build-wheel:
     name: Wheel ${{ matrix.id }}
-    needs: release-boundary
+    needs: build-common-wheel
     strategy:
       fail-fast: false
       matrix:
@@ -118,10 +148,12 @@ jobs:
         run: |
           npm ci
           python -m pip install --disable-pip-version-check -r channels/python/requirements-build.txt
-      - name: Build installation channels
-        env:
-          DEEPBOM_WHEEL_PLATFORM_TAG: ${{ matrix.wheel_tag }}
-        run: npm run build:channels
+      - uses: actions/download-artifact@v6
+        with:
+          name: deepbom-common-wheel
+          path: .local-validation/common-wheel
+      - name: Build installation channels with the shared Python wheel
+        run: npm run build:channels -- --python-wheel .local-validation/common-wheel/deepbom-${{ inputs.expected_version }}-py3-none-any.whl
       - name: Verify Claude Desktop bundle runtime on Windows and macOS
         if: runner.os == 'Windows' || runner.os == 'macOS'
         run: |
@@ -183,7 +215,7 @@ jobs:
           retention-days: 7
 
   verify-matrix:
-    name: Verify complete wheel matrix
+    name: Verify common wheel across six platforms
     needs: build-wheel
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -196,10 +228,10 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           pattern: deepbom-wheel-*
-          path: dist
-          merge-multiple: true
+          path: wheel-builds
+          merge-multiple: false
       - name: Verify wheel matrix and RECORD integrity
-        run: python scripts/verify-python-wheel-matrix.py dist ${{ inputs.publish && '--require-clean' || '' }} --manifest python-wheels.json
+        run: python scripts/verify-python-wheel-matrix.py wheel-builds ${{ inputs.publish && '--require-clean' || '' }} --manifest python-wheels.json --output dist
       - uses: actions/upload-artifact@v6
         with:
           name: deepbom-python-skill-lock
@@ -315,6 +347,14 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: deepbom-npm
+          path: release
+      - uses: actions/download-artifact@v6
+        with:
+          name: deepbom-python-release
+          path: release
+      - uses: actions/download-artifact@v6
+        with:
+          name: deepbom-python-skill-lock
           path: release
       - name: Create draft, attach all assets, then publish
         env:
@@ -559,8 +599,8 @@ jobs:
               try:
                   release = json.load(urllib.request.urlopen(f"https://pypi.org/pypi/{project}/{version}/json"))
                   wheels = [row for row in release["urls"] if row["packagetype"] == "bdist_wheel"]
-                  if len(wheels) != 6:
-                      raise RuntimeError(f"expected six wheels, observed {len(wheels)}")
+                  if len(wheels) != len(expected):
+                      raise RuntimeError(f"expected {len(expected)} verified wheels, observed {len(wheels)}")
                   assert set(expected) == {row["filename"] for row in wheels}
                   for wheel in wheels:
                       pin = expected[wheel["filename"]]
@@ -569,7 +609,7 @@ jobs:
                       provenance = json.load(urllib.request.urlopen(urllib.request.Request(url, headers=headers)))
                       if not provenance.get("attestation_bundles"):
                           raise RuntimeError(f"missing provenance bundle for {wheel['filename']}")
-                  selected = next(row["url"] for row in wheels if "manylinux_2_28_x86_64" in row["filename"])
+                  selected = next(row["url"] for row in wheels if row["filename"].endswith("-py3-none-any.whl"))
                   open("pypi-wheel-url.txt", "w", encoding="utf-8").write(selected + "\n")
                   break
               except (OSError, KeyError, StopIteration, RuntimeError, urllib.error.HTTPError):
@@ -578,3 +618,9 @@ jobs:
                   time.sleep(10)
           PY
           pypi-attestations verify pypi --repository "$SOURCE_REPOSITORY" "$(cat pypi-wheel-url.txt)"
+      - name: Verify normal pip dependency installation from PyPI
+        run: |
+          python -m venv registry-install
+          registry-install/bin/python -m pip install --disable-pip-version-check --only-binary=:all: "deepbom==${{ inputs.expected_version }}"
+          registry-install/bin/python -m pip check
+          PATH='' registry-install/bin/python -m deepbom self-test --compact
