@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {publicArtifactSource,acquirePublicArtifact} from '../web/lib/public-pair-download.js';
+import {publicArtifactSource,acquirePublicArtifact,mountPublicPairDownload} from '../web/lib/public-pair-download.js';
 const bytes=new Uint8Array([1,2,3,4]),sha256=createHash('sha256').update(bytes).digest('hex');
 const descriptor={access:'anonymous_public',repository:'owner/model',revision:'a'.repeat(40),path:'onnx/model.onnx',size_bytes:4,artifact_sha256:sha256};
 const model=d=>({evidence:{source_descriptor:d}}),source=publicArtifactSource(model(descriptor));
@@ -16,4 +16,13 @@ await assert.rejects(acquirePublicArtifact(source,{fetchImpl:async()=>new Respon
 await assert.rejects(acquirePublicArtifact(source,{fetchImpl:async()=>new Response(new Uint8Array(5))}),/limit|large|exceed/i);
 await assert.rejects(acquirePublicArtifact({...source,bytes:513*1048576},{fetchImpl:async()=>assert.fail('No oversized download')}),/limit/);
 const controller=new AbortController();controller.abort();await assert.rejects(acquirePublicArtifact(source,{signal:controller.signal,fetchImpl:async()=>new Response(bytes)}),/abort/i);
+// A disposed comparison must not overwrite the replacement view's status.
+const originalDocument=globalThis.document,originalFetch=globalThis.fetch,children=[],statuses=[];
+try{
+ globalThis.document={createTextNode:text=>({textContent:text}),createElement:()=>({append(){},setAttribute(){},textContent:'',style:{}})};
+ globalThis.fetch=async(_url,{signal})=>new Promise((_,reject)=>signal.addEventListener('abort',()=>reject(signal.reason),{once:true}));
+ const dispose=mountPublicPairDownload({append(...nodes){children.push(...nodes);}},[model(descriptor),model(descriptor)],()=>assert.fail('Cancelled files must not be selected'),value=>statuses.push(value));
+ const pending=children[2].onclick();assert.equal(statuses.length,1);dispose();await pending;
+ assert.equal(statuses.length,1,'Disposed download must not publish a stale cancellation status');
+}finally{globalThis.document=originalDocument;globalThis.fetch=originalFetch;}
 console.log('Public comparison downloads: pinned sources, size bounds, hashes, cancellation and credentials verified.');

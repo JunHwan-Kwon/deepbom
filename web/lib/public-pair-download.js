@@ -30,7 +30,7 @@ export function mountPublicPairDownload(root,models,onFiles,onStatus=()=>{}){
   if(controller)return;controller=new AbortController();button.disabled=true;cancel.hidden=false;check.disabled=true;
   try{const files=[];for(const [i,source]of sources.entries()){note.textContent=`Downloading ${i===0?'query':'candidate'}: ${source.name} (${(source.bytes/1048576).toFixed(1)} MiB)…`;onStatus(note.textContent);files.push(await acquirePublicArtifact(source,{signal:controller.signal,onProgress:({loaded})=>{if(Number.isFinite(loaded))note.textContent=`Downloading ${source.name}: ${(loaded/1048576).toFixed(1)} / ${(source.bytes/1048576).toFixed(1)} MiB…`;}}));}
    if(disposed)return;await onFiles(...files);note.textContent='Both file hashes verified. Preparing the local comparison below; review the direction and procedures when ready.';
-  }catch(e){if(!disposed)note.textContent=controller.signal.aborted?'Download cancelled.':`Public files could not load: ${e.message} You can still select downloaded files below.`;onStatus(note.textContent);}
+  }catch(e){if(!disposed){note.textContent=controller.signal.aborted?'Download cancelled.':`Public files could not load: ${e.message} You can still select downloaded files below.`;onStatus(note.textContent);}}
   finally{controller=null;if(!disposed){button.disabled=false;cancel.hidden=true;check.disabled=false;}}
  };return ()=>{disposed=true;controller?.abort();};
 }
