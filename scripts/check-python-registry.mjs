@@ -25,8 +25,17 @@ if (version === manifest.version) {
     for (const w of runtime.wheels) assert(records.some(r => !r.yanked && r.filename === w.filename && r.size === w.size && r.digests.sha256 === w.sha256), `Runtime wheel unavailable or changed: ${w.filename}`);
   }
 } else {
-  // Before promotion, the published pin may still be a legacy six-wheel release.
-  for (const suffix of ['manylinux_2_28_x86_64', 'manylinux_2_28_aarch64', 'macosx_14_0_x86_64', 'macosx_14_0_arm64', 'win_amd64', 'win_arm64'])
-    assert(available.some(r => r.filename.endsWith(`-${suffix}.whl`)), `PyPI ${version} is incomplete: missing ${suffix}`);
+  // While preparing a new release, availability checks still describe the
+  // published pin. Both legacy embedded runtimes and common wheels are valid.
+  if (available.some(r => r.filename.endsWith('-py3-none-any.whl'))) {
+    const dependency = (data.info.requires_dist ?? []).find(r => /^nodejs-wheel-binaries==[0-9]+\.[0-9]+\.[0-9]+$/.test(r));
+    assert(dependency, 'A common wheel must declare its exact runtime dependency');
+    const records = (await registry('nodejs-wheel-binaries', dependency.split('==')[1])).urls.filter(r => !r.yanked);
+    for (const suffix of ['manylinux_2_28_x86_64', 'manylinux_2_28_aarch64', 'macosx_13_0_x86_64', 'macosx_13_0_arm64', 'win_amd64', 'win_arm64'])
+      assert(records.some(r => r.filename.endsWith(`-${suffix}.whl`)), `Runtime ${dependency} is incomplete: missing ${suffix}`);
+  } else {
+    for (const suffix of ['manylinux_2_28_x86_64', 'manylinux_2_28_aarch64', 'macosx_14_0_x86_64', 'macosx_14_0_arm64', 'win_amd64', 'win_arm64'])
+      assert(available.some(r => r.filename.endsWith(`-${suffix}.whl`)), `PyPI ${version} is incomplete: missing ${suffix}`);
+  }
 }
 console.log(`PyPI channel ${version}: ${available.length} wheel${available.length === 1 ? "" : "s"} available${version === manifest.version ? ' with verified release hashes and dependencies' : ''}.`);

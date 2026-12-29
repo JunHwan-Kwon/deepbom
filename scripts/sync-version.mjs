@@ -83,6 +83,8 @@ for (const relativePath of [
 ]) await updateRegex(relativePath, /deepbom@\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?/g, `deepbom@${published.npm}`);
 await updateRegex("web/guides/cli/index.html", /(<span data-cli-version>)[^<]+(<\/span>)/,
   (_match, open, close) => `${open}${contract.displayVersion}${close}`);
+// Claude caches explicit plugin versions; an engine pin change needs a new version.
+await updateJson("channels/claude-code/.claude-plugin/plugin.json", document => ({ ...document, version: published.npm }));
 await updateJson("channels/claude-code/.mcp.json", document => {
   document.mcpServers.deepbom.args = ["-y", `deepbom@${published.npm}`, "mcp"];
   return document;
@@ -121,6 +123,8 @@ await updateRegex("web/get-started/index.html", /(DEEPBOM-Desktop-)\d+\.\d+\.\d+
   (_m, before) => `${before}${published.desktop}`);
 await updateRegex("web/get-started/index.html", /(Desktop (?:<strong>)?)\d+\.\d+\.\d+/g,
   (_m, before) => `${before}${published.desktop}`);
+await updateRegex("web/get-started/index.html", /(<span data-desktop-engine>)[^<]+(<\/span>)/,
+  (_m, before, after) => `${before}${published.desktop_engine}${after}`);
 await updateRegex("web/get-started/index.html", /(deepbom-review(?:\/releases\/tag\/v|#v))\d+\.\d+\.\d+/g,
   (_m, before) => `${before}${published.review}`);
 await updateRegex("web/get-started/index.html", /(Review )\d+\.\d+\.\d+/g,
@@ -183,7 +187,7 @@ for (const file of ["web/claude/index.html", "web/get-started/index.html", "docs
 }
 await updateRegex("skills/deepbom-model-evidence/references/procedures.md", /published engine [\w.-]+/g, `published engine ${published.npm}`);
 updates.set("channels/claude-code/skills/deepbom/references/procedures.md", updates.get("skills/deepbom-model-evidence/references/procedures.md"));
-await updateRegex("skills/deepbom-model-evidence/SKILL.md", /deepbom==[\w.-]+/g, `deepbom==${published.python_release ?? published.python}`);
+await updateRegex("skills/deepbom-model-evidence/SKILL.md", /deepbom==\d+\.\d+\.\d+(?:[-+][A-Za-z0-9.]+)?/g, `deepbom==${published.python_release ?? published.python}`);
 const pythonReleaseTag = published.python_release_tag ?? `python-v${published.python_release ?? published.python}`;
 await updateRegex("skills/deepbom-model-evidence/SKILL.md", /expanded_assets\/(?:python|channels)-v[\w.-]+/g, `expanded_assets/${pythonReleaseTag}`);
 for (const file of ["web/get-started/index.html", "docs/PUBLIC_README.md"]) {

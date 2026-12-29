@@ -157,6 +157,12 @@ if (npmCli) {
   verifyMcpToolCalls("installed npm", process.execPath, [npmCli, "mcp"], fileCases[1].path);
 }
 if (platformSmoke || releaseContract) {
+  const failedSetup = run(python, ["-m", "deepbom", "self-test", "--compact"], {
+    DEEPBOM_ENGINE: path.join(releaseRoot, "missing-engine"), DEEPBOM_ENGINE_SHA256: "a".repeat(64),
+  }, false);
+  assert.equal(failedSetup.status, 70, "Python installation failures must not be model policy decisions");
+  assert.equal(failedSetup.stdout.trim(), "", "Setup failure must not produce model evidence");
+  assert.match(failedSetup.stderr, /deepbom setup:/);
   assert.deepEqual(json(run(engine, capabilityArgs).stdout), canonicalCapabilities,
     "standalone engine capability discovery diverged from canonical CLI");
   assert.deepEqual(json(run(python, ["-m", "deepbom", ...capabilityArgs]).stdout), canonicalCapabilities,
@@ -308,8 +314,15 @@ if (platformSmoke) {
       { DEEPBOM_ENGINE: engine },
       false,
     );
-    assert.notEqual(unboundCargo.status, 0);
+    assert.equal(unboundCargo.status, 70, "Cargo installation failures must not be model policy decisions");
     assert.match(unboundCargo.stderr, /DEEPBOM_ENGINE_SHA256/);
+    const emptyCache = path.join(releaseRoot, "install-probe", `offline-cargo-${installProbeRunId}`);
+    const offlineCargo = run("cargo", ["run", "--quiet", "--manifest-path", cargoManifest, "--", "audit", cases[1].path, "--offline"], {
+      DEEPBOM_ENGINE: undefined, DEEPBOM_ENGINE_SHA256: undefined, DEEPBOM_HOME: emptyCache,
+    }, false);
+    assert.equal(offlineCargo.status, 70, "Offline missing-cache failure is setup, not analysis");
+    assert.match(offlineCargo.stderr, /Offline engine cache is missing or invalid/);
+    assert(!existsSync(emptyCache), "Offline startup must not create an installation cache");
   }
 
   const npmSelfTest = path.join(path.dirname(npmCli), "deepbom-self-test.onnx");

@@ -113,10 +113,17 @@ and private rulepack-generation sources are not included.
 ## Claude conversation workspace and local MCP
 
 The [Claude conversation Skill](https://deepbom.org/claude/#conversation) uses
-this Python package directly. It needs code execution and a supported wheel;
-Node.js and an MCP server are not prerequisites. Uploaded attachments run in
+a bundled npm engine first when its conversation workspace supplies Node.js 20+.
+This Python package is the fallback: pip installs its pinned runtime dependency
+automatically. Code execution is required; an MCP server is not. Uploaded attachments run in
 Anthropic's conversation workspace, not on the user's computer. DEEPBOM does
 not upload those artifact bytes to its service.
+
+The command-line launcher returns **70** if it cannot resolve or launch its
+verified engine. That is an installation failure, not policy block 2. The Python
+SDK reports the same condition as `DeepBomInvocationError`. Completed engine
+exit codes pass through unchanged. See the [installation lifecycle](https://github.com/JunHwan-Kwon/deepbom/blob/main/channels/README.md)
+for updates, offline installation and safe removal of shared dependencies.
 
 For a **local MCP client**, use the installed Python environment's absolute
 interpreter path with arguments `["-m", "deepbom", "mcp"]`. This avoids a PATH

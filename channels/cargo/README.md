@@ -18,8 +18,27 @@ deepbom audit model.onnx --format cyclonedx
 deepbom audit model.onnx --format sarif --output deepbom.sarif --fail-on high
 deepbom capabilities --compact
 deepbom self-test
-deepbom engine verify
+deepbom engine install
+deepbom engine verify --offline
+deepbom audit model.onnx --compact --offline
 ```
+
+`deepbom engine install` prepares the cache while online. With `--offline`, a
+missing or invalid cache fails with setup exit **70** before any network request;
+it never silently installs an engine. `deepbom engine verify` without `--offline`
+refreshes the release manifest, but reuses assets whose length and SHA-256 already
+match. With `--offline`, it checks only the cached manifest and files.
+
+Setup failures (missing runtime, invalid cache, unsupported target, or launch
+failure) return 70. Once the engine runs, its exit code passes through unchanged,
+including policy block 2 and incomplete assessment 3. Keep setup diagnostics
+separate from model evidence.
+
+Upgrade the launcher with `cargo install deepbom --locked`. Each release has a
+separate verified cache; old caches are retained for reproducible use. `cargo
+uninstall deepbom` removes the launcher, not the engine cache or evidence. Remove
+only an unused version directory under `DEEPBOM_HOME/engines/` when reclaiming
+cache space; do not delete the entire data directory.
 
 Supported release targets are Windows, Linux, and macOS on x86-64 and ARM64.
 Set `DEEPBOM_HOME` to relocate the verified cache. A deliberate external engine

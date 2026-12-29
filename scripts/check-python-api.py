@@ -227,4 +227,20 @@ with tempfile.TemporaryDirectory(prefix="deepbom-runtime-path with spaces-") as 
         try: engine_module._dependency_runtime(lock)
         except RuntimeError as error: expect("--no-deps" in str(error), "explain how to repair a missing runtime")
         else: raise AssertionError("a missing runtime must not be silently downloaded")
-print("Python SDK and pinned runtime dependency contract checks passed.")
+# Launcher setup must never be reported as an artifact policy decision.
+import contextlib
+import io
+launcher = importlib.import_module("deepbom.__main__")
+with patch.object(sys, "argv", ["deepbom", "self-test"]):
+    for error in (RuntimeError("runtime missing"), OSError("permission denied"), ValueError("invalid manifest")):
+        diagnostic = io.StringIO()
+        with patch.object(launcher, "_verified_engine", side_effect=error), contextlib.redirect_stderr(diagnostic):
+            expect(launcher.main() == 70, "setup errors must be distinct from policy exit 2")
+        expect(diagnostic.getvalue().startswith("deepbom setup:"), "setup diagnostic must identify the failed stage")
+    with patch.object(launcher, "_verified_engine", return_value=(Path(sys.executable), None)), patch.object(launcher, "_engine_argv", return_value=[sys.executable]):
+        for code in (0, 1, 2, 3, 4):
+            with patch.object(launcher.subprocess, "run", return_value=CompletedProcess([], code)):
+                expect(launcher.main() == code, "engine decision codes must pass through unchanged")
+        with patch.object(launcher.subprocess, "run", side_effect=OSError("cannot execute")), contextlib.redirect_stderr(io.StringIO()):
+            expect(launcher.main() == 70, "failed runtime launch is not a model decision")
+print("Python SDK, pinned runtime dependency and launcher failure checks passed.")

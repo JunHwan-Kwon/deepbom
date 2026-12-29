@@ -17,6 +17,7 @@ const entry = marketplace.plugins.find(plugin => plugin.name === "deepbom");
 assert.equal(entry.source, "./channels/claude-code");
 const plugin = await json(entry.source + "/.claude-plugin/plugin.json");
 assert.equal(plugin.name, entry.name);
+assert.equal(plugin.version, published.npm, "Engine updates must invalidate Claude plugin caches");
 const config = await json(entry.source + "/.mcp.json");
 assert.deepEqual(config.mcpServers.deepbom, { command: "npx", args: ["-y", `deepbom@${published.npm}`, "mcp"] });
 assert((await readFile(entry.source + "/skills/deepbom/SKILL.md", "utf8")).includes("deepbom_capabilities"));

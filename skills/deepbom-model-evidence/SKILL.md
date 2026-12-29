@@ -58,7 +58,7 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements.txt -
 python -m deepbom self-test --compact
 ```
 
-The fallback is pinned to deepbom==2.9.5 pip automatically installs its
+The fallback is pinned to deepbom==2.9.5. pip automatically installs its
 `nodejs-wheel-binaries` dependency, whose wheel hashes are also in the lock.
 No separate Node installation is needed. If PyPI is unavailable and GitHub
 access is allowed, repeat the install with

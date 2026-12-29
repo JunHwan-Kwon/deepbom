@@ -12,5 +12,6 @@
   "antigravity_engine": "2.9.0",
   "review": "0.1.2",
   "python_release": "2.9.5",
-  "python_release_tag": "channels-v2.9.5"
+  "python_release_tag": "channels-v2.9.5",
+  "desktop_engine": "2.9.0"
 }

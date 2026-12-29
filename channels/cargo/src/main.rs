@@ -80,8 +80,8 @@ fn main() -> ExitCode {
     match run() {
         Ok(code) => ExitCode::from(code.clamp(0, 255) as u8),
         Err(error) => {
-            eprintln!("deepbom: {error}");
-            ExitCode::from(2)
+            eprintln!("deepbom setup: {error}");
+            ExitCode::from(70)
         }
     }
 }
@@ -96,7 +96,7 @@ fn run() -> Result<i32, String> {
         return engine_command(&arguments[1..]);
     }
 
-    let installation = resolve_engine()?;
+    let installation = resolve_engine(offline_requested(&arguments))?;
     let mut command = Command::new(&installation.executable);
     command.args(arguments);
     if let Some(asset_root) = installation.asset_root {
@@ -113,11 +113,18 @@ struct EngineInstallation {
     asset_root: Option<PathBuf>,
 }
 
-fn resolve_engine() -> Result<EngineInstallation, String> {
+fn offline_requested(arguments: &[OsString]) -> bool {
+    arguments
+        .iter()
+        .take_while(|arg| arg.to_str() != Some("--"))
+        .any(|arg| arg.to_str() == Some("--offline"))
+}
+
+fn resolve_engine(offline: bool) -> Result<EngineInstallation, String> {
     if let Some(value) = env::var_os("DEEPBOM_ENGINE") {
         return verified_override(PathBuf::from(value));
     }
-    install_or_verify_cached_engine(false)
+    install_or_verify_cached_engine(false, offline)
 }
 
 fn verified_override(path: PathBuf) -> Result<EngineInstallation, String> {
@@ -141,32 +148,43 @@ fn engine_command(arguments: &[OsString]) -> Result<i32, String> {
         .first()
         .and_then(|value| value.to_str())
         .unwrap_or("path");
-    if arguments.len() > 1 {
-        return Err("usage: deepbom engine [install|path|verify]".to_string());
+    let offline = arguments.get(1).and_then(|value| value.to_str()) == Some("--offline");
+    if arguments.len() > 2 || (arguments.len() == 2 && !offline) {
+        return Err("usage: deepbom engine [install|path|verify] [--offline]".to_string());
     }
     match action {
         "install" => {
-            let installation = install_or_verify_cached_engine(false)?;
+            let installation = install_or_verify_cached_engine(false, offline)?;
             println!("{}", installation.executable.display());
         }
         "path" => {
-            let installation = install_or_verify_cached_engine(false)?;
+            let installation = install_or_verify_cached_engine(false, offline)?;
             println!("{}", installation.executable.display());
         }
         "verify" => {
-            let installation = install_or_verify_cached_engine(true)?;
+            let installation = install_or_verify_cached_engine(true, offline)?;
             println!("verified {}", installation.executable.display());
         }
-        _ => return Err("usage: deepbom engine [install|path|verify]".to_string()),
+        _ => return Err("usage: deepbom engine [install|path|verify] [--offline]".to_string()),
     }
     Ok(0)
 }
 
 fn install_or_verify_cached_engine(
     force_remote_manifest: bool,
+    offline: bool,
 ) -> Result<EngineInstallation, String> {
     let target_id = target_id()?;
     let root = cache_root()?.join("engines").join(VERSION).join(&target_id);
+    install_at(&root, &target_id, force_remote_manifest, offline)
+}
+
+fn install_at(
+    root: &Path,
+    target_id: &str,
+    force_remote_manifest: bool,
+    offline: bool,
+) -> Result<EngineInstallation, String> {
     let executable = root.join(executable_filename(&target_id));
     let asset_root = root.join("pkg");
     // The immutable release asset is versioned, while the engine's runtime
@@ -175,7 +193,7 @@ fn install_or_verify_cached_engine(
     let self_test = root.join(runtime_self_test_filename());
     let matrix_path = root.join("engine-matrix.v1.json");
 
-    if !force_remote_manifest
+    if (!force_remote_manifest || offline)
         && verify_cached(&matrix_path, &executable, &wasm, &self_test, &target_id).is_ok()
     {
         return Ok(EngineInstallation {
@@ -184,9 +202,12 @@ fn install_or_verify_cached_engine(
         });
     }
 
+    if offline {
+        return Err(format!("Offline engine cache is missing or invalid at {}. Run deepbom engine install while online before using --offline.", root.display()));
+    }
     fs::create_dir_all(&root).map_err(io_error("create engine cache"))?;
     let _lock = acquire_lock(&root.join(".install.lock"))?;
-    if !force_remote_manifest
+    if (!force_remote_manifest || offline)
         && verify_cached(&matrix_path, &executable, &wasm, &self_test, &target_id).is_ok()
     {
         return Ok(EngineInstallation {
@@ -438,6 +459,17 @@ fn download_verified(
 ) -> Result<(), String> {
     if artifact.byte_length > maximum {
         return Err(format!("{} exceeds its download bound", artifact.filename));
+    }
+    // A refreshed release matrix need not download unchanged immutable assets.
+    if verify_file(
+        destination,
+        Some(artifact.byte_length),
+        &artifact.sha256,
+        "release asset",
+    )
+    .is_ok()
+    {
+        return Ok(());
     }
     let temporary = temporary_path(destination);
     let result = (|| {
@@ -796,8 +828,15 @@ mod tests {
             fs::write(file, b"x").unwrap();
         }
         assert!(verify_cached(&manifest, &executable, &wasm, &probe, "linux-x64").is_ok());
+        // Both normal use and explicit verification stay local in offline mode.
+        for refresh in [false, true] {
+            let installed = install_at(&root, "linux-x64", refresh, true).unwrap();
+            assert_eq!(installed.executable, executable);
+        }
         for (file, _, _) in additional_assets(&matrix, &root) {
             fs::write(&file, b"y").unwrap();
+            assert!(install_at(&root, "linux-x64", true, true).is_err());
+            assert_eq!(fs::read(&file).unwrap(), b"y");
             assert!(verify_cached(&manifest, &executable, &wasm, &probe, "linux-x64").is_err());
             fs::remove_file(&file).unwrap();
             assert!(verify_cached(&manifest, &executable, &wasm, &probe, "linux-x64").is_err());
@@ -809,6 +848,48 @@ mod tests {
         value.as_object_mut().unwrap().remove("notices");
         assert!(parse_matrix(&serde_json::to_vec(&value).unwrap(), "linux-x64").is_err());
         fs::remove_dir_all(root).unwrap();
+    }
+
+    #[test]
+    fn offline_flag_stops_at_positional_separator() {
+        let args = |items: &[&str]| items.iter().map(OsString::from).collect::<Vec<_>>();
+        assert!(offline_requested(&args(&[
+            "audit",
+            "model.onnx",
+            "--offline"
+        ])));
+        assert!(!offline_requested(&args(&["audit", "--", "--offline"])));
+        assert!(!offline_requested(&args(&["audit", "model.onnx"])));
+    }
+
+    #[test]
+    fn offline_missing_cache_fails_without_creating_files() {
+        let root = env::temp_dir().join(format!("deepbom-offline-missing-{}", std::process::id()));
+        assert!(!root.exists());
+        for refresh in [false, true] {
+            let result = install_at(&root, "linux-x64", refresh, true);
+            assert!(
+                matches!(result, Err(message) if message.contains("Run deepbom engine install"))
+            );
+            assert!(!root.exists());
+        }
+    }
+
+    #[test]
+    fn cached_asset_reuse_requires_size_and_digest_match() {
+        let destination = env::temp_dir().join(format!("deepbom-reuse-{}", std::process::id()));
+        fs::write(&destination, b"x").unwrap();
+        let artifact = Artifact {
+            filename: "asset".to_string(),
+            byte_length: 1,
+            sha256: format!("{:x}", Sha256::digest(b"x")),
+        };
+        // An invalid URL proves a valid cache avoids even starting a request.
+        assert!(download_verified("invalid-url", &destination, &artifact, 2).is_ok());
+        fs::write(&destination, b"y").unwrap();
+        assert!(download_verified("invalid-url", &destination, &artifact, 2).is_err());
+        assert_eq!(fs::read(&destination).unwrap(), b"y");
+        fs::remove_file(destination).unwrap();
     }
 
     #[test]

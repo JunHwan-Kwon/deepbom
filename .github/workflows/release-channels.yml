@@ -77,6 +77,7 @@ jobs:
           npm run check:cli-docs
           node scripts/check-evidence-compatibility.mjs
           node scripts/generate-bom-validators.mjs --check
+          python scripts/check-python-api.py
           python -m pip install --disable-pip-version-check -r channels/python/requirements-build.txt
           npm run build:channels
           python scripts/verify-python-wheel-matrix.py .local-validation/channel-release/python-dist --expected linux-x64 ${{ inputs.publish && '--require-clean' || '' }}
@@ -396,6 +397,8 @@ jobs:
           }
           cargo +1.85.0 run --quiet --locked --manifest-path channels/cargo/Cargo.toml -- engine verify
           if ($LASTEXITCODE -ne 0) { throw "Remote engine verification failed." }
+          cargo +1.85.0 run --quiet --locked --manifest-path channels/cargo/Cargo.toml -- engine verify --offline
+          if ($LASTEXITCODE -ne 0) { throw "Offline cached-engine verification failed." }
           $selfTestOutput = cargo +1.85.0 run --quiet --locked --manifest-path channels/cargo/Cargo.toml -- self-test --compact
           if ($LASTEXITCODE -ne 0) { throw "Remote engine self-test execution failed." }
           $selfTest = ($selfTestOutput -join "`n") | ConvertFrom-Json

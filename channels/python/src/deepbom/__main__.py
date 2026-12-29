@@ -34,13 +34,17 @@ def main() -> int:
             from .training.__main__ import main as training_main
 
             return training_main(sys.argv[2:])
-        engine, asset_root = _verified_engine()
-        environment = os.environ.copy()
-        if asset_root is not None:
-            environment["DEEPBOM_RUNTIME_ASSET_DIR"] = str(asset_root)
-        completed = subprocess.run(
-            _engine_argv(engine, sys.argv[1:]), check=False, env=environment
-        )
+        try:
+            engine, asset_root = _verified_engine()
+            environment = os.environ.copy()
+            if asset_root is not None:
+                environment["DEEPBOM_RUNTIME_ASSET_DIR"] = str(asset_root)
+            completed = subprocess.run(
+                _engine_argv(engine, sys.argv[1:]), check=False, env=environment
+            )
+        except (OSError, RuntimeError, ValueError) as error:
+            print(f"deepbom setup: {error}", file=sys.stderr)
+            return 70
         if (
             len(sys.argv) == 2
             and sys.argv[1] in ("--help", "-h")
