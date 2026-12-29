@@ -209,7 +209,7 @@
     "validate:supported-formats": "node scripts/write-build-metadata.mjs && node scripts/validate-supported-formats.mjs",
     "verify:supported-format-outputs": "node scripts/verify-supported-format-outputs.mjs",
     "validate:cyclonedx": "node scripts/validate-cyclonedx-17.mjs",
-    "generate:cyclonedx-example": "node scripts/generate-cyclonedx-17-example.mjs",
+    "generate:cyclonedx-example": "node scripts/write-build-metadata.mjs --auto-distribution && node scripts/generate-cyclonedx-17-example.mjs",
     "check:rust": "node scripts/check-rust.mjs",
     "check:native-capture": "node scripts/check-native-capture-pipeline.mjs",
     "check:deployable": "node scripts/detect-deployable-changes.mjs HEAD --working-tree",
