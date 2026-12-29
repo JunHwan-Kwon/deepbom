@@ -87,3 +87,5 @@ button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .cont
 .ordered-diff pre {white-space:pre-wrap;overflow-wrap:anywhere;max-height:24rem;overflow:auto}
 
 .ordered-diff .controls input[type=checkbox]{width:18px;min-height:18px;height:18px;margin-right:.5rem}.ordered-diff .controls label{display:flex;align-items:center;min-width:0}
+
+#status{min-block-size:3em}.catalog-context{min-block-size:2.5em}

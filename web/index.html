@@ -179,8 +179,8 @@
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span id="themeToggleLabel">Dark</span>
         </button>
-        <div class="auth-widget" id="authWidget">
-          <button id="authOpen" type="button">Sign in</button>
+        <div class="auth-widget" id="authWidget"><span id="account" hidden></span>
+          <button id="authOpen" type="button">Account</button>
           <div id="authUser" hidden inert aria-hidden="true">
             <div class="auth-user-main">
               <span class="auth-role" id="authRole" hidden></span>
@@ -667,7 +667,7 @@
             </button>
               <button class="workflow-step analysis-tool" type="button" data-workflow-step="deepbom" data-navigation-role="tool" data-workflow-module="deepbom" data-analysis-depth="deep">
                 <span>Artifact</span>
-                <strong>Artifact Geometry</strong>
+                <strong>Artifact geometry</strong>
                 <p>Weight/topology descriptors</p>
               </button>
               <button class="workflow-step analysis-tool" type="button" data-workflow-step="runtime_basin" data-navigation-role="tool" data-workflow-module="runtime_basin" data-analysis-depth="deep">
@@ -815,18 +815,18 @@
                 <h2>Module results and report packages</h2>
                 <p>Select a completed module result, open the Engineering Report, or export reusable engineering evidence.</p>
               </div>
-              <strong id="moduleAccessStatus">Open audit ready</strong>
+              <strong id="moduleAccessStatus">Open audit ready</strong><p class="note">Some research modules require a research account. Static analysis and local BOM exports are open.</p>
             </div>
             <div class="module-tabs" id="moduleTabs" role="tablist" aria-label="Analysis and report modules">
               <button class="module-tab" type="button" data-module-tab="deepbom" data-feature-id="artifact_geometry" data-analysis-depth="deep">
                 <span>Research</span>
-                <strong>Artifact Geometry</strong>
-                <em>Locked</em>
+                <strong>Artifact geometry</strong>
+                <em hidden>Research access</em>
               </button>
               <button class="module-tab" type="button" data-module-tab="runtime_basin" data-feature-id="runtime_basin" data-analysis-depth="deep">
                 <span>Research</span>
-                <strong>Drift Analysis</strong>
-                <em>Locked</em>
+                <strong>Drift analysis</strong>
+                <em hidden>Research access</em>
               </button>
               <button class="module-tab" type="button" data-module-tab="offline_test" data-feature-id="runtime_basin" data-analysis-depth="deep" hidden>
                 <span>On-device</span>
@@ -835,12 +835,12 @@
               </button>
               <button class="module-tab" type="button" data-module-tab="deployment_sensitivity" data-feature-id="deployment_sensitivity" data-analysis-depth="deep">
                 <span>Research</span>
-                <strong>Deployment Sensitivity</strong>
-                <em>Locked</em>
+                <strong>Deployment sensitivity</strong>
+                <em hidden>Research access</em>
               </button>
               <button class="module-tab active" type="button" data-module-tab="engineering_report">
                 <span>Final</span>
-                <strong>Engineering Report</strong>
+                <strong>Engineering report</strong>
                 <em>Run audit</em>
               </button>
               <button class="module-tab" type="button" data-module-tab="export_contracts">
@@ -1036,7 +1036,7 @@
             <div class="deepbom-panel" id="deploymentSensitivityResultPanel" hidden>
               <div class="section-head">
                 <div>
-                  <h2>Deployment Sensitivity</h2>
+                  <h2>Deployment sensitivity</h2>
                   <p>Runs local finite-difference probes on the deployed model function and reports research-stage sensitivity proxies, not operational-stability evidence.</p>
                 </div>
                 <span id="deploymentSensitivityStatus">Not run</span>
@@ -1088,7 +1088,7 @@
                     <button id="reportTargetAnalyzeBtn" class="secondary-action" type="button" disabled>Run audit first</button>
                   </div>
                 </div>
-                <pre id="reportPreview">Run a static audit to generate the report preview.</pre>
+                <div id="reportPreview">Run a static audit to generate the report preview.</div>
               </div>
               <div class="bundle-panel">
                 <div class="bundle-copy">

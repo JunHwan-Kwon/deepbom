@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import { ensureQuantResearchCoverage } from "./quant-research-applicability.js";
 import {
   buildBiasScaleCheck,
@@ -441,7 +442,7 @@ function renderExactChannelConvergence(analysis, doc) {
       const panel = doc.getElementById(panelId);
       const viewId = panel?.closest("[data-quant-lab-view]")?.dataset.quantLabView;
       if (viewId) activateQuantLabView(doc, viewId);
-      panel?.scrollIntoView({ behavior: "smooth", block: "start" });
+      panel?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     });
     actions.append(button);
   });

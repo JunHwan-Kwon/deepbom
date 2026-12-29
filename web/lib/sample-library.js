@@ -1,5 +1,8 @@
 import { publicSampleManifestDocument, publicSampleModel } from "./sample-models.js";
 import { comparePublicSampleEvidence } from "./sample-verification.js";
+import { browserAssetUrl } from "./browser-asset-url.js";
+
+const sampleUrl = path => /^https:\/\//.test(path) ? path : browserAssetUrl(`./${path}`, `../${path}`, import.meta.url);
 
 const number = new Intl.NumberFormat("en-US");
 
@@ -196,7 +199,7 @@ export function installPublicSampleLibrary({ models, select, focus, glance, grid
     button.textContent = "Verifying example";
     try {
       onProgress?.({ phase: "download", loaded: 0, total: sample.byteLength, percent: 0, sample });
-      const response = await fetch(sample.path, { cache: "no-cache" });
+      const response = await fetch(sampleUrl(sample.path), { cache: "no-cache" });
       if (!response.ok) throw new Error(`example fetch failed (${response.status})`);
       const bytes = await readExampleBytes(response, sample.byteLength, (loaded, total) => {
         onProgress?.({ phase: "download", loaded, total, percent: total ? loaded / total : null, sample });
@@ -208,7 +211,7 @@ export function installPublicSampleLibrary({ models, select, focus, glance, grid
       const companions = {};
       for (const companion of sample.companions || []) {
         if (companions[companion.role]) throw new Error(`duplicate example companion role (${companion.role})`);
-        const companionResponse = await fetch(companion.path, { cache: "no-cache" });
+        const companionResponse = await fetch(sampleUrl(companion.path), { cache: "no-cache" });
         if (!companionResponse.ok) throw new Error(`example companion fetch failed (${companionResponse.status})`);
         const companionBytes = await readExampleBytes(companionResponse, companion.byteLength);
         if (companionBytes.byteLength !== companion.byteLength) {

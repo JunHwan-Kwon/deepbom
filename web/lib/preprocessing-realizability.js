@@ -67,6 +67,7 @@ export function buildCandidateRgbFixture(candidate, witness) {
   const [batch, height, width, channels] = tensor.shape;
   assert(batch === 1 && channels === 3, "Preprocessing RGB fixture requires NHWC [1,H,W,3].");
   assert(Array.isArray(candidate.channel_maps) && candidate.channel_maps.length === 3, "Preprocessing channel maps are missing.");
+  const select = inverseLookup(candidate.channel_maps);
   const rgb = new Uint8Array(height * width * 3);
   let totalError = 0n;
   let exactElements = 0;
@@ -74,7 +75,7 @@ export function buildCandidateRgbFixture(candidate, witness) {
   for (let linear = 0; linear < tensor.elementCount; linear += 1) {
     const tensorChannel = linear % 3;
     const target = decodeTensorCode(tensor.bytes[linear], witness.model_input_dtype);
-    const selection = choosePixel(candidate.channel_maps[tensorChannel].pixel_to_tensor_codes, target);
+    const selection = select(tensorChannel, target);
     rgb[(linear - tensorChannel) + contract.order[tensorChannel]] = selection.pixel;
     totalError += BigInt(selection.error);
     maximumError = Math.max(maximumError, selection.error);
@@ -115,6 +116,7 @@ async function reconstructCandidate(candidate, witness, contract) {
 }
 
 function validateCodeRows(candidate, witness, maps) {
+  const select = inverseLookup(maps);
   const tensor = buildInputWitnessTensor(witness);
   const counts = new Map();
   let firstMismatch = null;
@@ -123,7 +125,7 @@ function validateCodeRows(candidate, witness, maps) {
     const target = decodeTensorCode(tensor.bytes[linear], witness.model_input_dtype);
     const key = `${channel}:${target}`;
     counts.set(key, (counts.get(key) || 0) + 1);
-    const selection = choosePixel(maps[channel].pixel_to_tensor_codes, target);
+    const selection = select(channel, target);
     if (!firstMismatch && selection.error > 0) {
       firstMismatch = { linear, channel, target, ...selection };
     }
@@ -133,7 +135,7 @@ function validateCodeRows(candidate, witness, maps) {
   for (const row of candidate.witness_code_realizations) {
     const key = `${row.tensor_channel}:${row.target_tensor_code}`;
     assert(counts.get(key) === row.tensor_element_count, `Witness code frequency mismatch for ${candidate.contract_id}/${key}.`);
-    const selection = choosePixel(maps[row.tensor_channel].pixel_to_tensor_codes, row.target_tensor_code);
+    const selection = select(row.tensor_channel, row.target_tensor_code);
     assert(row.source_pixel_channel === maps[row.tensor_channel].source_pixel_channel, `Witness source channel mismatch for ${candidate.contract_id}/${key}.`);
     assert(sameArray(row.exact_source_pixel_codes, selection.exactPixels), `Witness exact inverse mismatch for ${candidate.contract_id}/${key}.`);
     assert(row.selected_source_pixel_code === selection.pixel && row.roundtrip_tensor_code === selection.mapped && row.absolute_tensor_code_error === selection.error, `Witness nearest inverse mismatch for ${candidate.contract_id}/${key}.`);
@@ -305,4 +307,13 @@ function sameArray(left, right) {
 
 function assert(condition, message) {
   if (!condition) throw new Error(message);
+}
+
+// Per reconstruction, so mutable caller data cannot invalidate a shared cache.
+function inverseLookup(maps) {
+  const cache = maps.map(() => new Map());
+  return (channel, code) => {
+    if (!cache[channel].has(code)) cache[channel].set(code, choosePixel(maps[channel].pixel_to_tensor_codes, code));
+    return cache[channel].get(code);
+  };
 }

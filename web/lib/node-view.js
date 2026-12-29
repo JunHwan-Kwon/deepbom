@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import { renderNodeOverview } from './node-overview.js';
 import {findingsForReview,findingReferences} from './findings-viewer.js';
 import { artifactIrOperators, artifactIrValues } from "./artifact-ir-selectors.js";
@@ -1866,7 +1867,7 @@ export function createNodeViewController({
       openQuant: onOpenQuant,
       canOpenQuant,
       editNode: onEditNode,
-      returnToGraph: () => viewport.scrollIntoView({ behavior: "smooth", block: "start" }),
+      returnToGraph: () => viewport.scrollIntoView({ behavior: scrollBehavior(), block: "start" }),
     };
     if(state.overview){
       renderNodeOverview(viewport,state.graph,graphReviews(state.analysis),state.selectedOpIndex,

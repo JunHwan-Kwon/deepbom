@@ -53,3 +53,10 @@
 .atlas-ring-marker{fill:none;stroke:var(--accent);stroke-width:3;stroke-linecap:round}.atlas-node[data-front=true] .atlas-dot{stroke:var(--ink);stroke-width:3}.atlas-facing-links{display:flex;flex-wrap:wrap;gap:6px}.atlas-facing-links button{padding:6px 9px;min-height:36px;border:1px solid var(--line);font-size:.72rem;text-decoration:none}.atlas-orbit[data-drop=inside] .atlas-globe-shell{stroke:var(--accent);stroke-width:4}.atlas-orbit[data-drop=related] .atlas-globe-holder{stroke:var(--accent);stroke-width:4}.atlas-gesture-help{font-size:.72rem}.atlas-story{min-height:0}
 .atlas-orbit{user-select:none;-webkit-user-select:none}
 .atlas-drop-inside,.atlas-drop-related{display:none;font-size:var(--globe-text-size);font-weight:600}.atlas-orbit[data-drop=inside] .atlas-drop-inside,.atlas-orbit[data-drop=related] .atlas-drop-related{display:block}
+
+.atlas-core-label,.atlas-node-label{font-family:var(--ui-sans,Inter,sans-serif)}
+
+.atlas-orbit{font-family:var(--ui-sans,Inter,sans-serif)}
+
+/* Reserve the lazy scene before catalog loading changes its content. */
+#modelAtlas{min-block-size:720px}

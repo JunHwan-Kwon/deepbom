@@ -1,8 +1,5 @@
+import {witnessVerifier} from './witness-verification-client.js';
 import { formatNumber, padOp } from "./format.js";
-import {
-  buildCandidateRgbFixture,
-  validatePreprocessingRealizabilityAnalysis,
-} from "./preprocessing-realizability.js";
 
 const CHANNEL_COLORS = ["#e86f61", "#59c49f", "#5b9fe3"];
 
@@ -17,6 +14,7 @@ export function createPreprocessingRealizabilityController({
   onDownload,
   onDownloadBinary,
 }) {
+  const verifier = witnessVerifier();
   let analysis = null;
   let evidence = null;
   let verified = null;
@@ -30,6 +28,7 @@ export function createPreprocessingRealizabilityController({
 
   function render(explicitAnalysis = null) {
     const token = ++renderToken;
+    verifier.cancel();
     resizeObserver?.disconnect();
     resizeObserver = null;
     analysis = explicitAnalysis || getAnalysis?.() || null;
@@ -47,7 +46,7 @@ export function createPreprocessingRealizabilityController({
     renderBody();
     setStatus(status, evidence.candidates?.length ? "LUT / fixture verification pending" : humanize(evidence.status), evidence.candidates?.length ? "watch" : "ok");
     if (!evidence.candidates?.length) return;
-    validatePreprocessingRealizabilityAnalysis(analysis).then((result) => {
+    verifier.run(analysis, 'preprocessing').then((result) => {
       if (token !== renderToken) return;
       verified = result;
       renderBody();
@@ -70,7 +69,7 @@ export function createPreprocessingRealizabilityController({
     selectedIndex = Math.min(selectedIndex, evidence.candidates.length - 1);
     const candidate = evidence.candidates[selectedIndex];
     const witness = analysis.input_counterexample.witnesses[candidate.witness_index];
-    const fixture = verified?.candidates?.[selectedIndex]?.fixture || safeFixture(candidate, witness);
+    const fixture = verified?.candidates?.[selectedIndex]?.fixture || null;
 
     const toolbar = element("div", "preprocess-lab-toolbar");
     const selectorLabel = element("label", "preprocess-contract-select");
@@ -339,14 +338,6 @@ function renderSummary(root, evidence) {
     metric("Best non-exact", evidence.best_non_exact_contract_id ? humanize(evidence.best_non_exact_contract_id) : "none", evidence.best_non_exact_unrealizable_element_count == null ? "not applicable" : `${formatNumber(evidence.best_non_exact_unrealizable_element_count)} unrealizable elements`),
     metric("Eligible witnesses", `${evidence.eligible_image_witness_count} / ${evidence.source_witness_count}`, `${evidence.ineligible_witness_count} ineligible image witnesses`),
   );
-}
-
-function safeFixture(candidate, witness) {
-  try {
-    return buildCandidateRgbFixture(candidate, witness);
-  } catch {
-    return null;
-  }
 }
 
 function channelLegend(candidate) {

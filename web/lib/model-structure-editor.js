@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import { createStructureSession, indexStructure, inputsOf, outputsOf, structureMermaid, parseStructureMermaid, structureLayerSnippet, topologicalOrder, STRUCTURE_LAYERS, STRUCTURE_TEMPLATES } from "./model-structure.js";
 import { downloadText } from "./download.js";
 import { routeStructureWires, roundedWirePath } from "./structure-wire-routing.js";
@@ -48,7 +49,7 @@ export function createModelStructureEditor({ sourceContext = () => null, hierarc
   function resetCodeView() { const text = host?.querySelector('.se-code-input'); if (text) { text.scrollTo(0, 0); text.dispatchEvent(new Event('scroll')); } }
   function focusSelection() {
     const pos = positions.get(selected);
-    if (pos) viewport?.scrollTo({ left: Math.max(0, pos.x * zoom - 36), top: Math.max(0, pos.y * zoom - 65), behavior: "smooth" });
+    if (pos) viewport?.scrollTo({ left: Math.max(0, pos.x * zoom - 36), top: Math.max(0, pos.y * zoom - 65), behavior: scrollBehavior() });
   }
   function toggleFocus() {
     expanded = !expanded; render();

@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import { artifactIrOperators, artifactIrValues } from "./artifact-ir-selectors.js";
 import { deploymentFrontierTargetIds } from "./app-config.js";
 import {
@@ -330,7 +331,7 @@ export function createPerformanceVisualController({
 
     panel.append(card);
     if (window.matchMedia?.("(max-width: 720px)").matches) {
-      requestAnimationFrame(() => card.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+      requestAnimationFrame(() => card.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" }));
     }
   }
 

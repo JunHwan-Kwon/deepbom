@@ -1,3 +1,4 @@
+import {witnessVerifier} from './witness-verification-client.js';
 import { quantized8CodeRange as codeRange } from "./quantization-math.js";
 import { arraysEqual as equalArray } from "./array-contract.js";
 import { sha256Hex } from "./hash.js";
@@ -21,6 +22,7 @@ export function createAccumulatorAtlasController({
   jumpToGraphOp,
   onDownload,
 }) {
+  const verifier = witnessVerifier();
   let analysis = null;
   let bytes = null;
   let atlas = null;
@@ -34,9 +36,10 @@ export function createAccumulatorAtlasController({
     if (atlas) onDownload?.(atlas, "accumulator_headroom_atlas.json");
   });
 
-  function render(explicitAnalysis = null) {
+  async function render(explicitAnalysis = null) {
     renderToken += 1;
     const token = renderToken;
+    verifier.cancel();
     const context = getContext?.() || {};
     analysis = explicitAnalysis || context.analysis || null;
     bytes = context.modelBytes || null;
@@ -53,7 +56,10 @@ export function createAccumulatorAtlasController({
     if (root) root.hidden = false;
     if (downloadButton) downloadButton.disabled = false;
     try {
-      reconstructed = validateAccumulatorAtlas(analysis, bytes);
+      if(status)status.textContent='Independent verification queued; open this panel to inspect.';
+      body?.replaceChildren();
+      reconstructed = await verifier.run(analysis, 'accumulator', bytes);
+      if(token !== renderToken)return;
       const assessed = atlas.ops.filter((row) => row.assessment_status === "assessed");
       if (!assessed.some((row) => row.op_index === selectedOpIndex)) {
         selectedOpIndex = atlas.headroom_ranking_op_indices?.[0] ?? assessed[0]?.op_index ?? null;
@@ -62,24 +68,13 @@ export function createAccumulatorAtlasController({
       renderBody();
       if (status) {
         status.textContent = atlas.assessed_op_count
-          ? "arithmetic verified · digest pending"
+          ? (Number(atlas.maximum_int32_ratio||0)>=0.9 ? "independently verified · critical headroom" : "independently verified")
           : atlas.status.replaceAll("_", " ");
         status.dataset.tone = headroomTone(atlas);
       }
-      if (atlas.assessed_op_count) {
-        void validateAccumulatorAtlasDigests(analysis, bytes).then(() => {
-          if (token !== renderToken || !status) return;
-          status.textContent = Number(atlas.maximum_int32_ratio || 0) >= 0.9
-            ? "independently verified · critical headroom"
-            : "independently verified";
-          status.dataset.tone = headroomTone(atlas);
-        }).catch((error) => {
-          if (token !== renderToken || !status) return;
-          status.textContent = `integrity error: ${error.message}`;
-          status.dataset.tone = "risk";
-        });
-      }
+
     } catch (error) {
+      if(token !== renderToken)return;
       reconstructed = null;
       if (summary) summary.replaceChildren();
       if (body) body.replaceChildren(messageNode(`Accumulator evidence rejected: ${error.message}`, "risk"));

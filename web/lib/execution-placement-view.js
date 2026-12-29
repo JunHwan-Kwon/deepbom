@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import { artifactIrOperators } from "./artifact-ir-selectors.js";
 import { buildExecutionPlacementEvidence } from "./execution-placement-evidence.js";
 import { formatBytes, formatNumber } from "./format.js";
@@ -730,7 +731,7 @@ function handleAction(event, doc) {
   const capability = doc?.getElementById("formatCapabilityPanel");
   if (capability) {
     capability.open = true;
-    capability.scrollIntoView({ block: "start", behavior: "smooth" });
+    capability.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   }
 }
 

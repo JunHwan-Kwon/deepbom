@@ -1,3 +1,4 @@
+import {witnessVerifier} from './witness-verification-client.js';
 import { float64BitsHex as f64Bits } from "./scalar-numeric.js";
 import { validateAccumulatorAtlas } from "./accumulator-atlas.js";
 import { sha256Hex } from "./hash.js";
@@ -22,6 +23,7 @@ export function createRequantizationFidelityController({
   jumpToGraphOp,
   onDownload,
 }) {
+  const verifier = witnessVerifier();
   let analysis = null;
   let fidelity = null;
   let reconstructed = null;
@@ -34,9 +36,10 @@ export function createRequantizationFidelityController({
     if (fidelity) onDownload?.(fidelity, "requantization_fidelity.json");
   });
 
-  function render(explicitAnalysis = null) {
+  async function render(explicitAnalysis = null) {
     renderToken += 1;
     const token = renderToken;
+    verifier.cancel();
     const context = getContext?.() || {};
     analysis = explicitAnalysis || context.analysis || null;
     fidelity = analysis?.requantization_fidelity || null;
@@ -53,7 +56,10 @@ export function createRequantizationFidelityController({
     if (root) root.hidden = false;
     if (downloadButton) downloadButton.disabled = false;
     try {
-      reconstructed = validateRequantizationFidelity(analysis, bytes);
+      if(status)status.textContent='Independent verification queued; open this panel to inspect.';
+      body?.replaceChildren();
+      reconstructed = await verifier.run(analysis, 'requantization', bytes);
+      if(token !== renderToken)return;
       const assessed = fidelity.ops.filter((row) => row.assessment_status === "assessed");
       if (!assessed.some((row) => row.op_index === selectedOpIndex)) {
         selectedOpIndex = fidelity.fidelity_ranking_op_indices?.[0] ?? assessed[0]?.op_index ?? null;
@@ -61,21 +67,12 @@ export function createRequantizationFidelityController({
       renderSummary(summary, fidelity);
       renderBody();
       if (status) {
-        status.textContent = fidelity.assessed_op_count ? "arithmetic verified / digest pending" : fidelity.status.replaceAll("_", " ");
+        status.textContent = fidelity.assessed_op_count ? "independently verified" : fidelity.status.replaceAll("_", " ");
         status.dataset.tone = fidelity.default_pre_shift_overflow_channel_count ? "risk" : fidelity.assessed_op_count ? "ok" : "muted";
       }
-      if (fidelity.assessed_op_count) {
-        void validateRequantizationFidelityDigests(analysis, bytes).then(() => {
-          if (token !== renderToken || !status) return;
-          status.textContent = "independently verified";
-          status.dataset.tone = fidelity.default_pre_shift_overflow_channel_count ? "risk" : "ok";
-        }).catch((error) => {
-          if (token !== renderToken || !status) return;
-          status.textContent = `integrity error: ${error.message}`;
-          status.dataset.tone = "risk";
-        });
-      }
+
     } catch (error) {
+      if(token !== renderToken)return;
       reconstructed = null;
       summary?.replaceChildren();
       body?.replaceChildren(messageNode(`Requantization evidence rejected: ${error.message}`, "risk"));

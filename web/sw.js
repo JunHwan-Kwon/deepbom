@@ -1,6 +1,12 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v680";
+const CACHE_NAME = "tflite-wasm-static-audit-v681";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/motion.js",
+  "./lib/report-markdown-view.js",
+  "./lib/witness-verification-client.js",
+  "./lib/witness-verification-worker.js",
+  "./fonts/inter.woff2",
+  "./fonts/source-serif.woff2",
   "./lib/model-directory.js",
   "./lib/model-ordered-diff.js",
   "./lib/model-ordered-diff-view.js",

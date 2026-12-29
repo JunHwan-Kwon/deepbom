@@ -1,3 +1,5 @@
+@font-face{font-family:Inter;src:url('/web/fonts/inter.woff2') format('woff2');font-style:normal;font-weight:100 900;font-display:swap}
+@font-face{font-family:'Source Serif 4';src:url('/web/fonts/source-serif.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
 .site-menu-toggle{display:none}
 @media(max-width:620px){
  .site-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:6px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
@@ -12,3 +14,6 @@ header #themeToggle,header .site-account-link{display:inline-flex;align-items:ce
 
 .site-account-link svg{display:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
 @media(max-width:620px){body header.brief-header,body header.docs-header,body header.evaluation-header{padding:12px 0}header .brand{font-size:20px}.site-menu-toggle{font-size:13px;padding:6px 9px}header .site-account-link{width:44px;padding:0}header .site-account-link svg{display:block}header .site-account-link span{display:none}}
+
+header .brand img,header .docs-brand img{vertical-align:middle;margin-right:8px;flex-shrink:0}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

@@ -1,3 +1,5 @@
+import {renderReportMarkdown} from './lib/report-markdown-view.js';
+import {scrollBehavior} from './lib/motion.js';
 import { createAnalyzerBrowserWorkspace } from './lib/analyzer-browser-workspace.js';
 import {beginArtifactSelection,isCurrentArtifactSelection,stageModelSelection} from './lib/paired-file-entry.js';
 import { createInputDriftPanel } from "./lib/input-drift-panel.js";
@@ -270,6 +272,7 @@ import { createOfflineDeviceController } from "./lib/offline-device-controller.j
 import {
   installWorkspaceNavigation,
   initPinnedSessionOffset,
+  revealWorkspace,
   syncTabSelection,
 } from "./lib/workspace-navigation.js";
 import { renderFormatCapabilityMatrix } from "./lib/format-capability-view.js";
@@ -1600,7 +1603,7 @@ installWorkspaceNavigation({
   explorerTabs,
   onWorkspace: navigateToWorkspace,
   onAudit: setActiveAuditTab,
-  onModule: id => MODULE_WORKSPACES.has(id) ? navigateToWorkspace(id) : setActiveModule(id),
+  onModule: id => MODULE_WORKSPACES.has(id) ? navigateToWorkspace(id,{preserveViewport:true}) : setActiveModule(id),
   onLockedModule: openAccountPanelForCapability,
   onExplorer: switchExplorerTab,
 });
@@ -1612,7 +1615,7 @@ for (const button of document.querySelectorAll(".module-panel [data-scroll-targe
   button.addEventListener("click", () => {
     const target = document.getElementById(button.dataset.scrollTarget || "");
     if (!target || target.hidden) return;
-    target.scrollIntoView({ behavior: "smooth", block: "start" });
+    target.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   });
 }
 
@@ -2040,6 +2043,7 @@ const {
 function updateProductionInterfaceFinding(comparison) {
   if (!current) return;
   const findingId = "EA-ABI-0001";
+  if (comparison?.gate_result !== "block" && !current.findings?.some(f => f.id === findingId)) return;
   current.findings = (current.findings || []).filter((finding) => finding.id !== findingId);
   if (comparison?.gate_result === "block") {
     const details = (comparison.mismatches || []).slice(0, 4)
@@ -2391,7 +2395,7 @@ showModelSummary?.addEventListener("click", () => {
   modelSummaryText.textContent = presentation ? renderModelHierarchyTable(presentation.view, "table") : renderModelSummaryTable(summary);
   modelSummaryPanel.hidden = false;
   modelSummaryPanel.open = true;
-  modelSummaryPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  modelSummaryPanel.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
 });
 
 graphMapSvg.addEventListener("pointerdown", (event) => {
@@ -2475,8 +2479,9 @@ function setActiveWorkspace(workspace = "input", options = {}) {
   return workflowController.setWorkspace(workspace, options);
 }
 
-function navigateToWorkspace(workspace = "input") {
+function navigateToWorkspace(workspace = "input", {preserveViewport=false} = {}) {
   if (!setActiveWorkspace(workspace)) return false;
+  if(preserveViewport)return true;
   const target = {
     input: current ? reviewSummaryPanel : dropzone?.querySelector(".upload-controls"),
     audit: auditWorkbench,
@@ -2492,17 +2497,7 @@ function navigateToWorkspace(workspace = "input") {
     offline_test: moduleRunConsole,
     deployment_sensitivity: moduleRunConsole,
   }[workspace];
-  const reveal = () => {
-    if (!target || target.hidden || getActiveWorkspace() !== workspace) return;
-    const cover = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sticky-cover-height")) || 0;
-    const top = Math.max(0, window.scrollY + target.getBoundingClientRect().top - cover - 24);
-    window.scrollTo({ top, behavior: "auto" });
-  };
-  const observer = new ResizeObserver(reveal);
-  observer.observe(document.body);
-  const startTimer = window.setTimeout(reveal, 0);
-  const stopTimer = window.setTimeout(() => observer.disconnect(), 1500);
-  cancelWorkspaceScroll = () => { observer.disconnect(); clearTimeout(startTimer); clearTimeout(stopTimer); };
+  cancelWorkspaceScroll = revealWorkspace(target, () => getActiveWorkspace() === workspace);
   return true;
 }
 
@@ -3256,6 +3251,8 @@ function updateModuleAccessState() {
     tab.setAttribute("aria-disabled", state.locked ? "true" : "false");
     const badge = tab.querySelector("em");
     if (badge) {
+      badge.hidden = state.locked;
+      tab.setAttribute("aria-description",state.locked?"Available to research accounts":"");
       badge.textContent = moduleTabStatusTextFor({
         moduleId: tab.dataset.moduleTab,
         accessState: state,
@@ -3500,7 +3497,7 @@ function renderReportPanel() {
             && reportTargetBinding().bindingScope === expectedBindingScope
             && reportTargetBinding().targetId === expectedTargetId
             && reportBindingMatchesAnalysis(binding, analysis)) {
-            reportPreview.textContent = formatter.buildEngineeringReport(artifactIrBackedView(analysis), currentReportContext());
+            renderReportMarkdown(reportPreview, formatter.buildEngineeringReport(artifactIrBackedView(analysis), currentReportContext()));
           }
         })
         .catch((error) => {
@@ -3937,7 +3934,7 @@ async function analyzeFile(file) {
     const auditResultTarget = reviewSummaryPanel && !reviewSummaryPanel.hidden
       ? reviewSummaryPanel
       : auditWorkbench;
-    auditResultTarget.scrollIntoView({ behavior: "smooth", block: "start" });
+    auditResultTarget.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
   } catch (error) {
     webUsage.fail();
     console.error("[analyzeFile]", error);
@@ -4509,7 +4506,7 @@ function selectAcceleratorProfile(profileId, { navigate = false } = {}) {
   if (navigate) {
     setActiveAuditTab("accelerator");
     setActiveWorkspace("audit", { force: true });
-    document.getElementById("executionPlacementPanel")?.scrollIntoView({ block: "start", behavior: "smooth" });
+    document.getElementById("executionPlacementPanel")?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   }
   return true;
 }
@@ -4541,7 +4538,7 @@ function handleEvidenceSelection(selection) {
     setActiveWorkspace("graph", { force: true });
     switchExplorerTab("node");
     selectGraphOp(currentAnalysisView(), state.op_index, { scrollTable: false, fromEvidenceCursor: true });
-    nodeViewPanel?.scrollIntoView({ block: "start", behavior: "smooth" });
+    nodeViewPanel?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
   } else if (state.tensor_index != null) {
     setActiveWorkspace("graph", { force: true });
     graphWorkspace?.selectTensor(currentAnalysisView(), state.tensor_index, { fromEvidenceCursor: true });
@@ -4551,6 +4548,7 @@ function handleEvidenceSelection(selection) {
 async function render(analysis, { keepTab = false, keepModule = false } = {}) {
   if (pendingConversionReceiptInput && analysis?.model_sha256) applyPendingConversionReceipt(analysis);
   rebuildCurrentArtifactIrContext(analysis);
+  await nextPaint();
   const artifactView = requireArtifactIrConsumerView(currentArtifactIrContext?.primary_view);
   const modelFormat = String(analysis?.format || "tflite").toLowerCase();
   if (nodeEdgeEvidenceOverlay?.artifact_sha256 === analysis?.model_sha256) {
@@ -4561,6 +4559,7 @@ async function render(analysis, { keepTab = false, keepModule = false } = {}) {
   }
   ensureQuantResearchCoverage(analysis);
   if (!analysis._markdown) analysis._markdown = buildStaticAuditMarkdown(artifactView, analysis.model_sha256);
+  await nextPaint();
   document.body.dataset.modelFormat = modelFormat;
   renderAuditClaimBoundary(modelFormat, artifactView);
   syncFormatWorkflowVisibility(artifactView);
@@ -4581,8 +4580,11 @@ async function render(analysis, { keepTab = false, keepModule = false } = {}) {
   resetResearchModulePanels();
   renderCurrentReviewSummary(artifactView);
   renderSummary(artifactView);
+  await nextPaint();
   renderReportPanel();
+  await nextPaint();
   renderInsightDashboard(artifactView);
+  await nextPaint();
   if (!graphScenarioMatchesAnalysis(activeGraphScenario, artifactView)) activeGraphScenario = null;
   explorerDecisionController.render(artifactView, { activeScenario: activeGraphScenario });
   explorerRedesignController.render(artifactView);
@@ -4628,6 +4630,7 @@ async function render(analysis, { keepTab = false, keepModule = false } = {}) {
   auditProgressController.begin(98, "Rendering graph explorer", { ceiling: 99, step: 12 });
   await nextPaint();
   renderGraphExplorer(artifactView);
+  await nextPaint();
   renderStages(artifactView);
   renderHistogram(artifactView);
   renderTopMacs(artifactView);
@@ -5312,7 +5315,7 @@ function showSnapshotSummary(snap) {
   comparisonPre.textContent = lastComparisonMarkdown;
   comparisonVisual?.replaceChildren();
   comparisonResult.hidden = false;
-  comparisonResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  comparisonResult.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
 }
 
 async function runComparison() {
@@ -5332,7 +5335,7 @@ async function runComparison() {
     },
   });
   comparisonResult.hidden = false;
-  comparisonResult.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  comparisonResult.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
 }
 
 compareReportsBtn?.addEventListener("click", () => { runComparison().catch((e) => console.warn(e)); });

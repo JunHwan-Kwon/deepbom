@@ -84,6 +84,12 @@ function memoryQuestion(analysis, glance) {
 }
 
 function fallbackQuestion(analysis, glance) {
+  if (!['onnx','tflite'].includes(String(analysis?.format || glance?.format || '').toLowerCase())) return {
+    id: 'fallback', question: 'Where will this artifact execute?', state: 'unassessed',
+    answer: 'Runtime placement is not established by this file inspection.',
+    detail: 'Select a format-compatible runtime profile and capture target execution evidence.',
+    evidence: 'NOT ASSESSED', auditTab: 'accelerator',
+  };
   if (glance?.format === "onnx") {
     const frontier = analysis?.ort_ep_portability_frontier;
     const profileCount = finiteNonNegative(frontier?.execution_provider_count) || 0;

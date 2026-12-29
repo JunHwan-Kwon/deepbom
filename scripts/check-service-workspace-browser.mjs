@@ -66,6 +66,7 @@ try{
  assert(await page.evaluate(()=>['summary','insightDashboard','perfVisuals','graphExplorer'].every(id=>document.getElementById('workflowConsole').contains(document.getElementById(id)))));
  // Follow an operation link before Graph has ever been opened.
  await tab('audit').click();await page.locator('#analysisTopic').selectOption('quant-labs');await page.locator('[data-quant-lab-tab=residual-contract]').click();
+ const migration=page.locator('#contractMigrationPanel');await migration.evaluate(e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});await migration.scrollIntoViewIfNeeded();
  const opLink=page.locator('[data-migration-open-graph="28"]').first();
  await opLink.evaluate(e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});
  await opLink.click();await page.waitForFunction(()=>document.body.dataset.workspace==='graph');

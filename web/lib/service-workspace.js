@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import {openLocalWeightComparison} from './workspace-comparison.js';
 export {openLocalWeightComparison} from './workspace-comparison.js';
 import {mountPairedFileEntry} from './paired-file-entry.js';
@@ -96,6 +97,6 @@ export function openArtifactInput(doc = document) {
   const input = doc.getElementById('artifactInputDisclosure');
   if (!input) return;
   input.open = true;
-  input.scrollIntoView({behavior: 'smooth', block: 'start'});
+  input.scrollIntoView({behavior: scrollBehavior(), block: 'start'});
   doc.getElementById('fileInput')?.focus({preventScroll: true});
 }

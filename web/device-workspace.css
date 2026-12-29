@@ -1983,7 +1983,7 @@ td.tail-underpowered {
   height: 100%;
   overflow: hidden;
   background: var(--accent);
-  transition: width 180ms ease-out;
+  transition: none;
 }
 
 .audit-progress[data-state="running"] .audit-progress-track i::after {

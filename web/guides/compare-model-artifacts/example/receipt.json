@@ -11,7 +11,7 @@
   },
   "hypothesis": {
     "method": "nearest_even_fp32",
-    "fold_batchnorm": false,
+    "fold_batchnorm": true,
     "mapping": []
   },
   "status": "incomplete",
@@ -12326,7 +12326,7 @@
         "query_coverage": 9.66183574879227,
         "candidate_coverage": 9.523809523809524,
         "rarity_weighted_similarity": 9.59232613908873,
-        "method": "deepbom.compute_neighborhoods.v3",
+        "method": "deepbom.compute_neighborhoods.v5",
         "feature_unit": "compute neighborhoods at radii 0, 1 and 2; counts are features, not unique operators"
       },
       "operator_inventory": {
@@ -12346,7 +12346,7 @@
         "query_coverage": 9.66183574879227,
         "candidate_coverage": 9.523809523809524,
         "rarity_weighted_similarity": 9.59232613908873,
-        "method": "deepbom.operator_family_neighborhoods.v3",
+        "method": "deepbom.operator_family_neighborhoods.v4",
         "feature_unit": "operator neighborhoods at radii 0, 1 and 2; counts describe features, not unique nodes"
       },
       "corpus": null,
@@ -18341,5 +18341,5 @@
   "historical_derivation": "not_established",
   "model_execution": false,
   "interpretation_boundary": "Exhaustive comparison of the reported paired tensor values under an explicit conversion hypothesis. Numerical consistency does not authenticate publisher identity, prove historical derivation, or establish graph equivalence, accuracy, calibration quality or regulatory approval. Unpaired and unassessed tensors remain outside the conclusion.",
-  "receipt_sha256": "59e5583ff1580a6806bd78aab53a04c46028c34e3862fd2b726db18786c197af"
+  "receipt_sha256": "2f88f47e4ce5d82677e820b272ec9f8c32a9319d2d02d7aaf92929847ebe2d85"
 }

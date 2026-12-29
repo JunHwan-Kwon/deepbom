@@ -100,7 +100,9 @@ function createResidualSelectionStore() {
 
 function withApplicabilityGate(controller, elements) {
   const render = controller.render.bind(controller);
+  let observer, generation=0;
   controller.render = (analysis) => {
+    const ticket=++generation;observer?.disconnect();
     if (!analysis) {
       clearGate(elements.root);
       return render(analysis);
@@ -113,7 +115,16 @@ function withApplicabilityGate(controller, elements) {
       return;
     }
     clearGate(elements.root);
-    return render(analysis);
+    if(!elements.root || typeof IntersectionObserver !== 'function')return render(analysis);
+    elements.root.hidden=false;
+    elements.summary?.replaceChildren();elements.body?.replaceChildren();
+    if(elements.status)elements.status.textContent='Ready to inspect';
+    if(elements.downloadButton)elements.downloadButton.disabled=true;
+    if(elements.runButton)elements.runButton.disabled=true;
+    observer=new IntersectionObserver(rows=>{
+      if(!rows.some(row=>row.isIntersecting))return;
+      observer.disconnect();setTimeout(()=>{if(ticket===generation)render(analysis);},0);
+    });observer.observe(elements.root);
   };
   return controller;
 }

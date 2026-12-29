@@ -44,7 +44,7 @@
 .weight-workspace .weight-prune-channels button { display:grid; grid-template-columns:36px minmax(0,1fr) 82px; align-items:center; gap:7px; padding:7px; text-align:left; font:10px var(--mono); min-width:0; }
 .weight-prune-channels button[aria-pressed="true"] { border-color:var(--accent); background:var(--surface-tint); }
 .weight-prune-channels i { display:block; height:9px; background:var(--line); overflow:hidden; border-radius:2px; }
-.weight-prune-channels b { display:block; height:100%; background:var(--accent); transition:width 200ms ease-out; }
+.weight-prune-channels b { display:block; height:100%; background:var(--accent); transition: none; }
 .weight-lab-navigation, .weight-lab-viewbar { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin:16px 0; color:var(--muted); font:11px var(--ui-sans); }
 .weight-lab-navigation label { display:flex; align-items:center; gap:8px; }
 .weight-lab-viewbar > div { display:flex; flex-wrap:wrap; gap:5px; }

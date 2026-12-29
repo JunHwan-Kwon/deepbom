@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import {
   buildResourceMapPresentation,
   renderEvidenceTreemap,
@@ -316,7 +317,7 @@ function jumpToGraphOp(opIndex) {
   switchExplorerTab("node");
   requestAnimationFrame(() => {
     selectGraphOp(analysis, index, { scrollTable: false, fromEvidenceCursor: true, openInspector: true });
-    nodeViewPanel?.scrollIntoView({block:"start",behavior:"smooth"});
+    nodeViewPanel?.scrollIntoView({block:"start",behavior: scrollBehavior()});
   });
 }
 
@@ -1600,7 +1601,7 @@ function selectTensor(analysis, tensorIndex, { fromEvidenceCursor = false } = {}
   renderTensorExplorer(analysis);
   requestAnimationFrame(() => {
     const row = tensorBody?.querySelector?.(`tr[data-tensor-index="${Number(tensorIndex)}"]`);
-    row?.scrollIntoView({ block: "center", behavior: "smooth" });
+    row?.scrollIntoView({ block: "center", behavior: scrollBehavior() });
     row?.focus({ preventScroll: true });
   });
   return true;
@@ -1632,10 +1633,10 @@ function scrollGraphTableToOp(opIndex) {
     const wrapRect = wrap.getBoundingClientRect();
     wrap.scrollTo({
       top: Math.max(0, wrap.scrollTop + rowRect.top - wrapRect.top - wrap.clientHeight / 2 + rowRect.height / 2),
-      behavior: "smooth",
+      behavior: scrollBehavior(),
     });
   } else {
-    row.scrollIntoView({ block: "center", behavior: "smooth" });
+    row.scrollIntoView({ block: "center", behavior: scrollBehavior() });
   }
   row.classList.add("jumped-row");
   window.setTimeout(() => row.classList.remove("jumped-row"), 900);

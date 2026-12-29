@@ -67,3 +67,8 @@ function item(summary, id) {
 function expect(condition, message) {
   if (!condition) throw new Error(message);
 }
+
+for (const format of ['coreml','gguf','safetensors','executorch']) {
+  const result = item(buildExplorerQuestionSummary({format}, baseGlance), 'fallback');
+  expect(result.state === 'unassessed' && !JSON.stringify(result).includes('XNNPACK'), format + ' must not inherit TFLite delegate claims from a summary projection.');
+}

@@ -3,6 +3,7 @@ import {ribbonPath,ribbonPoint} from './model-atlas-relationships.js';
 const svg=(tag,attrs={},text)=>{const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);if(text!=null)n.textContent=text;return n;};
 const turn=Math.PI*2;
 const data=(n,k,v)=>{if(n.dataset[k]!==v)n.dataset[k]=v;};
+const attribute=(n,k,v)=>{if(n.getAttribute(k)!==v)n.setAttribute(k,v);};
 let instance=0;
 export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic=()=>{},onBrowse=()=>{},onDrop=()=>{},onRest=()=>{}}){
  const reduce=matchMedia('(prefers-reduced-motion:reduce)'),compact=matchMedia('(max-width:600px)'),uid='globe-'+ ++instance;
@@ -14,7 +15,7 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
   if(measure.measureText(text).width>max){let low=0,high=text.length;while(low<high){const mid=Math.ceil((low+high)/2);if(measure.measureText(value.slice(0,mid)+"…").width<=max)low=mid;else high=mid-1;}text=value.slice(0,low)+"…";}
   const result={text,width:measure.measureText(text).width};if(labelCache.size>2048)labelCache.clear();labelCache.set(key,result);return result;
  }
- let topics=[],phase=0,presenting=true,allowTour=true,ring=0,viewpoint='globe',front='',wheelTimer=0;
+ let introRemaining=2400,topics=[],phase=0,presenting=true,allowTour=true,ring=0,viewpoint='globe',front='',wheelTimer=0;
  let yaw=0,pitch=.32,frame=0,last=0,drag=null,moved=false,disposed=false,visible=false,motionState='',wantsMotion=true,tween=null,order=[],hover=null;
  const state=()=>tween?'settling':wantsMotion&&!reduce.matches&&visible&&!document.hidden&&!drag&&!root.matches(':hover')&&!root.contains(document.activeElement)?'running':'paused';
  const project=([x,y,z])=>{const a=x*Math.cos(yaw)+z*Math.sin(yaw),b=z*Math.cos(yaw)-x*Math.sin(yaw);return {x:350+a,y:345+y*Math.cos(pitch)-b*Math.sin(pitch),z:y*Math.sin(pitch)+b*Math.cos(pitch)};};
@@ -34,15 +35,15 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
  function schedule(){cancelAnimationFrame(frame);if(disposed)return;root.dataset.motion=state();if(state()!=='running'&&!tween)last=0;root.dataset.tour=presenting&&allowTour&&state()==='running'?'playing':'paused';const next=wantsMotion&&!reduce.matches,key=String(next)+reduce.matches;if(key!==motionState){motionState=key;onMotion(next);}if(visible&&!document.hidden&&(tween||state()==='running'))frame=requestAnimationFrame(tick);}
  function tick(now){if(disposed)return;if(now-last<32){frame=requestAnimationFrame(tick);return;}const elapsedMs=now-(last||now),dt=Math.min(60,elapsedMs);last=now;
   if(tween){const t=reduce.matches?1:Math.min(1,(now-tween.start)/650),e=1-(1-t)**3;yaw=tween.yaw+tween.delta*e;ring=tween.ring+tween.ringDelta*e;pitch=tween.pitch+(tween.targetPitch-tween.pitch)*e;if(t===1)stopTween();}
-  else if(state()==='running'){yaw+=dt*.000035;phase=(phase+dt/7000)%1;}
+  else if(state()==='running'){yaw+=dt*.000035;phase=(phase+dt/7000)%1;if(Number.isFinite(introRemaining)){introRemaining-=elapsedMs;if(introRemaining<=0)wantsMotion=false;}}
   paint();schedule();
  }
  let externalHover=null;
  function setHover(id){if(hover===id)return;hover=id;onHover(nodes.get(id)?.kind==='model'?id:null);paint();}
  function paint(){
   let focus=externalHover||hover;
-  root.dataset.ring=ring.toFixed(5);root.dataset.viewpoint=viewpoint;
-  root.dataset.yaw=yaw.toFixed(5);root.dataset.motion=state();
+  data(root,'ring',ring.toFixed(5));data(root,'viewpoint',viewpoint);
+  data(root,'yaw',yaw.toFixed(5));data(root,'motion',state());
   for(const r of grid)r.node.setAttribute('d',r.points.map((p,i)=>{const v=project(p);return `${i?'L':'M'}${v.x.toFixed(1)},${v.y.toFixed(1)}`;}).join(' '));
   const map=new Map(),linked=new Set();if(focus)for(const e of edges.values())if(!e.exit&&[e.from,...(e.via||[]),e.to].includes(focus))for(const id of [e.from,...(e.via||[]),e.to])linked.add(id);
   const interior=[...nodes.values()].filter(n=>n.kind!=='model');
@@ -54,8 +55,8 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
    if(!a.selected){p.x+=dx/d*shift;p.y+=dy/d*shift;}if(!b.selected){q.x-=dx/d*shift;q.y-=dy/d*shift;}
   }
   for(const n of nodes.values()){
-   const p=n.kind==='model'?holder(n):map.get(n.id);map.set(n.id,p);n.screen=p;n.element.setAttribute('transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
-   data(n.element,'dim',String(Boolean(focus&&n.id!==focus&&!linked.has(n.id))));n.element.dataset.depth=p.z.toFixed(2);
+   const p=n.kind==='model'?holder(n):map.get(n.id);map.set(n.id,p);n.screen=p;attribute(n.element,'transform',`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`);
+   data(n.element,'dim',String(Boolean(focus&&n.id!==focus&&!linked.has(n.id))));data(n.element,'depth',p.z.toFixed(2));
    if(n.kind!=='model')n.element.style.setProperty('--depth',(.38+.62*(p.z+215)/430).toFixed(3));
   }
   const facing=interior.filter(n=>n.kind==='evidence'&&!n.hub).sort((a,b)=>map.get(b.id).z-map.get(a.id).z).slice(0,3);
@@ -119,7 +120,7 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
    n.title.textContent=row.label;n.hit.setAttribute('r',model?8:Math.max(12,22*unit));n.dot.setAttribute('r',model?(n.selected?7:n.related?4.8:3.2):n.kind==='evidence'?(n.hub?10:3+3*(n.strength||.2)):8);
    if(model)n.element.dataset.modelId=n.id;else if(n.kind==='component')n.element.dataset.componentId=n.id;
    n.text.setAttribute('class',model?'atlas-node-label':'atlas-core-label');n.text.setAttribute('text-anchor','middle');n.text.setAttribute('x',0);n.text.setAttribute('y',-21);n.text.textContent=row.shortLabel||row.label;n.leader.setAttribute('d','');n.labelElement.removeAttribute('transform');
-   n.labelHeight=14*unit;n.labelWidth=labelMetrics(n.text.textContent,12*unit,family).width;n.labelHit.setAttribute('width',0);n.labelHit.setAttribute('height',0);
+   n.labelHeight=18*unit;n.labelWidth=labelMetrics(n.text.textContent,12*unit,family).width;n.labelHit.setAttribute('width',0);n.labelHit.setAttribute('height',0);
    if(model){const right=Math.cos(a)>=0,flip=right?0:180;n.labelElement.setAttribute('transform',`rotate(${a*180/Math.PI+flip})`);n.text.setAttribute('text-anchor',right?'start':'end');n.text.setAttribute('x',right?13:-13);n.text.setAttribute('y',4);n.text.style.fontSize=10*unit+'px';n.text.textContent=labelMetrics(n.text.textContent,10*unit,family,150).text;n.labelHit.setAttribute('x',right?10:-165);n.labelHit.setAttribute('y',-8*unit);n.labelHit.setAttribute('width',155);n.labelHit.setAttribute('height',15*unit);n.labelElement.style.visibility=compact.matches?'hidden':'visible';}
    n.element.tabIndex=n.id===(root.contains(document.activeElement)?document.activeElement.dataset.orbitId:order[0])?0:-1;
   }
@@ -146,5 +147,5 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
  const finish=(e,cancel=false)=>{if(!drag)return;const d=drag,target=root.dataset.drop;drag=null;delete root.dataset.drop;if(root.hasPointerCapture(d.pointer))root.releasePointerCapture(d.pointer);if(moved){onRest();if(!cancel&&target)onDrop(d.node,target);}schedule();};
  root.onpointerup=e=>finish(e);root.onpointercancel=e=>finish(e,true);root.onlostpointercapture=e=>finish(e,true);
  const wheel=e=>{if(!e.shiftKey||e.ctrlKey)return;e.preventDefault();pause();const mode=radius(local(e))>.87?'ring':'globe';browse(mode);const delta=Math.max(-.3,Math.min(.3,(e.deltaY||e.deltaX)*(e.deltaMode===1?.025:.002)));if(mode==='ring')ring+=delta;else yaw+=delta;paint();schedule();clearTimeout(wheelTimer);wheelTimer=setTimeout(rest,160);};root.addEventListener('wheel',wheel,{passive:false});
- return {set:build,pause,highlight(id){externalHover=id;paint();},tour(rows){topics=rows;front='';paint();},focus,pose:()=>({yaw,pitch,ring,viewpoint}),restore(p){if(!Number.isFinite(p?.yaw)||!Number.isFinite(p?.pitch))return;presenting=false;wantsMotion=false;stopTween();yaw=p.yaw;ring=Number.isFinite(p.ring)?p.ring:0;viewpoint=p.viewpoint==='ring'?'ring':'globe';pitch=Math.max(-1,Math.min(1,p.pitch));paint();schedule();},toggle(){wantsMotion=!wantsMotion;presenting=wantsMotion;stopTween();paint();schedule();},rotate,reset(){pause();browse('globe');return settle(-yaw,.32,-ring).then(rest);},destroy(){disposed=true;for(const e of edges.values())e.exit?.cancel();stopTween();cancelAnimationFrame(frame);intersect.disconnect();clearTimeout(wheelTimer);root.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',visibility);for(const name of ['onclick','ondragstart','onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture','onpointerenter','onpointerleave','onfocusin','onfocusout'])root[name]=null;}};
+ return {set:build,pause,highlight(id){externalHover=id;paint();},tour(rows){topics=rows;front='';paint();},focus,pose:()=>({yaw,pitch,ring,viewpoint}),restore(p){if(!Number.isFinite(p?.yaw)||!Number.isFinite(p?.pitch))return;presenting=false;wantsMotion=false;stopTween();yaw=p.yaw;ring=Number.isFinite(p.ring)?p.ring:0;viewpoint=p.viewpoint==='ring'?'ring':'globe';pitch=Math.max(-1,Math.min(1,p.pitch));paint();schedule();},toggle(){introRemaining=Infinity;wantsMotion=!wantsMotion;presenting=wantsMotion;stopTween();paint();schedule();},rotate,reset(){pause();browse('globe');return settle(-yaw,.32,-ring).then(rest);},destroy(){disposed=true;for(const e of edges.values())e.exit?.cancel();stopTween();cancelAnimationFrame(frame);intersect.disconnect();clearTimeout(wheelTimer);root.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',visibility);for(const name of ['onclick','ondragstart','onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture','onpointerenter','onpointerleave','onfocusin','onfocusout'])root[name]=null;}};
 }

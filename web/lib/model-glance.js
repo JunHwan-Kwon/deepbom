@@ -376,7 +376,7 @@ export function buildModelAtGlance(analysis, cacheOptions = {}) {
   const motifAttribution = onnx ? null : delegationMotifAttribution(analysis);
   return {
     schema: MODEL_GLANCE_SCHEMA,
-    format: onnx ? "onnx" : "tflite",
+    format: String(analysis?.format || "tflite").toLowerCase(),
     artifact: {
       filename: String(analysis?.filename || ""),
       fileSizeBytes,

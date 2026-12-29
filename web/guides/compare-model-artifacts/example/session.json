@@ -1,0 +1,186 @@
+{
+  "schema": "deepbom.comparison_session.v1",
+  "created_at": "2026-12-29T02:19:46.629Z",
+  "analyzer_version": "2.9.4",
+  "build_commit": "16e7c2a7a3aae41b65c475ea8d3843c11c9432c9",
+  "source_state": "clean",
+  "bundle_sha256": "d0291a751ab1113a6dd5e3610b30a685e41072daeba48443e84c79d3ebae891a",
+  "rulepack_sha256": "59ea1a4560013c068aafd7856a46d9bdd37351c383a294fd3380d824e51192b8",
+  "mode": "manual",
+  "outcomes": [
+    {
+      "method": "nearest_even_fp32",
+      "label": "Explicit FP32 arithmetic, nearest-even conversion",
+      "receipt_sha256": "2f88f47e4ce5d82677e820b272ec9f8c32a9319d2d02d7aaf92929847ebe2d85",
+      "outcome": "agreement",
+      "matched": 108,
+      "different": 0,
+      "unassessed": 0,
+      "reference_gaps": 70,
+      "other_scopes": 0,
+      "compared_values": "3487818",
+      "numerical": "review_required",
+      "policy": {
+        "decision": "ACCEPT",
+        "label": "Candidate parameters"
+      }
+    }
+  ],
+  "installation": {
+    "name": "deepbom",
+    "version": "2.9.4",
+    "archive": "vendor/deepbom.tgz",
+    "url": "https://registry.npmjs.org/deepbom/-/deepbom-2.9.4.tgz",
+    "integrity": "sha512-Ds/VxKkxtJueRPlRtyL5W2XvAM1TtiY8d8et7yAGnLudi67w2UnpomU7Gx9PMPqxUKBDpHtjiZPLVHtzJRatVw==",
+    "size": 3910237,
+    "unpacked_size": 16060650,
+    "node_minimum": 20
+  },
+  "interfaces": [
+    {
+      "role": "reference",
+      "sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5",
+      "inputs": [
+        {
+          "name": "input",
+          "dtype": "FLOAT32",
+          "shape": [
+            -1,
+            3,
+            224,
+            224
+          ],
+          "dimensions": [
+            {
+              "kind": "symbolic",
+              "value": null,
+              "parameter": "batch_size",
+              "denotation": "",
+              "valueFieldCount": 1
+            },
+            {
+              "kind": "value",
+              "value": 3,
+              "parameter": "",
+              "denotation": "",
+              "valueFieldCount": 1
+            },
+            {
+              "kind": "value",
+              "value": 224,
+              "parameter": "",
+              "denotation": "",
+              "valueFieldCount": 1
+            },
+            {
+              "kind": "value",
+              "value": 224,
+              "parameter": "",
+              "denotation": "",
+              "valueFieldCount": 1
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "dtype": "FLOAT32",
+          "shape": [
+            -1,
+            1000
+          ],
+          "dimensions": [
+            {
+              "denotation": "",
+              "kind": "symbolic",
+              "parameter": "batch_size",
+              "value": null,
+              "valueFieldCount": 1
+            },
+            {
+              "denotation": "",
+              "kind": "value",
+              "parameter": "",
+              "value": 1000,
+              "valueFieldCount": 1
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "role": "deployment",
+      "sha256": "41a36090dafe98f4ad8f9b7fe0b218c56ac3c031e547f0367c30655d2702bffe",
+      "inputs": [
+        {
+          "name": "input",
+          "dtype": "FLOAT32",
+          "shape": [
+            -1,
+            3,
+            224,
+            224
+          ],
+          "dimensions": [
+            {
+              "kind": "symbolic",
+              "value": null,
+              "parameter": "batch_size",
+              "denotation": "",
+              "valueFieldCount": 1
+            },
+            {
+              "kind": "value",
+              "value": 3,
+              "parameter": "",
+              "denotation": "",
+              "valueFieldCount": 1
+            },
+            {
+              "kind": "value",
+              "value": 224,
+              "parameter": "",
+              "denotation": "",
+              "valueFieldCount": 1
+            },
+            {
+              "kind": "value",
+              "value": 224,
+              "parameter": "",
+              "denotation": "",
+              "valueFieldCount": 1
+            }
+          ]
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "dtype": "FLOAT32",
+          "shape": [
+            -1,
+            1000
+          ],
+          "dimensions": [
+            {
+              "denotation": "",
+              "kind": "symbolic",
+              "parameter": "batch_size",
+              "value": null,
+              "valueFieldCount": 1
+            },
+            {
+              "denotation": "",
+              "kind": "value",
+              "parameter": "",
+              "value": 1000,
+              "valueFieldCount": 1
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "interpretation": "Regenerated with the integrity-verified published npm 2.9.4 engine. Only the explicitly selected FP32 hypothesis was executed; agreement does not identify producer history."
+}

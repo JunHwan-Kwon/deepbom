@@ -1,0 +1,340 @@
+{
+  "schema": "deepbom.artifact_derived_interface_baseline.v1",
+  "source_kind": "artifact_derived_baseline",
+  "captured_at": "2026-12-29T02:17:56.948Z",
+  "artifact_sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5",
+  "artifact": {
+    "filename": "mobilenetv2-12.onnx",
+    "format": "onnx",
+    "byte_length": 13964571
+  },
+  "analyzer": {
+    "name": "DEEPBOM",
+    "semantic_version": "2.9.4",
+    "build_commit": "16e7c2a7a3aae41b65c475ea8d3843c11c9432c9",
+    "build_content_sha256": "d0291a751ab1113a6dd5e3610b30a685e41072daeba48443e84c79d3ebae891a",
+    "rulepack_version": "deepbom.rulepack.2026-07-24.63",
+    "rulepack_sha256": "59ea1a4560013c068aafd7856a46d9bdd37351c383a294fd3380d824e51192b8"
+  },
+  "interface_contract_ledger_sha256": "a4241441fad90ca6faf2107cf2950d9b31a7feaf195d36a5f76f58ff9cc198d4",
+  "parameters": [
+    {
+      "parameter_id": "input:0:T0",
+      "direction": "input",
+      "ordinal": 0,
+      "tensor_index": 0,
+      "tensor_name": "input",
+      "dtype": "FLOAT32",
+      "shape": [
+        -1,
+        3,
+        224,
+        224
+      ],
+      "shape_signature": [
+        -1,
+        3,
+        224,
+        224
+      ],
+      "source_data_to_tensor_preprocessing_status": "not_embedded_in_artifact",
+      "quantization": {
+        "status": "not_quantized",
+        "scheme": "none",
+        "granularity": "not_quantized",
+        "parameterization": "not_quantized",
+        "scales": [],
+        "zero_points": [],
+        "axis": null,
+        "block_size": null,
+        "affine_mapping_status": "no_affine_mapping_declared",
+        "scheme_evidence": "not_applicable",
+        "symmetry_classification": "not_applicable",
+        "scale_count": 0,
+        "zero_point_count": 0,
+        "scale_values_complete": true,
+        "zero_point_values_complete": true,
+        "quantized_dimension": 0,
+        "axis_source": null,
+        "axis_applicable": false,
+        "quantized_dimension_role": "serialized_default_not_semantic_axis",
+        "scale_tensor_shape": null,
+        "zero_point_tensor_shape": null,
+        "value_vector_shape_basis": "not_applicable",
+        "cardinality_status": "valid",
+        "cardinality_reason": "No affine parameters are declared.",
+        "scalar_real_code_domain": null,
+        "contract_sha256": "ceb968938ef11e793a2d62a4cbaf8e599b3c086cedd25ae0bb54cf68d19ba8b9",
+        "contract_hash": {
+          "algorithm": "SHA-256",
+          "canonicalization": "RFC8785-JCS",
+          "method": "SHA-256 over UTF-8 RFC8785-JCS canonical JSON",
+          "sha256": "ceb968938ef11e793a2d62a4cbaf8e599b3c086cedd25ae0bb54cf68d19ba8b9",
+          "payload_contract": {
+            "selection": "included_json_pointers_only",
+            "included_json_pointers": [
+              "/status",
+              "/scheme",
+              "/granularity",
+              "/parameterization",
+              "/scales",
+              "/zero_points",
+              "/axis",
+              "/block_size"
+            ],
+            "excluded_json_pointers": [],
+            "interpretation": "Resolve the listed JSON Pointers relative to the containing contract object, construct the declared payload, canonicalize it with RFC8785-JCS, encode as UTF-8, and hash with SHA-256."
+          },
+          "legacy_v1_1": {
+            "method": "SHA-256 over UTF-8 JSON.stringify payload bytes",
+            "sha256": "9ee82938d85071dc2427b64300612e0031b914213f2d5182a34cb590b2b2e40d",
+            "ordered_payload_fields": [
+              "scheme",
+              "granularity",
+              "scales",
+              "zero_points",
+              "axis"
+            ]
+          }
+        },
+        "serialized_quantization_sha256": "f24c00f79b40512b124913bce3ceb5abd5f07d738bf391fd4c52b6582a449c08",
+        "serialized_quantization_hash": {
+          "algorithm": "SHA-256",
+          "canonicalization": "RFC8785-JCS",
+          "method": "SHA-256 over UTF-8 RFC8785-JCS canonical JSON",
+          "sha256": "f24c00f79b40512b124913bce3ceb5abd5f07d738bf391fd4c52b6582a449c08",
+          "payload_contract": {
+            "selection": "included_json_pointers_only",
+            "included_json_pointers": [
+              "/status",
+              "/scheme",
+              "/granularity",
+              "/parameterization",
+              "/scales",
+              "/zero_points",
+              "/axis",
+              "/block_size",
+              "/quantized_dimension",
+              "/axis_source",
+              "/scale_tensor_shape",
+              "/zero_point_tensor_shape"
+            ],
+            "excluded_json_pointers": [],
+            "interpretation": "Resolve the listed JSON Pointers relative to the containing contract object, construct the declared payload, canonicalize it with RFC8785-JCS, encode as UTF-8, and hash with SHA-256."
+          },
+          "legacy_v1_1": {
+            "method": "SHA-256 over UTF-8 JSON.stringify payload bytes",
+            "sha256": "9ec5694e0583e6d32068bbe886faaa15f0edac958dd499ef6cce34d235aaae9f",
+            "ordered_payload_fields": [
+              "scheme",
+              "granularity",
+              "scales",
+              "zero_points",
+              "axis",
+              "quantized_dimension"
+            ]
+          }
+        }
+      },
+      "interface_contract_sha256": "cb9434e05a9b48b6da7af8056aeb50b2efdfad6c7addc1caf0056e2e640faaa8",
+      "interface_contract_hash": {
+        "algorithm": "SHA-256",
+        "canonicalization": "RFC8785-JCS",
+        "method": "SHA-256 over UTF-8 RFC8785-JCS canonical JSON",
+        "sha256": "cb9434e05a9b48b6da7af8056aeb50b2efdfad6c7addc1caf0056e2e640faaa8",
+        "payload_contract": {
+          "selection": "included_json_pointers_only",
+          "included_json_pointers": [
+            "/direction",
+            "/ordinal",
+            "/tensor_name",
+            "/dtype",
+            "/shape",
+            "/shape_signature",
+            "/quantization/status",
+            "/quantization/scheme",
+            "/quantization/granularity",
+            "/quantization/parameterization",
+            "/quantization/scales",
+            "/quantization/zero_points",
+            "/quantization/axis",
+            "/quantization/block_size"
+          ],
+          "excluded_json_pointers": [],
+          "interpretation": "Resolve the listed JSON Pointers relative to the containing contract object, construct the declared payload, canonicalize it with RFC8785-JCS, encode as UTF-8, and hash with SHA-256."
+        },
+        "legacy_v1_1": {
+          "method": "SHA-256 over UTF-8 JSON.stringify payload bytes",
+          "sha256": "09c1e4b578d97228b5ea12b349d80cfd61a58d5bc79c4af7470c56c4872083e9",
+          "ordered_payload_fields": [
+            "direction",
+            "ordinal",
+            "name",
+            "dtype",
+            "shape",
+            "shape_signature",
+            "quantization"
+          ]
+        }
+      }
+    },
+    {
+      "parameter_id": "output:0:T1",
+      "direction": "output",
+      "ordinal": 0,
+      "tensor_index": 1,
+      "tensor_name": "output",
+      "dtype": "FLOAT32",
+      "shape": [
+        -1,
+        1000
+      ],
+      "shape_signature": [
+        -1,
+        1000
+      ],
+      "source_data_to_tensor_preprocessing_status": "not_applicable",
+      "quantization": {
+        "status": "not_quantized",
+        "scheme": "none",
+        "granularity": "not_quantized",
+        "parameterization": "not_quantized",
+        "scales": [],
+        "zero_points": [],
+        "axis": null,
+        "block_size": null,
+        "affine_mapping_status": "no_affine_mapping_declared",
+        "scheme_evidence": "not_applicable",
+        "symmetry_classification": "not_applicable",
+        "scale_count": 0,
+        "zero_point_count": 0,
+        "scale_values_complete": true,
+        "zero_point_values_complete": true,
+        "quantized_dimension": 0,
+        "axis_source": null,
+        "axis_applicable": false,
+        "quantized_dimension_role": "serialized_default_not_semantic_axis",
+        "scale_tensor_shape": null,
+        "zero_point_tensor_shape": null,
+        "value_vector_shape_basis": "not_applicable",
+        "cardinality_status": "valid",
+        "cardinality_reason": "No affine parameters are declared.",
+        "scalar_real_code_domain": null,
+        "contract_sha256": "ceb968938ef11e793a2d62a4cbaf8e599b3c086cedd25ae0bb54cf68d19ba8b9",
+        "contract_hash": {
+          "algorithm": "SHA-256",
+          "canonicalization": "RFC8785-JCS",
+          "method": "SHA-256 over UTF-8 RFC8785-JCS canonical JSON",
+          "sha256": "ceb968938ef11e793a2d62a4cbaf8e599b3c086cedd25ae0bb54cf68d19ba8b9",
+          "payload_contract": {
+            "selection": "included_json_pointers_only",
+            "included_json_pointers": [
+              "/status",
+              "/scheme",
+              "/granularity",
+              "/parameterization",
+              "/scales",
+              "/zero_points",
+              "/axis",
+              "/block_size"
+            ],
+            "excluded_json_pointers": [],
+            "interpretation": "Resolve the listed JSON Pointers relative to the containing contract object, construct the declared payload, canonicalize it with RFC8785-JCS, encode as UTF-8, and hash with SHA-256."
+          },
+          "legacy_v1_1": {
+            "method": "SHA-256 over UTF-8 JSON.stringify payload bytes",
+            "sha256": "9ee82938d85071dc2427b64300612e0031b914213f2d5182a34cb590b2b2e40d",
+            "ordered_payload_fields": [
+              "scheme",
+              "granularity",
+              "scales",
+              "zero_points",
+              "axis"
+            ]
+          }
+        },
+        "serialized_quantization_sha256": "f24c00f79b40512b124913bce3ceb5abd5f07d738bf391fd4c52b6582a449c08",
+        "serialized_quantization_hash": {
+          "algorithm": "SHA-256",
+          "canonicalization": "RFC8785-JCS",
+          "method": "SHA-256 over UTF-8 RFC8785-JCS canonical JSON",
+          "sha256": "f24c00f79b40512b124913bce3ceb5abd5f07d738bf391fd4c52b6582a449c08",
+          "payload_contract": {
+            "selection": "included_json_pointers_only",
+            "included_json_pointers": [
+              "/status",
+              "/scheme",
+              "/granularity",
+              "/parameterization",
+              "/scales",
+              "/zero_points",
+              "/axis",
+              "/block_size",
+              "/quantized_dimension",
+              "/axis_source",
+              "/scale_tensor_shape",
+              "/zero_point_tensor_shape"
+            ],
+            "excluded_json_pointers": [],
+            "interpretation": "Resolve the listed JSON Pointers relative to the containing contract object, construct the declared payload, canonicalize it with RFC8785-JCS, encode as UTF-8, and hash with SHA-256."
+          },
+          "legacy_v1_1": {
+            "method": "SHA-256 over UTF-8 JSON.stringify payload bytes",
+            "sha256": "9ec5694e0583e6d32068bbe886faaa15f0edac958dd499ef6cce34d235aaae9f",
+            "ordered_payload_fields": [
+              "scheme",
+              "granularity",
+              "scales",
+              "zero_points",
+              "axis",
+              "quantized_dimension"
+            ]
+          }
+        }
+      },
+      "interface_contract_sha256": "62fc1f0cd709d9175055ea3eda46498df13d58bf5becac11e2c8d761644fa3f1",
+      "interface_contract_hash": {
+        "algorithm": "SHA-256",
+        "canonicalization": "RFC8785-JCS",
+        "method": "SHA-256 over UTF-8 RFC8785-JCS canonical JSON",
+        "sha256": "62fc1f0cd709d9175055ea3eda46498df13d58bf5becac11e2c8d761644fa3f1",
+        "payload_contract": {
+          "selection": "included_json_pointers_only",
+          "included_json_pointers": [
+            "/direction",
+            "/ordinal",
+            "/tensor_name",
+            "/dtype",
+            "/shape",
+            "/shape_signature",
+            "/quantization/status",
+            "/quantization/scheme",
+            "/quantization/granularity",
+            "/quantization/parameterization",
+            "/quantization/scales",
+            "/quantization/zero_points",
+            "/quantization/axis",
+            "/quantization/block_size"
+          ],
+          "excluded_json_pointers": [],
+          "interpretation": "Resolve the listed JSON Pointers relative to the containing contract object, construct the declared payload, canonicalize it with RFC8785-JCS, encode as UTF-8, and hash with SHA-256."
+        },
+        "legacy_v1_1": {
+          "method": "SHA-256 over UTF-8 JSON.stringify payload bytes",
+          "sha256": "81c47337d35dcaa441b48531a4d91c4a36bc93efbd7f671e918fe6642c8b9462",
+          "ordered_payload_fields": [
+            "direction",
+            "ordinal",
+            "name",
+            "dtype",
+            "shape",
+            "shape_signature",
+            "quantization"
+          ]
+        }
+      }
+    }
+  ],
+  "interpretation_boundary": "This is an artifact-derived baseline for later serialized external-interface comparison. It is not an approved production declaration, implementation attestation, runtime contract, task-quality result, or release authorization.",
+  "baseline_contract_sha256": "b1adbb7ef6cd99c731d4a10ec3e537d98cc982fce810c41f294a9485fdabc112"
+}

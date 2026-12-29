@@ -123,7 +123,7 @@
 .metric-bar-fill {
   height: 100%;
   border-radius: 2px;
-  transition: width 0.35s ease;
+  transition: none;
 }
 
 .metric-bar-fill.good  { background: var(--accent); }
@@ -982,7 +982,7 @@
   height: 13px;
   border-radius: 2px;
   min-width: 2px;
-  transition: width 0.2s ease;
+  transition: none;
 }
 
 .haar-row-value {
@@ -1192,7 +1192,7 @@
   background: var(--blue);
   border-radius: 3px;
   min-width: 2px;
-  transition: width 0.3s ease;
+  transition: none;
 }
 
 .haar-ext-bar-val {
@@ -6758,7 +6758,7 @@ tr.clickable-row:hover {
   height: 8px;
   border-radius: 3px;
   min-width: 3px;
-  transition: width 0.2s;
+  transition: none;
 }
 
 .qs-bar.good    { background: rgba(245, 158, 11, 0.55); }
@@ -8163,7 +8163,7 @@ tr.clickable-row:hover {
   border-radius: 4px;
   position: relative;
   z-index: 1;
-  transition: width 0.2s;
+  transition: none;
 }
 
 .ss-bar.risk  { background: rgba(248, 113, 113, 0.6); }
@@ -9127,7 +9127,7 @@ tr.clickable-row:hover {
   height: 100%;
   background: #3b82f6;
   border-radius: 2px;
-  transition: width 0.15s;
+  transition: none;
 }
 
 /* Sign ratio bar: orange (positive) + blue (negative), 4px height */
@@ -11109,7 +11109,7 @@ body.consent-only-modal #accountProfileStatus { display: none; }
 .consequence-progress-fill {
   height: 100%;
   background: #3b9886;
-  transition: width 160ms ease-out;
+  transition: none;
 }
 
 .quant-research-coverage {
@@ -11480,3 +11480,15 @@ body.consent-only-modal #accountProfileStatus { display: none; }
 
 /* Keep the first visit focused on acquisition and the result. */
 .start-boundary{font-weight:600}.start-paths{display:flex;flex-wrap:wrap;gap:.5rem 1rem;margin-top:1rem}.project-credits{margin-top:1.5rem;grid-column:1/-1}.project-credits>summary{cursor:pointer}.review-summary-actions [data-review-summary-action="bom"]{background:var(--accent);color:var(--surface,#fff);font-weight:700}.bom-downloads{min-width:0}.bom-downloads>select{font:inherit;padding:.65rem;max-width:100%}.bom-downloads h3{margin-top:0}.finding-card[data-finding-kind="evidence_gap"] .finding-cat-badge{font-weight:600}.finding-card .finding-evidence{table-layout:fixed;width:100%}.finding-card td{overflow-wrap:anywhere}
+
+/* Honor reduced motion for all core widgets, including indeterminate states. */
+@media (prefers-reduced-motion: reduce) {
+ *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+#reportPreview { font-family: var(--font-sans, sans-serif); white-space: normal; overflow-wrap: anywhere; }
+#reportPreview table { width: 100%; border-collapse: collapse; font-size: .85em; }
+#reportPreview td, #reportPreview th { padding: .4em; border-bottom: 1px solid var(--border); text-align: left; }
+#reportPreview details { margin: .8em 0; }
+#reportPreview summary { cursor: pointer; font-weight: 600; }
+
+#workflowConsole{min-block-size:100vh;overflow-anchor:none}

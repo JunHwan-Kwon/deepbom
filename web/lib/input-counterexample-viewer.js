@@ -1,6 +1,6 @@
+import {witnessVerifier} from './witness-verification-client.js';
 import { formatNumber, padOp } from "./format.js";
 import {
-  validateInputCounterexampleAnalysis,
   validateInputCounterexampleShape,
 } from "./input-counterexample.js";
 
@@ -15,6 +15,7 @@ export function createInputCounterexampleController({
   onDownload,
   onDownloadBinary,
 }) {
+  const verifier = witnessVerifier();
   let analysis = null;
   let evidence = null;
   let verified = null;
@@ -27,6 +28,7 @@ export function createInputCounterexampleController({
 
   function render(explicitAnalysis = null) {
     const token = ++renderToken;
+    verifier.cancel();
     resizeObserver?.disconnect();
     resizeObserver = null;
     analysis = explicitAnalysis || getAnalysis?.() || null;
@@ -45,7 +47,7 @@ export function createInputCounterexampleController({
       renderBody();
       setStatus(status, evidence.witnesses.length ? "tensor reconstruction / arithmetic verification pending" : humanize(evidence.status), evidence.witnesses.length ? "watch" : "ok");
       if (evidence.witnesses.length) {
-        validateInputCounterexampleAnalysis(analysis).then((result) => {
+        verifier.run(analysis).then((result) => {
           if (token !== renderToken) return;
           verified = result;
           renderBody();

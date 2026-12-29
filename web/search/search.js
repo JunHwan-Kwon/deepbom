@@ -1,3 +1,4 @@
+import {scrollBehavior} from '/web/lib/motion.js';
 import {mountPublicPairDownload} from '/web/lib/public-pair-download.js';
 import {renderOrderedDiff} from '/web/lib/model-ordered-diff-view.js';
 import {createSearchWorkerClient} from '/web/lib/search-worker-client.js';
@@ -97,7 +98,7 @@ function openEvidence(id,{navigate=true,reveal=true}={}){
   const url=new URL(location.href);for(const [key,value]of Object.entries(choice))url.searchParams.set(key,value);history.replaceState(null,'',url);
  }});
  if(navigate)libraryUrl('evidence='+encodeURIComponent(id),{push:true});
- if(reveal){$('inspectionTitle').focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:'smooth'});}
+ if(reveal){$('inspectionTitle').focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior: scrollBehavior()});}
 }
 async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
  if(busy)return;disposePublicDownload();setBusy(true);status(payload.files?'Inspecting the selected files locally…':'Loading the model profile and ranking public structures…');
@@ -118,7 +119,7 @@ async function chooseQuery(payload,{reveal=true,navigationHash=null}={}){
   if(!query.summary.graph?.node_count){$('scoreBasis').value='tensor';$('scoreBasis').onchange();}
   else if(!previousHadGraph&&$('scoreBasis').value==='tensor'){$('scoreBasis').value='family';$('scoreBasis').onchange();}
   if(navigationHash!==null)restoreFilters();else {const url=new URL(location.href);url.searchParams.delete('revision');history.replaceState(null,'',url);}
-  if(pendingHash===null)libraryUrl(navigationHash??(queryId?`model=${encodeURIComponent(queryId)}`:''),{push:true});renderRelationships();status(query.summary.graph?.node_count?'Comparison ready. Choose a public model to inspect shared graph features.':'Comparison ready. Choose a public model to compare tensor names and shapes.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior:'smooth'});}return true;
+  if(pendingHash===null)libraryUrl(navigationHash??(queryId?`model=${encodeURIComponent(queryId)}`:''),{push:true});renderRelationships();status(query.summary.graph?.node_count?'Comparison ready. Choose a public model to inspect shared graph features.':'Comparison ready. Choose a public model to compare tensor names and shapes.');if(reveal&&pendingHash===null){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({block:'start',behavior: scrollBehavior()});}return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);renderCatalog();}
 }
 async function chooseCandidate(id,{push=true}={}){
@@ -141,7 +142,7 @@ async function chooseCandidate(id,{push=true}={}){
   $('moduleRows').replaceChildren(...comparison.modules.map(m=>{const row=text('tr'),cell=text('td'),button=text('button',m.name);button.type='button';button.onclick=()=>{$('tensorDetails').open=true;$('moduleFilter').value=m.name;tensorOffset=0;renderTensorRows();$('moduleFilter').focus();};cell.append(button);row.append(cell,...[`${m.query_tensors} / ${m.candidate_tensors}`,m.matched_tensors,pct(m.similarity),`${m.equal_payload} / ${m.compared_payload}`].map(v=>text('td',v)));return row;}));
   tensorOffset=0;$('tensorFilter').value='';await renderTensorRows();
   if(queryId)libraryUrl(`model=${encodeURIComponent(queryId)}&compare=${encodeURIComponent(id)}&metric=${$('scoreBasis').value}`,{push});
-  status('Comparison ready. Review structure changes below, or compare the public files numerically.');$('comparisonTitle').focus({preventScroll:true});$('comparisonPanel').scrollIntoView({behavior:'smooth',block:'start'});return true;
+  status('Comparison ready. Review structure changes below, or compare the public files numerically.');$('comparisonTitle').focus({preventScroll:true});$('comparisonPanel').scrollIntoView({behavior: scrollBehavior(),block:'start'});return true;
  }catch(error){status(error.message,true);return false;}finally{setBusy(false);}
 }
 function renderGraphComparison(){
@@ -179,12 +180,12 @@ function renderComparisonScore(){
 function renderPairEvidence(){
  const root=$('pairEvidence');root.replaceChildren(text('h3','Recorded weight comparisons'));
  const pairs=pairReceipts(models,query.identity,comparison.candidate.identity);
- disposePublicDownload();disposePublicDownload=mountPublicPairDownload(root,[modelMap.get(queryId),modelMap.get(candidateId)],async(a,b)=>{const lineage=await import('./lineage.js');lineage.compareTransferredFiles(a,b,{run:false});$('lineage').scrollIntoView({behavior:'smooth',block:'start'});});
+ disposePublicDownload();disposePublicDownload=mountPublicPairDownload(root,[modelMap.get(queryId),modelMap.get(candidateId)],async(a,b)=>{const lineage=await import('./lineage.js');lineage.compareTransferredFiles(a,b,{run:false});$('lineage').scrollIntoView({behavior: scrollBehavior(),block:'start'});},text=>{$('lineageStatus').textContent=text;});
  if(!pairs.length){root.append(text('p','No paired-weight receipt binds these two exact file hashes. Compare the reference and candidate files below to create one.'));root.append(link('Compare model weights', '#lineage'));return;}
  root.append(text('p','Archived full-value comparisons for these exact file hashes. Each result applies to its stated arithmetic hypothesis; incomplete coverage stays incomplete.'));
  const button=text('button',`Inspect ${pairs.length} arithmetic hypotheses in the relationship map`);button.type='button';button.onclick=()=>{
   relationshipView?.selectPair(query.identity.artifact_sha256,comparison.candidate.identity.artifact_sha256);
-  $('relationshipPanel').scrollIntoView({behavior:'smooth',block:'start'});
+  $('relationshipPanel').scrollIntoView({behavior: scrollBehavior(),block:'start'});
  };root.append(button);
 
 }
@@ -272,7 +273,7 @@ window.addEventListener('deepbom-lineage-search',async event=>{
  if(busy){status('A search is already running. Wait for it to finish, then choose Search this candidate again.',true);return;}
  if(!catalog){status('Load the public catalog before searching this candidate.',true);$('retry').hidden=false;return;}
  const ok=await chooseQuery({files:[file],lineageReceipt:receipt});
- if(ok){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({behavior:'smooth',block:'start'});}
+ if(ok){$('selectedTitle').focus({preventScroll:true});$('queryPanel').scrollIntoView({behavior: scrollBehavior(),block:'start'});}
 });
 const transferParams=new URLSearchParams(location.hash.slice(1)),transferNonce=transferParams.get('transfer'),transferPublicId=transferParams.get('public');
 if(transferNonce){

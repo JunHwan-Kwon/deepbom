@@ -1,0 +1,29 @@
+[
+  {
+    "file": "inter.woff2",
+    "source": "https://raw.githubusercontent.com/rsms/inter/e3a3d4c57d5ecc01453a575621882a384c1995a3/docs/font-files/InterVariable.woff2",
+    "sha256": "de3046065717cd48b9a8bb7d378bb6b35856776b7fba12b72058df96532fef2d",
+    "bytes": 174080,
+    "upstream_sha256": "693b77d4f32ee9b8bfc995589b5fad5e99adf2832738661f5402f9978429a8e3",
+    "subset_unicode": "U+0000-024F,U+0370-03FF,U+2000-206F,U+20AC,U+2100-214F,U+2190-21FF,U+2200-22FF",
+    "generator": "fonttools 4.63.0"
+  },
+  {
+    "file": "inter-LICENSE.txt",
+    "source": "https://raw.githubusercontent.com/rsms/inter/e3a3d4c57d5ecc01453a575621882a384c1995a3/LICENSE.txt",
+    "sha256": "262481e844521b326f5ecd053e59b98c8b2da78c8ee1bdbb6e8174305e54935a",
+    "bytes": 4380
+  },
+  {
+    "file": "source-serif.woff2",
+    "source": "https://raw.githubusercontent.com/adobe-fonts/source-serif/2823e993c53fca27c5c8749f529b56a5a7c77b6b/WOFF2/OTF/SourceSerif4Display-Regular.otf.woff2",
+    "sha256": "653abcd4b389bf856b0dc4bb186237a80e9fdbcad6522dcaed5f0f38b9e2ba2a",
+    "bytes": 107172
+  },
+  {
+    "file": "source-serif-LICENSE.md",
+    "source": "https://raw.githubusercontent.com/adobe-fonts/source-serif/2823e993c53fca27c5c8749f529b56a5a7c77b6b/LICENSE.md",
+    "sha256": "75784a295293a8992f5a8d99210566e0064a012e6dab6731305e3787f15896c7",
+    "bytes": 4492
+  }
+]

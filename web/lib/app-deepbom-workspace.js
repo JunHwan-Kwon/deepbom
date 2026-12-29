@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import { analyzeDeepBomInWorker } from "./deepbom-worker-client.js";
 
 export function indexQuantRiskOps(rows = []) {
@@ -1242,14 +1243,14 @@ async function runModelViewer() {
       modelViewerPanel.hidden = false;
       modelViewerPanel.textContent = "No weight layers found — Model Explorer requires at least one CONV/DW_CONV op with a constant weight tensor.";
       modelViewerPanel.style.cssText = "padding:12px 16px;font-size:12px;color:var(--muted);background:var(--viz-canvas);border-radius:6px;border:1px solid var(--line);margin:16px 0";
-      modelViewerPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      modelViewerPanel.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
       return;
     }
     modelViewerPanel.style.cssText = "margin:16px 0";
     modelTomography = tomo;
     mvState.layerIdx = 0; mvState.ocIdx = 0;
     renderModelViewer(tomo);
-    modelViewerPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    modelViewerPanel.scrollIntoView({ behavior: scrollBehavior(), block: "nearest" });
   } catch (e) {
     console.warn("Model viewer failed:", e);
     modelViewerPanel.hidden = false;

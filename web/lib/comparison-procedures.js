@@ -49,6 +49,7 @@ export function comparisonPreflight(reference,deployment){
  const differs=([a,b])=>!!(a.length&&b.length&&(a.length!==b.length||a.some((s,i)=>s.length&&b[i]?.length&&(s.length!==b[i].length||s.some((d,j)=>known(d)&&known(b[i][j])&&d!==b[i][j])))));
  const quant=model=>(model.tensors||[]).some(t=>(t.constant_buffer||t.is_initializer||t.is_constant)&&['INT8','UINT8','I8','U8'].includes(t.dtype));
  const warnings=[];
+ if(reference.format!==deployment.format)warnings.push('Cross-format pair: only supported tensor correspondences and layouts can be assessed. Review the mapping; unmatched values remain unassessed.');
  if(score!=null&&score<20)warnings.push(`Little recorded compute structure overlaps (${score.toFixed(1)}%). Confirm that these are the intended reference and deployment files. Low overlap does not prove unrelated origin.`);
  if(differs(inputs)||differs(outputs))warnings.push(`Recorded ${[differs(inputs)?'input':null,differs(outputs)?'output':null].filter(Boolean).join(' and ')} shapes differ. Review the interface before interpreting a weight-conversion test.`);
  if(quant(reference)&&!quant(deployment))warnings.push('The reference stores integer parameters while the deployment does not. Check the file roles; use Swap files if the floating-point original belongs on the reference side.');

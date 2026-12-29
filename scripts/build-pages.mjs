@@ -1,3 +1,4 @@
+import {standardizeSiteHeader} from './site-header.mjs';
 import { readFileSync } from "node:fs";
 import { publicSourceDistribution, checkPublicDevelopment } from "./public-development.mjs";
 import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from "node:fs/promises";
@@ -127,6 +128,7 @@ await appendServiceWorkerAssets(
 await stampServiceWorkerBuild(path.join(dist, "web", "sw.js"), buildMetadata.bundleContentSha256);
 await bundleChatGptWidget();
 await bundleLineagePanel();
+await writeFile(path.join(dist,'search/lineage-worker.js'), "import '../mcp-lineage/worker.js';globalThis.__deepbomWorkerModuleUrl=new URL('../web/lib/lineage-worker.js',import.meta.url).href;\n");
 await copyFile(
   path.join(root, "web", "chatgpt", "index.html"),
   path.join(dist, "chatgpt", "index.html"),
@@ -419,6 +421,10 @@ await writeFile(path.join(dist, "sitemap.xml"), [
 // Public files are served asset-first so they do not consume Worker
 // invocations. Preserve the response hardening that used to be applied by the
 // catch-all Worker route through Cloudflare Static Assets' `_headers` file.
+for (const file of (await collectFiles(dist)).filter(file=>file.endsWith('.html'))) {
+  const html=await readFile(file,'utf8'), updated=standardizeSiteHeader(html);
+  if(updated!==html)await writeFile(file,updated);
+}
 await writeCloudflareStaticAssetHeaders();
 
 const customDomain = process.env.CUSTOM_DOMAIN?.trim();

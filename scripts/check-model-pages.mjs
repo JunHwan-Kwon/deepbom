@@ -109,7 +109,7 @@ try{
  await failed.route('**/site-navigation.js',route=>route.abort());await fallback.goto(origin+sample.href);
  await fallback.waitForFunction(()=>!document.documentElement.dataset.navigationPending);
  assert(await fallback.locator('nav[aria-label="Main navigation"]').isVisible(),'Menu failure retains navigation');
- assert.equal(await fallback.locator('nav[aria-label="Main navigation"] a').count(),4);await failed.close();
+ assert.deepEqual(await fallback.locator('nav[aria-label="Main navigation"] a').allTextContents(),['Workspace','About','Get started','Docs','For reviewers']);await failed.close();
  const context=await browser.newContext(),themed=await context.newPage(),errors=[];
  themed.on('pageerror',err=>errors.push(err.message));
  for(const width of [320,1440]){

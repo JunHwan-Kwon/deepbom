@@ -1,3 +1,4 @@
+import {scrollBehavior} from './motion.js';
 import { artifactIrOperators } from "./artifact-ir-selectors.js";
 import { downloadBlob, downloadText } from "./download.js";
 import { copyTextToClipboard } from "./clipboard.js";
@@ -2088,7 +2089,7 @@ export function createExplorerRedesignController({
       if (focusEditor) {
         requestAnimationFrame(() => {
           const editor = redesignRoot?.querySelector(".xr-redesign-editor");
-          editor?.scrollIntoView({ behavior: "smooth", block: "start" });
+          editor?.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
           editor?.querySelector("input")?.focus({ preventScroll: true });
         });
       }
@@ -2201,7 +2202,7 @@ export function createExplorerRedesignController({
       actions.dismissFloatingInspector();
       state.codePreviewOpen = true;
       preview.open = true;
-      preview.scrollIntoView({ behavior: "smooth", block: "start" });
+      preview.scrollIntoView({ behavior: scrollBehavior(), block: "start" });
     },
     dismissFloatingInspector() {
       if (window.matchMedia("(max-width: 680px)").matches) {

@@ -162,6 +162,13 @@ exception permits redistribution of embedded compiled portions without
 conditions 4(a), 4(b), and 4(d); this notice is retained for attribution.
 Upstream: https://github.com/llvm/llvm-project/tree/llvmorg-18.1.3/compiler-rt
 
+## Self-hosted interface fonts
+
+Inter (Rasmus Andersson) and Source Serif 4 (Adobe) are distributed under the
+SIL Open Font License 1.1. Original license texts, pinned upstream revisions,
+and SHA-256 hashes are retained in `web/fonts/` and `web/fonts/sources.json`.
+The font files are served by DEEPBOM; no third-party font service is contacted.
+
 <!-- BEGIN GENERATED BOM DISTRIBUTION NOTICES -->
 BOM standards and generated validators
 

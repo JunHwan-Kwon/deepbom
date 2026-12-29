@@ -44,6 +44,7 @@ function available(busy = false) {
   for(const id of ['lineageReviewDownload','lineageReviewPrint','lineageSuiteDownload','lineageDetail'])$(id).disabled=busy||!review;
   $('lineageImportance').disabled=busy||!usesImportance();
   $('lineageBom').disabled = busy || !receipt || !canExport;
+  $('lineageBom').textContent = busy && receipt ? 'Building BOM…' : 'Download BOM';
   for (const id of inputs) $(id).disabled = busy;
   if (!busy) {
     $('lineageImportance').disabled=!usesImportance();
@@ -69,7 +70,7 @@ function clear() {
 }
 function updatePlan(){
  const method=$('lineageMethod').value,warning=[...(plan?.preflight?.warnings||[]),procedureWarning(plan,method)].filter(Boolean).join(' ');
- $('lineageProcedurePlan').textContent=plan?`${plan.deployment_format.toUpperCase()} deployment · ${plan.storage_types.join(', ')}. ${method==='auto'?plan.reason+' Planned: '+plan.methods.map(procedureLabel).join('; ')+'.':'Manual procedure: '+procedureLabel(method)+'. Other procedures will not be tested in this run.'}`:'Select both files to identify their storage and plan the comparisons.';
+ $('lineageProcedurePlan').textContent=plan?`${plan.deployment_format.toUpperCase()} deployment · ${plan.storage_types.join(', ')}. ${method==='auto'?plan.reason+' Planned: '+plan.methods.map(procedureLabel).join('; ')+'.':'Manual procedure: '+procedureLabel(method)+'. Other procedures will not be tested in this run.'}`:(inputError()||'Select both files to identify their storage and plan the comparisons.');
  const box=$('lineageProcedureWarning');box.hidden=!warning;box.replaceChildren(document.createTextNode(warning));
  if(warning&&plan?.preflight?.warnings.length){const swap=el('button','Swap files');swap.type='button';swap.disabled=pending!=null||inspecting;swap.onclick=()=>$('lineageSwap').click();box.append(document.createTextNode(' '),swap);}
 }
@@ -83,7 +84,7 @@ function prepareFiles({run=false}={}){
  if(pending){clearTimeout(pending.timer);pending.reject(Error('Selected files changed.'));pending=null;}
  plan=null;inspecting=false;clear();
  if(inputError()||!$('lineageBaseline').files.length||!$('lineageCandidate').files.length)return;
- inspecting=true;available();$('lineageProgress').removeAttribute('value');status('Preparation 1/4 · Loading the local analysis engine…');
+ inspecting=true;available();$('lineageProgress').removeAttribute('value');status('Preparation 1/4 · Loading the local analysis engine…');$('lineageProcedurePlan').textContent='Reading both files and checking their stored precision…';
  prepareTimer=setTimeout(async()=>{
   try{const next=await request({operation:'inspect',baseline:$('lineageBaseline').files[0],candidate:$('lineageCandidate').files[0]});
    if(ticket!==preparation)return;plan=next;updatePlan();status(plan.preflight?.warnings.length?'Review the file-pair warning before starting numerical comparison.':'Comparison plan ready. Review the procedures, then compare the files.');
@@ -102,6 +103,7 @@ function startWorker() {
     if (!pending || data.id !== pending.id) return;
     if (data.progress) {
       status(data.progress);
+      if(inspecting)$('lineageProcedurePlan').textContent=data.progress;
       if (data.total > 0) { $('lineageProgress').max = data.total; $('lineageProgress').value = data.completed; }
       return;
     }
