@@ -1,5 +1,8 @@
 name: Model evidence and BOMs
 
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 on:
   push:
     branches: [main]

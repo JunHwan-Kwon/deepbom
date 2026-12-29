@@ -14,7 +14,7 @@ Use the repository's bug, coverage and documentation forms to report a problem.
 Use Node.js 20 or newer and the committed dependency lockfile:
 
 ```console
-npm ci
+ONNXRUNTIME_NODE_INSTALL=skip npm ci
 npm test
 npm run build:web
 npm run serve:dist
@@ -80,3 +80,9 @@ Contributors do not regenerate release hashes to make a code change pass.
 Private rulepack generators, hosted infrastructure, restricted corpora, and
 unreleased research modules are not accepted into the public tree. See
 [`docs/PUBLIC_PRIVATE_BOUNDARY.md`](docs/PUBLIC_PRIVATE_BOUNDARY.md).
+
+The development checks use ONNX Runtime's bundled CPU provider. The environment
+setting above skips its separate CUDA download, not CPU inference or validation.
+In PowerShell, set `$env:ONNXRUNTIME_NODE_INSTALL = "skip"` before `npm ci`.
+For deliberate CUDA development, use the upstream `cuda12` installation option
+instead. Published DEEPBOM npm/Python packages do not depend on onnxruntime-node.

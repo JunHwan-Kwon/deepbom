@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createCheck } from "./check-assert.mjs";
 import {
   classifyChangeSet,
@@ -13,6 +13,12 @@ import {
 import { privateModuleValidationCases } from "./private-wasm-modules.mjs";
 
 const { done, expect, expectDeepEqual, expectEqual } = createCheck("CI deploy contract check");
+// CI uses the bundled CPU oracle; unrequested CUDA downloads are not prerequisites.
+for (const file of readdirSync(".github/workflows").filter(file => file.endsWith(".yml"))) {
+  const source = readFileSync(`.github/workflows/${file}`, "utf8");
+  if (/npm (?:ci|install)/.test(source)) expect(/^  ONNXRUNTIME_NODE_INSTALL: skip$/m.test(source),
+    `${file} must avoid implicit ONNX Runtime CUDA downloads in CPU validation jobs.`);
+}
 const publicQualityWorkflow = readFileSync(".github/workflows/public-quality.yml", "utf8");
 const channelReleaseWorkflow = readFileSync(".github/workflows/release-channels.yml", "utf8");
 const publishedProvenanceJob = channelReleaseWorkflow.match(/\n  verify-published-attestation:\r?\n([\s\S]*?)\r?\n  publish-cargo:/)?.[1] || "";

@@ -1,4 +1,7 @@
 name: Accumulate public Search evidence
+
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
 on:
   # Model collection requires an explicit manual run; no scheduled downloads.
   workflow_dispatch:

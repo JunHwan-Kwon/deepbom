@@ -313,7 +313,7 @@ release matrix, byte lengths, and SHA-256 digests before caching or execution.
 Install Node.js 20 or newer, then use the committed lockfile:
 
 ```console
-npm ci
+ONNXRUNTIME_NODE_INSTALL=skip npm ci
 npm test
 npm run build:web
 npm run serve:dist

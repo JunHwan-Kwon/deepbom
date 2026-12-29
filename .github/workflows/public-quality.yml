@@ -1,5 +1,8 @@
 name: DeepBOM Public Core Quality
 
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+
 on:
   pull_request:
     branches: [main]

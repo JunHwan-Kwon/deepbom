@@ -13,6 +13,7 @@ compare the same parsed evidence across installed adapters.
 
 | Finding | Correction and regression coverage |
 | --- | --- |
+| CPU CI attempted an implicit CUDA download and failed on the NuGet connection | Set the upstream `ONNXRUNTIME_NODE_INSTALL=skip` option in all npm-installing CI jobs. Keep bundled CPU inference checks; require the setting in the workflow contract. |
 | Python/Cargo setup failures reused policy exit 2 | Setup failures use 70. Engine decisions retain their codes. Python SDK exceptions remain compatible. Tested missing runtime, invalid manifest, process-launch failure and decision-code forwarding. |
 | Cargo attempted first-run downloads despite `--offline` | Offline is enforced before installation. Missing or corrupt caches fail without creating files or replacing invalid bytes. Valid caches can be verified offline. |
 | Cargo refreshed all engine assets during `engine verify` | Online verification still refreshes the immutable release manifest. Files already matching its size and digest are reused. A cache-mutation test prevents reuse of mismatched bytes. |

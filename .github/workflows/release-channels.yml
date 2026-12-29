@@ -25,6 +25,7 @@ permissions:
   contents: read
 
 env:
+  ONNXRUNTIME_NODE_INSTALL: skip
   DEEPBOM_RELEASE_VERSION: ${{ inputs.expected_version }}
 
 concurrency:

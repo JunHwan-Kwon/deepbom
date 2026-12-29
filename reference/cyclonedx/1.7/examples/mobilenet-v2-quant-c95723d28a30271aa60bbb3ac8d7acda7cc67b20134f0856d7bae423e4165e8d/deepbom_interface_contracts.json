@@ -442,7 +442,7 @@
     "analyzer": "deepbom",
     "analyzer_semantic_version": "2.9.6",
     "analyzer_build_version": "2026-08-03",
-    "analyzer_build_commit": "c6ec916e36f3fc721659a0a62e91d51851240352",
+    "analyzer_build_commit": "175842ee6dfbc03045c082eaeb60497dedb607c8",
     "analyzer_build_source_state": "clean",
     "analyzer_bundle_content_sha256": "4c9db428da5a99b80c28f5cc397deb413c351832b3a830324770bb1f44b0c2ef",
     "analyzer_bundle_content_hash_method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
