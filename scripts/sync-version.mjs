@@ -186,8 +186,10 @@ updates.set("channels/claude-code/skills/deepbom/references/procedures.md", upda
 await updateRegex("skills/deepbom-model-evidence/SKILL.md", /deepbom==[\w.-]+/g, `deepbom==${published.python_release ?? published.python}`);
 const pythonReleaseTag = published.python_release_tag ?? `python-v${published.python_release ?? published.python}`;
 await updateRegex("skills/deepbom-model-evidence/SKILL.md", /expanded_assets\/(?:python|channels)-v[\w.-]+/g, `expanded_assets/${pythonReleaseTag}`);
-for (const file of ["web/get-started/index.html", "docs/PUBLIC_README.md"])
-  await updateRegex(file, /releases\/tag\/python-v[\w.-]+/g, `releases/tag/${pythonReleaseTag}`);
+for (const file of ["web/get-started/index.html", "docs/PUBLIC_README.md"]) {
+  if (file.endsWith(".html")) await updateRegex(file, /(?:python|channels)-v[\w.-]+(?=">Verified Python wheels)/g, pythonReleaseTag);
+  else await updateRegex(file, /(\[verified GitHub wheels\]\(https:\/\/github.com\/JunHwan-Kwon\/deepbom\/releases\/tag\/)(?:python|channels)-v[\w.-]+/gi, (_m, prefix) => prefix + pythonReleaseTag);
+}
 await updateRegex("examples/expected-output/gpu-partition-probe.human.txt", /^DEEPBOM\s+\S+\s+deployment-artifact audit/m,
   `DEEPBOM ${contract.displayVersion} deployment-artifact audit`);
 for (const [relativePath, content] of buildAgentSkillFiles()) {

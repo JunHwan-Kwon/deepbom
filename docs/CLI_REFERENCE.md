@@ -61,10 +61,10 @@ commit, a Google Cloud Storage object generation, or an HTTPS SHA-256.
 ## Executable help
 
 The following block is the normalized stdout of `deepbom --help` for version
-`2.9.4`:
+`2.9.5`:
 
 ```console
-DEEPBOM 2.9.4
+DEEPBOM 2.9.5
 
 Usage:
   deepbom audit <artifact-or-package> [options]

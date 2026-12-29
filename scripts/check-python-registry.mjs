@@ -29,4 +29,4 @@ if (version === manifest.version) {
   for (const suffix of ['manylinux_2_28_x86_64', 'manylinux_2_28_aarch64', 'macosx_14_0_x86_64', 'macosx_14_0_arm64', 'win_amd64', 'win_arm64'])
     assert(available.some(r => r.filename.endsWith(`-${suffix}.whl`)), `PyPI ${version} is incomplete: missing ${suffix}`);
 }
-console.log(`PyPI channel ${version}: ${available.length} wheels available${version === manifest.version ? ' with verified release hashes and dependencies' : ''}.`);
+console.log(`PyPI channel ${version}: ${available.length} wheel${available.length === 1 ? "" : "s"} available${version === manifest.version ? ' with verified release hashes and dependencies' : ''}.`);

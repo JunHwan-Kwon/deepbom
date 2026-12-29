@@ -2018,6 +2018,26 @@
       }
     },
     {
+      "directory": "mobilenet-v2-quant-5fb0e7ff7e55436a4c82c5eb6d3364aa0e6455b0015f41140bd9da1992e44b9a",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "bea19f3761b7641f6018a938308a314b1b64048d99f5fb2da61a2c06dc3ff575",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "755373117dd6d2831ea273d48c499561fe0068583a9fbd5dc4d5c0860b2a8f78",
+        "deepbom_interface_contracts.json": "dba99ba33fba9af3e5dd19604d485955e9bd578d64440915cedd2ef9c4ae796f",
+        "deepbom_missing_provenance_fields.json": "1985a2ae8a2c5a04d23ad43182bb8b5b8ff280f0d4b0f1a8c3d22ba3f5a21122",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "93280b0b20f0f3d663a43d83b564e9c26bd51450449bd0c550d464b94f5fb2ec",
+        "deepbom_runtime_requirements.json": "081c5c444747a27ffdc6e4805898423df231c02ecd51e9eea1342bea766114a6",
+        "producer.json": "cf5fe6ee133a44ce589ecdecbfa586e27313e677b5bd8e97d7d1d132b8348309"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-5fb0e7ff7e55436a4c82c5eb6d3364aa0e6455b0015f41140bd9da1992e44b9a.json.gz",
+        "sha256": "202aa42ead772ba9996adca3fb2ad189885503b2759c44dd3301a7c2cd8270bf",
+        "published": false
+      }
+    },
+    {
       "directory": "mobilenet-v2-quant-63439b3ce8494a0df20ed4d13cc59edbe21c7de51e48647559f9b0891886134a",
       "files": {
         "deepbom_artifact_evidence_envelope.json": "08148ee1f2ed830b8dbb59d0b4077b37e9709679e179fafa1e57b6207ddc39b1",
@@ -3543,10 +3563,9 @@
         "producer.json": "5d8fe871ef7d39b4eda364b66704231e2a533984c449fd588d6b6368b5e549bc"
       },
       "recovery": {
-        "kind": "local_recovery_bundle",
-        "file": "mobilenet-v2-quant-b9c2bd2a8e0796b7f057cd3a40645a910cd2be535fdb6209fae65e06a65d6d5b.json.gz",
-        "sha256": "2276f12133ca8585391f7154625a275f0c9f7ceb94827ca9ab4c65dc910e2eaa",
-        "published": false
+        "kind": "git",
+        "commit": "51a5c9c0a50eb4e5eca77e9d50e3cd7c86b0ea0c",
+        "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-b9c2bd2a8e0796b7f057cd3a40645a910cd2be535fdb6209fae65e06a65d6d5b"
       }
     },
     {
@@ -4468,6 +4487,26 @@
         "kind": "local_recovery_bundle",
         "file": "mobilenet-v2-quant-e9bae67089b4dbbd1a5ec766026f9348d4acbe282a48afe6dfb72eba51ad488f.json.gz",
         "sha256": "323c0e47abdd91ac4784f7b4b952566597124ebbbab07b840065bd07439d67d4",
+        "published": false
+      }
+    },
+    {
+      "directory": "mobilenet-v2-quant-e9f96c47a94ff3aa806a11a21c32f5b58ced1c1cb9efa30b6ed702e72bf30288",
+      "files": {
+        "deepbom_artifact_evidence_envelope.json": "171aa99fd11af61e67f91d8bff3c9401c12829d9be98607c3965e9b43e4aa2a1",
+        "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
+        "deepbom_cyclonedx_evidence.cdx.json": "c323118354f44febaa54fbde5d0ae9994baadc1b062568a87457c9ffc65ad12b",
+        "deepbom_interface_contracts.json": "34093eda6fc6ae9a31006a83dc4bf69c313e2daaca294d71d4bf7129c42bd04f",
+        "deepbom_missing_provenance_fields.json": "809a617db9e441d5e96aae8a404cb4592cc09115c47c509924c1bda2d5c7e309",
+        "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
+        "deepbom_observed_formulation.cdx.json": "da0c48dee89e507dd09b5028c288e27e3a4861f335609cc95e8ddb1cf40796ad",
+        "deepbom_runtime_requirements.json": "c47afeb1d76bc61dd92dbf6435629eb07362a52f3cce1c1c1455f44c047f529a",
+        "producer.json": "d8ae0e618db04e447ac45553058434e61d7cfabb01450b81309a9120006936e3"
+      },
+      "recovery": {
+        "kind": "local_recovery_bundle",
+        "file": "mobilenet-v2-quant-e9f96c47a94ff3aa806a11a21c32f5b58ced1c1cb9efa30b6ed702e72bf30288.json.gz",
+        "sha256": "3aa2e5a0061b48185574fde15677120ebc1868475d9964b01bc4011e0b399acf",
         "published": false
       }
     },

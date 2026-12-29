@@ -5,8 +5,9 @@ implementation; the hosted [SDK guide](https://deepbom.org/guides/reference/sdk/
 uses the same contract. Check the installed package with `capabilities()`;
 web/source fixes can precede the next downloadable package release.
 Use the [published installation instructions](https://deepbom.org/get-started/#cli).
-The Python SDK uses the corresponding platform wheel; platform availability
-is determined by the published release assets, not by this API description.
+From 2.9.5 the Python SDK uses a common wheel and an automatically installed,
+pinned runtime dependency. Platform availability is determined by the verified
+runtime wheels, not by this API description.
 See the [installation and integration walkthrough](../examples/integrations/README.md)
 for local builds and executable examples. Earlier 2.0.0 packages do not include
 this SDK entry point or Python `inspect`.
@@ -31,8 +32,8 @@ flowchart LR
 This is a process-based local API, suitable after export, during registration
 and before release. Each call starts an engine process; it is not intended for
 the per-inference request path. Model code is not executed. The Node SDK does
-not download an engine or invoke `npx`; the Python wheel verifies its bundled
-native engine and WASM manifest. Neither requires an analysis server.
+not download an engine or invoke `npx`; the Python wheel verifies its packaged CLI/WASM files and the automatically
+installed runtime dependency before execution. Neither requires an analysis server.
 
 ## Supported surface
 
@@ -52,7 +53,7 @@ Node supports Node.js >=20, ESM imports and CommonJS dynamic `import()`. The
 package root is the supported entry point; internal file imports are private.
 TypeScript declarations resolve through `exports.types`. There is no browser
 SDK or in-process native API in this contract. Python supports >=3.9 with
-platform-specific wheels and a `py.typed` marker. Python returns dictionaries
+a common wheel, a platform runtime dependency and a `py.typed` marker. Python returns dictionaries
 with the native versioned JSON keys, not custom model classes.
 
 Python's existing `model_ir`, `tensor_inventory`, `tensors` and

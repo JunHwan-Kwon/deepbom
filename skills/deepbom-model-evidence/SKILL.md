@@ -58,11 +58,14 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements.txt -
 python -m deepbom self-test --compact
 ```
 
-The fallback is pinned to deepbom==2.9.4 Its PyPI upload is currently incomplete
-because of the project's storage quota. If no matching wheel is available and
-GitHub access is allowed, repeat the install with
-`--find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/python-v2.9.4`.
-Keep the same hash lock. Never assume package-manager access includes GitHub releases.
+The fallback is pinned to deepbom==2.9.5 pip automatically installs its
+`nodejs-wheel-binaries` dependency, whose wheel hashes are also in the lock.
+No separate Node installation is needed. If PyPI is unavailable and GitHub
+access is allowed, repeat the install with
+`--find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/channels-v2.9.5`.
+Keep the same hash lock. The GitHub fallback still needs the runtime wheel from
+PyPI or a preloaded wheel directory. Never assume package-manager access includes
+GitHub releases.
 For this route replace `python scripts/deepbom.py` below with `python -m deepbom`.
 
 If pip reports `externally-managed-environment`, create an isolated environment
