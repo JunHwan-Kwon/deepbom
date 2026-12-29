@@ -1,5 +1,5 @@
 {
-  "version": "2.9.5",
+  "version": "2.9.6",
   "distribution": "universal",
   "verified_platforms": [
     "darwin-arm64",
@@ -134,13 +134,9 @@
   },
   "wheels": [
     {
-      "filename": "deepbom-2.9.5-py3-none-any.whl",
-      "size": 4002508,
-      "sha256": "3e80a4e90dca6027b87d86e37e7d90e94f6a0b2ae4f0a8139d23383b34ab6ace"
+      "filename": "deepbom-2.9.6-py3-none-any.whl",
+      "size": 4002676,
+      "sha256": "a83f03d616f626f5d71baa6b4adc18608092aad49ec9c93330352a4160f8c901"
     }
-  ],
-  "source_commit": "88670f51db1a729995ff92c8baf00e0fb19850d9",
-  "build_run": "https://github.com/JunHwan-Kwon/deepbom/actions/runs/52463978020",
-  "verification": "The identical common wheel passed six-platform installation/execution and RECORD checks; PyPI bytes match the verified manifest.",
-  "pypi_status": "published"
+  ]
 }

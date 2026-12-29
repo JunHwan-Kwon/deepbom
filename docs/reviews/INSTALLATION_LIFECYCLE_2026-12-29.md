@@ -25,7 +25,7 @@ compare the same parsed evidence across installed adapters.
 ## Packaging decisions
 
 - Python: one common wheel plus a pinned platform runtime installed by pip. The
-  2.9.5 engine wheel is 4,002,508 bytes. First installation also downloads the
+  2.9.6 engine wheel is 4,002,676 bytes. First installation also downloads the
   runtime (about 57 MiB on Linux x64); later engine updates reuse it when unchanged.
 - npm: use the user's Node runtime. Do not bundle another runtime in every npm
   engine update. `npx` needs the package cached or a permitted initial download.

@@ -528,7 +528,7 @@ jobs:
     if: inputs.publish
     needs: [publish-npm, publish-pypi]
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/setup-node@v6
         with:
@@ -543,9 +543,10 @@ jobs:
           RELEASE_VERSION: ${{ inputs.expected_version }}
         shell: bash
         run: |
-          for attempt in {1..18}; do
+          for attempt in {1..90}; do
             published="$(npm view "deepbom@${RELEASE_VERSION}" version 2>/dev/null || true)"
             [[ "$published" == "$RELEASE_VERSION" ]] && break
+            echo "Waiting for npm publication processing ($attempt/90)"
             sleep 10
           done
           [[ "$published" == "$RELEASE_VERSION" ]]
