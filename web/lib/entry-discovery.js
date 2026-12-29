@@ -27,7 +27,7 @@ async function render(){
   if(declaredOnly)for(const f of intent.filters)if(f.key==='tasks'){f.basis='declared';f.label='declared task: '+f.value;}
   for(const entry of entries){const result=matchModelEntry(entry,intent);if(result==='match')rows.push(entry);else if(result==='unknown')unknown.push(entry);}
   rows.sort((a,b)=>Number(b.title.toLocaleLowerCase()===term)-Number(a.title.toLocaleLowerCase()===term)||Number(a.kind==='guide')-Number(b.kind==='guide')||a.title.localeCompare(b.title));
-  const heading=node('h3',intent.kind==='identity'?`${rows.length} exact file ${rows.length===1?'identity':'identities'}`:intent.kind==='properties'?`${rows.length} ${rows.length===1?'record satisfies':'records satisfy'} the indexed conditions`:`${rows.length} ${rows.length===1?'result':'results'}`);root.replaceChildren(heading);
+  const heading=node('h3',intent.kind==='identity'?`${rows.length} exact file ${rows.length===1?'identity':'identities'}`:intent.kind==='identity-prefix'?`${rows.length} hash-prefix ${rows.length===1?'candidate':'candidates'} · full hash verification required`:intent.kind==='properties'?`${rows.length} ${rows.length===1?'record satisfies':'records satisfy'} the indexed conditions`:`${rows.length} ${rows.length===1?'result':'results'}`);root.replaceChildren(heading);
   if(intent.kind==='unsupported')root.append(node('p',intent.reason));
   if(intent.filters.length)root.append(node('p','Conditions: '+intent.filters.map(f=>f.label).join(' · ')));
   if(intent.terms.length&&intent.filters.length)root.append(node('p','Name or description: '+intent.terms.join(' ')));

@@ -27,6 +27,7 @@ try{
      await page.locator(`[data-quant-lab-tab=${view}]`).click();const panel=page.locator('#'+id+'Panel');await panel.evaluate(n=>{for(let p=n.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});await panel.scrollIntoViewIfNeeded();await page.waitForFunction(id=>/independently verified|error|rejected|failed/i.test(document.getElementById(id+'Status').textContent),id,{timeout:60000});assert.match(await page.locator('#'+id+'Status').textContent(),/independently verified/,id);console.log('Verified panel',id);
     }
    }
+   if(sample.id==='onnx-mnist-8')assert.equal(await page.locator('#reportTargetSelect').inputValue(),'android_mid_a55','Fresh browser uses the mobile CPU assumption');
    if(sample.id.includes('coreml'))assert(!/XNNPACK/.test(await page.locator('#summaryDecisions').innerText()),'Core ML must not suggest a TFLite delegate');
    results.push({route,id:sample.id,ms:Date.now()-start});console.log(JSON.stringify(results.at(-1)));
   }

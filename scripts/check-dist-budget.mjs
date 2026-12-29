@@ -1,11 +1,11 @@
 // Distribution limits; historical budget decisions are retained in Git.
-// 2.9.6 measures 196.14 MiB. Per-file and startup ceilings are unchanged.
+// 2.9.7 adds source-bound library BOM metadata and pinned serif bold. Per-file and startup ceilings are unchanged.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { collectFileSizes, formatBytes, mibToBytes } from "./size-utils.mjs";
 
 const dist = path.resolve("dist");
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 196.25);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 197.75);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

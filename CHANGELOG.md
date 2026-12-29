@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.7
+
+- Use operating-system TLS trust in the Cargo launcher, with a validated SSL_CERT_FILE override and unchanged certificate/hostname verification. Refresh dependencies and audit the release lock.
+- Keep Python installation automatic with a separately verified Node dependency; widen optional ML integration ranges to avoid unnecessary downgrades and monitor runtime updates weekly.
+- Publish source-bound CycloneDX library metadata without rewriting archived analyses. Preserve unavailable-license and supplier-identity limits.
+- Search recorded file variants, SHA-256 prefixes and scheme-less Hugging Face addresses. Connect every library page to related records with explicit grouping criteria.
+- Use consistent serif fonts and a lightweight globe introduction; retain interactive rotation and comparison navigation.
+
 ## 2.9.4
 
 - Add a Python conversation Skill and an isolated Claude Code plugin; explain attachment, local Desktop and remote MCP App data boundaries.

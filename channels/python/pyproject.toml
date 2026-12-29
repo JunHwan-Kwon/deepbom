@@ -4,14 +4,14 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "deepbom"
-version = "2.9.6"
+version = "2.9.7"
 description = "Check what changed between a reference model and its deployment file, with evidence you can review and export."
 readme = "README.md"
 requires-python = ">=3.9"
 license = "Apache-2.0"
 license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
 authors = [{ name = "Jun-Hwan Kwon" }]
-dependencies = ["nodejs-wheel-binaries==24.12.0"]
+dependencies = ["nodejs-wheel-binaries==24.19.0"]
 keywords = ["tflite", "onnx", "gguf", "safetensors", "coreml", "executorch", "tensorrt", "quantization", "on-device", "ml-bom", "cyclonedx", "sarif", "mcp", "model-context-protocol", "chatgpt"]
 classifiers = [
   "Development Status :: 5 - Production/Stable",
@@ -26,14 +26,14 @@ classifiers = [
 
 [project.optional-dependencies]
 plugins = ["packaging>=24,<27"]
-report = ["reportlab>=4.4,<5"]
+report = ["reportlab>=4.4,<6"]
 native = ["numpy>=1.26,<3"]
-torch = ["numpy>=1.26,<3", "torch>=2.8,<2.9"]
-tensorflow = ["numpy>=1.26,<3", "tensorflow>=2.20,<2.21", "keras>=3.11,<3.12"]
-autolog = ["numpy>=1.26,<3", "tensorflow>=2.20,<2.21", "keras>=3.11,<3.12", "wrapt==2.5.0"]
-lightning = ["numpy>=1.26,<3", "torch>=2.8,<2.9", "lightning==2.6.6"]
-metrics = ["numpy>=1.26,<3", "torch>=2.8,<2.9", "torchmetrics==1.9.0"]
-tracking = ["numpy>=1.26,<3", "mlflow-skinny>=3.17,<4", "tensorboard>=2.20,<3", "wandb>=0.30,<0.31"]
+torch = ["numpy>=1.26,<3", "torch>=2.8,<3"]
+tensorflow = ["numpy>=1.26,<3", "tensorflow>=2.20,<3", "keras>=3.11,<4"]
+autolog = ["numpy>=1.26,<3", "tensorflow>=2.20,<3", "keras>=3.11,<4", "wrapt==2.5.0"]
+lightning = ["numpy>=1.26,<3", "torch>=2.8,<3", "lightning==2.6.6"]
+metrics = ["numpy>=1.26,<3", "torch>=2.8,<3", "torchmetrics==1.9.0"]
+tracking = ["numpy>=1.26,<3", "mlflow-skinny>=3.17,<4", "tensorboard>=2.20,<3", "wandb>=0.30,<1"]
 
 [project.urls]
 Homepage = "https://deepbom.org"

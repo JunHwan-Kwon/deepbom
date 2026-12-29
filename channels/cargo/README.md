@@ -52,3 +52,18 @@ identity-bound runtime evidence is imported.
 For the installed version, `deepbom --help` and `deepbom capabilities --compact`
 are authoritative. The current source inventory is maintained in the
 [generated CLI reference](https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/CLI_REFERENCE.md).
+
+## Corporate proxies and disconnected machines
+
+HTTPS uses the operating system certificate verifier. Install your organization's
+CA through its managed trust-store process. To select a PEM CA bundle explicitly,
+set `SSL_CERT_FILE` to its absolute path. The bundle replaces trust roots for this
+connection; malformed, missing or empty bundles fail with setup exit 70. Certificate
+and hostname validation remain enabled. Never bypass TLS verification.
+
+For a disconnected machine, run `deepbom engine install` on a connected machine
+with the **same operating system, architecture and launcher version**. Copy that
+version's complete `DEEPBOM_HOME/engines/<version>/` directory to the matching
+location on the destination, then run `deepbom engine verify --offline`. Use
+`--offline` for subsequent commands. The destination rechecks the manifest and
+each file before executing the cached engine.

@@ -16,7 +16,7 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
   const result={text,width:measure.measureText(text).width};if(labelCache.size>2048)labelCache.clear();labelCache.set(key,result);return result;
  }
  let introRemaining=2400,topics=[],phase=0,presenting=true,allowTour=true,ring=0,viewpoint='globe',front='',wheelTimer=0;
- let yaw=0,pitch=.32,frame=0,last=0,drag=null,moved=false,disposed=false,visible=false,motionState='',wantsMotion=true,tween=null,order=[],hover=null;
+ let yaw=0,pitch=.32,frame=0,last=0,drag=null,moved=false,disposed=false,visible=false,motionState='',wantsMotion=false,tween=null,order=[],hover=null;
  const state=()=>tween?'settling':wantsMotion&&!reduce.matches&&visible&&!document.hidden&&!drag&&!root.matches(':hover')&&!root.contains(document.activeElement)?'running':'paused';
  const project=([x,y,z])=>{const a=x*Math.cos(yaw)+z*Math.sin(yaw),b=z*Math.cos(yaw)-x*Math.sin(yaw);return {x:350+a,y:345+y*Math.cos(pitch)-b*Math.sin(pitch),z:y*Math.sin(pitch)+b*Math.cos(pitch)};};
  const defs=svg('defs'),gradient=svg('radialGradient',{id:uid,cx:'35%',cy:'25%',r:'75%'});
@@ -92,7 +92,7 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
   if(n.ring!==ring){n.ring=ring;n.labelElement.setAttribute('transform',`rotate(${a*180/Math.PI+(right?0:180)})`);n.text.setAttribute('text-anchor',right?'start':'end');n.text.setAttribute('x',right?13:-13);n.labelHit.setAttribute('x',right?10:-165);}
   return {x:350+Math.cos(a)*275,y:345+Math.sin(a)*258,z:0};
  }
- function pause(){presenting=false;wantsMotion=false;stopTween();paint();schedule();}
+ function pause(){intro?.cancel();presenting=false;wantsMotion=false;stopTween();paint();schedule();}
  function settle(delta,targetPitch=pitch,ringDelta=0){wantsMotion=false;stopTween();return new Promise(done=>{tween={yaw,pitch,ring,ringDelta,delta,targetPitch,start:performance.now(),done};if(!visible||document.hidden||reduce.matches){yaw+=delta;ring+=ringDelta;pitch=targetPitch;stopTween();paint();}schedule();});}
  function focus(id){const n=nodes.get(id);if(!n||n.kind==='model')return Promise.resolve();const target=Math.atan2(n.xyz[2],n.xyz[0])-Math.PI/2;return settle(Math.atan2(Math.sin(target-yaw),Math.cos(target-yaw)),.22);}
  function nodeFor(row){
@@ -130,8 +130,9 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
  }
  function nearest(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());let best=null,distance=Infinity;for(const n of nodes.values())if(n.kind!=='model'){const v=n.screen||project(n.xyz),d=Math.hypot(p.x-v.x,p.y-v.y);if(d<distance&&d<=Number(n.hit.getAttribute('r'))){best=n;distance=d;}}return best;}
  root.onclick=e=>{if(moved||e.target.closest('[data-layer=holder]'))return;const n=nearest(e);if(n){pause();activate(n);}else{pause();browse('globe');paint();onRest();}};
- const intersect=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible)stopTween();schedule();},{threshold:.1});intersect.observe(root);
- const visibility=()=>{if(document.hidden)stopTween();paint();schedule();};document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',visibility);
+ let intro=null,introduced=false;mesh.style.transformOrigin='350px 345px';
+ const intersect=new IntersectionObserver(entries=>{visible=entries.at(-1).isIntersecting;if(!visible){stopTween();intro?.cancel();}else if(!introduced){introduced=true;if(!reduce.matches)intro=mesh.animate([{transform:'rotate(-8deg)',opacity:.4},{transform:'rotate(0deg)',opacity:1}],{duration:2400,easing:'ease-out'});}schedule();},{threshold:.1});intersect.observe(root);
+ const visibility=()=>{if(document.hidden||reduce.matches){stopTween();intro?.cancel();}paint();schedule();};document.addEventListener('visibilitychange',visibility);reduce.addEventListener('change',visibility);
  const local=e=>new DOMPoint(e.clientX,e.clientY).matrixTransform(root.getScreenCTM().inverse());
  const radius=p=>Math.hypot((p.x-350)/275,(p.y-345)/258);
  const angle=p=>Math.atan2((p.y-345)/258,(p.x-350)/275);
@@ -147,5 +148,5 @@ export function modelOrbit(root,{activate,onHover=()=>{},onMotion=()=>{},onTopic
  const finish=(e,cancel=false)=>{if(!drag)return;const d=drag,target=root.dataset.drop;drag=null;delete root.dataset.drop;if(root.hasPointerCapture(d.pointer))root.releasePointerCapture(d.pointer);if(moved){onRest();if(!cancel&&target)onDrop(d.node,target);}schedule();};
  root.onpointerup=e=>finish(e);root.onpointercancel=e=>finish(e,true);root.onlostpointercapture=e=>finish(e,true);
  const wheel=e=>{if(!e.shiftKey||e.ctrlKey)return;e.preventDefault();pause();const mode=radius(local(e))>.87?'ring':'globe';browse(mode);const delta=Math.max(-.3,Math.min(.3,(e.deltaY||e.deltaX)*(e.deltaMode===1?.025:.002)));if(mode==='ring')ring+=delta;else yaw+=delta;paint();schedule();clearTimeout(wheelTimer);wheelTimer=setTimeout(rest,160);};root.addEventListener('wheel',wheel,{passive:false});
- return {set:build,pause,highlight(id){externalHover=id;paint();},tour(rows){topics=rows;front='';paint();},focus,pose:()=>({yaw,pitch,ring,viewpoint}),restore(p){if(!Number.isFinite(p?.yaw)||!Number.isFinite(p?.pitch))return;presenting=false;wantsMotion=false;stopTween();yaw=p.yaw;ring=Number.isFinite(p.ring)?p.ring:0;viewpoint=p.viewpoint==='ring'?'ring':'globe';pitch=Math.max(-1,Math.min(1,p.pitch));paint();schedule();},toggle(){introRemaining=Infinity;wantsMotion=!wantsMotion;presenting=wantsMotion;stopTween();paint();schedule();},rotate,reset(){pause();browse('globe');return settle(-yaw,.32,-ring).then(rest);},destroy(){disposed=true;for(const e of edges.values())e.exit?.cancel();stopTween();cancelAnimationFrame(frame);intersect.disconnect();clearTimeout(wheelTimer);root.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',visibility);for(const name of ['onclick','ondragstart','onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture','onpointerenter','onpointerleave','onfocusin','onfocusout'])root[name]=null;}};
+ return {set:build,pause,highlight(id){externalHover=id;paint();},tour(rows){topics=rows;front='';paint();},focus,pose:()=>({yaw,pitch,ring,viewpoint}),restore(p){if(!Number.isFinite(p?.yaw)||!Number.isFinite(p?.pitch))return;presenting=false;wantsMotion=false;stopTween();yaw=p.yaw;ring=Number.isFinite(p.ring)?p.ring:0;viewpoint=p.viewpoint==='ring'?'ring':'globe';pitch=Math.max(-1,Math.min(1,p.pitch));paint();schedule();},toggle(){introRemaining=Infinity;wantsMotion=!wantsMotion;presenting=wantsMotion;stopTween();paint();schedule();},rotate,reset(){pause();browse('globe');return settle(-yaw,.32,-ring).then(rest);},destroy(){disposed=true;intro?.cancel();for(const e of edges.values())e.exit?.cancel();stopTween();cancelAnimationFrame(frame);intersect.disconnect();clearTimeout(wheelTimer);root.removeEventListener('wheel',wheel);document.removeEventListener('visibilitychange',visibility);reduce.removeEventListener('change',visibility);for(const name of ['onclick','ondragstart','onpointerdown','onpointermove','onpointerup','onpointercancel','onlostpointercapture','onpointerenter','onpointerleave','onfocusin','onfocusout'])root[name]=null;}};
 }

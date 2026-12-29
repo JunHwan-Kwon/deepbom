@@ -34,8 +34,9 @@ export const declaredTask=canonicalTask;
 
 // Small explicit grammar: unsupported requirements stay visible, never disappear.
 export function parseModelQuery(value){
- const input=String(value||'').trim(),digest=input.replace(/^sha-?256\s*:\s*/i,'');
+ const raw=String(value||'').trim(),input=/^huggingface\.co\//i.test(raw)?'https://'+raw:raw,digest=input.replace(/^sha-?256\s*:\s*/i,'');
  if(/^[a-f0-9]{64}$/i.test(digest))return {kind:'identity',digest:digest.toLowerCase(),terms:[],filters:[]};
+ if(/^[a-f0-9]{8,63}$/i.test(digest))return {kind:'identity-prefix',digest:digest.toLowerCase(),terms:[],filters:[]};
  if(/^https?:\/\//i.test(input)){
   try{const url=new URL(input);if(url.protocol!=='https:'||url.hostname!=='huggingface.co'||url.username||url.password)throw Error();const parts=url.pathname.split('/').filter(Boolean);if(parts.length<2)throw Error();return {kind:'hub',repository:parts.slice(0,2).join('/'),url:url.href,terms:[],filters:[]};}catch{return {kind:'unsupported',reason:'Use a public https://huggingface.co/owner/model URL, a SHA-256 digest, or search terms.',terms:[],filters:[]};}
  }
@@ -61,8 +62,9 @@ export function parseModelQuery(value){
 export function matchModelEntry(entry,query){
  if(query.kind==='unsupported')return 'no';
  if(query.kind==='identity')return entry.artifact_sha256===query.digest?'match':'no';
+ if(query.kind==='identity-prefix')return entry.artifact_sha256?.startsWith(query.digest)?'match':'no';
  if(query.kind==='hub')return entry.title.toLowerCase()===query.repository.toLowerCase()?'match':'no';
- if(!matchesModelQuery(`${entry.title} ${entry.description||''} ${entry.keywords||''}`,query.terms.join(' ')))return 'no';
+ if(!matchesModelQuery(`${entry.title} ${entry.variant||''} ${entry.artifact_file||''} ${entry.description||''} ${entry.keywords||''} ${(entry.facts?.dtypes||[]).join(' ')}`,query.terms.join(' ')))return 'no';
  let unknown=false;
  for(const f of query.filters){
   if(entry.kind==='guide')return 'no';

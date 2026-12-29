@@ -25,5 +25,11 @@
     "source": "https://raw.githubusercontent.com/adobe-fonts/source-serif/2823e993c53fca27c5c8749f529b56a5a7c77b6b/LICENSE.md",
     "sha256": "75784a295293a8992f5a8d99210566e0064a012e6dab6731305e3787f15896c7",
     "bytes": 4492
+  },
+  {
+    "file": "source-serif-bold.woff2",
+    "source": "https://raw.githubusercontent.com/adobe-fonts/source-serif/2823e993c53fca27c5c8749f529b56a5a7c77b6b/WOFF2/OTF/SourceSerif4Display-Bold.otf.woff2",
+    "sha256": "44d30cae94ce956bfc4a9276d005e39aae2c593ed8cc9da5724167db66ae5c0b",
+    "bytes": 114140
   }
 ]

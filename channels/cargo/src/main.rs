@@ -1,3 +1,4 @@
+mod network;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::env;
@@ -434,7 +435,8 @@ fn additional_assets<'a>(
 }
 
 fn download_small(url: &str, maximum: u64) -> Result<Vec<u8>, String> {
-    let mut response = ureq::get(url)
+    let mut response = network::agent()?
+        .get(url)
         .header("User-Agent", &format!("deepbom/{VERSION}"))
         .call()
         .map_err(|error| format!("download failed for {url}: {error}"))?;
@@ -473,7 +475,8 @@ fn download_verified(
     }
     let temporary = temporary_path(destination);
     let result = (|| {
-        let mut response = ureq::get(url)
+        let mut response = network::agent()?
+            .get(url)
             .header("User-Agent", &format!("deepbom/{VERSION}"))
             .call()
             .map_err(|error| format!("download failed for {url}: {error}"))?;

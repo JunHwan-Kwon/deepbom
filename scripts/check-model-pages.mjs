@@ -16,7 +16,7 @@ const index=JSON.parse(gunzipSync(await readFile('web/search/data/'+catalog.inde
 let browser,server;
 try{
  const pages=await buildModelPages({root,dist}),urls=new Set(pages.map(p=>p.url));
- assert.equal(urls.size,rows.length+1);assert(pages.every(p=>p.lastmod===discovery.search_snapshot.slice(0,10)),'Catalog pages retain the content snapshot date');
+ assert.equal(urls.size,rows.length+1);const publication=JSON.parse(await readFile('config/library-bom-publication.v1.json'));assert(pages.every(p=>p.lastmod===[discovery.search_snapshot.slice(0,10),publication.timestamp.slice(0,10)].sort().at(-1)),'Catalog pages retain the latest recorded snapshot or BOM publication date');
  assert.equal(modelPagePath('Publisher/Model.INT8'),'/models/publisher/model.int8/');
  for(const name of ['../model','a/../b','a/b/c','a/<script>','a/b?x'])assert.throws(()=>modelPagePath(name));
  for(const url of ['javascript:alert(1)','data:text/html,hi','//evil.test','/\\evil.test','https://user@evil.test','/a\nb'])assert.equal(safeLink(url),null,url);
@@ -32,6 +32,8 @@ try{
   assert.equal(html.includes('noindex,follow'),!view.indexable);
   assert.equal(pages.find(p=>p.url===row.href).indexable,view.indexable);
   assert.equal((html.match(/<h1>/g)||[]).length,1);
+  assert([...html.matchAll(/href="(\/models\/[^"]+)"/g)].some(m=>m[1]!==row.href),'Every model has another model entry point');
+  if(row.facts?.tensor_count==null)assert(html.includes('Metadata only'));
   assert(html.includes(row.revision),'Revision retained');
   assert(!/undefined|NaN|�/.test(html),'No invalid rendered fields');
   if(row.selected_files)assert.equal(row.selected_files.length,row.facts.file_count,'Selected scope '+row.title);
@@ -77,7 +79,7 @@ try{
  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
  const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:800}}),page=await staticContext.newPage();
  for(const row of [sample,rows.find(r=>r.format==='gguf'),rows.find(r=>r.facts.file_count>1),rows.find(r=>!modelPresentation(r).indexable)]){
-  await page.goto(origin+row.href);assert.equal(await page.locator('h1').textContent(),row.title);
+  await page.goto(origin+row.href);assert.equal(await page.locator('h1').textContent(),row.title+(row.variant?' '+row.variant:''));
   assert.equal(await page.locator('.model-facts').count(),1);
   if(row.selected_files?.length){await page.getByText(row.selected_files.length+' selected '+(row.selected_files.length===1?'file':'files'),{exact:true}).click();await page.locator('details code').filter({hasText:row.selected_files[0]}).first().waitFor({state:'visible'});}
   assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow '+row.title);

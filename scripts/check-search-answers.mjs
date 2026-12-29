@@ -98,6 +98,15 @@ assert(matches('int8 <5mb').length>0,'Hash-bound sample sizes are searchable');a
 assert(entries.some(e=>matchModelEntry(e,parseModelQuery('int8 <5mb'))==='unknown'));
 assert.equal(matchModelEntry({kind:'model',title:'unknown rank',facts:{inputs:[{shape:null}]}},parseModelQuery('224x224')),'unknown');
 const artifact=entries.find(e=>e.artifact_sha256);assert.equal(matches('sha256:'+artifact.artifact_sha256.toUpperCase())[0].id,artifact.id);
+assert(matches('Q4_K_M').some(e=>e.variant?.includes('Q4_K_M')));
+assert(matches('SmolLM2 Q4_K_M').some(e=>e.title.includes('SmolLM2')));
+assert(matches('GGUF Q4_K_M').every(e=>e.format==='gguf'));
+assert(matches(artifact.artifact_sha256.slice(0,12)).some(e=>e.id===artifact.id));
+assert.equal(parseModelQuery(artifact.artifact_sha256.slice(0,12)).kind,'identity-prefix');
+assert.equal(parseModelQuery(artifact.artifact_sha256.slice(0,7)).kind,'text');
+assert.equal(matchModelEntry({artifact_sha256:'a'.repeat(64)},parseModelQuery('aaaaaaaa')),'match');
+assert.equal(matchModelEntry({artifact_sha256:'b'.repeat(64)},parseModelQuery('aaaaaaaa')),'no');
+assert.deepEqual(matches('huggingface.co/onnxmodelzoo/mobilenetv2-12'),matches('https://huggingface.co/onnxmodelzoo/mobilenetv2-12'));
 assert.equal(parseModelQuery('https://huggingface.co@evil.example/a/b').kind,'unsupported');
 assert.equal(parseModelQuery('https://huggingface.co/onnxmodelzoo/mobilenetv2-12').repository,'onnxmodelzoo/mobilenetv2-12');
 for(const e of entries)assert(!e.structure||e.structure!==e.evidence,'Duplicate action');

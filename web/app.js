@@ -3421,7 +3421,7 @@ function reportTargetId() {
     requestedTargetId: reportTargetRequestedId,
     activeTargetId: current?.target_profile?.id,
     selectedTargetId: targetSelect?.value,
-    fallbackTargetId: targetProfiles[0]?.id,
+    fallbackTargetId: targetProfiles.find(p => p.id === "android_mid_a55")?.id || targetProfiles[0]?.id,
   });
 }
 

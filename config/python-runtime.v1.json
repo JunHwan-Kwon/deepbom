@@ -1,120 +1,120 @@
 {
   "schema": "deepbom.python_runtime.v1",
   "distribution": "nodejs-wheel-binaries",
-  "version": "24.12.0",
-  "node_version": "24.12.0",
+  "version": "24.19.0",
+  "node_version": "24.19.0",
   "source": "https://github.com/njzjz/nodejs-wheel",
-  "registry": "https://pypi.org/pypi/nodejs-wheel-binaries/24.12.0/json",
+  "registry": "https://pypi.org/pypi/nodejs-wheel-binaries/24.19.0/json",
   "license": "MIT",
   "wheels": [
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-macosx_13_0_arm64.whl",
-      "url": "https://files.pythonhosted.org/packages/c3/3b/9d6f044319cd5b1e98f07c41e2465b58cadc1c9c04a74c891578f3be6cb5/nodejs_wheel_binaries-24.12.0-py2.py3-none-macosx_13_0_arm64.whl",
-      "size": 55125859,
-      "sha256": "7564ddea0a87eff34e9b3ef71764cc2a476a8f09a5cccfddc4691148b0a47338",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-macosx_13_0_arm64.whl",
+      "url": "https://files.pythonhosted.org/packages/8c/52/0774b52c7be8151ad9d5aff44edc100c3f13d6d8eb3765f63ffa40e69fe8/nodejs_wheel_binaries-24.19.0-py2.py3-none-macosx_13_0_arm64.whl",
+      "size": 56047203,
+      "sha256": "e12cbfd69089504e42fb14194ce734a9dcf3eb38c820ca63dd511d36fb964e9c",
       "tag": "py2-none-macosx_13_0_arm64",
       "executable": {
         "path": "nodejs_wheel/bin/node",
-        "byte_length": 121651864,
-        "sha256": "7999e081c99e27e63cc0c8334b60805d814be8fc1c2cc67f42bcbfff62300886"
+        "byte_length": 125247064,
+        "sha256": "20f82ab9e96cd90bb1fea163e367904cc26644ca59327d583133a23514c33e45"
       },
       "platform": "darwin",
       "arch": "arm64"
     },
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-macosx_13_0_x86_64.whl",
-      "url": "https://files.pythonhosted.org/packages/48/a5/f5722bf15c014e2f476d7c76bce3d55c341d19122d8a5d86454db32a61a4/nodejs_wheel_binaries-24.12.0-py2.py3-none-macosx_13_0_x86_64.whl",
-      "size": 55309035,
-      "sha256": "8ff929c4669e64613ceb07f5bbd758d528c3563820c75d5de3249eb452c0c0ab",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-macosx_13_0_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/67/3a/4fdbbfecf2c23d52c0e3f68de7f7c1b3c97a26d328c69c5f6c49c48e340e/nodejs_wheel_binaries-24.19.0-py2.py3-none-macosx_13_0_x86_64.whl",
+      "size": 56219459,
+      "sha256": "1c890adf4b7e6556ccc1ca66c866bb81884b6c9a581dee4e530dc7f78fb9d514",
       "tag": "py3-none-macosx_13_0_x86_64",
       "executable": {
         "path": "nodejs_wheel/bin/node",
-        "byte_length": 123156648,
-        "sha256": "d7c9bc8ade11291ca496e2252b4d44db5abe42e0dcc619acdda0ff272b4837fb"
+        "byte_length": 126796016,
+        "sha256": "3056d959f7eb1617f1d899cf04e077edd2d59b52fe2ff8dcc68b9fadc2e4bbd3"
       },
       "platform": "darwin",
       "arch": "x64"
     },
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-manylinux_2_28_aarch64.whl",
-      "url": "https://files.pythonhosted.org/packages/a9/61/68d39a6f1b5df67805969fd2829ba7e80696c9af19537856ec912050a2be/nodejs_wheel_binaries-24.12.0-py2.py3-none-manylinux_2_28_aarch64.whl",
-      "size": 59661017,
-      "sha256": "6ebacefa8891bc456ad3655e6bce0af7e20ba08662f79d9109986faeb703fd6f",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/5f/a8/0147149415195c59b8a72a594916bfb80d6be4d586f9fbfda313889e0efc/nodejs_wheel_binaries-24.19.0-py2.py3-none-manylinux_2_28_aarch64.whl",
+      "size": 60588256,
+      "sha256": "4e029dadfae1295876063c96b236f673487e8c27379fe146c1e2250283520227",
       "tag": "py2-none-manylinux_2_28_aarch64",
       "executable": {
         "path": "nodejs_wheel/bin/node",
-        "byte_length": 118903096,
-        "sha256": "5e5003cf9c39955a662f0d01431e2221ed48de35bd15111421696ca8b72db87d"
+        "byte_length": 122465360,
+        "sha256": "ab9e1e7f3b45bf693feda492eb6291781885de9f63aad6663f4a812e229dcef2"
       },
       "platform": "linux",
       "arch": "arm64"
     },
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-manylinux_2_28_x86_64.whl",
-      "url": "https://files.pythonhosted.org/packages/16/a1/31aad16f55a5e44ca7ea62d1367fc69f4b6e1dba67f58a0a41d0ed854540/nodejs_wheel_binaries-24.12.0-py2.py3-none-manylinux_2_28_x86_64.whl",
-      "size": 60159770,
-      "sha256": "3292649a03682ccbfa47f7b04d3e4240e8c46ef04dc941b708f20e4e6a764f75",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/f4/89/6631d0982353da1bb7bc00bb1988f702822c62b42634f57999ee53b5c337/nodejs_wheel_binaries-24.19.0-py2.py3-none-manylinux_2_28_x86_64.whl",
+      "size": 61123607,
+      "sha256": "4196a947bcc883f2003ab101762d729f3e99b5e86b75bd09151563403e2eceb8",
       "tag": "py2-none-manylinux_2_28_x86_64",
       "executable": {
         "path": "nodejs_wheel/bin/node",
-        "byte_length": 123177200,
-        "sha256": "5e2b28202d22f9cea8f5bd67b9ce74c424428dc0858443e4174c0d063b30f928"
+        "byte_length": 126043152,
+        "sha256": "7f2f00a34545c2b520f2f693eab31a0357db8951a6756848067fd4b0bb547565"
       },
       "platform": "linux",
       "arch": "x64"
     },
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-musllinux_1_2_aarch64.whl",
-      "url": "https://files.pythonhosted.org/packages/c4/5e/b7c569aa1862690ca4d4daf3a64cafa1ea6ce667a9e3ae3918c56e127d9b/nodejs_wheel_binaries-24.12.0-py2.py3-none-musllinux_1_2_aarch64.whl",
-      "size": 61653561,
-      "sha256": "7fb83df312955ea355ba7f8cbd7055c477249a131d3cb43b60e4aeb8f8c730b1",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-musllinux_1_2_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/32/a2/fa30f0841e4602995782e124359f9b910c7b481d98decf61ef0b2fc3ebfb/nodejs_wheel_binaries-24.19.0-py2.py3-none-musllinux_1_2_aarch64.whl",
+      "size": 62632842,
+      "sha256": "352e048ab4dd35e7de5f338d1cc4fcbf77a0e93da30bf7336a8217ee246b31d7",
       "tag": "py2-none-musllinux_1_2_aarch64",
       "executable": {
         "path": "nodejs_wheel/bin/node",
-        "byte_length": 126104665,
-        "sha256": "999f1120e415c9ac65bb758f1fa25ae9949c2db3e52c9566c1a7988eae318a7c"
+        "byte_length": 130082201,
+        "sha256": "50bdf43ae73ab72d6c71bb1642ce131addd01c5466ca859fd83a8a64af21c02c"
       },
       "platform": "linux",
       "arch": "arm64"
     },
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-musllinux_1_2_x86_64.whl",
-      "url": "https://files.pythonhosted.org/packages/71/87/567f58d7ba69ff0208be849b37be0f2c2e99c69e49334edd45ff44f00043/nodejs_wheel_binaries-24.12.0-py2.py3-none-musllinux_1_2_x86_64.whl",
-      "size": 62238331,
-      "sha256": "2473c819448fedd7b036dde236b09f3c8bbf39fbbd0c1068790a0498800f498b",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-musllinux_1_2_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/18/01/22d97ca72213f66cc386ee638db30c2e62757fdf761c6029074bced83d1c/nodejs_wheel_binaries-24.19.0-py2.py3-none-musllinux_1_2_x86_64.whl",
+      "size": 63250653,
+      "sha256": "28d078b2ced9e2069516e652dc4b1380e7a1a7f2d3934eccd1611586d283ba4c",
       "tag": "py2-none-musllinux_1_2_x86_64",
       "executable": {
         "path": "nodejs_wheel/bin/node",
-        "byte_length": 130107633,
-        "sha256": "097680171d3c3e5faa2aa79d331ba1cc4fea70ab53276ed2fba8dea2f83589f2"
+        "byte_length": 133163729,
+        "sha256": "af8b92d1e04816119ae1636ed627527ab92960404b88bde5799efddc4b7a9f8d"
       },
       "platform": "linux",
       "arch": "x64"
     },
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-win_amd64.whl",
-      "url": "https://files.pythonhosted.org/packages/6a/9d/c6492188ce8de90093c6755a4a63bb6b2b4efb17094cb4f9a9a49c73ed3b/nodejs_wheel_binaries-24.12.0-py2.py3-none-win_amd64.whl",
-      "size": 41342076,
-      "sha256": "2090d59f75a68079fabc9b86b14df8238b9aecb9577966dc142ce2a23a32e9bb",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-win_amd64.whl",
+      "url": "https://files.pythonhosted.org/packages/88/d1/e3be8fa327a795bcaf7a19cd84299e338a7bce32ff0665fdce9cfa22573c/nodejs_wheel_binaries-24.19.0-py2.py3-none-win_amd64.whl",
+      "size": 42448503,
+      "sha256": "67e3abeb9c3830cae8c8487ae8a2af7cc27dfa75af06145cee5ca7d1857c81bd",
       "tag": "py2-none-win_amd64",
       "executable": {
         "path": "nodejs_wheel/node.exe",
-        "byte_length": 100302336,
-        "sha256": "5ba646a0ff04e189fb91f33ba477c88dc947946c59a38fbf639eea438778ecdf"
+        "byte_length": 103731712,
+        "sha256": "2ad12dec08161c0c3bc76e7cf2db9cfcab688ede73e49c5bb21b75be7a97847d"
       },
       "platform": "win32",
       "arch": "x64"
     },
     {
-      "filename": "nodejs_wheel_binaries-24.12.0-py2.py3-none-win_arm64.whl",
-      "url": "https://files.pythonhosted.org/packages/df/af/cd3290a647df567645353feed451ef4feaf5844496ced69c4dcb84295ff4/nodejs_wheel_binaries-24.12.0-py2.py3-none-win_arm64.whl",
-      "size": 39048104,
-      "sha256": "d0c2273b667dd7e3f55e369c0085957b702144b1b04bfceb7ce2411e58333757",
+      "filename": "nodejs_wheel_binaries-24.19.0-py2.py3-none-win_arm64.whl",
+      "url": "https://files.pythonhosted.org/packages/1d/37/34cf28ba1691a060174948a9927fe61091982d6048b2e403071a9acce443/nodejs_wheel_binaries-24.19.0-py2.py3-none-win_arm64.whl",
+      "size": 40090155,
+      "sha256": "d9074c665ea68b04e183d82482c86dc907d3a9bd15eb6cf85542cb785266bb36",
       "tag": "py2-none-win_arm64",
       "executable": {
         "path": "nodejs_wheel/node.exe",
-        "byte_length": 92941824,
-        "sha256": "178d7ebfbe2de5e9a3ab0d9a8e008b5c196f3be115147c0b1c55497d6b432f4d"
+        "byte_length": 95802880,
+        "sha256": "00180b16e1d3ed96548bbac79b4c04760588df7a377f13ae2e9cbaef62950a6a"
       },
       "platform": "win32",
       "arch": "arm64"

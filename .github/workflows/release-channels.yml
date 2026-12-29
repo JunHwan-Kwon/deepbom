@@ -66,7 +66,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.12.0
+          node-version: 24.24.0
           package-manager-cache: false
       - uses: actions/setup-python@v6
         with:
@@ -122,7 +122,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.12.0
+          node-version: 24.24.0
           cache: npm
           package-manager-cache: true
       - name: Pin npm for Windows npm-exec lock stability
@@ -321,6 +321,12 @@ jobs:
           sbom-path: release/deepbom-self-sbom.cdx.json
       - name: Install declared Cargo MSRV
         run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
+      - name: Audit Cargo release dependencies
+        run: |
+          cargo +stable install cargo-audit --version 0.23.0 --locked
+          cargo audit --file channels/cargo/Cargo.lock --deny warnings
+      - name: Verify corporate CA and hostname handling
+        run: python3 scripts/check-cargo-tls.py
       - name: Test and package the Cargo launcher
         run: |
           cargo +1.85.0 test --locked --manifest-path channels/cargo/Cargo.toml
@@ -332,10 +338,32 @@ jobs:
           if-no-files-found: error
           retention-days: 7
 
+  verify-cargo-trust:
+    name: Cargo trust contract (${{ matrix.os }})
+    needs: release-boundary
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    env:
+      RUSTUP_TOOLCHAIN: 1.85.0
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Install declared Cargo MSRV
+        run: rustup toolchain install 1.85.0 --profile minimal --no-self-update
+      - name: Test launcher and explicit CA handling
+        run: |
+          cargo test --locked --manifest-path channels/cargo/Cargo.toml
+          python scripts/check-cargo-tls.py
+
   publish-github-release:
     name: Publish immutable engine assets
     if: inputs.publish
-    needs: [verify-matrix, verify-engine-release]
+    needs: [verify-matrix, verify-engine-release, verify-cargo-trust]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -503,7 +531,7 @@ jobs:
           path: dist
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.12.0
+          node-version: 24.24.0
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Verify npm Trusted Publishing support
@@ -532,7 +560,7 @@ jobs:
     steps:
       - uses: actions/setup-node@v6
         with:
-          node-version: 24.12.0
+          node-version: 24.24.0
           registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - uses: actions/setup-python@v6

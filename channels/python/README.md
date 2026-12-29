@@ -136,3 +136,20 @@ the default allowed model root. Do not broaden it to the whole home directory.
 The [Desktop extension](https://deepbom.org/claude/#desktop) bundles its analyzer
 and does not depend on a Python installation. Tool results enter Claude even
 when the artifact bytes remain local.
+
+### Runtime updates and optional integrations
+
+The wheel depends on a separately published `nodejs-wheel-binaries` package; pip
+installs the reviewed platform wheel automatically. The exact dependency and
+executable digests are checked at launch. Runtime releases are monitored weekly
+against both PyPI and the upstream Node release feed. The runtime distributor can
+lag upstream Node security releases: the current reviewed PyPI release is 24.19.0,
+while upstream Node 24.24.0 is available. For environments requiring that upstream
+patch immediately, use the npm CLI with an organization-managed current Node
+runtime until a reviewed Python runtime wheel is available. Do not disable
+integrity checks or use `--no-deps` to bypass the runtime contract.
+
+Framework extras accept compatible major versions rather than forcing the
+framework version used in the initial validation environment. Python's own
+version constraints still apply; an accepted version range is not a claim that
+every framework release has been executed in DEEPBOM's test matrix.

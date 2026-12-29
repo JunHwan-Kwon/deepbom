@@ -35,6 +35,7 @@ try {
  const entries=JSON.parse(readFileSync('web/data/discovery.json')).entries,record=entries.find(e=>e.artifact_sha256&&e.title.includes('mobilenet'));
  await page.locator('#modelNameSearch').fill(record.artifact_sha256);await page.waitForFunction(()=>document.querySelector('#homeSearchResults h3')?.textContent.includes('exact file'));assert.match(await page.locator('#homeSearchResults').textContent(),/mobilenet/);
  await page.locator('#modelNameSearch').fill('https://huggingface.co/onnxmodelzoo/mobilenetv2-12');await page.getByRole('button',{name:'Choose files from this Hugging Face repository'}).waitFor();
+ for(const term of ['Q4_K_M','SmolLM2 Q4_K_M','GGUF Q4_K_M',record.artifact_sha256.slice(0,12),'huggingface.co/onnxmodelzoo/mobilenetv2-12']){await page.locator('#modelNameSearch').fill(term);await page.locator('#homeSearchResults article').first().waitFor();assert.equal(new URL(page.url()).searchParams.get('q'),term);}
  await page.locator('#modelNameSearch').fill('Qwen3 8B');await page.locator('.entry-suggestions button').first().waitFor();assert.equal(await page.locator('#homeSearchResults article').count(),0);
  await page.locator('.entry-suggestions button').first().click();await page.locator('#homeSearchResults article').first().waitFor();
  await page.locator('#modelNameSearch').fill('mobilnet');await page.waitForFunction(()=>document.querySelectorAll('.entry-suggestions button').length===3);
@@ -91,9 +92,9 @@ try {
  assert.doesNotMatch(await page.locator('#homeSearchResults').textContent(),/0 tensors|0\.00 MiB/);
  await page.locator('#modelNameSearch').fill('qwen');await page.waitForFunction(()=>document.querySelector('#homeSearchResults h4')?.textContent.toLowerCase().includes('qwen'));
  const downloadLink=page.locator('#homeSearchResults a').filter({hasText:'Download BOM'}).first(),bomUrl=await downloadLink.getAttribute('href');
- await context.route(bomUrl,r=>r.fulfill({status:200,contentType:'application/json',body:readFileSync(bomUrl.split('/deepbom/main/')[1])}));
+ await context.route(bomUrl,r=>r.fulfill({status:200,contentType:'application/json',body:readFileSync((bomUrl.startsWith('/')?'web'+bomUrl:bomUrl.split('/deepbom/main/')[1]))}));
  const downloaded=page.waitForEvent('download');await downloadLink.click();const file=await downloaded;
- assert(readFileSync(await file.path()).equals(readFileSync(bomUrl.split('/deepbom/main/')[1])),'BOM download preserves the recorded bytes');
+ assert(readFileSync(await file.path()).equals(readFileSync((bomUrl.startsWith('/')?'web'+bomUrl:bomUrl.split('/deepbom/main/')[1]))),'BOM download preserves the recorded bytes');
 
  for(const width of [320,390,768,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Entry layout overflow at '+width);}
  await page.screenshot({path:'/tmp/deepbom-entry-final.png'});

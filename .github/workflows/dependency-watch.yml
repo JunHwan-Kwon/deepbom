@@ -1,0 +1,26 @@
+name: Dependency security and runtime freshness
+on:
+  schedule:
+    - cron: '20 3 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Audit JavaScript build dependencies
+        run: npm audit --audit-level=moderate
+      - name: Audit Cargo launcher lock
+        run: |
+          rustup update stable --no-self-update
+          cargo +stable install cargo-audit --version 0.23.0 --locked
+          cargo audit --file channels/cargo/Cargo.lock --deny warnings
+      - name: Check pinned Python runtime and upstream security releases
+        if: always()
+        run: node scripts/check-dependency-freshness.mjs

@@ -1,3 +1,4 @@
+import {publishLibraryBom} from './library-bom-metadata.mjs';
 import {publishedInspections,inspectionSummary} from './model-page-evidence.mjs';
 import {modelPagePath} from '../web/lib/model-presentation.js';
 import {inspectionFactsLoader,storageTypes} from './entry-inspection-facts.mjs';
@@ -100,6 +101,7 @@ const paths=new Set();for(const rows of groups.values()){
   if(paths.has(row.href))throw Error('Duplicate model page: '+row.href);paths.add(row.href);
  }
 }
+for(const row of models)await publishLibraryBom(row,{check:process.argv.includes('--check')});
 const document={schema:'deepbom.entry_discovery.v1',size_sources:sizeSources,search_snapshot:catalog.snapshot,search_artifacts:index.models.length,inspection_snapshot:inspection.captured_at,inspection_models:inspection.models.length,entries:[...models,...DOCUMENTATION_PAGES.map(m=>({id:m.path,title:m.title,kind:'guide',description:m.description,keywords:m.keywords,href:m.path}))]};
 await mkdir('web/data',{recursive:true});
 const output='web/data/discovery.json',bytes=JSON.stringify(document)+'\n';
@@ -113,6 +115,7 @@ if(process.argv.includes('--check')){if(html!==next)throw Error('Recorded model 
 console.log(`Entry discovery: ${models.length} artifact/inspection entries, ${DOCUMENTATION_PAGES.length} guides; no model downloads.`);
 
 for (const [file,id,copy] of [
+ ['web/index.html','atlasScope',`${index.models.length} comparison profiles in this map · ${models.length} recorded artifact inspections in the full library. Repositories may include several files.`],
  ['web/search/index.html','catalogScope',`${models.length} model records in one library: ${index.models.length} comparison profiles (${catalog.snapshot}) and ${inspection.models.length} recorded model inspections (captured ${inspection.captured_at.slice(0,10)}), merged by repository and revision. A profile is not a complete payload check.`],
  ['web/evaluate/models/index.html','inspectionSnapshot',`Latest inspection list: ${inspection.captured_at.slice(0,10)} · ${inspection.models.length} named models. The downloadable baseline is dated 2026-12-08. “Current” refers to this recorded list, not a live scan.`],
 ]) {
