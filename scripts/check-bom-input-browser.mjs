@@ -1,7 +1,9 @@
+import {browserTestSite} from './browser-launch.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
-const base=process.argv[2]||'http://127.0.0.1:8798',dir='.local-validation/bom-input-20261207';
+const site=await browserTestSite(process.argv[2]);
+const base=site.url,dir='.local-validation/bom-input-20261207';
 await mkdir(dir,{recursive:true});const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
 async function download(id){const wait=page.waitForEvent('download');await page.locator('#'+id).click();const file=await wait;return JSON.parse(await readFile(await file.path(),'utf8'));}
@@ -44,4 +46,4 @@ try{
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile workspace overflow');
  await page.screenshot({path:dir+'/workspace-mobile.jpg',type:'jpeg',quality:75});assert.deepEqual(errors,[]);
  console.log(JSON.stringify({status:'passed',standards:3,template:true,import:true,downloads:true,aiPackage:true,wrongVersionRejected:true,wrongHashRejected:true,clearAfterError:true,mobile:true,pageErrors:errors}));
-}finally{await browser.close();}
+}finally{await browser.close();await site.close();}

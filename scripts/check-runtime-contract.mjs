@@ -104,11 +104,11 @@ expectThrows(
   "non-batch dynamic dimension should be rejected.",
 );
 
-expect(runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, 2] }, { shape: [1, 2] }, { dtype: "float32", shape: [1, 2] }), "prepared input should match resolved runtime shape and dtype.");
-expect(!runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, 2] }, { shape: [1, 2] }, { dtype: "int8", shape: [1, 2] }), "prepared input should reject dtype mismatch.");
-expect(runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, -1] }, { shape: [-1, -1] }, { dtype: "float32", shape: [1, 7] }), "prepared input should explicitly bind otherwise unresolved dynamic dimensions.");
-expect(runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, 2] }, { shape: [1, 2], shape_signature: [-1, 2] }, { dtype: "float32", shape: [2, 2] }), "artifact shape signatures should permit prepared values on dynamic axes even when the stored default shape is concrete.");
-expect(!runtimeInputMatchesPrepared({ dtype: "float32", shape: [2, 2] }, { shape: [1, 2], shape_signature: [1, 2] }, { dtype: "float32", shape: [2, 2] }), "conflicting known runtime and artifact dimensions must fail closed.");
+expect(runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, 2] }, { shape: [1, 2] }, { dtype: "float32", shape: [1, 2] }), "Prepared shape and dtype match.");
+expect(!runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, 2] }, { shape: [1, 2] }, { dtype: "int8", shape: [1, 2] }), "Reject prepared dtype mismatch.");
+expect(runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, -1] }, { shape: [-1, -1] }, { dtype: "float32", shape: [1, 7] }), "Prepared input binds unresolved dimensions.");
+expect(runtimeInputMatchesPrepared({ dtype: "float32", shape: [-1, 2] }, { shape: [1, 2], shape_signature: [-1, 2] }, { dtype: "float32", shape: [2, 2] }), "Dynamic signatures permit nondefault prepared dimensions.");
+expect(!runtimeInputMatchesPrepared({ dtype: "float32", shape: [2, 2] }, { shape: [1, 2], shape_signature: [1, 2] }, { dtype: "float32", shape: [2, 2] }), "Reject fixed runtime/artifact shape conflict.");
 
 const preparedSpec = createBenchmarkInputSpec(
   { dtype: "float32", shape: [-1, 2], name: "input" },
@@ -116,77 +116,77 @@ const preparedSpec = createBenchmarkInputSpec(
   { dtype: "float32", shape: [1, 2], data: new Float32Array([3, 4]) },
   0,
 );
-expectEqual(preparedSpec.basis, "prepared tensor", "benchmark input spec should prefer a matching prepared input for input 0.");
-expectDeepEqual([...preparedSpec.data], [3, 4], "benchmark input spec should clone prepared data.");
+expectEqual(preparedSpec.basis, "prepared tensor", "Input 0 prefers matching prepared values.");
+expectDeepEqual([...preparedSpec.data], [3, 4], "Clone prepared data.");
 const preparedDynamicSpec = createBenchmarkInputSpec(
   { dtype: "float32", shape: [-1, -1], name: "dynamic" },
   { shape: [-1, -1] },
   { dtype: "float32", shape: [1, 7], data: new Float32Array(7) },
   0,
 );
-expectDeepEqual(preparedDynamicSpec.shape, [1, 7], "A prepared TFLite tensor should bind an unresolved non-batch dimension.");
+expectDeepEqual(preparedDynamicSpec.shape, [1, 7], "TFLite prepared input binds non-batch dimension.");
 expectThrows(() => createBenchmarkInputSpec(
   { dtype: "float32", shape: [1, 2], name: "input" },
   { shape: [1, 2] },
   { dtype: "int8", shape: [1, 2], data: new Int8Array(2) },
   0,
-), "does not match runtime dtype", "A mismatched prepared TFLite tensor must fail closed instead of silently switching to synthetic input.");
+), "does not match runtime dtype", "Reject prepared dtype mismatch; no synthetic substitution.");
 expectThrows(() => createBenchmarkInputSpec(
   { dtype: "float32", shape: [1, 2], name: "input" },
   { shape: [1, 2] },
   { dtype: "float32", shape: [1, 2], data: new Float32Array(1) },
   0,
-), "does not match shape element count", "Prepared TFLite input data length must conserve the executed shape.");
+), "does not match shape element count", "Prepared length matches executed shape.");
 
 const fakeSpec = createFakeInputSpec({ dtype: "uint8", shape: [-1, 2], name: "image" }, { shape: [1, 2], zero_point_sample: [7] });
-expectEqual(fakeSpec.basis, "synthetic tensor", "fake input spec should mark synthetic tensor basis.");
-expectDeepEqual(fakeSpec.shape, [1, 2], "fake input spec should resolve dynamic batch.");
-expectDeepEqual([...fakeSpec.data], [7, 7], "fake input spec should use dtype-aware fake input data.");
-expectThrows(() => createFakeInputSpec({ dtype: "float32", shape: [10_001, 10_001], name: "huge" }, { shape: [10_001, 10_001] }), "browser benchmark limit", "Excessive TFLite browser input allocation must fail closed.");
+expectEqual(fakeSpec.basis, "synthetic tensor", "Mark synthetic input basis.");
+expectDeepEqual(fakeSpec.shape, [1, 2], "Resolve dynamic batch.");
+expectDeepEqual([...fakeSpec.data], [7, 7], "Fake input respects dtype.");
+expectThrows(() => createFakeInputSpec({ dtype: "float32", shape: [10_001, 10_001], name: "huge" }, { shape: [10_001, 10_001] }), "browser benchmark limit", "Reject oversized TFLite input.");
 const outputContract = createBenchmarkOutputContract({ index: 0, name: "scores", artifactDtype: "FLOAT32", runtimeDtype: "float32", declaredShape: [1, 2], artifactShapeSignature: [-1, 2], runtimeDeclaredShape: [1, 2], executedShape: [1, 2], data: new Float32Array(2) });
-expectEqual(outputContract.element_count, 2, "Observed output contracts should conserve executed shape and element count.");
-expectThrows(() => createBenchmarkOutputContract({ name: "scores", artifactDtype: "FLOAT32", runtimeDtype: "int32", declaredShape: [1], executedShape: [1], data: new Int32Array(1) }), "conflicts with artifact dtype", "Observed output dtype disagreement must fail closed.");
-expectThrows(() => createBenchmarkOutputContract({ name: "scores", artifactDtype: "FLOAT32", runtimeDtype: "float32", declaredShape: [1, 2], executedShape: [1, 3], data: new Float32Array(3) }), "conflicts with artifact", "Observed output shape disagreement must fail closed.");
-expectThrows(() => createBenchmarkOutputContract({ name: "scores", artifactDtype: "FLOAT32", runtimeDtype: "float32", declaredShape: [1, 2], executedShape: [1, 2], data: new Float32Array(1) }), "does not match shape element count", "Observed output data length must conserve its executed shape.");
+expectEqual(outputContract.element_count, 2, "Output contract conserves shape and count.");
+expectThrows(() => createBenchmarkOutputContract({ name: "scores", artifactDtype: "FLOAT32", runtimeDtype: "int32", declaredShape: [1], executedShape: [1], data: new Int32Array(1) }), "conflicts with artifact dtype", "Reject output dtype conflict.");
+expectThrows(() => createBenchmarkOutputContract({ name: "scores", artifactDtype: "FLOAT32", runtimeDtype: "float32", declaredShape: [1, 2], executedShape: [1, 3], data: new Float32Array(3) }), "conflicts with artifact", "Reject output shape conflict.");
+expectThrows(() => createBenchmarkOutputContract({ name: "scores", artifactDtype: "FLOAT32", runtimeDtype: "float32", declaredShape: [1, 2], executedShape: [1, 2], data: new Float32Array(1) }), "does not match shape element count", "Reject output length conflict.");
 
 const onnxWide = createOnnxBenchmarkInputSpec({ name: "wide", dtype: "FLOAT32", shape: [1, 5000], shape_declared: true });
-expectDeepEqual(onnxWide.shape, [1, 5000], "ONNX benchmark input must preserve declared dimensions above 4096 without silent clamping.");
-expectEqual(onnxWide.contract.element_count, 5000, "ONNX benchmark input element count should bind the executed shape.");
-expectEqual(onnxWide.contract.runtime_declared_shape, null, "ONNX static parser input contracts must not pretend that session runtime metadata was separately observed.");
-expectEqual(onnxWide.contract.artifact_shape_signature, null, "ONNX input contracts must not invent a TFLite shape signature.");
+expectDeepEqual(onnxWide.shape, [1, 5000], "ONNX dimensions above 4096 are not clamped.");
+expectEqual(onnxWide.contract.element_count, 5000, "ONNX executed element count.");
+expectEqual(onnxWide.contract.runtime_declared_shape, null, "Static parser does not invent observed runtime shape.");
+expectEqual(onnxWide.contract.artifact_shape_signature, null, "No invented TFLite signature for ONNX.");
 const onnxRuntimeBound = createOnnxBenchmarkInputSpec(
   { name: "runtime_bound", dtype: "FLOAT32", shape: [-1, 5000], shape_declared: true }, null, 0,
   { name: "runtime_bound", isTensor: true, type: "float32", shape: [2, 5000] },
 );
-expectDeepEqual(onnxRuntimeBound.shape, [2, 5000], "ONNX runtime metadata should bind a positive dynamic dimension for execution.");
-expectDeepEqual(onnxRuntimeBound.contract.runtime_declared_shape, [2, 5000], "ONNX benchmark evidence should preserve session-observed input shape metadata.");
+expectDeepEqual(onnxRuntimeBound.shape, [2, 5000], "Runtime binds positive dynamic dimensions.");
+expectDeepEqual(onnxRuntimeBound.contract.runtime_declared_shape, [2, 5000], "Preserve observed runtime shape.");
 expectThrows(() => createOnnxBenchmarkInputSpec(
   { name: "dtype_conflict", dtype: "FLOAT32", shape: [1], shape_declared: true }, null, 0,
   { name: "dtype_conflict", isTensor: true, type: "int32", shape: [1] },
-), "conflicts with artifact dtype", "ONNX runtime and artifact dtype disagreement must fail closed.");
+), "conflicts with artifact dtype", "Reject ONNX dtype conflict.");
 expectThrows(() => createOnnxBenchmarkInputSpec(
   { name: "shape_conflict", dtype: "FLOAT32", shape: [1, 4], shape_declared: true }, null, 0,
   { name: "shape_conflict", isTensor: true, type: "float32", shape: [2, 4] },
-), "conflicts with artifact", "ONNX runtime and artifact shape disagreement must fail closed.");
+), "conflicts with artifact", "Reject ONNX shape conflict.");
 expectThrows(() => createOnnxBenchmarkInputSpec(
   { name: "artifact_input", dtype: "FLOAT32", shape: [1], shape_declared: true }, null, 0,
   { name: "runtime_input", isTensor: true, type: "float32", shape: [1] },
-), "metadata name", "ONNX runtime metadata must not bind a differently named artifact input by position.");
+), "metadata name", "Reject ONNX input name mismatch.");
 const onnxBatchDynamic = createOnnxBenchmarkInputSpec({ name: "batch", dtype: "UINT8", shape: [-1, 3], shape_declared: true, zero_point_sample: [129] });
-expectDeepEqual(onnxBatchDynamic.shape, [1, 3], "ONNX synthetic benchmark may bind only an unresolved batch dimension to one.");
-expectDeepEqual([...onnxBatchDynamic.data], [129, 129, 129], "ONNX integer synthetic input should represent real zero with the embedded zero point.");
+expectDeepEqual(onnxBatchDynamic.shape, [1, 3], "Bind only dynamic batch to one.");
+expectDeepEqual([...onnxBatchDynamic.data], [129, 129, 129], "ONNX synthetic zero uses the recorded zero point.");
 const onnxPrepared = createOnnxBenchmarkInputSpec(
   { name: "dynamic", dtype: "FLOAT32", shape: [1, -1], shape_declared: true },
   { dtype: "float32", shape: [1, 7], data: new Float32Array(7).fill(2) },
 );
-expectDeepEqual(onnxPrepared.shape, [1, 7], "A prepared ONNX tensor should bind an otherwise unresolved non-batch dimension.");
+expectDeepEqual(onnxPrepared.shape, [1, 7], "ONNX prepared input binds non-batch dimension.");
 expectEqual(onnxPrepared.contract.basis, "prepared_tensor", "Prepared ONNX input basis should be explicit.");
 const onnxScalar = createOnnxBenchmarkInputSpec({ name: "scalar", dtype: "INT32", shape: [], shape_declared: true });
-expectEqual(onnxScalar.contract.element_count, 1, "Declared rank-zero ONNX input should allocate one scalar element.");
-expectThrows(() => createOnnxBenchmarkInputSpec({ name: "dynamic", dtype: "FLOAT32", shape: [1, -1], shape_declared: true }), "Cannot resolve dynamic ONNX input", "Unbound non-batch dynamic ONNX input must fail closed.");
-expectThrows(() => createOnnxBenchmarkInputSpec({ name: "missing", dtype: "FLOAT32", shape: [], shape_declared: false }), "has no declared shape", "Missing ONNX input shape must not be substituted with [1].");
-expectThrows(() => createOnnxBenchmarkInputSpec({ name: "huge", dtype: "FLOAT32", shape: [10_001, 10_001], shape_declared: true }), "browser benchmark limit", "Excessive ONNX browser input allocation must fail closed.");
-expectThrows(() => createOnnxBenchmarkInputSpec({ name: "bf16", dtype: "BFLOAT16", shape: [1], shape_declared: true }), "cannot be relabeled as FLOAT16", "BFLOAT16 input must not execute through a mislabeled FLOAT16 tensor.");
+expectEqual(onnxScalar.contract.element_count, 1, "ONNX scalar has one element.");
+expectThrows(() => createOnnxBenchmarkInputSpec({ name: "dynamic", dtype: "FLOAT32", shape: [1, -1], shape_declared: true }), "Cannot resolve dynamic ONNX input", "Reject unbound non-batch input.");
+expectThrows(() => createOnnxBenchmarkInputSpec({ name: "missing", dtype: "FLOAT32", shape: [], shape_declared: false }), "has no declared shape", "Do not invent missing ONNX shape.");
+expectThrows(() => createOnnxBenchmarkInputSpec({ name: "huge", dtype: "FLOAT32", shape: [10_001, 10_001], shape_declared: true }), "browser benchmark limit", "Reject oversized ONNX input.");
+expectThrows(() => createOnnxBenchmarkInputSpec({ name: "bf16", dtype: "BFLOAT16", shape: [1], shape_declared: true }), "cannot be relabeled as FLOAT16", "Do not relabel BF16 as FP16.");
 
 let fakeOrtBackend = "";
 let fakeOrtRunCount = 0;
@@ -203,8 +203,8 @@ const fakeOrtSession = {
   outputMetadata: [{ name: "scores", isTensor: true, type: "float32", shape: [1, 1] }],
   run: async (feeds) => {
     fakeOrtRunCount += 1;
-    expectEqual(feeds.input.type, "float32", "Extracted ONNX benchmark should bind the artifact dtype to the runtime tensor.");
-    expectDeepEqual(feeds.input.dims, [1, 2], "Extracted ONNX benchmark should bind the artifact shape to the runtime tensor.");
+    expectEqual(feeds.input.type, "float32", "ORT feed dtype matches artifact.");
+    expectDeepEqual(feeds.input.dims, [1, 2], "ORT feed shape matches artifact.");
     return {
       scores: {
         type: "float32",
@@ -245,19 +245,12 @@ const fakeOrtResult = await benchmarkOnnxModel({
     dispose: () => { fakeOrtInputDisposals += 1; },
   }),
 });
-expectEqual(fakeOrtBackend, "wasm", "Extracted ONNX benchmark should create the session with the requested execution provider.");
-expectEqual(fakeOrtExternalData?.[0]?.path, "weights.bin", "Extracted ONNX benchmark should mount the statically verified model-relative sidecar path.");
-expectEqual(fakeOrtExternalData?.[0]?.data, fakeOrtExternalBytes, "Extracted ONNX benchmark should mount the exact verified sidecar bytes without copying or substituting another payload.");
-expectEqual(fakeOrtRunCount, 4, "Extracted ONNX benchmark should execute one cold, one warmup, and two measured runs.");
-expectEqual(fakeOrtInputDisposals, 1, "Extracted ONNX benchmark should release every feed tensor after the session finishes.");
-expectEqual(fakeOrtOutputDisposals, 4, "Extracted ONNX benchmark should release outputs from every execution phase.");
-expectEqual(fakeOrtSessionReleases, 1, "Extracted ONNX benchmark should release the runtime session exactly once.");
-expectDeepEqual(fakeOrtResult.phaseCounts, { cold_first_runs: 1, warmup_runs: 1, measured_runs: 2 }, "Extracted ONNX benchmark should preserve exact phase counts.");
-expectEqual(fakeOrtResult.inputContracts[0].element_count, 2, "Extracted ONNX benchmark should preserve its executed input contract.");
-expectEqual(fakeOrtResult.outputContracts[0].element_count, 1, "Extracted ONNX benchmark should preserve its observed output contract.");
-expectEqual(fakeOrtResult.externalDataContract.status, "bound_verified_external_data", "Successful external-data execution should expose its exact runtime binding contract.");
-expectEqual(fakeOrtResult.externalDataContract.files[0].sha256, fakeOrtExternalSha256, "Runtime external-data evidence should retain the immediately rechecked full-file SHA-256.");
-expect(/^[0-9a-f]{64}$/.test(fakeOrtResult.outputDigest), "Extracted ONNX benchmark should hash the final observed output.");
+expectEqual(fakeOrtBackend, "wasm", "ORT uses requested execution provider.");
+expectEqual(fakeOrtExternalData?.[0]?.path, "weights.bin", "ORT mounts verified relative sidecar path.");
+expectEqual(fakeOrtExternalData?.[0]?.data, fakeOrtExternalBytes, "ORT mounts the exact verified sidecar byte object.");
+checkExecutedBenchmark(fakeOrtResult, [fakeOrtRunCount, fakeOrtInputDisposals, fakeOrtOutputDisposals, fakeOrtSessionReleases], "ONNX");
+expectEqual(fakeOrtResult.externalDataContract.status, "bound_verified_external_data", "External data is bound");
+expectEqual(fakeOrtResult.externalDataContract.files[0].sha256, fakeOrtExternalSha256, "Runtime preserves rechecked sidecar hash");
 
 let changedExternalDataMessage = "";
 try {
@@ -276,7 +269,7 @@ try {
 } catch (error) {
   changedExternalDataMessage = String(error?.message || error);
 }
-expect(changedExternalDataMessage.includes("changed after static verification"), "ONNX benchmark should rehash and reject sidecar bytes changed after static verification before creating a runtime session.");
+expect(changedExternalDataMessage.includes("changed after static verification"), "Reject changed sidecar before session creation.");
 
 let failedOrtInputDisposals = 0;
 let failedOrtSessionReleases = 0;
@@ -305,9 +298,9 @@ try {
 } catch (error) {
   failedOrtBenchmarkMessage = String(error?.message || error);
 }
-expect(failedOrtBenchmarkMessage.includes("synthetic ORT runtime failure"), "Extracted ONNX benchmark should propagate runtime failure evidence.");
-expectEqual(failedOrtInputDisposals, 1, "Extracted ONNX benchmark should release inputs after a runtime failure.");
-expectEqual(failedOrtSessionReleases, 1, "Extracted ONNX benchmark should release the session after a runtime failure.");
+expect(failedOrtBenchmarkMessage.includes("synthetic ORT runtime failure"), "ONNX: propagate runtime failure evidence.");
+expectEqual(failedOrtInputDisposals, 1, "ONNX: release inputs after a runtime failure.");
+expectEqual(failedOrtSessionReleases, 1, "ONNX: release the session after a runtime failure.");
 
 const phaseEvents = [];
 let phaseRun = 0;
@@ -318,15 +311,15 @@ const phases = await measureBrowserBenchmarkPhases({
   warmupRuns: 2,
   measuredRuns: 3,
 });
-expectEqual(phases.timingMethod, BROWSER_BENCHMARK_TIMING_METHOD, "Browser benchmark timing method must be versioned.");
-expectEqual(phases.statisticsMethod, BROWSER_BENCHMARK_STATISTICS_METHOD, "Browser benchmark statistics method must be versioned.");
-expectEqual(phases.noiseMethod, BROWSER_BENCHMARK_NOISE_METHOD, "Browser benchmark noise method must be versioned.");
-expectDeepEqual(phases.noiseDiagnostics, benchmarkNoise(phases.timings), "Browser benchmark noise diagnostics must derive from the exact measured samples.");
-expectDeepEqual(phases.phaseCounts, { cold_first_runs: 1, warmup_runs: 2, measured_runs: 3 }, "Browser benchmark phases should conserve cold, warmup, and measured executions.");
-expectEqual(phases.timings.length, 3, "Only post-warmup measured executions belong in latency statistics.");
-expectEqual(phases.finalObservation.final, 6, "Final observation should bind the last measured execution.");
-expectDeepEqual(phaseEvents, ["run:1", "dispose:1", "run:2", "dispose:2", "run:3", "dispose:3", "run:4", "dispose:4", "run:5", "dispose:5", "run:6", "observe:6", "dispose:6"], "Benchmark execution order must keep the cold run outside warmup and measured samples.");
-expectDeepEqual(phases.steadyStats, phases.stats, "Every measured sample occurs after the declared warmup phase.");
+expectEqual(phases.timingMethod, BROWSER_BENCHMARK_TIMING_METHOD, "Versioned timing method.");
+expectEqual(phases.statisticsMethod, BROWSER_BENCHMARK_STATISTICS_METHOD, "Versioned statistics method.");
+expectEqual(phases.noiseMethod, BROWSER_BENCHMARK_NOISE_METHOD, "Versioned noise method.");
+expectDeepEqual(phases.noiseDiagnostics, benchmarkNoise(phases.timings), "Noise derives from exact samples.");
+expectDeepEqual(phases.phaseCounts, { cold_first_runs: 1, warmup_runs: 2, measured_runs: 3 }, "Conserve all execution phases.");
+expectEqual(phases.timings.length, 3, "Latency excludes warmup.");
+expectEqual(phases.finalObservation.final, 6, "Observe last measured run.");
+expectDeepEqual(phaseEvents, ["run:1", "dispose:1", "run:2", "dispose:2", "run:3", "dispose:3", "run:4", "dispose:4", "run:5", "dispose:5", "run:6", "observe:6", "dispose:6"], "Separate cold/warmup/measured runs and cleanup.");
+expectDeepEqual(phases.steadyStats, phases.stats, "Warmup precedes every measured sample.");
 
 let fakeRuntimeBackend = "";
 let fakeCompileBackend = "";
@@ -363,16 +356,10 @@ const fakeTfliteResult = await benchmarkTfliteModel({
   },
   tensorFromTypedArray: (data, shape) => ({ data, shape, delete: () => { fakeInputDeletes += 1; } }),
 });
-expectEqual(fakeRuntimeBackend, "wasm", "Extracted TFLite benchmark should prepare the requested runtime backend.");
-expectEqual(fakeCompileBackend, "wasm", "Extracted TFLite benchmark should compile for the requested accelerator.");
-expectEqual(fakeRunCount, 4, "Extracted TFLite benchmark should execute cold, warmup, and measured phases exactly once each.");
-expectEqual(fakeInputDeletes, 1, "Extracted TFLite benchmark should release every input tensor.");
-expectEqual(fakeOutputDeletes, 4, "Extracted TFLite benchmark should release every output tensor.");
-expectEqual(fakeModelDeletes, 1, "Extracted TFLite benchmark should release the compiled model.");
-expectDeepEqual(fakeTfliteResult.phaseCounts, { cold_first_runs: 1, warmup_runs: 1, measured_runs: 2 }, "Extracted TFLite benchmark should preserve exact phase counts.");
-expectEqual(fakeTfliteResult.inputContracts[0].element_count, 2, "Extracted TFLite benchmark should preserve its executed input contract.");
-expectEqual(fakeTfliteResult.outputContracts[0].element_count, 1, "Extracted TFLite benchmark should preserve its observed output contract.");
-expect(/^[0-9a-f]{64}$/.test(fakeTfliteResult.outputDigest), "Extracted TFLite benchmark should hash the final observed output.");
+expectEqual(fakeRuntimeBackend, "wasm", "TFLite: prepare the requested runtime backend.");
+expectEqual(fakeCompileBackend, "wasm", "TFLite: compile for the requested accelerator.");
+checkExecutedBenchmark(fakeTfliteResult, [fakeRunCount, fakeInputDeletes, fakeOutputDeletes, fakeModelDeletes], "TFLite");
+
 let failedInputDeletes = 0;
 let failedModelDeletes = 0;
 let failedBenchmarkMessage = "";
@@ -394,9 +381,9 @@ try {
 } catch (error) {
   failedBenchmarkMessage = String(error?.message || error);
 }
-expect(failedBenchmarkMessage.includes("synthetic runtime failure"), "Extracted TFLite benchmark should propagate runtime failure evidence.");
-expectEqual(failedInputDeletes, 1, "Extracted TFLite benchmark should release inputs after a runtime failure.");
-expectEqual(failedModelDeletes, 1, "Extracted TFLite benchmark should release the model after a runtime failure.");
+expect(failedBenchmarkMessage.includes("synthetic runtime failure"), "TFLite: propagate runtime failure evidence.");
+expectEqual(failedInputDeletes, 1, "TFLite: release inputs after a runtime failure.");
+expectEqual(failedModelDeletes, 1, "TFLite: release the model after a runtime failure.");
 
 for (const [guard, expected, label] of [
   [RUNTIME_EXPIRED, "Build expired", "guard: expired title"],
@@ -404,15 +391,15 @@ for (const [guard, expected, label] of [
 ]) {
   expectEqual(runtimeGuardTitle(guard), expected, label);
 }
-expect(runtimeGuardMessage(RUNTIME_EXPIRED).includes("latest hosted deployment"), "expired runtime guard should guide users to latest hosted deployment.");
+expect(runtimeGuardMessage(RUNTIME_EXPIRED).includes("latest hosted deployment"), "Expiry directs users to hosted update.");
 
 expect(
   benchmarkErrorStatus(new Error("Asyncify is not defined"), "webgpu").includes("Asyncify/JSPI"),
-  "WebGPU Asyncify failure should include actionable JSPI wording.",
+  "WebGPU error includes JSPI guidance.",
 );
 expect(
   benchmarkErrorStatus(new Error("Element type INT8 is not supported"), "wasm").startsWith("Runtime support gap:"),
-  "unsupported runtime errors should be framed as support gaps.",
+  "Describe runtime support gaps.",
 );
 
 function perturbedInt8Values(mode) {
@@ -426,19 +413,19 @@ const curvePlus = perturbedInt8Values("curve_plus");
 const curveMinus = perturbedInt8Values("curve_minus");
 const curveWide = perturbedInt8Values("curve_wide");
 
-expectDeepEqual(curvePlus, [1, -1, 1, -1, 1, -1, 1, -1], "curve_plus should perturb alternating +1/-1 LSB.");
-expectDeepEqual(curveMinus, [-1, 1, -1, 1, -1, 1, -1, 1], "curve_minus should perturb the inverse alternating direction.");
-expectDeepEqual(curveWide, [2, 2, 2, 2, 2, 2, 2, 2], "curve_wide should use a distinct +2 LSB probe, not reuse plus/minus.");
+expectDeepEqual(curvePlus, [1, -1, 1, -1, 1, -1, 1, -1], "Alternating +1/-1 LSB.");
+expectDeepEqual(curveMinus, [-1, 1, -1, 1, -1, 1, -1, 1], "Inverse alternating direction.");
+expectDeepEqual(curveWide, [2, 2, 2, 2, 2, 2, 2, 2], "Distinct +2 LSB probe.");
 
 expectDeepEqual(
   summarizeProjectedHessians([]),
   { assessedCount: 0, lambdaMean: null, lambdaStd: null, directionalLambdaMaxCv: null },
-  "degenerate projection ensemble should remain explicitly unassessed.",
+  "Empty projection is unassessed.",
 );
 expectDeepEqual(
   summarizeProjectedHessians([{ lambdaMax: 2 }, { lambdaMax: 4 }, null]),
   { assessedCount: 2, lambdaMean: 3, lambdaStd: 1, directionalLambdaMaxCv: 1 / 3 },
-  "projected-curvature summary should use only finite assessed projections.",
+  "Summarize finite projections only.",
 );
 const ensemble = summarizeOutputDriftProjectionEnsemble({
   axes: [-1, 0, 1],
@@ -447,11 +434,11 @@ const ensemble = summarizeOutputDriftProjectionEnsemble({
     [4, 2, 4, 2, 0, 2, 4, 2, 4],
   ],
 }, { numProjections: 2, gridSize: 3, radius: 1 });
-expectEqual(ensemble.meanGrid[0][0], 3, "projection ensemble mean grid should conserve finite slices");
-expectEqual(ensemble.varGrid[0][0], 1, "projection ensemble spread should use population standard deviation");
-expectEqual(ensemble.hessianAssessedCount, 2, "projection ensemble should retain the assessed finite-difference denominator");
-expectEqual(ensemble.directionalLambdaMaxCv, 1 / 3, "projection ensemble should expose raw directional lambda CV");
-expect(ensemble.protocol.interpretationBoundary.includes("not training loss"), "projection protocol should disclose its scientific interpretation boundary");
+expectEqual(ensemble.meanGrid[0][0], 3, "Finite-slice ensemble mean");
+expectEqual(ensemble.varGrid[0][0], 1, "Population standard deviation");
+expectEqual(ensemble.hessianAssessedCount, 2, "Assessed finite-difference denominator");
+expectEqual(ensemble.directionalLambdaMaxCv, 1 / 3, "Raw directional lambda CV");
+expect(ensemble.protocol.interpretationBoundary.includes("not training loss"), "Projection interpretation boundary");
 
 const historyStorage = {
   value: "",
@@ -461,16 +448,23 @@ const historyStorage = {
 expectDeepEqual(
   readReportHistorySettings(historyStorage),
   { enabled: false, retentionDays: 90, maxSnapshots: 50 },
-  "local report history should default off with an explicit finite retention policy",
+  "History defaults off with finite retention",
 );
 writeReportHistorySettings({ enabled: true, retentionDays: 90 }, historyStorage);
-expectDeepEqual(readReportHistorySettings(historyStorage), {enabled:true,retentionDays:90,maxSnapshots:50}, "Explicit history opt-in remains enabled without an account");
+expectDeepEqual(readReportHistorySettings(historyStorage), {enabled:true,retentionDays:90,maxSnapshots:50}, "Anonymous history opt-in");
 writeReportHistorySettings({ enabled: false, retentionDays: 365 }, historyStorage);
 expectDeepEqual(
   readReportHistorySettings(historyStorage),
   { enabled: false, retentionDays: 365, maxSnapshots: 50 },
-  "local report history opt-out and retention should round-trip deterministically",
+  "History opt-out and retention round-trip",
 );
+
+for (const retentionDays of [null, false, "", "0", -1]) {
+  historyStorage.value = JSON.stringify({ enabled: true, retentionDays });
+  expectEqual(readReportHistorySettings(historyStorage).retentionDays, 90, "Malformed retention must not become unlimited");
+  expectEqual(writeReportHistorySettings({retentionDays}, historyStorage).retentionDays, 90, "Reject invalid retention writes");
+}
+expectEqual(writeReportHistorySettings({retentionDays:0},historyStorage).retentionDays,0,"Explicit unlimited retention remains supported");
 
 done("Runtime contract passed (backend candidates, fake inputs, dynamic shapes, and guard messages).");
 
@@ -484,4 +478,14 @@ function expectDeepRows(rows) {
   for (const [actual, expected, label] of rows) {
     expectDeepEqual(actual, expected, label);
   }
+}
+
+function checkExecutedBenchmark(result, counts, format) {
+  for (const [i, label] of ["executions", "input disposal", "output disposal", "session disposal"].entries()) {
+    expectEqual(counts[i], [4, 1, 4, 1][i], `${format}: ${label}`);
+  }
+  expectDeepEqual(result.phaseCounts, { cold_first_runs: 1, warmup_runs: 1, measured_runs: 2 }, `${format}: execution phases`);
+  expectEqual(result.inputContracts[0].element_count, 2, `${format}: input contract`);
+  expectEqual(result.outputContracts[0].element_count, 1, `${format}: output contract`);
+  expect(/^[0-9a-f]{64}$/.test(result.outputDigest), `${format}: final output hash`);
 }

@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { launchChromium } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic } from "./browser-launch.mjs";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, (value) => value.slice(1)));
 const SERVE_ROOT = process.env.DEEPBOM_E2E_SERVE_ROOT
@@ -26,7 +26,7 @@ try {
     if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) browserErrors.push(`console: ${message.text()}`);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -109,12 +109,16 @@ try {
 }
 
 async function auditFile(browserPage, filename) {
+  if (await browserPage.locator('[data-workflow-step="input"]').isVisible()) await browserPage.locator('[data-workflow-step="input"]').click();
   await browserPage.locator("#fileInput").setInputFiles(filename);
   await browserPage.waitForFunction(() => !document.querySelector("#runAudit")?.disabled, null, { timeout: 30_000 });
   await browserPage.locator("#runAudit").click();
   await browserPage.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 90_000 });
   const status = await browserPage.locator("#status").textContent();
   if (!status.includes("audit run complete")) throw new Error(`Audit failed for ${path.basename(filename)}: ${status}`);
+  await selectAnalysisTopic(browserPage, "overview");
+  const disclosure = browserPage.locator("#deploymentDeltaPanel").locator("..");
+  if (!await disclosure.evaluate(node => node.open)) await disclosure.locator("> summary").click();
 }
 
 async function panelState(browserPage) {

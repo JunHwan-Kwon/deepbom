@@ -439,6 +439,9 @@ docs/evidence-ir/compatibility/0.58.50.json
 docs/evidence-ir/compatibility/0.58.51.json
 docs/evidence-ir/compatibility/0.58.52.json
 docs/evidence-ir/compatibility/0.58.53.json
+docs/evidence-ir/compatibility/0.58.54.json
+docs/evidence-ir/compatibility/0.58.55.json
+docs/evidence-ir/compatibility/0.58.56.json
 docs/evidence-ir/compatibility/0.58.6.json
 docs/evidence-ir/compatibility/0.58.7.json
 docs/evidence-ir/compatibility/0.58.8.json
@@ -3929,15 +3932,15 @@ reference/cyclonedx/1.7/examples/README.md
 reference/cyclonedx/1.7/examples/archived-sets.json
 reference/cyclonedx/1.7/examples/current-reference.json
 reference/cyclonedx/1.7/examples/historical-reference.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_artifact_evidence_envelope.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_artifact_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_cyclonedx_evidence.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_interface_contracts.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_missing_provenance_fields.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_model_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_observed_formulation.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/deepbom_runtime_requirements.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-079db897b1034cfa0158f6e2021a7ea17ef0379126960cf8e807ebdb5f0236f7/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_cyclonedx_evidence.cdx.json
@@ -4028,10 +4031,12 @@ scripts/build-public-multiformat-residual-sweep.mjs
 scripts/build-public-weight-lineage-fixture.py
 scripts/build-release-supply-chain-evidence.mjs
 scripts/build-release.mjs
+scripts/build-report-examples.mjs
 scripts/build-residual-coverage-ledger.mjs
 scripts/build-reviewer-resources.mjs
 scripts/build-safetensors-quantization-corpus.mjs
 scripts/build-skill-archives.mjs
+scripts/build-social-cards.mjs
 scripts/build-tensorrt-collector.mjs
 scripts/build-wasm.mjs
 scripts/build-zenodo-release.mjs
@@ -4358,6 +4363,7 @@ scripts/check-public-package-boundary.mjs
 scripts/check-public-pair-download.mjs
 scripts/check-public-product-boundary.mjs
 scripts/check-public-product-contracts.mjs
+scripts/check-public-review-paths.mjs
 scripts/check-public-samples-browser.mjs
 scripts/check-public-samples.mjs
 scripts/check-public.mjs
@@ -4619,6 +4625,7 @@ scripts/search-profile-bom.mjs
 scripts/serve-site.mjs
 scripts/sign-official-package-digest.mjs
 scripts/site-header.mjs
+scripts/site-social.mjs
 scripts/sitemap-lastmod.mjs
 scripts/size-utils.mjs
 scripts/snapshot-full-payloads.py
@@ -5436,6 +5443,7 @@ web/lib/report-execution-placement.js
 web/lib/report-export-contracts.js
 web/lib/report-findings.js
 web/lib/report-history-view.js
+web/lib/report-import-ui.js
 web/lib/report-integrity.js
 web/lib/report-markdown-view.js
 web/lib/report-metadata.js
@@ -5586,6 +5594,7 @@ web/research-labs.css
 web/research-theme.css
 web/samples/MNISTClassifier.mlmodel
 web/samples/README.md
+web/samples/evidence-report-example.json
 web/samples/evidence/gpu_partition_probe.observation.json
 web/samples/evidence/tensorrt-8.6.1-rtx4060.profile.json
 web/samples/evidence/tensorrt_supported_probe.observation.json
@@ -5595,6 +5604,7 @@ web/samples/mnist-8.onnx
 web/samples/mobilenet_v1_025_224_float.tflite
 web/samples/mobilenet_v2_1.0_224_quant.tflite
 web/samples/nanofable-1m-fp16.safetensors
+web/samples/optimization-report-example.json
 web/samples/sample_cnn_float.onnx
 web/samples/tensorrt_supported_probe.onnx
 web/samples/tiny_decoder_llm.onnx
@@ -5973,6 +5983,9 @@ web/search/search-worker.js
 web/search/search.css
 web/search/search.js
 web/service-workspace.css
+web/share-model-evidence.png
+web/share-regulatory.png
+web/share-review.png
 web/site-navigation.css
 web/structure-ide.css
 web/styles.css

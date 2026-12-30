@@ -1,3 +1,4 @@
+import {standardizeSocialMetadata} from './site-social.mjs';
 import {standardizeSiteHeader} from './site-header.mjs';
 import { readFileSync } from "node:fs";
 import { publicSourceDistribution, checkPublicDevelopment } from "./public-development.mjs";
@@ -61,6 +62,7 @@ await runNode("scripts/generate-evidence-ir-catalog.mjs", ["--check"]);
 await runNode("scripts/check-evidence-compatibility.mjs");
 await runNode("scripts/generate-bom-validators.mjs", ["--check"]);
 await runNode("scripts/build-reviewer-resources.mjs", ["--check"]);
+await runNode("scripts/build-report-examples.mjs", ["--check"]);
 await runNode("scripts/generate-standard-field-support.mjs", ["--check"]);
 
 await rm(dist, { recursive: true, force: true });
@@ -400,10 +402,6 @@ await writeFile(path.join(dist, "sitemap.xml"), [
     "  </url>",
   ]),
   "  <url>",
-  "    <loc>https://deepbom.org/verify</loc>",
-  ...sitemapLastmod("web/verify.html", { cwd: root }),
-  "  </url>",
-  "  <url>",
   "    <loc>https://deepbom.org/evaluate/</loc>",
   ...sitemapLastmod("web/evaluate/index.html", { cwd: root }),
   "  </url>",
@@ -422,7 +420,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
 // invocations. Preserve the response hardening that used to be applied by the
 // catch-all Worker route through Cloudflare Static Assets' `_headers` file.
 for (const file of (await collectFiles(dist)).filter(file=>file.endsWith('.html'))) {
-  const html=await readFile(file,'utf8'), updated=standardizeSiteHeader(html);
+  const html=await readFile(file,'utf8'), updated=standardizeSocialMetadata(standardizeSiteHeader(html));
   if(updated!==html)await writeFile(file,updated);
 }
 await writeCloudflareStaticAssetHeaders();
@@ -762,6 +760,7 @@ async function writeCloudflareStaticAssetHeaders() {
     "  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://storage.googleapis.com https://huggingface.co https://*.huggingface.co https://*.hf.co https://raw.githubusercontent.com/JunHwan-Kwon/deepbom/; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'; manifest-src 'self'",
     "  X-Content-Type-Options: nosniff",
     "  X-Frame-Options: DENY",
+    "  Cross-Origin-Opener-Policy: same-origin-allow-popups",
     "  Referrer-Policy: strict-origin-when-cross-origin",
     "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()",
     "  Strict-Transport-Security: max-age=31536000; includeSubDomains",
@@ -796,6 +795,7 @@ async function writeCloudflareStaticAssetHeaders() {
   const rules = [
     "/*",
     ...commonSecurityHeaders,
+    "", "/web/sw.js", "  Service-Worker-Allowed: /", "  Cache-Control: no-cache",
     "",
     ...utf8ContentTypes.flatMap(([pattern, contentType]) => [
       pattern,
@@ -810,11 +810,11 @@ async function writeCloudflareStaticAssetHeaders() {
     ]),
     ...htmlFiles.flatMap((asset) => [
       asset,
-      "  Cache-Control: no-store, no-cache, must-revalidate, no-transform",
+      "  Cache-Control: private, no-cache, must-revalidate, no-transform",
       "",
     ]),
   ];
-  const ruleCount = 1 + utf8ContentTypes.length + publicCrossOriginAssets.length + htmlFiles.length;
+  const ruleCount = 2 + utf8ContentTypes.length + publicCrossOriginAssets.length + htmlFiles.length;
   if (ruleCount > 100) {
     throw new Error(`Cloudflare static header rules exceed the 100-rule limit: ${ruleCount}.`);
   }

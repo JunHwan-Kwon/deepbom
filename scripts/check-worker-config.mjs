@@ -159,7 +159,7 @@ expect(
     && buildSource.includes('path.join(dist, "_headers")')
     && buildSource.includes("Content-Security-Policy")
     && buildSource.includes("Access-Control-Allow-Origin: *")
-    && buildSource.includes("Cache-Control: no-store, no-cache, must-revalidate, no-transform"),
+    && buildSource.includes("Cache-Control: private, no-cache, must-revalidate, no-transform"),
   "asset-first delivery must preserve browser hardening, MCP runtime CORS, and HTML no-store headers through dist/_headers.",
 );
 
@@ -223,7 +223,7 @@ expect(
 );
 expect(
   workerSource.includes('includes("text/html")')
-    && workerSource.includes('headers.set("cache-control", "no-store, no-cache, must-revalidate, no-transform")'),
+    && workerSource.includes('headers.set("cache-control", "private, no-cache, must-revalidate, no-transform")'),
   "HTML responses must opt out of edge transformation so Cloudflare cannot inject a beacon that the self-only CSP blocks.",
 );
 expect(

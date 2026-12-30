@@ -68,6 +68,8 @@ const DOCS_SOURCE_FILES = new Set([
 ]);
 const CORPUS_EVIDENCE_SOURCE_EXTENSIONS = new Set([".json", ".jsonc", ".yml", ".yaml"]);
 const GENERATED_RUNTIME_DATA_PATHS = new Set([
+  "web/samples/evidence-report-example.json",
+  "web/samples/optimization-report-example.json",
   "web/data/discovery.json",
   "web/lib/optimization-report-validator.js",
   "protected/deepbom_wasm/src/ort_rulepack_generated.rs",

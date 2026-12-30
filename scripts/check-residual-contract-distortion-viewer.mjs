@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { launchChromium } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic } from "./browser-launch.mjs";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, (value) => value.slice(1)));
 const SERVE_ROOT = process.env.DEEPBOM_E2E_SERVE_ROOT ? path.resolve(process.env.DEEPBOM_E2E_SERVE_ROOT) : ROOT;
@@ -21,7 +21,7 @@ try {
   page.on("pageerror", (error) => browserErrors.push(`page: ${error.message}`));
   page.on("console", (message) => { if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) browserErrors.push(`console: ${message.text()}`); });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -33,10 +33,10 @@ try {
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 180_000 });
   const auditStatus = await page.locator("#status").textContent();
   if (!auditStatus.includes("audit run complete")) throw new Error(auditStatus);
-  await page.locator('[data-audit-tab="quant"]').click();
-  await page.locator('[data-audit-tab="quant-labs"]').click();
+  await selectAnalysisTopic(page, "quant");
+  await selectAnalysisTopic(page, "quant-labs");
   await page.locator('[data-quant-lab-tab="residual-contract"]').click();
-  await page.locator("#residualContractDistortionPanel").waitFor({ state: "visible" });
+  await page.locator("#residualContractDistortionPanel").scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector("#residualContractDistortionStatus")?.textContent === "independently verified", null, { timeout: 180_000 });
   await waitForRenderedField(page, "27|globally_finest_minimum_containment|signed_delta");
 

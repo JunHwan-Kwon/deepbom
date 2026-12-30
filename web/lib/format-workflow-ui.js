@@ -291,18 +291,18 @@ export function syncFormatWorkflowVisibilityView({
   if (kernelTab) kernelTab.textContent = "Execution Placement";
   if (deepStep) {
     deepStep.querySelector("span").textContent = onnx ? "Deployment" : "Artifact";
-    deepStep.querySelector("strong").textContent = onnx ? "ORT EP Compatibility" : "Artifact Geometry";
+    deepStep.querySelector("strong").textContent = onnx ? "ORT EP Compatibility" : "Artifact geometry";
     deepStep.querySelector("p").textContent = onnx ? "Pinned source candidates" : "Weight/topology descriptors";
   }
   if (deepTab) {
     deepTab.querySelector("span").textContent = onnx ? "Deployment" : "Research";
-    deepTab.querySelector("strong").textContent = onnx ? "ORT EP Compatibility" : "Artifact Geometry";
+    deepTab.querySelector("strong").textContent = onnx ? "ORT EP Compatibility" : "Artifact geometry";
   }
   if (deepPanel) {
     deepPanel.querySelector("h3").textContent = onnx
       ? "ORT EP Compatibility: pinned source registrations and artifact-visible eligibility."
-      : "Artifact Geometry: deploy-artifact weight and topology descriptors.";
-    deepPanel.querySelector("#runDeepBom").textContent = onnx ? "Load ORT EP Compatibility" : "Run Artifact Geometry";
+      : "Artifact geometry: deploy-artifact weight and topology descriptors.";
+    deepPanel.querySelector("#runDeepBom").textContent = onnx ? "Load ORT EP Compatibility" : "Run Artifact geometry";
   }
 }
 

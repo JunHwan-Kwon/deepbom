@@ -16,7 +16,7 @@ import { buildEngineeringEvidenceDocument } from "../web/lib/report-evidence.js"
 import { buildModelAtGlance } from "../web/lib/model-glance.js";
 import { estimateOpBottleneck, macDistributionData, normalizeUnassessedCostValues } from "../web/lib/analysis.js";
 import { formatUs } from "../web/lib/format.js";
-import { buildAuditSnapshot } from "../web/lib/report-store.js";
+import { buildAuditSnapshot, buildComparisonReport } from "../web/lib/report-store.js";
 import { evaluateOnnxDimensionExpression, parseOnnxDimensionExpression } from "../web/lib/onnx-dimension-expression.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -504,6 +504,11 @@ const dynamicSnapshot = buildAuditSnapshot({
 expect(dynamicSnapshot.modeledCostStatus === "not_assessed", "saved snapshot must retain the unassessed modeled-cost state");
 expect(dynamicSnapshot.totalEstUs == null, "saved snapshot must not coerce unassessed steady cost to zero");
 expect(dynamicSnapshot.totalColdStartEstUs == null, "saved snapshot must not coerce unassessed cold cost to zero");
+expect(Object.values(dynamicSnapshot.delegation).every(v => v === null), "ONNX snapshots must not invent TFLite delegation");
+const savedReport = buildComparisonReport(dynamicSnapshot, dynamicSnapshot);
+expect(!/null|undefined|0%|hotspots unchanged/.test(savedReport) && savedReport.includes("Hotspots are not comparable"), "saved reports preserve unavailable evidence");
+const partialSnapshot = buildAuditSnapshot({format:"tflite",ops:[{xnnpack_chain_id:null,bottleneck_total_us:10,bottleneck_packing_us:null,bottleneck_break_us:0}]});
+expect(partialSnapshot.hotspots.length === 0 && partialSnapshot.delegation.delegatedOps === null, "partial costs and null chains stay unknown");
 expect(buildFindingsRegister(tfliteSpatialDynamic).some((finding) => finding.finding_id === "EA-DYN-0001"), "dynamic spatial axes must remain in the action queue");
 
 const anonymous = buildOnnxDynamicShapeCostContract([

@@ -765,7 +765,7 @@ fn assess_op(model_bytes: &[u8], op: &OpInfo, tensors: &[TensorInfo]) -> Accumul
         required_signed_bits_histogram: histogram,
         top_channels: witnesses.iter().take(TOP_CHANNEL_LIMIT).cloned().collect(),
         worst_channel: worst,
-        channel_ledger_sha256: hex_digest(ledger.finalize().as_slice()),
+        channel_ledger_sha256: crate::hex_lower(ledger.finalize().as_slice()),
         ledger_hash_method: "SHA-256 over UTF-8 rows op=<index>;channel=<index>;post_min=<decimal>;post_max=<decimal>;min=<decimal>;max=<decimal>;bits=<unsigned>\\n",
         source_file: source_file(&op.name, Some(&input.dtype)),
         source_url: source_url(&op.name, Some(&input.dtype)),
@@ -983,10 +983,6 @@ fn source_url(op_name: &str, dtype: Option<&str>) -> String {
             TFLITE_SOURCE_COMMIT, file
         )
     }
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[cfg(test)]

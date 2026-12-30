@@ -1,0 +1,141 @@
+{
+  "schema": "deepbom.optimization_report.v1",
+  "template": "monochrome.v1",
+  "baseline": {
+    "snapshot_sha256": "b68f1ff3698f573637bd7a6f08ae3533c2e22e45efedbc0a04091eb6a9c75827",
+    "model_ir_sha256": "dbf5e28e02416c4de618a8ff585d733057d6edf1f5add351aa21d40e169d1b9f",
+    "framework": {
+      "name": "pytorch",
+      "version": "synthetic",
+      "backend": "torch"
+    },
+    "scope": "module_tree",
+    "limitations": [
+      "Synthetic report-reader example; no model was executed or optimized."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "nodes": [
+      {
+        "id": "activation",
+        "kind": "torch.nn.modules.activation.ReLU",
+        "config": {
+          "inplace": false
+        },
+        "state_refs": [],
+        "mode": "eval"
+      }
+    ],
+    "relationships": [],
+    "storage": [],
+    "shape_observation_status": "not_requested",
+    "invocations": [],
+    "cost": {
+      "status": "not_assessed",
+      "macs": null,
+      "assessed_invocations": 0,
+      "unmapped_invocations": 0,
+      "observed_invocations": 0,
+      "scope": "Nominal contraction MAC subtotal for mapped module invocations on the supplied probe path. Functional operations, unobserved paths, bias, normalization, activations and pooling are outside this subtotal. Not latency or total instructions."
+    }
+  },
+  "candidate": {
+    "snapshot_sha256": "80d6eca3d2ec475047ed6a4a4d4cc8be61034dcc8d90708d294319cf4ef7ca30",
+    "model_ir_sha256": "f18f17f809c03358d94948f4d0be3154074d3392e826253a135d27f226e378ae",
+    "framework": {
+      "name": "pytorch",
+      "version": "synthetic",
+      "backend": "torch"
+    },
+    "scope": "module_tree",
+    "limitations": [
+      "Synthetic report-reader example; no model was executed or optimized."
+    ],
+    "inputs": [],
+    "outputs": [],
+    "nodes": [
+      {
+        "id": "activation",
+        "kind": "torch.nn.modules.activation.ReLU",
+        "config": {
+          "inplace": true
+        },
+        "state_refs": [],
+        "mode": "eval"
+      }
+    ],
+    "relationships": [],
+    "storage": [],
+    "shape_observation_status": "not_requested",
+    "invocations": [],
+    "cost": {
+      "status": "not_assessed",
+      "macs": null,
+      "assessed_invocations": 0,
+      "unmapped_invocations": 0,
+      "observed_invocations": 0,
+      "scope": "Nominal contraction MAC subtotal for mapped module invocations on the supplied probe path. Functional operations, unobserved paths, bias, normalization, activations and pooling are outside this subtotal. Not latency or total instructions."
+    }
+  },
+  "context": {
+    "version": 1,
+    "objective": "structure",
+    "target": "synthetic example",
+    "selection": "explicit_rules",
+    "user_rationale": "Illustrate a recorded field change in the report reader.",
+    "probes": {
+      "baseline": {
+        "status": "not_requested",
+        "inputs": [],
+        "outputs": [],
+        "invocations": []
+      },
+      "candidate": {
+        "status": "not_requested",
+        "inputs": [],
+        "outputs": [],
+        "invocations": []
+      }
+    }
+  },
+  "validation": {
+    "candidate_status": "synthetic_configuration_change",
+    "scope": "Reader demonstration only; no runtime, numerical equivalence or optimization benefit is claimed."
+  },
+  "changes": [],
+  "comparison": {
+    "schema": "deepbom.native_model_comparison.v1",
+    "baseline": "b68f1ff3698f573637bd7a6f08ae3533c2e22e45efedbc0a04091eb6a9c75827",
+    "candidate": "80d6eca3d2ec475047ed6a4a4d4cc8be61034dcc8d90708d294319cf4ef7ca30",
+    "tensors": [],
+    "nodes": [
+      {
+        "id": "activation",
+        "status": "changed"
+      }
+    ],
+    "totals": {
+      "baseline": {
+        "state_elements": "0",
+        "state_bytes": "0",
+        "trainable_elements": "0"
+      },
+      "candidate": {
+        "state_elements": "0",
+        "state_bytes": "0",
+        "trainable_elements": "0"
+      }
+    },
+    "structure_equal": false,
+    "boundary": "Identity and native-name alignment, not quality or numerical equivalence. State bytes are not runtime peak memory.",
+    "comparison_sha256": "8e1d064fe7731f5a7cf449a7cfba75fa65da4c54d7a99839f5bedcf1855342b0"
+  },
+  "static_deltas": {
+    "state_elements": "0",
+    "state_bytes": "0",
+    "trainable_elements": "0"
+  },
+  "cost_delta": null,
+  "boundary": "A deterministic report projection from bound native evidence. Applied-rule reasons are not a hardware optimization ranking. State payload is not peak memory. No measured speed, task quality, delegate or cache benefit is established.",
+  "report_sha256": "e1f0e9358a1815448eebc5f92ecadcfe288adae0dac0ec6bd8d271a113b4621b"
+}

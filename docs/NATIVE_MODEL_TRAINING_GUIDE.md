@@ -273,3 +273,7 @@ not exercised. No claim of task-accuracy preservation or measured performance
 benefit follows from this development validation.
 
 See [automatic development integration](AUTOMATIC_DEVELOPMENT_INTEGRATION.md) for opt-in monitor, Keras/Lightning adapters, immutable analysis jobs, metric plugins and bounded report queries.
+
+### Explain automatic rule selection
+
+`deepbom.optimization.suggest(model, objective="cpu_inference", explain=True)` returns `proposals`, `checks` and a scope statement. The default still returns the proposal list. Each checked convolution records its rule, eligibility and reason: for example, training-mode BatchNorm, missing running statistics, or an unsupported custom call path. Automatic optimization preserves this record in `validation.rule_review` in JSON, HTML and PDF reports. A `no_applicable_transformation` result means no rule in this bounded set applied; it does not establish that the model cannot be optimized. Conv/BatchNorm folding requires the supported evaluation-mode call path. The structure objective considers a separate, function-changing inverted-block rule.

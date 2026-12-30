@@ -1,7 +1,7 @@
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
-import { launchChromium } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic } from "./browser-launch.mjs";
 
 const productHtml = await readFile("web/index.html", "utf8");
 if (!/id="llmEvidencePanel"[^>]+data-format-scope="tflite onnx gguf safetensors"/.test(productHtml)) {
@@ -59,7 +59,7 @@ const server = createServer(async (request, response) => {
     `);
     return;
   }
-  const relative = decodeURIComponent(path).replace(/^\/+/, "");
+  const relative = decodeURIComponent(/^\/(search|chatgpt|evaluate)\//.test(path) ? "/web" + path : path).replace(/^\/+/, "");
   try {
     const bytes = await readFile(relative);
     const type = relative.endsWith(".html") ? "text/html; charset=utf-8"
@@ -235,7 +235,7 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/index.html`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   await page.waitForFunction(() => document.querySelector("#sampleEvidenceGlance")?.childElementCount > 0);
   if (await page.locator("#agreementBackdrop").isVisible()) {
@@ -243,6 +243,7 @@ try {
     await page.locator("#acceptAgreement").click();
     await page.locator("#agreementBackdrop").waitFor({ state: "hidden" });
   }
+  if (!await page.locator(".sample-model-control").evaluate(n=>n.open)) await page.locator(".sample-model-control > summary").click();
   await page.locator("#sampleModelSelect").selectOption("gguf-tinymqa-q4");
   await page.locator("#trySampleModel").click();
   await page.waitForFunction(() => document.body.dataset.modelFormat === "gguf"
@@ -250,7 +251,7 @@ try {
   const liveStatus = await page.locator("#status").innerText();
   if (/audit failed/i.test(liveStatus)) throw new Error(`Live GGUF sample audit failed: ${liveStatus}`);
   // 렌즈는 부모 도메인(Architecture)이 활성일 때만 노출된다.
-  await page.locator('[data-audit-tab="stage"]').click();
+  await selectAnalysisTopic(page, "stage");
   const liveTabState = await page.locator('[data-audit-tab="llm"]').evaluate((tab) => ({
     hidden: tab.hidden,
     formatScope: tab.dataset.formatScope,
@@ -261,8 +262,10 @@ try {
   if (liveTabState.hidden || liveTabState.display === "none" || liveTabState.bodyFormat !== "gguf") {
     throw new Error(`Live GGUF LLM tab visibility failed: ${JSON.stringify(liveTabState)}`);
   }
-  await page.locator('[data-audit-tab="stage"]').click();
-  await page.locator('[data-audit-tab="llm"]').click();
+  await selectAnalysisTopic(page, "stage");
+  await selectAnalysisTopic(page, "llm");
+  const disclosure = page.locator('#llmEvidencePanel').locator('..');
+  if (!await disclosure.evaluate(n=>n.open)) await disclosure.locator('> summary').click();
   await page.locator("#llmEvidencePanel:not([hidden])").waitFor({ timeout: 10_000 });
   const integrated = await page.locator("#llmEvidencePanel").evaluate((panel) => ({
     encodingRows: panel.querySelectorAll(".llm-encoding-table tbody tr").length,
@@ -274,14 +277,16 @@ try {
     || !integrated.text.includes("Memory feasibility boundary") || !integrated.text.includes("not emitted")) {
     throw new Error(`Integrated GGUF LLM viewer failed: ${JSON.stringify(integrated)}`);
   }
+  await page.locator('[data-workflow-step="input"]').click();
+  if (!await page.locator(".sample-model-control").evaluate(n=>n.open)) await page.locator(".sample-model-control > summary").click();
   await page.locator("#sampleModelSelect").selectOption("onnx-tiny-decoder-llm");
   await page.locator("#trySampleModel").click();
   await page.waitForFunction(() => document.body.dataset.modelFormat === "onnx"
     && /audit run complete|audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 120_000 });
   const onnxStatus = await page.locator("#status").innerText();
   if (/audit failed/i.test(onnxStatus)) throw new Error(`Live ONNX LLM sample audit failed: ${onnxStatus}`);
-  await page.locator('[data-audit-tab="stage"]').click();
-  await page.locator('[data-audit-tab="llm"]').click();
+  await selectAnalysisTopic(page, "stage");
+  await selectAnalysisTopic(page, "llm");
   await page.locator("#llmEvidencePanel:not([hidden])").waitFor({ timeout: 10_000 });
   for (const width of [1440, 390, 320]) {
     await page.setViewportSize({ width, height: width < 500 ? 844 : 1000 });

@@ -5,7 +5,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { launchChromium, waitForAnimationFrames } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic, waitForAnimationFrames } from "./browser-launch.mjs";
 import { analyze_tflite_for_target, initSync } from "../pkg/tflite_wasm_audit.js";
 import { buildConformanceReport } from "../web/lib/report-conformance.js";
 import { buildEngineeringReport } from "../web/lib/report-engineering.js";
@@ -38,7 +38,7 @@ try {
     if (message.type() === "error" && !/Failed to load resource|Creating LiteRT|NPU accelerator|RegisterAccelerator|GpuEnvironment|GPU accelerator registered|CPU accelerator registered|Adding options|Flatbuffer model|XNNPACK delegate/i.test(message.text())) browserErrors.push(`console: ${message.text()}`);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -50,10 +50,12 @@ try {
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 240_000 });
   const auditStatus = await page.locator("#status").textContent();
   if (!auditStatus.includes("audit run complete")) throw new Error(auditStatus);
-  await page.locator('[data-audit-tab="quant"]').click();
-  await page.locator('[data-audit-tab="quant-labs"]').click();
+  await selectAnalysisTopic(page, "quant");
+  await selectAnalysisTopic(page, "quant-labs");
   await page.locator('[data-quant-lab-tab="preprocessing"]').click();
-  await page.locator("#preprocessingConsequencePanel").waitFor({ state: "visible" });
+  await page.locator("#preprocessingConsequencePanel").scrollIntoViewIfNeeded();
+  await page.waitForFunction(() => document.querySelector("#preprocessingConsequenceStatus")?.textContent === "runtime replay not run"
+    && document.querySelector("#runPreprocessingConsequence")?.disabled === false, null, { timeout: 60_000 });
   const ready = await panelState(page);
   if (ready.status !== "runtime replay not run" || ready.metrics !== 5 || ready.runDisabled || !ready.downloadDisabled
     || !ready.text.includes("Candidate contracts8") || !ready.text.includes("Exact tensor aliases4")

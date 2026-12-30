@@ -1,7 +1,9 @@
+import {browserTestSite} from './browser-launch.mjs';
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {chromium} from 'playwright';
-const base=process.argv[2]||'http://127.0.0.1:8798';
+const site=await browserTestSite(process.argv[2]);
+const base=site.url;
 const directory=process.env.DEEPBOM_STANDARD_PAGE_OUTPUT_DIR;
 if(directory)await fs.mkdir(directory,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -66,4 +68,4 @@ try {
   assert.equal(await page.locator('#support-fields tr').count(),0);
   assert(await page.locator('#download-json').isDisabled());
   console.log(JSON.stringify({base,status:'passed',versions:3,fields:1900,filtering:true,details:true,deepLinks:true,sourceLinks:true,fullJSONDownload:true,mobile:true,darkMode:true,corruptChunkRejected:true,pageErrors:errors,badResponses}));
-}finally{await browser.close();}
+}finally{await browser.close();await site.close();}

@@ -114,3 +114,24 @@ installation packages. The root OpenAI/Codex manifests and remote attachment
 connection remain separate. Claude listing copy now reflects both file pickers
 and the existing export tools. The refreshed candidate fingerprint records
 these reviewed metadata changes, not platform approval.
+
+## 2026-12-30 compatible metadata review for engine 2.9.9
+
+This explicit review covers the requested ChatGPT export annotation correction,
+the clarification that `deepbom_publish_analysis` returns evidence to the current
+conversation without public publication, and moving existing language guidance
+from repeated result text into server initialization instructions. Tool names,
+input and structured-result schemas, endpoint and UI resource URIs are unchanged.
+`deepbom_export_bom` opens the same local panel and now declares read-only and
+idempotent hints, consistent with the Claude implementation. Saving a file or
+transferring it to the conversation remains a separate host/UI action.
+
+Privacy and terms HTML gained share-preview metadata only; their policy text,
+transfer boundaries and consent requirements did not change. The complete-file
+fingerprint detects that presentation update, which has been explicitly reviewed.
+Agent contract 2.0.1 and Evidence IR v1 remain appropriate: no API or evidence
+meaning was changed, and no Skill or listing package was replaced. The candidate
+baseline records this source review, not host approval. Local MCP contract tests
+cover initialization, tool annotations, results and resources. Live endpoint
+verification follows deployment; signed-in ChatGPT and Claude conversation
+validation and any continuous-review portal action remain separate observations.

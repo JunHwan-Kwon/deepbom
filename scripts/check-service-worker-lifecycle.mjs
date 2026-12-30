@@ -14,6 +14,7 @@ await existingControllerReplacementReloadsOnce();
 await initialControllerClaimDoesNotReload();
 await priorAppCacheMigrationNavigatesExistingWindows();
 await currentCacheActivationDoesNotNavigateWindows();
+assert.deepEqual((await runWorkerActivation([currentCacheName,"unrelated-app-cache"])).deleted,[]);
 await cachedRedirectNavigation();
 
 console.log("Service-worker lifecycle check passed (atomic controller replacement and first-install stability).");
@@ -27,7 +28,7 @@ async function existingControllerReplacementReloadsOnce() {
 
   assert.equal(harness.registerCalls, 1);
   assert.equal(harness.updateCalls, 1);
-  assert.deepEqual(harness.registerOptions, { updateViaCache: "none" });
+  assert.deepEqual(harness.registerOptions, { scope: "/", updateViaCache: "none" });
   harness.setController(nextController);
   harness.dispatchServiceWorker("controllerchange");
   harness.dispatchServiceWorker("controllerchange");
@@ -127,7 +128,7 @@ function createHarness(initialController) {
     },
     async register(url, options) {
       state.registerCalls += 1;
-      assert.equal(url, "./sw.js");
+      assert.equal(url, new URL("../web/sw.js", import.meta.url).href);
       state.registerOptions = options;
       return {
         async update() {

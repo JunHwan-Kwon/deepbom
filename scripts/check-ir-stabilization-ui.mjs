@@ -160,6 +160,7 @@ try {
 }
 
 async function runVerifiedExample(page) {
+  await page.locator(".sample-model-control > summary").click();
   await page.locator("#sampleModelSelect").selectOption("tflite-mobilenet-v2-int8");
   await page.locator("#trySampleModel").click();
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 120_000 });
@@ -171,14 +172,17 @@ async function verifyPrimaryWorkflowNavigation(page) {
   for (const viewport of [{ width: 1440, height: 1000 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(viewport);
     for (const [workspace, selector] of [["input", "#artifactDossier"], ["audit", "#auditWorkbench"]]) {
-      await page.locator(`[data-workflow-step="${workspace}"]`).click();
-      await page.waitForFunction(({ selector, workspaceId }) => {
+      const tab = page.locator(`[data-workflow-step="${workspace}"]`);
+      await tab.scrollIntoViewIfNeeded();
+      const anchor = await tab.evaluate(node => node.getBoundingClientRect().top);
+      await tab.click();
+      await page.waitForFunction(({ selector, workspaceId, anchor }) => {
         const node = document.querySelector(selector);
         if (!node) return false;
-        const top = node.getBoundingClientRect().top;
+        const top = document.querySelector(`[data-workflow-step="${workspaceId}"]`).getBoundingClientRect().top;
         const bound = workspaceId !== "input" || /^[a-f\d]{64}$/.test(node.querySelector("code")?.textContent || "") && /operator|Not serialized/.test(node.textContent);
-        return bound && document.body.classList.contains(`workspace-${workspaceId}`) && !node.hidden && top >= -16 && top < innerHeight;
-      }, { selector, workspaceId: workspace }, { timeout: 30_000 });
+        return bound && document.body.classList.contains(`workspace-${workspaceId}`) && !node.hidden && Math.abs(top - anchor) <= 2;
+      }, { selector, workspaceId: workspace, anchor }, { timeout: 30_000 });
     }
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -203,7 +207,7 @@ async function verifyFormatNavigation(page, format, viewport) {
     throw new Error(`${format}/${viewport} navigation failed: ${JSON.stringify({ expected, ...before })}`);
   }
   for (const tab of AUDIT_TABS) {
-    if (viewport === "mobile") await page.locator("#mobileAuditView").selectOption(tab);
+    if (viewport === "mobile") await page.locator("#analysisTopic").selectOption(tab);
     else await selectDesktopAuditTab(page, tab);
     const selected = await page.evaluate(() => {
       const selectedTab = document.querySelector("#mobileAuditView")?.value || "overview";
@@ -234,13 +238,7 @@ async function verifyFormatNavigation(page, format, viewport) {
 }
 
 async function selectDesktopAuditTab(page, tab) {
-  const target = page.locator(`[data-audit-tab="${tab}"]`);
-  const parentDomain = await target.getAttribute("data-audit-domain");
-  const isLens = await target.getAttribute("data-audit-lens") === "true";
-  if (isLens && parentDomain) {
-    await page.locator(`[data-audit-domain="${parentDomain}"][data-audit-primary="true"]`).click();
-  }
-  await target.click();
+  await page.locator("#analysisTopic").selectOption(tab);
 }
 
 async function navigationState(page) {
@@ -422,7 +420,7 @@ async function mobileTouchTargetFailures(page) {
 }
 
 async function verifyWhyDrawerFocusRestoration(page) {
-  const trigger = page.locator('[data-audit-tab="overview"]');
+  const trigger = page.locator('#analysisTopic');
   await trigger.focus();
   await page.evaluate(() => globalThis.dispatchEvent(new CustomEvent("deepbom:evidence-explain", { detail: {
     title: "Focus restoration fixture",
@@ -432,7 +430,7 @@ async function verifyWhyDrawerFocusRestoration(page) {
   await page.waitForFunction(() => !document.querySelector("#evidenceWhyDrawer")?.hidden);
   if (await page.evaluate(() => document.activeElement?.id) !== "evidenceWhyDrawer") throw new Error("Evidence explanation drawer did not receive focus.");
   await page.locator("#closeEvidenceWhy").click();
-  if (await page.evaluate(() => document.activeElement?.dataset?.auditTab) !== "overview") throw new Error("Evidence explanation drawer did not restore trigger focus.");
+  if (await page.evaluate(() => document.activeElement?.id) !== "analysisTopic") throw new Error("Evidence explanation drawer did not restore trigger focus.");
 }
 
 function createStaticServer() {

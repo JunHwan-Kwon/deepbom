@@ -17,7 +17,7 @@ struct Control {
 fn integers(t: &Value, unbounded: bool) -> Option<Vec<Value>> {
     let vals = if let Some(vals) = static_numbers(t) {
         vals.iter()
-            .map(|v| safe(v).map(|n| BigInt::from(n)))
+            .map(|v| safe(v).map(BigInt::from))
             .collect::<Option<Vec<_>>>()?
     } else if t["staticValuesCanonicalTextComplete"] == true {
         t["staticValuesCanonicalTexts"]
@@ -195,7 +195,7 @@ pub(crate) fn run(v: &Value) -> R<Value> {
             .as_ref()
             .and_then(|v| v.iter().map(safe).collect::<Option<Vec<_>>>())
     } else {
-        count.map(|n| (0..n as i64).collect())
+        count.map(|n| (0..n).collect())
     };
     let stepvals = if d.present {
         d.values

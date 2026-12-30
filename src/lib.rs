@@ -15,6 +15,13 @@ mod influence;
 mod input_counterexample;
 mod kernel_witness;
 mod numerical_abi_propagation;
+mod portable_contracts;
+mod portable_evidence;
+mod portable_identity;
+mod portable_integer;
+mod portable_numerics;
+mod portable_redesign;
+mod portable_shape;
 mod preprocessing;
 mod preprocessing_realizability;
 mod quantization_lattice;
@@ -29,31 +36,24 @@ mod rounding_equivalence;
 mod runtime_version;
 mod scalar_types_generated;
 mod tensor_math;
-mod portable_numerics;
-mod portable_contracts;
-mod portable_integer;
-mod portable_shape;
-mod portable_redesign;
-mod portable_evidence;
-mod portable_identity;
 pub use portable_identity::evidence_sha256;
-mod portable_native;
-mod portable_onnx_type;
-mod portable_ir;
-mod portable_validation;
-mod portable_provenance;
-mod portable_conversion;
 mod portable_activation_validation;
-mod portable_numerical_validation;
-mod portable_model_validation;
 mod portable_artifact_validation;
+mod portable_conversion;
 mod portable_coreml;
-mod portable_workflow;
-mod portable_decimal;
 mod portable_cost;
+mod portable_decimal;
 mod portable_einsum;
-mod portable_protobuf;
 mod portable_graph;
+mod portable_ir;
+mod portable_model_validation;
+mod portable_native;
+mod portable_numerical_validation;
+mod portable_onnx_type;
+mod portable_protobuf;
+mod portable_provenance;
+mod portable_validation;
+mod portable_workflow;
 pub use portable_numerics::*;
 mod portable_metrics;
 pub use portable_metrics::*;
@@ -244,7 +244,9 @@ pub fn compute_weight_histogram(
     _target_id: &str,
 ) -> Result<JsValue, JsValue> {
     ensure_runtime_allowed()?;
-    Err(JsValue::from_str("Legacy weight histograms are retired. Use the common Weight IR and weight analysis flow."))
+    Err(JsValue::from_str(
+        "Legacy weight histograms are retired. Use the common Weight IR and weight analysis flow.",
+    ))
 }
 
 /// Backward (input) influence: spatial BFS from clicked op's output → model inputs.
@@ -1891,10 +1893,24 @@ fn compute_topology_annotations(ops: &mut [OpInfo]) {
 fn compute_bottleneck_estimates(ops: &mut [OpInfo], target: &TargetProfile) {
     let bandwidth_gbps = target.effective_memory_bandwidth_gbps.max(0.25);
     for op in ops.iter_mut() {
-        let cost_closed = matches!(op.macs_status.as_str(), "assessed_nominal" | "not_applicable") && op.estimated_bytes_status == "assessed";
-        op.bottleneck_assessment_status = if cost_closed { "assessed" } else { "not_assessed" }.to_string();
-        op.intensity_status = if cost_closed { "assessed" } else { "not_assessed" }.to_string();
-        op.reported_estimated_bytes = (op.estimated_bytes_status == "assessed").then_some(op.estimated_bytes);
+        let cost_closed = matches!(
+            op.macs_status.as_str(),
+            "assessed_nominal" | "not_applicable"
+        ) && op.estimated_bytes_status == "assessed";
+        op.bottleneck_assessment_status = if cost_closed {
+            "assessed"
+        } else {
+            "not_assessed"
+        }
+        .to_string();
+        op.intensity_status = if cost_closed {
+            "assessed"
+        } else {
+            "not_assessed"
+        }
+        .to_string();
+        op.reported_estimated_bytes =
+            (op.estimated_bytes_status == "assessed").then_some(op.estimated_bytes);
         op.reported_intensity_ops_per_byte = cost_closed.then_some(op.intensity_ops_per_byte);
         if !cost_closed {
             op.static_bound_guess = "not_assessed".to_string();
@@ -1960,7 +1976,6 @@ fn compute_bottleneck_estimates(ops: &mut [OpInfo], target: &TargetProfile) {
         op.reported_bottleneck_break_us = cost_closed.then_some(op.bottleneck_break_us);
         op.reported_bottleneck_fallback_us = cost_closed.then_some(op.bottleneck_fallback_us);
         op.reported_bottleneck_total_us = cost_closed.then_some(op.bottleneck_total_us);
-
     }
 }
 
@@ -3129,9 +3144,18 @@ fn analyze_with_target_scope(
                             .map(|tensor| tensor.shape.clone())
                     })
                     .collect::<Vec<_>>();
-                let macs = intrinsic.nominal_macs.or_else(|| intrinsic.nominal_macs_decimal.as_ref().and_then(|value| value.parse::<f64>().ok())).unwrap_or(0.0);
+                let macs = intrinsic
+                    .nominal_macs
+                    .or_else(|| {
+                        intrinsic
+                            .nominal_macs_decimal
+                            .as_ref()
+                            .and_then(|value| value.parse::<f64>().ok())
+                    })
+                    .unwrap_or(0.0);
                 let reported_macs = intrinsic.nominal_macs;
-                let batch_matmul_adjoints = tflite_subgraphs::batch_matmul_adjoints(&fb, *table, &name)?;
+                let batch_matmul_adjoints =
+                    tflite_subgraphs::batch_matmul_adjoints(&fb, *table, &name)?;
                 let ops_count = if intrinsic.raw_ops.is_finite() && intrinsic.raw_ops >= 0.0 {
                     intrinsic.raw_ops
                 } else {
@@ -3436,11 +3460,15 @@ fn analyze_with_target_scope(
         } else {
             0.0
         };
-        let members = &ops[ops.partition_point(|op| op.index < chain.first_op)..ops.partition_point(|op| op.index <= chain.last_op)];
+        let members = &ops[ops.partition_point(|op| op.index < chain.first_op)
+            ..ops.partition_point(|op| op.index <= chain.last_op)];
         let exact = exact_mac_sum(members.iter());
         chain.macs_decimal = exact.map(|v| v.to_string());
         chain.reported_macs = safe_mac_number(exact);
-        chain.reported_mac_percent = exact.zip(exact_model_macs).filter(|(_, all)| *all > 0).map(|(v, all)| v as f64 / all as f64);
+        chain.reported_mac_percent = exact
+            .zip(exact_model_macs)
+            .filter(|(_, all)| *all > 0)
+            .map(|(v, all)| v as f64 / all as f64);
         chain.chain_class = xnnpack_chain_class(chain);
     }
     let xnnpack_longest_chain = xnnpack_chains
@@ -3870,11 +3898,19 @@ fn analyze_with_target_scope(
         mac_confidence: mac_confidence.to_string(),
         mac_assessment,
         total_ops,
-        delegated_macs: safe_mac_number(exact_mac_sum(ops.iter().filter(|op| op.xnnpack_chain_id >= 0))),
-        delegated_macs_decimal: exact_mac_sum(ops.iter().filter(|op| op.xnnpack_chain_id >= 0)).map(|v| v.to_string()),
-        fallback_macs: safe_mac_number(exact_mac_sum(ops.iter().filter(|op| op.xnnpack_chain_id < 0))),
-        fallback_macs_decimal: exact_mac_sum(ops.iter().filter(|op| op.xnnpack_chain_id < 0)).map(|v| v.to_string()),
-        delegated_mac_percent: exact_mac_sum(ops.iter()).filter(|v| *v > 0).map(|_| delegated_mac_percent),
+        delegated_macs: safe_mac_number(exact_mac_sum(
+            ops.iter().filter(|op| op.xnnpack_chain_id >= 0),
+        )),
+        delegated_macs_decimal: exact_mac_sum(ops.iter().filter(|op| op.xnnpack_chain_id >= 0))
+            .map(|v| v.to_string()),
+        fallback_macs: safe_mac_number(exact_mac_sum(
+            ops.iter().filter(|op| op.xnnpack_chain_id < 0),
+        )),
+        fallback_macs_decimal: exact_mac_sum(ops.iter().filter(|op| op.xnnpack_chain_id < 0))
+            .map(|v| v.to_string()),
+        delegated_mac_percent: exact_mac_sum(ops.iter())
+            .filter(|v| *v > 0)
+            .map(|_| delegated_mac_percent),
         delegated_estimated_bytes,
         fallback_estimated_bytes,
         fallback_byte_percent,
@@ -4764,11 +4800,13 @@ fn compute_runtime_compat(
         } else if !name.starts_with("CUSTOM") {
             unmapped_versioned_ops.push(format!("{name} v{version}"));
         }
-        if version > max_op_version {
-            max_op_version = version;
-            driving = vec![name];
-        } else if version == max_op_version {
-            driving.push(name);
+        match version.cmp(&max_op_version) {
+            std::cmp::Ordering::Greater => {
+                max_op_version = version;
+                driving = vec![name];
+            }
+            std::cmp::Ordering::Equal => driving.push(name),
+            std::cmp::Ordering::Less => (),
         }
     }
     driving.sort();
@@ -5219,12 +5257,10 @@ fn read_tensor(
     } else {
         0.0
     };
-    let scale_mode = if positive_scales.len() > 1 {
-        "per-axis"
-    } else if positive_scales.len() == 1 {
-        "per-tensor"
-    } else {
-        "none"
+    let scale_mode = match positive_scales.len() {
+        0 => "none",
+        1 => "per-tensor",
+        _ => "per-axis",
     }
     .to_string();
     let scale_mean = if positive_scales.is_empty() {
@@ -5545,19 +5581,41 @@ fn estimate_op(
         .sum::<f64>();
     let estimated_bytes = input_bytes + output_bytes;
     let mut macs = tflite_subgraphs::exact_nominal_macs(name, inputs, outputs, tensors, adjoints)
-        .map(|value| value as f64).unwrap_or(0.0);
+        .map(|value| value as f64)
+        .unwrap_or(0.0);
     // Row payload is a separate modeled cache quantity, not another MAC formula.
     let mut row_ws = 0.0;
-    let input_slot = if matches!(name, "TRANSPOSE_CONV" | "CONV_3D_TRANSPOSE") { 2 } else { 0 };
+    let input_slot = if matches!(name, "TRANSPOSE_CONV" | "CONV_3D_TRANSPOSE") {
+        2
+    } else {
+        0
+    };
     if let (Some(input), Some(weight)) = (tensor_at(inputs, input_slot), tensor_at(inputs, 1)) {
         row_ws = match name {
-            "CONV_2D" | "DEPTHWISE_CONV_2D" | "TRANSPOSE_CONV" if input.shape.len() == 4 && weight.shape.len() == 4 =>
-                weight.shape[1] as f64 * input.shape[2] as f64 * input.shape[3] as f64 * bytes_per_type(&input.dtype),
-            "CONV_3D" | "CONV_3D_TRANSPOSE" if input.shape.len() == 5 && weight.shape.len() == 5 =>
-                weight.shape[0] as f64 * weight.shape[1] as f64 * input.shape[3] as f64 * input.shape[4] as f64 * bytes_per_type(&input.dtype),
-            "FULLY_CONNECTED" => weight.shape.last().copied().unwrap_or(0) as f64 * bytes_per_type(&weight.dtype),
-            "BATCH_MATMUL" if weight.shape.len() >= 2 =>
-                weight.shape[weight.shape.len() - if adjoints.1 { 1 } else { 2 }] as f64 * bytes_per_type(&input.dtype),
+            "CONV_2D" | "DEPTHWISE_CONV_2D" | "TRANSPOSE_CONV"
+                if input.shape.len() == 4 && weight.shape.len() == 4 =>
+            {
+                weight.shape[1] as f64
+                    * input.shape[2] as f64
+                    * input.shape[3] as f64
+                    * bytes_per_type(&input.dtype)
+            }
+            "CONV_3D" | "CONV_3D_TRANSPOSE"
+                if input.shape.len() == 5 && weight.shape.len() == 5 =>
+            {
+                weight.shape[0] as f64
+                    * weight.shape[1] as f64
+                    * input.shape[3] as f64
+                    * input.shape[4] as f64
+                    * bytes_per_type(&input.dtype)
+            }
+            "FULLY_CONNECTED" => {
+                weight.shape.last().copied().unwrap_or(0) as f64 * bytes_per_type(&weight.dtype)
+            }
+            "BATCH_MATMUL" if weight.shape.len() >= 2 => {
+                weight.shape[weight.shape.len() - if adjoints.1 { 1 } else { 2 }] as f64
+                    * bytes_per_type(&input.dtype)
+            }
             _ => 0.0,
         };
     }
@@ -5667,7 +5725,14 @@ fn estimate_op(
                             out.shape[2] as f64,
                             out.shape[3] as f64,
                         );
-                        let (kh, kw) = pool_filter.map(|(h, w)| (h as f64, w as f64)).unwrap_or_else(|| ((inp.shape[1] as f64 / oh).ceil().max(1.0), (inp.shape[2] as f64 / ow).ceil().max(1.0)));
+                        let (kh, kw) = pool_filter
+                            .map(|(h, w)| (h as f64, w as f64))
+                            .unwrap_or_else(|| {
+                                (
+                                    (inp.shape[1] as f64 / oh).ceil().max(1.0),
+                                    (inp.shape[2] as f64 / ow).ceil().max(1.0),
+                                )
+                            });
                         n * oh * ow * c * kh * kw
                     } else {
                         0.0
@@ -5726,13 +5791,19 @@ fn element_count(shape: &[i32]) -> f64 {
 }
 
 fn tensor_bytes(tensor: &TensorInfo) -> f64 {
-    if tensor.shape.is_empty() && !tensor.has_rank { return f64::NAN; }
-    tensor_math::shape_payload_bytes(&tensor.dtype, &tensor.shape).map(|bytes| bytes as f64).unwrap_or(f64::NAN)
+    if tensor.shape.is_empty() && !tensor.has_rank {
+        return f64::NAN;
+    }
+    tensor_math::shape_payload_bytes(&tensor.dtype, &tensor.shape)
+        .map(|bytes| bytes as f64)
+        .unwrap_or(f64::NAN)
 }
 
 fn bytes_per_type(dtype: &str) -> f64 {
     // Unknown encodings must not silently become FLOAT32.
-    tensor_math::scalar_dtype_bits(dtype).map(|bits| bits as f64 / 8.0).unwrap_or(f64::NAN)
+    tensor_math::scalar_dtype_bits(dtype)
+        .map(|bits| bits as f64 / 8.0)
+        .unwrap_or(f64::NAN)
 }
 
 fn static_bound_guess_for_target(
@@ -6676,13 +6747,21 @@ fn classify_model_quantization(
             .or_default() += 1;
     }
     let exact_count = |op: &&OpInfo| exact_nominal_op_macs(op);
-    let compute_exact = compute_ops.iter().try_fold(0u128, |sum, op| sum.checked_add(exact_count(op)?));
-    let quantized_exact = compute_ops.iter().filter(|op| op.quantized_compute_path)
+    let compute_exact = compute_ops
+        .iter()
+        .try_fold(0u128, |sum, op| sum.checked_add(exact_count(op)?));
+    let quantized_exact = compute_ops
+        .iter()
+        .filter(|op| op.quantized_compute_path)
         .try_fold(0u128, |sum, op| sum.checked_add(exact_count(op)?));
     let safe_number = tensor_math::safe_count_number;
     let compute_macs = compute_exact.and_then(safe_number);
     let quantized_compute_macs = quantized_exact.and_then(safe_number);
-    let quantized_tensor_percent = if tensors.is_empty() { 0.0 } else { quantized_tensors as f64 / tensors.len() as f64 };
+    let quantized_tensor_percent = if tensors.is_empty() {
+        0.0
+    } else {
+        quantized_tensors as f64 / tensors.len() as f64
+    };
     let quantized_compute_mac_percent = match (compute_exact, quantized_exact) {
         (Some(total), Some(quantized)) if total > 0 => Some(quantized as f64 / total as f64),
         (Some(0), Some(0)) => None,
@@ -6798,7 +6877,14 @@ fn classify_model_quantization(
         quantized_compute_macs,
         compute_macs_decimal: compute_exact.map(|value| value.to_string()),
         quantized_compute_macs_decimal: quantized_exact.map(|value| value.to_string()),
-        compute_mac_assessment: if compute_exact.is_none() || quantized_exact.is_none() { "not_assessed_mac_coverage_incomplete" } else if compute_exact == Some(0) { "not_applicable_zero_compute_macs" } else { "assessed" }.to_string(),
+        compute_mac_assessment: if compute_exact.is_none() || quantized_exact.is_none() {
+            "not_assessed_mac_coverage_incomplete"
+        } else if compute_exact == Some(0) {
+            "not_applicable_zero_compute_macs"
+        } else {
+            "assessed"
+        }
+        .to_string(),
         quantized_compute_ops,
         compute_ops: compute_ops.len(),
         quantize_ops,
@@ -8046,13 +8132,24 @@ fn deterministic_tensor_payload_assessment(tensor: &TensorInfo) -> TensorPayload
     let exact = deterministic_tensor_payload_assessment_exact(tensor);
     let bytes = exact.bytes.and_then(|n| usize::try_from(n).ok());
     if exact.bytes.is_some() && bytes.is_none() {
-        return TensorPayloadAssessment { bytes: None, status: "not_assessed", binding: "unbound",
-            reason: "Logical payload is known but exceeds the arena address range.".to_string() };
+        return TensorPayloadAssessment {
+            bytes: None,
+            status: "not_assessed",
+            binding: "unbound",
+            reason: "Logical payload is known but exceeds the arena address range.".to_string(),
+        };
     }
-    TensorPayloadAssessment { bytes, status: exact.status, binding: exact.binding, reason: exact.reason }
+    TensorPayloadAssessment {
+        bytes,
+        status: exact.status,
+        binding: exact.binding,
+        reason: exact.reason,
+    }
 }
 
-fn deterministic_tensor_payload_assessment_exact(tensor: &TensorInfo) -> TensorPayloadAssessment<u128> {
+fn deterministic_tensor_payload_assessment_exact(
+    tensor: &TensorInfo,
+) -> TensorPayloadAssessment<u128> {
     if tensor.shape.iter().any(|dim| *dim < 0) {
         return TensorPayloadAssessment {
             bytes: None,
@@ -8566,14 +8663,24 @@ fn ranges_overlap(a0: usize, a1: usize, b0: usize, b1: usize) -> bool {
 }
 
 fn exact_nominal_op_macs(op: &OpInfo) -> Option<u128> {
-    if op.macs_status != "assessed_nominal" { return None; }
-    op.macs_decimal.as_ref().and_then(|v| v.parse::<u128>().ok())
+    if op.macs_status != "assessed_nominal" {
+        return None;
+    }
+    op.macs_decimal
+        .as_ref()
+        .and_then(|v| v.parse::<u128>().ok())
         .or_else(|| tensor_math::exact_safe_count(op.macs))
 }
 
 fn exact_mac_sum<'a>(ops: impl Iterator<Item = &'a OpInfo>) -> Option<u128> {
-    ops.map(|op| if op.macs_status == "not_applicable" { Some(0) } else { exact_nominal_op_macs(op) })
-        .try_fold(0u128, |sum, value| sum.checked_add(value?))
+    ops.map(|op| {
+        if op.macs_status == "not_applicable" {
+            Some(0)
+        } else {
+            exact_nominal_op_macs(op)
+        }
+    })
+    .try_fold(0u128, |sum, value| sum.checked_add(value?))
 }
 
 fn safe_mac_number(value: Option<u128>) -> Option<f64> {
@@ -8672,7 +8779,8 @@ fn build_stages(ops: &[OpInfo], total_macs: f64, patterns: &[PatternInfo]) -> Ve
         } else {
             0.0
         };
-        let members = &ops[ops.partition_point(|op| op.index < stage.first_op)..ops.partition_point(|op| op.index <= stage.last_op)];
+        let members = &ops[ops.partition_point(|op| op.index < stage.first_op)
+            ..ops.partition_point(|op| op.index <= stage.last_op)];
         let exact = exact_mac_sum(members.iter());
         let delegated = exact_mac_sum(members.iter().filter(|op| op.xnnpack_chain_id >= 0));
         let fallback = exact_mac_sum(members.iter().filter(|op| op.xnnpack_chain_id < 0));
@@ -8682,11 +8790,23 @@ fn build_stages(ops: &[OpInfo], total_macs: f64, patterns: &[PatternInfo]) -> Ve
         stage.reported_macs = safe_mac_number(exact);
         stage.reported_delegated_macs = safe_mac_number(delegated);
         stage.reported_fallback_macs = safe_mac_number(fallback);
-        stage.mac_not_assessed_ops = members.iter().filter(|op| exact_mac_sum(std::iter::once(*op)).is_none()).count();
+        stage.mac_not_assessed_ops = members
+            .iter()
+            .filter(|op| exact_mac_sum(std::iter::once(*op)).is_none())
+            .count();
         stage.mac_assessed_ops = stage.op_count - stage.mac_not_assessed_ops;
-        stage.reported_mac_percent = exact.zip(exact_model_macs).filter(|(_, all)| *all > 0).map(|(v, all)| v as f64 / all as f64);
-        stage.reported_delegated_mac_percent = delegated.zip(exact).filter(|(_, all)| *all > 0).map(|(v, all)| v as f64 / all as f64);
-        stage.reported_fallback_mac_percent = fallback.zip(exact).filter(|(_, all)| *all > 0).map(|(v, all)| v as f64 / all as f64);
+        stage.reported_mac_percent = exact
+            .zip(exact_model_macs)
+            .filter(|(_, all)| *all > 0)
+            .map(|(v, all)| v as f64 / all as f64);
+        stage.reported_delegated_mac_percent = delegated
+            .zip(exact)
+            .filter(|(_, all)| *all > 0)
+            .map(|(v, all)| v as f64 / all as f64);
+        stage.reported_fallback_mac_percent = fallback
+            .zip(exact)
+            .filter(|(_, all)| *all > 0)
+            .map(|(v, all)| v as f64 / all as f64);
         for pattern in patterns {
             if ranges_overlap(
                 stage.first_op,
@@ -9408,7 +9528,10 @@ mod tests {
         assert_eq!(unresolved.compute_macs, None);
         assert_eq!(unresolved.quantized_compute_macs, None);
         assert_eq!(unresolved.quantized_compute_mac_percent, None);
-        assert_eq!(unresolved.compute_mac_assessment, "not_assessed_mac_coverage_incomplete");
+        assert_eq!(
+            unresolved.compute_mac_assessment,
+            "not_assessed_mac_coverage_incomplete"
+        );
     }
 
     #[test]
@@ -10233,7 +10356,14 @@ mod tests {
             tensor_with_index_shape(1, vec![3, 4]),
             tensor_with_index_shape(2, vec![2, 3]),
         ];
-        let (macs, _, _, _) = estimate_op("FULLY_CONNECTED", &[0, 1], &[2], &tensors, (false, false), None);
+        let (macs, _, _, _) = estimate_op(
+            "FULLY_CONNECTED",
+            &[0, 1],
+            &[2],
+            &tensors,
+            (false, false),
+            None,
+        );
         assert_eq!(macs, 24.0);
     }
 
@@ -10505,8 +10635,8 @@ mod tests {
     }
 }
 
-mod portable_onnx_semantics;
 mod portable_onnx_ort;
+mod portable_onnx_semantics;
 
 mod portable_onnx_container;
 
@@ -10522,22 +10652,22 @@ mod portable_onnx_tfidf;
 mod portable_onnx_dynamic;
 
 mod portable_onnx_elementwise;
-mod portable_onnx_special;
 mod portable_onnx_slice;
+mod portable_onnx_special;
 
 mod portable_onnx_conditional;
 
 mod portable_onnx_ml;
-mod portable_onnx_ml_svm;
-mod portable_onnx_ml_svm_eval;
 mod portable_onnx_ml_label;
 mod portable_onnx_ml_linear;
-mod portable_onnx_ml_schema;
 mod portable_onnx_ml_mapping;
+mod portable_onnx_ml_schema;
+mod portable_onnx_ml_svm;
+mod portable_onnx_ml_svm_eval;
 
 mod portable_onnx_regions;
 
 mod portable_onnx_ml_tree;
 mod portable_onnx_ml_tree_data;
-mod portable_onnx_ml_tree_graph;
 mod portable_onnx_ml_tree_eval;
+mod portable_onnx_ml_tree_graph;

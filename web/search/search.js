@@ -226,7 +226,7 @@ query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('query
    searchRecords:term=>[...answerFacts.values()].filter(e=>matchModelEntry(e,parseModelQuery(term))==='match'),onSearch:term=>{$('filter').value=term;$('filter').dispatchEvent(new Event('input'));},
    modelPage:id=>answerFacts.get(id)?.href,onEvidence:id=>openEvidence(id),inspectionSummary:id=>inspectionLabel(inspectionStore?.get(answerFacts.get(id)||{}),true),
    onQuery:id=>openAtlasComparison(id),onCompare:(id,peer)=>openAtlasComparison(id,peer)});
-  atlasView.filter($('filter').value);pendingHash=location.hash;await drainHash();if(params.has('q')&&['','#catalog'].includes(location.hash)){const matches=libraryModels.filter(m=>(!params.get('revision')||m.revision===params.get('revision'))&&matchModelEntry(answerFacts.get(m.id),parseModelQuery(params.get('q')))==='match');if(matches.length===1)openEvidence(matches[0].id,{navigate:false});else $('catalog').scrollIntoView({block:'start'});}
+  atlasView.filter($('filter').value);pendingHash=location.hash;await drainHash();if(params.has('q')&&(!location.hash||location.hash.startsWith('#catalog'))){const matches=libraryModels.filter(m=>(!params.get('revision')||m.revision===params.get('revision'))&&matchModelEntry(answerFacts.get(m.id),parseModelQuery(params.get('q')))==='match');if(matches.length===1)openEvidence(matches[0].id,{navigate:false});else $('catalog').scrollIntoView({block:'start'});}
  }catch(error){status(error.message,true);$('retry').hidden=false;setBusy(false);$('localFiles').disabled=true;}
 }
 async function openAtlasComparison(id,peer=null){
@@ -299,10 +299,9 @@ if(transferNonce){
     progress.dataset.state='ready';progress.setAttribute('aria-busy','false');lineage.compareTransferredFiles(event.data.referenceFile,file);return;
    }
    $('lineageCandidate').dispatchEvent(new Event('change',{bubbles:true}));
-   // Initial navigation can reset focus while deferred modules are loading.
-   // Wait for the page to finish, and do not move a user's existing focus.
+   // Background frames must not take focus from Workspace.
    const focusReference=()=>requestAnimationFrame(()=>{
-    if(document.activeElement===document.body)$('lineageBaseline').focus({preventScroll:true});
+    if(document.hasFocus()&&document.activeElement===document.body)$('lineageBaseline').focus({preventScroll:true});
    });
    if(document.readyState==='complete')focusReference();
    else window.addEventListener('load',focusReference,{once:true});

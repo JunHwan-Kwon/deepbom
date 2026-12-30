@@ -190,7 +190,7 @@ try {
     if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) browserErrors.push(`console: ${message.text()}`);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -204,8 +204,8 @@ try {
   await page.waitForFunction(() => !document.querySelector("#runAudit")?.disabled, null, { timeout: 30_000 });
   await page.locator("#runAudit").click();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("audit run complete"), null, { timeout: 60_000 });
-  await page.locator('[data-workflow-step="graph"]').click();
-  await page.locator('[data-explorer-tab="kernels"]').click();
+  await page.locator('[data-workflow-step="graph"]').first().click();
+  await page.locator("#graphViewChoice").selectOption("kernels");
   await page.locator("#runtimeAssignmentInput").setInputFiles(identityPath);
   await page.locator("#runtimeProfileBackdrop").waitFor({ state: "visible" });
   const modal = await page.evaluate(() => ({
@@ -253,7 +253,7 @@ try {
   if (mobile.bodyOverflow > 1 || mobile.panelOverflow > 1) throw new Error(`Pinned native ORT viewer mobile overflow: ${JSON.stringify(mobile)}`);
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.locator('[data-workflow-step="input"]').click();
+  await page.locator('[data-workflow-step="input"]').first().click();
   await page.locator("#fileInput").setInputFiles(externalModelPath);
   await page.waitForFunction(() => !document.querySelector("#runAudit")?.disabled, null, { timeout: 30_000 });
   await page.locator("#onnxExternalDataInput").setInputFiles(externalWeightsPath);
@@ -262,8 +262,8 @@ try {
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("audit run complete"), null, { timeout: 60_000 });
   const externalStatus = await page.locator("#onnxExternalDataStatus").textContent();
   if (!externalStatus?.includes("1/1 range(s) verified")) throw new Error(`External-data audit status is incomplete: ${externalStatus}`);
-  await page.locator('[data-workflow-step="graph"]').click();
-  await page.locator('[data-explorer-tab="kernels"]').click();
+  await page.locator('[data-workflow-step="graph"]').first().click();
+  await page.locator("#graphViewChoice").selectOption("kernels");
   await page.locator("#runtimeAssignmentInput").setInputFiles(externalIdentityPath);
   await page.locator("#runtimeProfileBackdrop").waitFor({ state: "visible" });
   const externalModal = await page.evaluate(() => ({
@@ -307,7 +307,7 @@ function createStaticServer(root) {
       const url = new URL(request.url, "http://127.0.0.1");
       if (url.pathname.startsWith("/api/")) return send(response, 404, "application/json", '{"error":"not_found"}');
       const relative = url.pathname === "/web/" ? "web/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
-      const file = path.resolve(root, relative);
+      const file = path.resolve(root, /^(search|chatgpt)\//.test(relative) ? `web/${relative}` : relative);
       if (!file.startsWith(`${root}${path.sep}`)) return send(response, 403, "text/plain", "forbidden");
       send(response, 200, mimeType(file), await readFile(file));
     } catch {
@@ -322,5 +322,5 @@ function send(response, status, type, body) {
 }
 
 function mimeType(file) {
-  return ({ ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", ".onnx": "application/octet-stream" })[path.extname(file).toLowerCase()] || "application/octet-stream";
+  return ({ ".svg": "image/svg+xml", ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css; charset=utf-8", ".json": "application/json", ".wasm": "application/wasm", ".onnx": "application/octet-stream" })[path.extname(file).toLowerCase()] || "application/octet-stream";
 }

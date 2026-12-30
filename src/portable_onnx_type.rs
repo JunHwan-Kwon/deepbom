@@ -17,7 +17,7 @@ fn number(v: &Value) -> f64 {
 }
 fn valid_int(v: &Value) -> bool {
     v.as_f64()
-        .is_some_and(|n| n >= 0.0 && n <= SAFE && n.fract() == 0.0)
+        .is_some_and(|n| (0.0..=SAFE).contains(&n) && n.fract() == 0.0)
 }
 fn array(v: &Value) -> &[Value] {
     v.as_array().map(Vec::as_slice).unwrap_or(&[])

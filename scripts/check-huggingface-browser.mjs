@@ -1,9 +1,11 @@
+import {browserTestSite} from './browser-launch.mjs';
 import { model, node, externalTensor, valueInfo } from './onnx-proto-fixture.mjs';
 import assert from 'node:assert/strict';
 import { readFile, mkdir } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { chromium } from 'playwright';
-const base = process.argv[2] || 'http://127.0.0.1:8798';
+const site=await browserTestSite(process.argv[2]);
+const base=site.url;
 const output = '.local-validation/calculation-hf-usability-20261208'; await mkdir(output, { recursive: true });
 const revision = 'c'.repeat(40), sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const onnx = await readFile('scripts/fixtures/artifact-metadata/observable.onnx');
@@ -53,4 +55,4 @@ try{
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow');
  await page.locator('#huggingFacePicker').screenshot({path:output+'/huggingface-mobile.png'});
  assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'pass',onnx_analysis:true,onnx_background_preflight:true,onnx_nested_external_weights:true,safetensors_with_config:true,source_receipt:true,large_model_cli:true,gated_error:true,cancel_and_retry:true,mobile:true,pageErrors:errors}));
-}finally{await browser.close();}
+}finally{await browser.close();await site.close();}

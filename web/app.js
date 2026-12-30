@@ -7,7 +7,7 @@ import { imageInputLayout } from "./lib/input-drift.js";
 import { showArtifactFailure } from './lib/artifact-error.js';
 import { setArtifactEntryPhase, syncArtifactEntryWorkflow, showExamplePreparation, renderArtifactPlan as renderModelPlan } from './lib/artifact-entry.js';
 import {renderReportHistoryList} from './lib/report-history-view.js';
-import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison, openArtifactInput} from './lib/service-workspace.js';
+import {prepareServiceWorkspace, renderSummaryDecisions, openLocalWeightComparison, hideComparison, openArtifactInput} from './lib/service-workspace.js';
 import { installHuggingFacePicker } from "./lib/huggingface-picker.js";
 import { initializeNumericalWasm } from "./lib/numerical-wasm.js";
 await initializeNumericalWasm();
@@ -203,8 +203,6 @@ import {
   adminShortcutCard,
   renderAccountCapabilityList,
   renderRequestList,
-  requestCard,
-  requestLoading,
 } from "./lib/account-ui.js";
 import {
   buildGraphEvidenceMaps,
@@ -272,7 +270,7 @@ import { createOfflineDeviceController } from "./lib/offline-device-controller.j
 import {
   installWorkspaceNavigation,
   initPinnedSessionOffset,
-  revealWorkspace,
+  revealWorkspace, rememberViewport,
   syncTabSelection,
 } from "./lib/workspace-navigation.js";
 import { renderFormatCapabilityMatrix } from "./lib/format-capability-view.js";
@@ -402,12 +400,19 @@ let graphReturn = null;
 let cancelWorkspaceScroll = () => {};
 function rememberReviewPosition() {
   if (getActiveWorkspace() === "graph") return;
-  graphReturn = {workspace:getActiveWorkspace(),auditTab:workflowController.activeAuditTab,scrollY:window.scrollY,focus:document.activeElement};
+  graphReturn = {workspace:getActiveWorkspace(),auditTab:workflowController.activeAuditTab,restore:rememberViewport()};
   const back=document.getElementById("returnToReview");if(back)back.hidden=false;
 }
 function jumpToGraphOp(opIndex) {
   rememberReviewPosition();
   return graphWorkspace?.jumpToGraphOp(opIndex);
+}
+function openOperatorTable(opIndex) {
+  if (!current) return;
+  rememberReviewPosition();
+  setActiveWorkspace("graph", { force: true });
+  switchExplorerTab("ops");
+  selectGraphOp(currentAnalysisView(), Number(opIndex), { scrollTable: true });
 }
 function previewDelegationScenario(scenario) {
   return graphWorkspace?.previewDelegationScenario(scenario);
@@ -429,7 +434,7 @@ prepareServiceWorkspace(document,()=>pendingModelFile,(file,error)=>{huggingFace
 document.getElementById("returnToReview").addEventListener("click",()=>{
   if(!graphReturn)return;const previous=graphReturn;graphReturn=null;
   setActiveWorkspace(previous.workspace,{force:true});setActiveAuditTab(previous.auditTab);
-  requestAnimationFrame(()=>{window.scrollTo({top:previous.scrollY,behavior:"instant"});previous.focus?.focus?.({preventScroll:true});});
+  requestAnimationFrame(previous.restore);
   document.getElementById("returnToReview").hidden=true;
 });
 const appElements = bindAppElements();
@@ -517,9 +522,6 @@ const {
   adminPanel,
   adminRefresh,
   adminRequestList,
-  adminBenchList,
-  adminBenchRefresh,
-  adminBenchStatusFilter,
   fileInput,
   artifactBundleInput,
   onnxExternalDataControl,
@@ -1135,7 +1137,7 @@ const explorerRedesignController = createExplorerRedesignController({
       request,
     );
   },
-  selectOp: jumpToGraphOp,
+  selectOp: openOperatorTable,
   openWorkspace: (workspace) => setActiveWorkspace(workspace, { force: true }),
   filenameForExport: currentArtifactFilename,
 });
@@ -1220,11 +1222,7 @@ const {
 });
 const quantEvidenceController = createQuantEvidenceController({
   root: quantEvidencePanel,
-  onOpenOp: (opIndex) => {
-    if (!current) return;
-    switchExplorerTab("ops");
-    selectGraphOp(currentAnalysisView(), Number(opIndex), { scrollTable: true });
-  },
+  onOpenOp: openOperatorTable,
   onOpenNode: (opIndex) => {
     if (!current) return;
     switchExplorerTab("node");
@@ -1237,11 +1235,7 @@ const nodeViewController = createNodeViewController({
     if (!current) return;
     selectGraphOp(currentAnalysisView(), Number(opIndex), { scrollTable: false, fromNode: true });
   },
-  onOpenOps: (opIndex) => {
-    if (!current) return;
-    switchExplorerTab("ops");
-    selectGraphOp(currentAnalysisView(), Number(opIndex), { scrollTable: true });
-  },
+  onOpenOps: openOperatorTable,
   onOpenQuant: (opIndex) => {
     if (!current) return;
     if (!quantEvidenceController.selectOp(Number(opIndex))) return;
@@ -1590,8 +1584,6 @@ accountRequestProfile.addEventListener("change", () => {
   accountRequestTitle.value = requestDraftTitle(accountRequestProfile.value);
 });
 adminRefresh.addEventListener("click", openAdminConsole);
-adminBenchRefresh.addEventListener("click", () => loadAdminBenchmarks());
-adminBenchStatusFilter.addEventListener("change", () => loadAdminBenchmarks());
 authLogout.addEventListener("click", logoutAuth);
 
 const explorerTabs = [...document.querySelectorAll("[data-explorer-tab]")];
@@ -2476,7 +2468,8 @@ function setActiveWorkspace(workspace = "input", options = {}) {
   if (workspace === "graph" && getActiveWorkspace() !== "graph") rememberReviewPosition();
   weightWorkspaceController?.sync();
   metadataWorkspaceController?.sync();
-  return workflowController.setWorkspace(workspace, options);
+  return workflowController.setWorkspace(workspace, options)
+    && (hideComparison(), true);
 }
 
 function navigateToWorkspace(workspace = "input", {preserveViewport=false} = {}) {
@@ -2516,7 +2509,7 @@ function setActiveAuditTab(tabId = "overview") {
 
 document.addEventListener("keydown", (e) => {
   if (!current || graphExplorer.hidden) return;
-  if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.isContentEditable) return;
+  if (e.defaultPrevented || e.target.closest?.("input,textarea,select,button,[contenteditable]")) return;
   if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
   e.preventDefault();
   const analysisView = currentAnalysisView();
@@ -2929,65 +2922,6 @@ function renderAdminShortcut() {
   adminRequestList.replaceChildren(adminShortcutCard());
 }
 
-async function loadAdminRequests() {
-  if (currentAuthUser?.role !== "admin") return;
-  adminRequestList.replaceChildren(requestLoading("Loading admin queue"));
-  try {
-    const data = await accountFetch("/api/admin/requests");
-    const requests = data.requests || [];
-    renderRequestList(adminRequestList, requests, {
-      emptyMessage: "No account requests yet.",
-      cardFactory: adminRequestCard,
-    });
-  } catch (error) {
-    adminRequestList.replaceChildren(requestLoading(error.message || "Admin queue failed."));
-  }
-}
-
-function adminRequestCard(request) {
-  const node = requestCard(request);
-  node.classList.add("admin-request-card");
-  const user = document.createElement("p");
-  user.className = "request-user";
-  user.textContent = `${request.user_name || request.user_email} / ${request.user_email} / ${request.user_access_profile || "verified"}`;
-  const controls = document.createElement("div");
-  controls.className = "admin-request-controls";
-  const select = document.createElement("select");
-  for (const value of ["new", "reviewing", "planned", "granted", "declined", "closed"]) {
-    select.append(new Option(value, value));
-  }
-  select.value = request.status || "new";
-  const note = document.createElement("textarea");
-  note.rows = 3;
-  note.value = request.admin_note || "";
-  note.placeholder = "Admin note";
-  const save = document.createElement("button");
-  save.type = "button";
-  save.textContent = "Save";
-  save.addEventListener("click", async () => {
-    save.disabled = true;
-    save.textContent = "Saving";
-    try {
-      await accountFetch(`/api/admin/requests/${encodeURIComponent(request.id)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ status: select.value, admin_note: note.value }),
-      });
-      await loadAdminRequests();
-      await loadAccountProfile();
-    } catch (error) {
-      save.textContent = error.message || "Failed";
-      setTimeout(() => {
-        save.textContent = "Save";
-        save.disabled = false;
-      }, 1200);
-    }
-  });
-  controls.append(select, note, save);
-  node.prepend(user);
-  node.append(controls);
-  return node;
-}
-
 async function accountFetch(path, options = {}) {
   const response = await fetch(path, {
     credentials: "same-origin",
@@ -3207,7 +3141,7 @@ function updateExportLockState() {
       : "Sign in to request advanced module access.";
   if (deepBomAccessNote) {
     deepBomAccessNote.textContent = deepBomAllowed
-      ? "Access confirmed. The controlled WASM module loads only after Run Artifact Geometry is clicked. Browser delivery controls access, but is not cryptographic source secrecy."
+      ? "Access confirmed. The controlled WASM module loads only after Run Artifact geometry is clicked. Browser delivery controls access, but is not cryptographic source secrecy."
       : "The controlled WASM module is not fetched for this account state. Request advanced module access to enable on-demand loading.";
   }
   exportContractController.render();
@@ -4058,8 +3992,10 @@ async function stageModelFile(file, options = {}) {
     inspection = await inspectModelFile(file, header => auditEstimateOptions(file, header));
   } catch (error) {
     if (!isCurrentArtifactSelection(selection)) return;
-    console.warn("Light model inspection failed", error);
-    inspection = estimateModelAnalysis(file, null, auditEstimateOptions(file));
+    updateWorkflowState("error", {...showArtifactFailure(error), retry:false});
+    runAudit.disabled = true;
+    setStatus("Choose another file", "error");
+    return false;
   }
   if (!isCurrentArtifactSelection(selection) || pendingModelFile !== file) return;
   const formatId = options.bundleFormat || inspection.formatId;
@@ -4069,7 +4005,7 @@ async function stageModelFile(file, options = {}) {
   if (pendingArtifactBundleName) selectedModelName.textContent = pendingArtifactBundleName;
   runAudit.disabled = adapter.load === "rejected" || adapter.analyzer === "not_implemented";
   if (runAudit.disabled) {
-    updateWorkflowState("error", {retry: false, message: "This format cannot be analyzed here."});
+    updateWorkflowState("error", {retry: false, message: "Choose a supported model: ONNX, TFLite, GGUF, SafeTensors, Core ML or ExecuTorch."});
     setStatus("Unsupported file", "error");
   } else setArtifactEntryPhase("ready");
   prepareStagedTfliteTargets(file, pendingModelInspection, selection);
@@ -5084,7 +5020,7 @@ function currentSessionPrivacy() {
     researchConsent: readResearchConsent(),
     structureTelemetryState,
     policyVersion: AGREEMENT_POLICY_VERSION,
-    historySaved: Boolean(currentAuthUser && readReportHistorySettings().enabled),
+    historySaved: readReportHistorySettings().enabled,
   });
 }
 

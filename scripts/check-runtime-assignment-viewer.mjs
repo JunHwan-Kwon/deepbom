@@ -29,7 +29,7 @@ try {
     if (!pathname.startsWith("/api/") && pathname !== "/favicon.ico") browserErrors.push(`http ${response.status()}: ${pathname}`);
   });
   await page.goto(pageUrl, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -44,8 +44,8 @@ try {
   await page.waitForFunction(() => !document.querySelector("#runAudit")?.disabled, null, { timeout: 30_000 });
   await page.locator("#runAudit").click();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("audit run complete"), null, { timeout: 60_000 });
-  await page.locator('[data-workflow-step="graph"]').click();
-  await page.locator('[data-explorer-tab="kernels"]').click();
+  await page.locator('[data-workflow-step="graph"]').first().click();
+  await page.locator("#graphViewChoice").selectOption("kernels");
 
   const [download] = await Promise.all([
     page.waitForEvent("download"),
@@ -167,7 +167,7 @@ function createStaticServer(root) {
       const url = new URL(request.url, "http://127.0.0.1");
       if (url.pathname.startsWith("/api/")) return send(response, 404, "application/json", '{"error":"not_found"}');
       const relative = url.pathname === "/web/" ? "web/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
-      const file = path.resolve(root, relative);
+      const file = path.resolve(root, /^(search|chatgpt)\//.test(relative) ? `web/${relative}` : relative);
       if (!file.startsWith(`${root}${path.sep}`)) return send(response, 403, "text/plain", "forbidden");
       const bytes = await readFile(file);
       send(response, 200, mimeType(file), bytes);

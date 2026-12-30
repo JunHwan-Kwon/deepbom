@@ -4350,7 +4350,7 @@
 .runtime-comparison-metric:last-child { border-right: 0; }
 .runtime-comparison-metric span { color: var(--muted); font-size: 10px; }
 .runtime-comparison-metric strong { overflow-wrap: anywhere; font-size: 12px; font-variant-numeric: tabular-nums; }
-.runtime-comparison-metric.good strong { color: #4ade80; }
+.runtime-comparison-metric.good strong { color: var(--good); }
 .runtime-comparison-metric.warn strong { color: var(--danger); }
 
 .runtime-comparison-tracks {
@@ -4361,7 +4361,7 @@
 
 .runtime-assignment-track-row {
   display: grid;
-  grid-template-columns: 62px minmax(320px, 1fr);
+  grid-template-columns: 62px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
 }
@@ -4374,7 +4374,7 @@
 .runtime-assignment-track {
   display: flex;
   height: 11px;
-  min-width: 320px;
+  min-width: 0;
   overflow: hidden;
   border: 1px solid var(--line-strong);
 }
@@ -5890,10 +5890,10 @@ td.op-dead-low {
   .runtime-comparison-metric:nth-child(2n) { border-right: 0; }
 
   .runtime-assignment-track-row {
-    grid-template-columns: 54px minmax(240px, 1fr);
+    grid-template-columns: 54px minmax(0, 1fr);
   }
 
-  .runtime-assignment-track { min-width: 240px; }
+  .runtime-assignment-track { min-width: 0; }
 
   .runtime-timing-list { grid-template-columns: minmax(0, 1fr); }
 

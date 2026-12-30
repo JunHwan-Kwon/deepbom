@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:http";
+import { createStaticTestServer } from "./static-test-server.mjs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
@@ -9,24 +9,12 @@ import { parseStoredZip } from "./verify-package.mjs";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, (value) => value.slice(1)));
 const decoder = new TextDecoder();
-const server = createServer(async (request, response) => {
-  try {
-    const pathname = new URL(request.url, "http://127.0.0.1").pathname;
-    if (pathname === "/favicon.ico") return response.writeHead(204).end();
-    const relative = pathname === "/" ? "/web/index.html" : pathname;
-    const resolved = path.resolve(ROOT, `.${decodeURIComponent(relative)}`);
-    if (!resolved.startsWith(`${ROOT}${path.sep}`)) throw new Error("outside root");
-    const bytes = await readFile(resolved);
-    const type = relative.endsWith(".html") ? "text/html; charset=utf-8"
-      : relative.endsWith(".css") ? "text/css; charset=utf-8"
-        : relative.endsWith(".js") || relative.endsWith(".mjs") ? "text/javascript; charset=utf-8"
-          : relative.endsWith(".json") ? "application/json; charset=utf-8"
-            : relative.endsWith(".wasm") ? "application/wasm" : "application/octet-stream";
-    response.writeHead(200, { "content-type": type });
-    response.end(bytes);
-  } catch {
-    response.writeHead(404).end("not found");
-  }
+const server = createStaticTestServer(ROOT, {directoryIndexes:true});
+server.prependListener("request", request => {
+  const url = new URL(request.url, "http://local");
+  if (url.pathname === "/") url.pathname = "/web/index.html";
+  else if (/^\/(search|chatgpt|evaluate)\//.test(url.pathname)) url.pathname = "/web" + url.pathname;
+  request.url = url.pathname + url.search;
 });
 
 let browser;
@@ -59,6 +47,7 @@ try {
     await page.locator("#acceptAgreement").click();
     await page.locator("#agreementBackdrop").waitFor({ state: "hidden" });
   }
+  if (!await page.locator(".sample-model-control").evaluate(n=>n.open)) await page.locator(".sample-model-control > summary").click();
   await page.locator("#sampleModelSelect").selectOption("gguf-tinymqa-q4");
   await page.locator("#trySampleModel").click();
   await page.waitForFunction(() => document.body.dataset.modelFormat === "gguf"
@@ -79,7 +68,7 @@ try {
 
   await page.locator(".report-export-panel > summary").click();
   await page.locator("#downloadMarkdown:not([disabled])").waitFor({ timeout: 20_000 });
-  assert.match(await page.locator("#reportPreview").innerText(), /^# DEEPBOM .+ Audit/m);
+  assert.match(await page.locator("#reportPreview").getByRole("heading").first().innerText(), /^DEEPBOM .+ Audit/);
   assert(engineeringFormatterRequests >= 2, "Engineering Report formatter must recover from one transient module-fetch failure");
   const [engineeringReportDownload] = await Promise.all([
     page.waitForEvent("download", { timeout: 120_000 }),
@@ -150,6 +139,7 @@ try {
     await medicalPage.locator("#acceptAgreement").click();
     await medicalPage.locator("#agreementBackdrop").waitFor({ state: "hidden" });
   }
+  if (!await medicalPage.locator(".sample-model-control").evaluate(n=>n.open)) await medicalPage.locator(".sample-model-control > summary").click();
   await medicalPage.locator("#sampleModelSelect").selectOption("gguf-tinymqa-q4");
   await medicalPage.locator("#trySampleModel").click();
   await medicalPage.waitForFunction(() => document.body.dataset.modelFormat === "gguf"

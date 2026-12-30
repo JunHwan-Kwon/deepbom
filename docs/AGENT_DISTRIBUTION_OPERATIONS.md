@@ -54,13 +54,13 @@ substitute for MCP registration, review, or approval.
 
 ## Claude Desktop validation
 
-1. Download `deepbom-2.9.6.mcpb` from the `channels-v2.9.6` GitHub Release.
+1. Download `deepbom-2.9.8.mcpb` from the `channels-v2.9.8` GitHub Release.
 2. Install it in Claude Desktop and select a dedicated, non-sensitive model
    directory as the only allowed root.
 3. Confirm all four local MCP tools, execute the Claude indirect cases, and
    confirm that an outside-root path is rejected.
 4. Record real observations in a separate copy of the shared run template and
-   compare one MCP audit with the 2.9.8 CLI.
+   compare one MCP audit with the 2.9.9 CLI.
 5. Review the current Anthropic directory requirements and submit the MCPB
    manually if the publisher account is eligible.
 
@@ -105,10 +105,10 @@ submission form. Directory approval must be recorded only after readback.
 Preview, then apply the managed Skill:
 
 ```bash
-npx -y deepbom@2.9.6 integrate codex
-npx -y deepbom@2.9.6 integrate codex --apply
-npx -y deepbom@2.9.6 integrate claude-code
-npx -y deepbom@2.9.6 integrate claude-code --apply
+npx -y deepbom@2.9.8 integrate codex
+npx -y deepbom@2.9.8 integrate codex --apply
+npx -y deepbom@2.9.8 integrate claude-code
+npx -y deepbom@2.9.8 integrate claude-code --apply
 ```
 
 Open a new session and use the brandless cases. The Skill's verifier must prefer
@@ -148,8 +148,9 @@ must preserve these boundaries:
 
 ## Conversation Skill release
 
-The release workflow emits `deepbom-python-skill-lock` only after all six wheels
-pass identity and RECORD checks. After publication/readback, copy its
+The release workflow emits `deepbom-python-skill-lock` only after the universal
+Python wheel passes identity and RECORD checks and the channel matrix verifies
+its installation and runtime behavior. After publication/readback, copy its
 `python-wheels.json` to `release/python-wheels.json` alongside the verified
 `published-channels.json` update. Run `scripts/sync-version.mjs`; it refuses a
 version/hash-manifest mismatch and regenerates the hash-locked requirements.
@@ -180,3 +181,10 @@ egress. Keep license and third-party notices inside the unchanged npm archive.
 The obsolete Skill ZIP URL redirects to the current ZIP; do not deploy duplicate
 engine ZIPs. Instructions and the engine are served on demand through the MCP
 manifest, and hosts may ask users to approve changed Skill resources.
+
+After the final published-channel pins and generated installation guidance are
+updated, run `npm run generate:cyclonedx-example` and
+`node scripts/check-export-contract-documents.mjs` before committing the website
+release. These changes can affect the analyzer source manifest. Regenerate the
+producer-bound example from the current source; never relabel an old receipt or
+relax its source-hash check. Refresh the public-source export after this step.

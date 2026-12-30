@@ -45,5 +45,20 @@ try{
  await page.evaluate(()=>{delete document.hidden;document.dispatchEvent(new Event('visibilitychange'));});await resume();
  await page.evaluate(()=>{document.body.style.paddingBottom='200vh';scrollTo(0,document.body.scrollHeight);});await state('paused');await still();await globe.scrollIntoViewIfNeeded();await resume();
  await page.emulateMedia({reducedMotion:'reduce'});await state('paused');const at=await inner.first().getAttribute('transform');await page.setViewportSize({width:390,height:844});assert.equal(await inner.first().getAttribute('transform'),at);await page.waitForFunction(()=>[...document.querySelectorAll('.atlas-orbit [data-hub=true] .atlas-hit')].every(n=>n.getBoundingClientRect().width>=43.8),null,{timeout:3000});
- assert(await page.locator('.atlas-orbit-key button').first().isVisible());assert.deepEqual(errors,[]);console.log('PASS');
+ assert(await page.locator('.atlas-orbit-key button').first().isVisible());assert.deepEqual(errors,[]);
+ const retainedScene=await page.evaluate(async()=>{
+  const {modelOrbit}=await import('/web/lib/model-atlas-orbit.js'),root=document.createElementNS('http://www.w3.org/2000/svg','svg');root.style.width='700px';document.body.append(root);
+  const view=modelOrbit(root,{activate(){}}),rows=['a','b','c'].map((id,i)=>({id,kind:'model',label:id,angle:i,selected:false}));
+  const tabstops=()=>[...root.querySelectorAll('[tabindex="0"]')].map(n=>n.dataset.orbitId);
+  view.set(rows,[],'catalog');view.pause();
+  const observer=new MutationObserver(()=>{});observer.observe(root,{subtree:true,attributes:true});
+  for(let i=0;i<20;i++)view.highlight(null);view.pause();const writes=observer.takeRecords().length;observer.disconnect();
+  view.set(rows.slice(1),[],'catalog');const outside={tabs:tabstops(),stolen:root.contains(document.activeElement)};
+  root.querySelector('[data-orbit-id="b"]').focus();view.set(rows.slice(2),[],'catalog');
+  const removed={tabs:tabstops(),focus:document.activeElement.dataset.orbitId};
+  view.set([],[],'catalog');view.set(rows,[],'catalog');const restored=tabstops();view.destroy();root.remove();
+  return {writes,outside,removed,restored};
+ });
+ assert.deepEqual(retainedScene,{writes:0,outside:{tabs:['b'],stolen:false},removed:{tabs:['c'],focus:'c'},restored:['a']},'Retained scenes keep a keyboard entry point and avoid unchanged DOM writes');
+ console.log('PASS');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

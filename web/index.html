@@ -2,7 +2,7 @@
 <html lang="en" data-analysis-depth="deep">
 <head>
   <meta charset="utf-8" />
-    <meta name="deepbom-release" content="2.9.8" />
+    <meta name="deepbom-release" content="2.9.9" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta id="themeColor" name="theme-color" content="#fffefa" />
 
@@ -19,21 +19,21 @@
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://deepbom.org/" />
-    <meta property="og:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
-    <meta property="og:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
-    <meta property="og:site_name" content="DEEPBOM" />
+
+
+
+
     <meta property="og:locale" content="en_US" />
-    <meta property="og:image" content="https://deepbom.org/web/og-image.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="DEEPBOM browser-native neural network artifact audit" />
+
+
+
+
 
     <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
-    <meta name="twitter:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
-    <meta name="twitter:image" content="https://deepbom.org/web/og-image.png" />
+
+
+
+
 
     <!-- Application identity; answered FAQ lives on the About page. -->
     <script type="application/ld+json">
@@ -53,7 +53,7 @@
       "applicationSubCategory": "Machine Learning Tool",
       "operatingSystem": "Web Browser",
       "url": "https://deepbom.org/",
-      "softwareVersion": "2.9.8",
+      "softwareVersion": "2.9.9",
       "identifier": "https://doi.org/10.5281/zenodo.21834508",
       "sameAs": [
         "https://github.com/JunHwan-Kwon/deepbom",
@@ -96,14 +96,15 @@
         "@id": "https://deepbom.org/#author",
         "name": "Jun-Hwan Kwon, Ph.D.",
         "jobTitle": "Research Assistant Professor",
-        "affiliation": {
+        "affiliation": [{
           "@type": "Organization",
           "name": "Anesthesia and Pain Research Institute, Yonsei University College of Medicine",
           "address": {
             "@type": "PostalAddress",
+            "addressLocality": "Seoul",
             "addressCountry": "KR"
           }
-        },
+        }, {"@type":"Organization","name":"Yonsei Institute for Digital Health, Yonsei University","address":{"@type":"PostalAddress","addressLocality":"Seoul","addressCountry":"KR"}}],
         "identifier": {
           "@type": "PropertyValue",
           "propertyID": "ORCID",
@@ -160,6 +161,19 @@
   <link rel="stylesheet" href="/web/service-workspace.css">
   <link rel="stylesheet" href="/search/atlas.css">
 <link rel="stylesheet" href="/web/operator-family.css">
+<meta property="og:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
+<meta property="og:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
+<meta property="og:url" content="https://deepbom.org/" />
+<meta property="og:site_name" content="DEEPBOM" />
+<meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
+<meta name="twitter:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
+<meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
 </head>
   <!-- The application module is interaction-loaded, so the first paint has to
        declare the same idle state it will re-affirm once it runs. Without this
@@ -347,7 +361,7 @@
               <h3>Research metadata &amp; consent</h3>
               <span id="consentStatusBadge"></span>
             </div>
-            <p class="consent-card-copy">Optional structure telemetry shares op types, shapes, operator sequence, assessed MAC counts, predicted partition-boundary counts, timing, and a structure fingerprint for synthetic registered-device timing research. Model weights, tensor values, inputs, outputs, filenames, and reports are never sent. You can opt in or withdraw at any time.</p>
+            <p class="consent-card-copy">Optional structure telemetry shares op types, shapes, operator sequence, assessed MAC counts, predicted partition-boundary counts, timing, and a structure fingerprint for Synthetic Device Benchmark research on registered devices. Model weights, tensor values, inputs, outputs, filenames, and reports are never sent. You can opt in or withdraw at any time.</p>
             <div class="consent-metadata-log" id="consentMetadataLog"></div>
             <div class="consent-actions">
               <button id="withdrawConsentBtn" class="secondary-action" type="button">Withdraw consent</button>
@@ -361,20 +375,6 @@
               <button id="adminRefresh" type="button">Open Console</button>
             </div>
             <div class="request-list admin-list" id="adminRequestList"></div>
-            <div class="account-card-head admin-bench-head">
-              <h3>Synthetic Device Benchmark Queue</h3>
-              <div class="admin-bench-filters">
-                <select id="adminBenchStatusFilter">
-                  <option value="">all</option>
-                  <option value="pending">pending</option>
-                  <option value="running">running</option>
-                  <option value="complete">complete</option>
-                  <option value="failed">failed</option>
-                </select>
-                <button id="adminBenchRefresh" type="button">Refresh</button>
-              </div>
-            </div>
-            <div id="adminBenchList" class="admin-bench-list"></div>
           </section>
         </div>
       </section>
@@ -419,7 +419,7 @@
 
           </div>
           <div class="upload-controls">
-            <select id="targetSelect" hidden aria-hidden="true"></select>
+            <select id="targetSelect" aria-label="Analysis target profile" hidden aria-hidden="true"></select>
 
             <details class="sample-model-control">
               <summary>More examples</summary>
@@ -1055,7 +1055,7 @@
                   <p>Calculate exact interface endpoint counts, reference-output drift, and repeated-run variance from a local capture. No capture values are uploaded.</p>
                 </div>
                 <div class="calibration-validation-actions">
-                  <input id="calibrationValidationInput" type="file" accept="application/json,.json" hidden />
+                  <input id="calibrationValidationInput" aria-label="Calibration validation evidence JSON" type="file" accept="application/json,.json" hidden />
                   <button id="calibrationValidationSelect" class="secondary-action" type="button">Import capture</button>
                   <button id="calibrationValidationDownload" class="secondary-action" type="button" disabled>Download ledger</button>
                 </div>
@@ -1229,7 +1229,7 @@
                 <article class="export-contract-row export-contract-primary">
                   <div class="export-contract-code"><span>SPDX 3.0.1</span><strong>Artifact Evidence</strong></div>
                   <div><h3>Version 3 JSON-LD</h3><p>Core, Software and SimpleLicensing inventory with observed license declarations; Extended also includes the complete analysis. Missing AI release and supplier declarations remain explicit. <a href="/guides/evidence-ir/standards/">Compare supported versions and fields</a>.</p></div>
-                  <button id="downloadSpdx30Inventory" class="bundle-action" type="button" disabled>Download SPDX 3.0.1 JSON-LD</button>
+                  <p>Without release, supplier, version and download declarations, SPDX uses a software package with model purpose. Import the SPDX AI package declaration under BOM inputs to export <code>ai_AIPackage</code>; unknown values are never invented.</p><button id="downloadSpdx30Inventory" class="bundle-action" type="button" disabled>Download SPDX 3.0.1 JSON-LD</button>
                 </article>
               </div>
               </section>
@@ -2170,7 +2170,7 @@
     <script type="module" src="./bootstrap.js"></script>
 
     <footer class="product-about workspace-footer" aria-label="Project information">
-      <div class="project-author"><p>Developed by <strong>Jun-Hwan Kwon, Ph.D.</strong></p><p>Research Assistant Professor · Anesthesia and Pain Research Institute<br>Yonsei University College of Medicine, Republic of Korea</p><a href="/about/#research">Research context and project details →</a></div>
+      <div class="project-author"><p>Developed by <strong>Jun-Hwan Kwon, Ph.D.</strong></p><p>Research Assistant Professor<br>Anesthesia and Pain Research Institute, Yonsei University College of Medicine<br>Yonsei Institute for Digital Health, Yonsei University<br>Seoul, Republic of Korea</p><a href="/about/#research">Research context and project details →</a></div>
       <nav class="product-about-links"><a href="/about/">About DEEPBOM</a><a href="/privacy">Privacy</a><a href="/support">Support</a><a href="https://github.com/JunHwan-Kwon/deepbom">Source code</a></nav>
             <nav class="start-paths" aria-label="Ways to use DEEPBOM"><a href="/search/">Download a model BOM</a><a href="/get-started/">Desktop, CLI &amp; AI tools</a><a href="/guides/quickstart/">Quickstart</a></nav>
       <details class="project-credits"><summary>Version and citation</summary>

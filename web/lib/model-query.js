@@ -77,7 +77,7 @@ export function matchModelEntry(entry,query){
   }
   const value=f.key==='format'?entry.format:f.key==='license'?entry.license:entry.facts?.[f.key];
   if(value==null||value===''||(f.key==='declared_tasks'&&!value.length)){unknown=true;continue;}
-  if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>!t.shape||t.shape.some(d=>d==null)))unknown=true;else return 'no';}}
+  if(f.key==='inputs'){if(!value.length){unknown=true;continue;}if(!value.some(t=>t.shape?.some((_,i)=>f.value.every((d,j)=>t.shape[i+j]===d)))){if(value.some(t=>!t.shape||t.shape.some((_,i)=>i+f.value.length<=t.shape.length&&f.value.every((d,j)=>{const v=t.shape[i+j];return v===d||!Number.isSafeInteger(v)||v<0;}))))unknown=true;else return 'no';}}
   else if(f.key==='bytes'){if(!({'<':value<f.value,'<=':value<=f.value,'>':value>f.value,'>=':value>=f.value}[f.op]))return 'no';}
   else if(Array.isArray(value)){if(!value.includes(f.value))return 'no';}
   else if(String(value).toLowerCase()!==f.value)return 'no';

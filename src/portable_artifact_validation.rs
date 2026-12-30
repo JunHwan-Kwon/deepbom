@@ -39,10 +39,10 @@ pub(crate) fn runtime(overlay: &Value, subjects: &BTreeSet<&str>) -> R<()> {
                 && refs.iter().collect::<BTreeSet<_>>().len() == refs.len(),
             "Artifact IR runtime source references are invalid or duplicated.",
         )?;
-        if refs.len() == 1 {
-            singles += 1;
-        } else if refs.len() > 1 {
-            fused += 1;
+        match refs.len() {
+            0 => (),
+            1 => singles += 1,
+            _ => fused += 1,
         }
         for subject in &refs {
             expected.push(json!({"subject_ref":subject,"runtime_node_ref":node["runtime_node_ref"],"backend":node["backend"],"evidence_class":node["evidence_class"],"mapping_cardinality":node["mapping_cardinality"]}));

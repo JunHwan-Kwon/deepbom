@@ -131,7 +131,7 @@ assert.throws(()=>driftInputPair(dep.inputs[0],true,'seeded',{realRange:[0,.01],
 console.log('Narrow shared intervals retain both probes, disclose baseline adjustment and reject impossible storage steps.');
 
 const {driftDimensions,bindDriftDimensions}=await import('../web/lib/drift-dimensions.js');
-const symbolic={inputs:[{name:'features',shape:[-1,-1,-1],type_proto:{shapeDimensions:['batch','features','frames'].map(parameter=>({parameter}))}}],outputs:[{name:'out',shape:[-1,1500,384],type_proto:{shapeDimensions:[{parameter:'batch'}]}}]};
+const symbolic={inputs:[{name:'features',dtype:'FLOAT32',shape:[-1,-1,-1],type_proto:{shapeDimensions:['batch','features','frames'].map(parameter=>({parameter}))}}],outputs:[{name:'out',shape:[-1,1500,384],type_proto:{shapeDimensions:[{parameter:'batch'}]}}]};
 const binding=[['batch',1],['features',80],['frames',3000]].map(([parameter,value])=>({parameter,value}));
 const resolved=bindDriftDimensions(symbolic,binding);assert.deepEqual(resolved.inputs[0].shape,[1,80,3000]);assert.deepEqual(resolved.outputs[0].shape,[1,1500,384]);assert.equal(driftDimensions(resolved).length,0);assert.equal(driftDimensions(symbolic).length,3);assert.equal(resolved.inputs[0].dimension_bindings.length,3);
 assert.throws(()=>bindDriftDimensions(symbolic,[{parameter:'frames',value:0}]),/positive/);assert.throws(()=>bindDriftDimensions(symbolic,[{parameter:'frames',value:1.5}]),/whole/);
@@ -157,3 +157,15 @@ op.onnx_attributes=[{name:'precision',int_value:10}];assert.equal(read().divisio
  input.input_domain_quantizers[0].quantization.scales=[scale];
  assert.equal(quantizedProbeEffects(input,{baseline:[6.5*scale],changed:[6.4*scale]},.1*scale)[0].changed_code_coordinates,1);
 }
+
+// Successive assumptions must retain earlier bindings when validating runtime metadata.
+const staged=bindDriftDimensions(bindDriftDimensions(symbolic,binding.slice(0,1)),binding.slice(1));
+assert.deepEqual(staged.inputs[0].dimension_bindings.map(b=>b.axis),[0,1,2]);
+assert.deepEqual(symbolic.inputs[0].shape,[-1,-1,-1]);
+model.getInputDetails=()=>[{dtype:'float32',shape:['batch','features','frames']}];
+await runInputDrift({...args,signal:undefined,analysis:{...staged,format:'onnx'},runtime:{...runtime,onnx:true}});
+const empty={format:'onnx',inputs:[{name:'empty',dtype:'FLOAT32',shape:[0]}]};
+assert.equal(driftDimensions(empty).length,0);
+assert.equal(bindDriftDimensions(empty,[{name:'empty',axis:0,value:4}]).inputs[0].shape[0],0);
+assert.match(inputDriftAvailability(empty).reason,/zero-length/);
+console.log('Incremental dimension bindings survive execution; fixed empty dimensions remain immutable.');

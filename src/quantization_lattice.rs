@@ -969,9 +969,8 @@ fn evaluate_containment_candidate(
                 (q0 - input_0.zero_point) as f64 * input_0.scale,
                 (q1 - input_1.zero_point) as f64 * input_1.scale,
             );
-            let rounded =
-                round_ties_away_from_zero(real_sum / candidate.scale)
-                    .saturating_add(candidate.zero_point);
+            let rounded = round_ties_away_from_zero(real_sum / candidate.scale)
+                .saturating_add(candidate.zero_point);
             if rounded < candidate.qmin || rounded > candidate.qmax {
                 clamp_count += 1;
             }
@@ -1539,7 +1538,12 @@ fn combine_formula(binary_op: BinaryLatticeOp) -> &'static str {
 
 fn quant_contract(tensor: &TensorInfo) -> Result<QuantContract, String> {
     let (qmin, qmax) = crate::quantization_math::storage_code_range_8bit(&tensor.dtype)
-        .ok_or_else(|| format!("Tensor {} uses {}; quantization-lattice v1 requires INT8 or UINT8.", tensor.index, tensor.dtype))?;
+        .ok_or_else(|| {
+            format!(
+                "Tensor {} uses {}; quantization-lattice v1 requires INT8 or UINT8.",
+                tensor.index, tensor.dtype
+            )
+        })?;
     if tensor.quant_scales != 1 || tensor.scale_sample.len() != 1 {
         return Err(format!(
             "Tensor {} does not expose exactly one per-tensor quantization scale.",

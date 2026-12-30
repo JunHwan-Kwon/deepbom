@@ -10,6 +10,7 @@ const server=createStaticTestServer(resolve('dist'),{directoryIndexes:true});awa
 const base=process.env.LIVE_URL||'http://127.0.0.1:'+server.address().port,engine=process.env.DEEPBOM_ATLAS_BROWSER==='webkit'?webkit:chromium;
 const browser=await engine.launch({headless:true,...(engine===chromium?{args:['--no-sandbox']}:{}),...(process.env.DEEPBOM_ATLAS_EXECUTABLE?{executablePath:process.env.DEEPBOM_ATLAS_EXECUTABLE}:{})});
 const context=await browser.newContext({viewport:{width:1440,height:1000},serviceWorkers:'block',reducedMotion:'reduce',extraHTTPHeaders:{'x-deepbom-usage-test':'1'}}),page=await context.newPage(),errors=[],requests=[];
+await context.addInitScript(()=>{const Native=Worker;window.Worker=class extends Native{constructor(...args){super(...args);if(String(args[0]).includes('search-worker'))window.atlasWorker=this;}};});
 await context.route('**/*',route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
 page.on('pageerror',e=>errors.push(e.message));context.on('request',r=>requests.push({url:r.url(),method:r.method()}));
 const loaded=()=>page.waitForFunction(()=>document.querySelector('#modelAtlas')?.getAttribute('aria-busy')==='false');
@@ -23,6 +24,14 @@ const go=async direction=>{const before=page.url();await page.locator('[data-atl
 try{
  await context.route('**/search/data/catalog.json',route=>route.fulfill({status:503,body:'Unavailable'}),{times:1});
  await page.goto(base+'/');await page.locator('#atlasSection').scrollIntoViewIfNeeded();await page.getByRole('button',{name:'Retry model map',exact:true}).click();await loaded();
+ // A worker failure after analysis must leave the collapsed map recoverable.
+ await page.evaluate(()=>document.getElementById('workflowConsole').hidden=false);
+ await page.waitForFunction(()=>document.getElementById('modelAtlas').hidden);
+ await page.evaluate(()=>window.atlasWorker.dispatchEvent(new ErrorEvent('error',{message:'Simulated map worker failure'})));
+ assert(await page.getByRole('button',{name:'Retry model map',exact:true}).isVisible());
+ await page.getByRole('button',{name:'Retry model map',exact:true}).click();
+ await page.locator('button[aria-controls="modelAtlas"]').click();await loaded();
+ await page.evaluate(()=>document.getElementById('workflowConsole').hidden=true);
  assert.match(await page.locator('.atlas-panel h3').textContent(),/models to explore/);await page.locator('[aria-label="Choose any model"]').selectOption({label:'google/tflite-mobilenet-v2-int8'});await loaded();assert(await page.locator('.atlas-edge').count()>0);
  assert.equal(await page.locator('.atlas-toolbar input').isVisible(),false,'Home keeps one search input');assert.match(await page.locator('.project-author').textContent(),/Jun-Hwan Kwon, Ph.D.[\s\S]*Yonsei University/);
  await rememberScene();const original=await model();await shot('home-model');
@@ -76,7 +85,12 @@ try{
  assert(!requests.some(r=>new URL(r.url).pathname==='/web/app.js'),'Visual search does not execute the analyzer');
  await page.goto(base+'/search/#catalog');await loaded();await rememberScene();assert.equal(await page.locator('.atlas-svg').count(),1);assert.equal(await page.locator('.atlas-node[data-layer=holder]').count(),catalog.scope.indexed_models);assert(await page.locator('.atlas-edge[data-kind=cooccurrence]').count()>0);await shot('catalog');
  const firstCatalog=await page.locator('.atlas-node').first().getAttribute('data-model-id');await page.getByRole('button',{name:'Next groups',exact:true}).click();await loaded();assert.equal(await page.locator('.atlas-node').first().getAttribute('data-model-id'),firstCatalog,'List pagination must never remove or move globe models');await retained();
- const filter=page.getByRole('searchbox',{name:'Find a model in the atlas'});await filter.fill('zz-nonexistent');assert.equal(await page.locator('.atlas-node[data-layer=holder]').count(),catalog.scope.indexed_models);assert.equal(await page.locator('.atlas-node[data-layer=holder][data-muted=true]').count(),catalog.scope.indexed_models);await retained();assert.match(await page.locator('.atlas-panel').textContent(),/0 models/);
+ const filter=page.getByRole('searchbox',{name:'Find a model in the atlas'});
+ await page.locator('.atlas-node[data-layer=holder]').first().dispatchEvent('pointerenter',{pointerType:'mouse'});
+ await page.waitForFunction(()=>document.querySelector('.atlas-threshold small').textContent.startsWith('Preview:'));
+ await filter.fill('zz-nonexistent');
+ assert.doesNotMatch(await page.locator('.atlas-threshold small').textContent(),/^Preview:/,'Filtering clears the previous hover evidence');
+ await filter.press('End');await filter.pressSequentially(' phrase');assert.equal(await filter.inputValue(),'zz-nonexistent phrase','Filtering preserves spaces while typing');assert.equal(await page.locator('.atlas-node[data-layer=holder]').count(),catalog.scope.indexed_models);assert.equal(await page.locator('.atlas-node[data-layer=holder][data-muted=true]').count(),catalog.scope.indexed_models);await retained();assert.match(await page.locator('.atlas-panel').textContent(),/0 models/);
  await choose('U-2-Netp');await retained();await page.getByRole('button',{name:'Inside model',exact:true}).click();await loaded();assert.match(await page.locator('.atlas-component').first().textContent(),/Conv[\s\S]*kernel/);await shot('unet-inside');
  await choose('google/tflite-mobilenet');const graphId=await model();await page.getByRole('button',{name:'Relations',exact:true}).click();const score=Number(await page.locator('.atlas-related[data-peer-id]').first().getAttribute('data-score')),comparisonPeer=await page.locator('.atlas-related[data-peer-id]').first().getAttribute('data-peer-id');
  const beforeSelect=page.url();await page.locator('.atlas-related[data-peer-id]').first().click();await loaded();assert.equal(await model(),comparisonPeer);assert.equal(await page.locator('#comparisonPanel').isVisible(),false,'A peer click stays in visual search');await go('back');assert.equal(page.url(),beforeSelect);

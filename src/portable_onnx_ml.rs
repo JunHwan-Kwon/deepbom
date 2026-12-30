@@ -1348,7 +1348,7 @@ fn onehot(v: &Value) -> R<Value> {
     let mut measured = unresolved(t);
     measured["guaranteedRuntimeFailure"] = json!(false);
     measured["unknownPreview"] = json!([]);
-    if state == "pass" && enabled.is_some() {
+    if let Some(enabled) = enabled.filter(|_| state == "pass") {
         if let (Some(src), Some(total)) = (source_keys.as_ref(), ie) {
             if src.len() as i64 != total {
                 failures.push(format!(
@@ -1382,7 +1382,7 @@ fn onehot(v: &Value) -> R<Value> {
                         }
                     }
                 }
-                let runtime = !enabled.unwrap() && unknown > 0;
+                let runtime = !enabled && unknown > 0;
                 let valid = invalid == 0 && !runtime;
                 if !valid {
                     out = None;

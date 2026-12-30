@@ -3,7 +3,7 @@ import { existsSync } from "node:fs";
 import { mkdir, readFile } from "node:fs/promises";
 import path from "node:path";
 import { chromium } from "playwright";
-import { launchChromium } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic } from "./browser-launch.mjs";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, (value) => value.slice(1)));
 const REGRESSION_MODEL = "C:/Users/junhw/Downloads/main_0604_v119_4_ckpt902087_int8.tflite";
@@ -26,7 +26,7 @@ try {
     if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) browserErrors.push(`console: ${message.text()}`);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -38,8 +38,8 @@ try {
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 120_000 });
   const auditStatus = await page.locator("#status").textContent();
   if (!auditStatus.includes("audit run complete")) throw new Error(auditStatus);
-  await page.locator('[data-audit-tab="quant"]').click();
-  await page.locator('[data-audit-tab="quant-labs"]').click();
+  await selectAnalysisTopic(page, "quant");
+  await selectAnalysisTopic(page, "quant-labs");
   await page.locator(".quant-lab-workbench").waitFor({ state: "visible" });
   await page.locator('[data-quant-evidence-chain="integer-safety"]').waitFor({ state: "attached" });
 
@@ -101,7 +101,7 @@ try {
     }
     await page.locator('[data-quant-lab-tab="integer-safety"]').click();
     await page.locator(".quant-chain-synthesis-actions button").filter({ hasText: "Open Requantization" }).click();
-    await page.locator("#requantizationFidelityPanel").waitFor({ state: "visible" });
+    await page.locator("#requantizationFidelityPanel").scrollIntoViewIfNeeded();
     const activeAfterAction = await page.locator("[data-quant-lab-tab].active").getAttribute("data-quant-lab-tab");
     if (activeAfterAction !== "numerical-abi") throw new Error(`Cross-ledger action opened ${activeAfterAction}.`);
   }
@@ -136,8 +136,8 @@ try {
     await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 180_000 });
     const dynamicStatus = await page.locator("#status").textContent();
     if (!dynamicStatus.includes("audit run complete")) throw new Error(dynamicStatus);
-    await page.locator('[data-audit-tab="quant"]').click();
-    await page.locator('[data-audit-tab="quant-labs"]').click();
+    await selectAnalysisTopic(page, "quant");
+    await selectAnalysisTopic(page, "quant-labs");
     await page.locator('[data-quant-lab-tab="coverage"]').click();
     const dynamic = await page.locator("#perfVisuals").evaluate((root) => ({
       coverage: root.querySelector("[data-quant-research-coverage]")?.textContent || "",

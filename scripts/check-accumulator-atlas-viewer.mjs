@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { launchChromium, waitForAnimationFrames } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic, waitForAnimationFrames } from "./browser-launch.mjs";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, (value) => value.slice(1)));
 const SERVE_ROOT = process.env.DEEPBOM_E2E_SERVE_ROOT ? path.resolve(process.env.DEEPBOM_E2E_SERVE_ROOT) : ROOT;
@@ -23,7 +23,7 @@ try {
     if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) browserErrors.push(`console: ${message.text()}`);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -35,10 +35,10 @@ try {
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 90_000 });
   const auditStatus = await page.locator("#status").textContent();
   if (!auditStatus.includes("audit run complete")) throw new Error(auditStatus);
-  await page.locator('[data-audit-tab="quant"]').click();
-  await page.locator('[data-audit-tab="quant-labs"]').click();
+  await selectAnalysisTopic(page, "quant");
+  await selectAnalysisTopic(page, "quant-labs");
   await page.locator('[data-quant-lab-tab="integer-safety"]').click();
-  await page.locator("#accumulatorAtlasPanel").waitFor({ state: "visible" });
+  await page.locator("#accumulatorAtlasPanel").scrollIntoViewIfNeeded();
   await page.waitForFunction(() => document.querySelector("#accumulatorAtlasStatus")?.textContent === "independently verified", null, { timeout: 30_000 });
 
   const state = await page.locator("#accumulatorAtlasPanel").evaluate((panel) => ({

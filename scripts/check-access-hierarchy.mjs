@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { accessProfileForUser, canonicalAccessProfile, hasAccessProfile } from "../web/lib/access-policy.js";
-import { moduleAccessStatesFor, selectableModuleIdFor } from "../web/lib/auth-labels.js";
+import { applyGatedExportLabels, moduleAccessStatesFor, selectableModuleIdFor } from "../web/lib/auth-labels.js";
 import { createCheck } from "./check-assert.mjs";
 
 const { done, expect, expectEqual } = createCheck("Access hierarchy contract check");
@@ -61,4 +61,9 @@ expect(admin.includes('apiFetch("/api/admin/test-links"') && admin.includes("no 
 expect(app.includes("selectableModuleIdFor(moduleTabs, resolved)"), "Programmatic module selection must use the capability-aware resolver.");
 expect(app.includes('const activeState = states[activeModule] || states.static;'), "Access refresh must move focus away from a module that became locked.");
 
-done("Access hierarchy and audit-preserving OAuth contract passed.");
+
+const exportButtons=[{id:"downloadEngineeringBundle"},{id:"downloadVisualPngs"},{id:"downloadModelViews"}];
+applyGatedExportLabels({},exportButtons,false,false,null);
+expectEqual(exportButtons.map(b=>b.textContent).join("|"),"Engineering bundle ZIP|Visual PNGs|Model views","Export labels must follow button identities, independent of DOM order.");
+
+done("Access hierarchy, export labels and audit-preserving OAuth contract passed.");

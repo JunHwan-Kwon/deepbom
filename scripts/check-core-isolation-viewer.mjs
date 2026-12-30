@@ -100,6 +100,7 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/index.html`, { waitUntil: "domcontentloaded" });
+  if (!await page.locator(".sample-model-control").evaluate(n=>n.open)) await page.locator(".sample-model-control > summary").click();
   await page.locator("#sampleModelSelect").selectOption("tflite-mobilenet-v2-int8");
   await page.locator("#trySampleModel").click();
   try {

@@ -48,6 +48,7 @@ try {
   });
   const origin = process.env.DEEPBOM_WEB_USAGE_ORIGIN || `http://127.0.0.1:${server.address().port}`;
   await page.goto(`${origin}/web/index.html#workflow=weights`, { waitUntil: "domcontentloaded" });
+  await page.locator(".sample-model-control > summary").click();
   // Preserve a choice made in the static shell before lazy app initialization.
   await page.locator("#sampleModelSelect").selectOption("gguf-tinymqa-q4");
   await page.locator("#trySampleModel").focus();
@@ -104,7 +105,7 @@ try {
   await page.evaluate(async () => { window.delayedUsageExport = (await import("/web/lib/web-usage.js")).webUsage.observeExport("svg"); });
   await page.locator('[data-workflow-step="input"]').click();
   await page.locator("#artifactInputDisclosure").evaluate(el => { el.open = true; });
-  await page.locator("#runAudit").click();
+  await page.locator("#trySampleModel").click();
   await waitForAudit();
   await waitFor(() => events().filter(e => e.event === "analysis_completed").length === 2);
   await page.evaluate(() => window.delayedUsageExport());
@@ -122,7 +123,7 @@ try {
   outage = true;
   await controls.locator('[data-action="usage-consent"]').check();
   await page.locator("#artifactInputDisclosure").evaluate(el => { el.open = true; });
-  await page.locator("#runAudit").click();
+  await page.locator("#trySampleModel").click();
   await waitForAudit();
   await page.waitForFunction(() => /Analysis is unaffected/.test(document.querySelector("#webUsageControls [role=status]")?.textContent || ""));
   assert.deepEqual(errors, []);

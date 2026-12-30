@@ -69,7 +69,7 @@ fn layout(
         return Err(error("Weight shape differs from its values"));
     }
     let rows = dims.get(a).copied().unwrap_or(1);
-    let columns = if rows == 0 { 0 } else { data.len() / rows };
+    let columns = data.len().checked_div(rows).unwrap_or(0);
     // Empty matrices need no stride and must not overflow unrelated dimensions.
     let axes = if order == "first_axis_fastest" {
         &dims[..a]

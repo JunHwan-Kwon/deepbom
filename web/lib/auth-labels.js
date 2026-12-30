@@ -10,7 +10,7 @@ export const ACCESS_REQUEST_PROFILES = {
     type: "research_collab",
     capability: "research_access",
     features: [
-      "Artifact Geometry: experimental deploy-artifact composites and their deterministic components",
+      "Artifact geometry: experimental deploy-artifact composites and their deterministic components",
       "Extended perturbation: weight, layer and image-pattern sensitivity",
       "Backend Consistency: backend availability and output drift",
       "Deployment Sensitivity: finite-difference deployment-function observations",
@@ -57,8 +57,8 @@ export function gatedExportLabel(base, locked, user) {
 
 export function applyGatedExportLabels(reportButton, rawButtons, reportLocked, rawLocked, user) {
   reportButton.textContent = gatedExportLabel("Engineering Report HTML", reportLocked, user);
-  const labels = ["Raw Evidence Package", "Roofline CSV", "Mermaid Stage Graph", "Visual PNGs", "Engineering Bundle ZIP", "Public-redacted ZIP"];
-  rawButtons.forEach((button, index) => { button.textContent = gatedExportLabel(labels[index], rawLocked, user); });
+  const labels = {downloadRawData:"Raw evidence ZIP", downloadCsv:"Roofline CSV", downloadMermaid:"Stage graph (Mermaid)", downloadModelViews:"Model views", downloadVisualPngs:"Visual PNGs", downloadEngineeringBundle:"Engineering bundle ZIP"};
+  rawButtons.forEach(button => { button.textContent = gatedExportLabel(labels[button.id] || button.textContent, rawLocked, user); });
 }
 
 export function accessLabel(user, accessGrantState = null) {

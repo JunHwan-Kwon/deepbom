@@ -681,7 +681,8 @@ fn tensor_contract(tensors: &[TensorInfo], tensor_index: i32) -> Option<QuantCon
 }
 
 fn project(ideal_sum: f64, output: QuantContract) -> Projection {
-    let raw_code = round_ties_away_from_zero(ideal_sum / output.scale).saturating_add(output.zero_point);
+    let raw_code =
+        round_ties_away_from_zero(ideal_sum / output.scale).saturating_add(output.zero_point);
     let code = raw_code.clamp(output.qmin, output.qmax);
     let represented_real = (code - output.zero_point) as f64 * output.scale;
     Projection {
@@ -738,8 +739,12 @@ mod tests {
     #[test]
     fn extreme_projection_clamps_without_wrapping() {
         for (value, zero_point, expected) in [(1e30, 128, 255), (-1e30, -1, -128)] {
-            let output = QuantContract { qmin: if zero_point < 0 { -128 } else { 0 },
-                qmax: if zero_point < 0 { 127 } else { 255 }, scale: 1.0, zero_point };
+            let output = QuantContract {
+                qmin: if zero_point < 0 { -128 } else { 0 },
+                qmax: if zero_point < 0 { 127 } else { 255 },
+                scale: 1.0,
+                zero_point,
+            };
             let result = project(value, output);
             assert_eq!(result.code, expected);
             assert!(result.clipped);

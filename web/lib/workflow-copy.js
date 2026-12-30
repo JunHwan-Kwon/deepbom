@@ -134,7 +134,7 @@ export function workflowActionCopyFor(workspace, fallback = {}, format = "tflite
     metadata: ["Connect metadata and lineage", "Bind OMOP releases, cohorts, code and evaluation records to this model. Inspect declared relationships, file hashes and unresolved references."],
     redesign: ["Edit structure", "Connect layer ports, refine a draft and compare it with the original model. TFLite block scenarios are also available."],
     runtime: ["Run benchmark", "Prepare local inputs and measure browser runtime timing."],
-    deepbom: ["Run Artifact Geometry", "Execute the controlled local WASM module and review the artifact-derived weight and topology descriptors."],
+    deepbom: ["Run Artifact geometry", "Execute the controlled local WASM module and review the artifact-derived weight and topology descriptors."],
     perturbation: ["Run Perturbation", "Execute local input perturbation and output drift evidence for the deployment artifact."],
     runtime_basin: ["Run input drift", "Measure per-output changes under two local TFLite or ONNX runs. Extended research checks run separately."],
     deployment_sensitivity: ["Run Deployment Sensitivity", "Execute research-stage finite-difference deployment-function observations."],

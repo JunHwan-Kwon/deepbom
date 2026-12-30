@@ -113,6 +113,15 @@ fn rounding_divide_by_power_of_two(value: i32, exponent: u32) -> i32 {
     (value >> exponent) + i32::from(remainder > threshold)
 }
 
+pub(crate) fn storage_code_range_8bit(dtype: &str) -> Option<(i64, i64)> {
+    if !matches!(dtype, "INT8" | "UINT8") {
+        return None;
+    }
+    let bits = crate::tensor_math::scalar_dtype_bits(dtype)?;
+    let high = 1i64 << if dtype == "INT8" { bits - 1 } else { bits };
+    Some((if dtype == "INT8" { -high } else { 0 }, high - 1))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -127,8 +136,12 @@ mod tests {
 
     #[test]
     fn rounding_preserves_neighbors_and_large_integers() {
-        for (value, expected) in [(0.49999999999999994, 0), (0.5, 1),
-            (0.5000000000000001, 1), (4503599627370497.0, 4503599627370497)] {
+        for (value, expected) in [
+            (0.49999999999999994, 0),
+            (0.5, 1),
+            (0.5000000000000001, 1),
+            (4503599627370497.0, 4503599627370497),
+        ] {
             assert_eq!(round_ties_away_from_zero(value), expected);
             assert_eq!(round_ties_away_from_zero(-value), -expected);
         }
@@ -173,10 +186,4 @@ mod tests {
             Some(2)
         );
     }
-}
-pub(crate) fn storage_code_range_8bit(dtype: &str) -> Option<(i64, i64)> {
-    if !matches!(dtype, "INT8" | "UINT8") { return None; }
-    let bits = crate::tensor_math::scalar_dtype_bits(dtype)?;
-    let high = 1i64 << if dtype == "INT8" { bits - 1 } else { bits };
-    Some((if dtype == "INT8" { -high } else { 0 }, high - 1))
 }

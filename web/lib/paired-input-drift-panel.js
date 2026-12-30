@@ -1,3 +1,4 @@
+import {INPUT_DRIFT_LIMIT} from './input-drift.js';
 import {downloadBlob} from './download.js';
 import {driftDimensions,bindDriftDimensions} from './drift-dimensions.js';
 import {pairedDriftAvailability,runPairedInputDrift} from './paired-input-drift.js';
@@ -40,7 +41,7 @@ export function createPairedDriftPanel() {
       const key=d.parameter||`${role}:${d.name}:${d.axis}`;
       if(fields.has(key))continue;
       const label=node('label',`${d.parameter||role+': '+d.name+' axis '+d.axis} · explicit input dimension `),input=node('input','');
-      input.type='number';input.min='1';input.step='1';input.inputMode='numeric';input.placeholder='Required';
+      input.type='number';input.min='1';input.max=String(INPUT_DRIFT_LIMIT);input.step='1';input.inputMode='numeric';input.placeholder='Required';
       if(d.axis===0&&d.parameter)input.value='1';
       label.append(input);$('Dimensions').append(label);fields.set(key,{...d,input,role});
     }

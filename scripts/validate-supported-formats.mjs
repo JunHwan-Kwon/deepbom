@@ -126,6 +126,7 @@ try {
 } catch (error) {
   browserResult = { status: "fail", cases: [], errors: [error?.message || String(error)] };
   await writeText(path.join(LOGS, "browser-selection.error.log"), stack(error));
+  console.error(`[browser] setup failed: ${stack(error)}`);
 }
 await writeJson(path.join(RESULTS, "browser-selection.json"), browserResult);
 
@@ -490,15 +491,17 @@ async function validateBrowserSelection(items) {
       }
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-    await page.locator("#fileInput").focus();
+    await openAncestorDisclosures(page, page.locator("#sampleModelSelect"));
+    await page.locator("#trySampleModel").focus();
     await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 180_000 });
     if (await page.locator("#agreementBackdrop").isVisible()) {
       await page.locator("#privacyAgree").check();
       await page.locator("#acceptAgreement").click();
     }
     const labels = await page.locator(".file-button-formats small").allTextContents();
-    assert(labels.some(value => value.includes("ONNX") && value.includes("TFLite"))
-      && (await page.locator("#fileInput").getAttribute("accept")).includes(".mlmodel"), "Select model formats or accepted extensions are incomplete");
+    const accepted = (await page.locator("#fileInput").getAttribute("accept")).split(",");
+    assert([".onnx", ".tflite", ".gguf", ".safetensors", ".mlmodel", ".pte"].every(extension => accepted.includes(extension))
+      && await page.locator("#fileInput").getAttribute("aria-label"), "Attach model formats or accessible label are incomplete");
     assert(labels.some((value) => value.includes(".mlpackage") && value.includes("sharded .safetensors")), "Select package extension disclosure is incomplete");
     const sampleIds = await page.locator("#sampleModelSelect option").evaluateAll((options) => options.map((option) => option.value));
     const expectedSampleIds = PUBLIC_SAMPLE_MODELS.map((sample) => sample.id);
@@ -529,7 +532,7 @@ async function validateBrowserSelection(items) {
         if (!item.sampleId) {
           await page.waitForFunction(() => {
             const button = document.querySelector("#runAudit");
-            return /audit/i.test(button?.textContent || "") && !button.disabled;
+            return /Analyze/i.test(button?.textContent || "") && !button.disabled;
           }, null, { timeout: 30_000 });
           await page.locator("#runAudit").click();
         }
@@ -792,6 +795,8 @@ async function captureProvidedDownloads(page, item) {
       continue;
     }
     try {
+      // Chromium throttles scripted bursts above ten downloads per second.
+      await page.waitForTimeout(150);
       const { download, attempts } = await waitForProvidedDownload(page, item, candidate);
       const failure = await download.failure();
       if (failure) throw new Error(failure);
@@ -957,6 +962,7 @@ async function extractDownloadedZip(bytes, directory) {
   await mkdir(directory, { recursive: true });
   const rows = [];
   for (const [name, memberBytes] of members) {
+    assert(!name.endsWith(".error.txt"), `ZIP renderer failed: ${name}`);
     const destination = path.resolve(directory, ...name.split("/"));
     assert(destination.startsWith(`${path.resolve(directory)}${path.sep}`), `ZIP member escaped extraction root: ${name}`);
     await mkdir(path.dirname(destination), { recursive: true });
@@ -987,7 +993,7 @@ async function captureUiResults(page, item) {
   const directory = path.join(UI_RESULTS, item.id);
   await mkdir(directory, { recursive: true });
   const records = [];
-  const workspaceButtons = await page.locator("[data-workflow-step]").evaluateAll((buttons) => buttons.map((button) => ({
+  const workspaceButtons = await page.locator('[data-navigation-role="workflow"][data-workflow-step]').evaluateAll((buttons) => buttons.map((button) => ({
     id: button.dataset.workflowStep || "",
     hidden: Boolean(button.hidden),
     disabled: Boolean(button.disabled),
@@ -1008,7 +1014,7 @@ async function captureUiResults(page, item) {
       records.push({ type: "workspace", id: workspace.id, status: "skipped", reason: workspace.hidden ? "hidden" : moduleLocked ? "authorization_required" : "disabled", label: workspace.label });
       continue;
     }
-    await clickAndSettle(page, `[data-workflow-step="${workspace.id}"]`);
+    await clickAndSettle(page, `[data-navigation-role="workflow"][data-workflow-step="${workspace.id}"]`);
     if (workspace.id === "audit") {
       const auditTabs = await page.locator("[data-audit-tab]").evaluateAll((buttons) => buttons.map((button) => ({ id: button.dataset.auditTab || "", hidden: Boolean(button.hidden), disabled: Boolean(button.disabled) })));
       for (const tab of auditTabs) {
@@ -1077,10 +1083,11 @@ async function openAncestorDisclosures(page, locator) {
 
 async function clickAndSettle(page, selector) {
   const locator = page.locator(selector);
-  const target = await locator.evaluate(node => ({ role: node.dataset.navigationRole, audit: node.dataset.auditTab, graph: node.dataset.explorerTab }));
+  const target = await locator.evaluate(node => ({ role: node.dataset.navigationRole, audit: node.dataset.auditTab, graph: node.dataset.explorerTab, module: node.dataset.moduleTab }));
   if (target.audit) await page.locator('#analysisTopic').selectOption(target.audit);
   else if (target.graph) await page.locator('#graphViewChoice').selectOption(target.graph);
   else {
+    if (target.module) await page.locator('[data-navigation-role="workflow"][data-workflow-step="output"]').click();
     if (target.role === 'tool') await page.locator('[data-workflow-step="audit"]').click();
     await openAncestorDisclosures(page, locator);
     await locator.click();

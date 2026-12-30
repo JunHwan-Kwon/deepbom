@@ -31,6 +31,7 @@ export function mountPairedFileEntry(openComparison,doc=document,prepare=()=>{})
  entry.addEventListener('artifact-file',event=>{if(!selected.includes(event.detail)){clear();selected=event.detail?[event.detail]:[];}});
  doc.getElementById('changeModelFile').onclick=()=>{selected=[];clear();prepare(null);doc.getElementById('modelNameSearch').focus();};
  swap.onclick=()=>stage([...pair].reverse());
+ entry.addEventListener('comparison-pair-swap',event=>{if(!pair||run.disabled)return;event.preventDefault();stage([...pair].reverse());});
  const receive=event=>{
   let incoming=[...(event.type==='drop'?event.dataTransfer?.files||[]:input.files||[])];if(!incoming.length)return;
   if(entry.dataset.phase==='running'){event.preventDefault();event.stopImmediatePropagation();return;}

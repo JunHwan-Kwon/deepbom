@@ -797,7 +797,7 @@ fn assess_kernel_consumer(
         channel_candidate_bias_code_decimals: candidate_bias_codes,
         channel_bias_rebase_error_current_steps: bias_error_steps,
         top_channels: witnesses.iter().take(TOP_CHANNEL_LIMIT).cloned().collect(),
-        channel_ledger_sha256: hex_digest(ledger.finalize().as_slice()),
+        channel_ledger_sha256: crate::hex_lower(ledger.finalize().as_slice()),
         ledger_hash_method: ledger_hash_method(),
     }
 }
@@ -1107,10 +1107,6 @@ fn kernel_ledger_row(op_index: usize, witness: &KernelChannelWitness) -> String 
 
 fn ledger_hash_method() -> &'static str {
     "SHA-256 over UTF-8 rows op=<index>;channel=<index>;weight_scale=<f64hex>;current_real=<f64hex>;candidate_real=<f64hex>;current_q=<i32>;candidate_q=<i32>;current_shift=<i32>;candidate_shift=<i32>;current_bias=<i32>;candidate_bias=<decimal>;overflow=<0|1>;preserved_bias=<f64hex>;candidate_bias_real=<f64hex|na>;bias_error=<f64hex|na>;current_steps=<f64hex|na>;candidate_steps=<f64hex|na>\\n"
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn source_references() -> Vec<SourceReference> {

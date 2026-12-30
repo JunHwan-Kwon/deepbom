@@ -227,7 +227,7 @@ fn attributes(v: &Value, failures: &mut Vec<String>) -> Attributes {
         if a.n_supports
             .as_ref()
             .and_then(ToPrimitive::to_i64)
-            .is_none_or(|n| n < 0 || n > SAFE)
+            .is_none_or(|n| !(0..=SAFE).contains(&n))
         {
             failures.push("svm_regressor_onnx_n_supports_not_nonnegative_safe_integer".into());
         }
@@ -287,12 +287,10 @@ fn failure_context(a: &Attributes) -> Runtime {
             .and_then(ToPrimitive::to_i64)
             .filter(|n| *n >= 0 && *n <= SAFE)
     };
-    let mode = if vc.is_none() {
-        "unresolved"
-    } else if vc.unwrap() > 0 {
-        "svc"
-    } else {
-        "linear"
+    let mode = match vc {
+        None => "unresolved",
+        Some(n) if n > 0 => "svc",
+        Some(_) => "linear",
     };
     let features = if mode == "svc" {
         vc.filter(|n| {
@@ -379,7 +377,7 @@ fn runtime(a: &Attributes, input: &Input) -> Runtime {
     if a.classifier {
         if a.vectors
             .iter()
-            .any(|n| n.to_i64().is_none_or(|n| n < 0 || n > SAFE))
+            .any(|n| n.to_i64().is_none_or(|n| !(0..=SAFE).contains(&n)))
         {
             fail!("vectors_per_class_must_be_nonnegative_safe_integers");
         }

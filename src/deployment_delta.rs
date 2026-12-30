@@ -320,7 +320,18 @@ fn build_deployment_delta(
     if baseline.format != "tflite" || candidate.format != "tflite" {
         return Err("Deployment delta v1 supports TFLite artifacts only.".to_string());
     }
-    if baseline.total_macs.is_none() || candidate.total_macs.is_none() || baseline_analyses.iter().chain(candidate_analyses).any(|analysis| analysis.ops.iter().any(|op| op.bottleneck_assessment_status != "assessed")) {
+    if baseline.total_macs.is_none()
+        || candidate.total_macs.is_none()
+        || baseline_analyses
+            .iter()
+            .chain(candidate_analyses)
+            .any(|analysis| {
+                analysis
+                    .ops
+                    .iter()
+                    .any(|op| op.bottleneck_assessment_status != "assessed")
+            })
+    {
         return Err("Deployment delta requires complete numeric MAC ledgers for both TFLite artifacts. At least one artifact retains symbolic or partial compute cost; audit that artifact and bind its runtime dimensions before requesting this modeled delta.".to_string());
     }
     for (left, right) in baseline_analyses.iter().zip(candidate_analyses) {
@@ -431,7 +442,10 @@ fn delta_artifact(role: &'static str, analysis: &Analysis, sha256: String) -> De
                 .expect("complete MAC ledgers are validated before delta construction"),
         ),
         quantization_classification: analysis.quantization_status.classification.clone(),
-        quantized_compute_mac_ratio: analysis.quantization_status.quantized_compute_mac_percent.map(finite_non_negative),
+        quantized_compute_mac_ratio: analysis
+            .quantization_status
+            .quantized_compute_mac_percent
+            .map(finite_non_negative),
         predicted_effective_chain_breaks: analysis.xnnpack_effective_chain_breaks,
         delegated_mac_ratio: analysis.delegated_mac_percent,
         zero_kernel_slice_count: analysis.weight_integrity.zero_kernel_slice_count,
@@ -449,10 +463,16 @@ fn graph_delta(baseline: &DeltaArtifact, candidate: &DeltaArtifact) -> GraphDelt
         signed_tensor_count: candidate.tensor_count as i64 - baseline.tensor_count as i64,
         signed_total_macs: candidate.total_macs - baseline.total_macs,
         relative_total_macs_delta: relative_delta(candidate.total_macs, baseline.total_macs),
-        signed_quantized_compute_mac_ratio: candidate.quantized_compute_mac_ratio.zip(baseline.quantized_compute_mac_ratio).map(|(right, left)| right - left),
+        signed_quantized_compute_mac_ratio: candidate
+            .quantized_compute_mac_ratio
+            .zip(baseline.quantized_compute_mac_ratio)
+            .map(|(right, left)| right - left),
         signed_predicted_effective_chain_breaks: candidate.predicted_effective_chain_breaks as i64
             - baseline.predicted_effective_chain_breaks as i64,
-        signed_delegated_mac_ratio: candidate.delegated_mac_ratio.zip(baseline.delegated_mac_ratio).map(|(a, b)| a - b),
+        signed_delegated_mac_ratio: candidate
+            .delegated_mac_ratio
+            .zip(baseline.delegated_mac_ratio)
+            .map(|(a, b)| a - b),
         signed_zero_kernel_slice_count: candidate.zero_kernel_slice_count as i64
             - baseline.zero_kernel_slice_count as i64,
         signed_low_grid_utilization_tensors: candidate.low_grid_utilization_tensors as i64

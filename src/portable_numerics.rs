@@ -371,6 +371,11 @@ pub struct NumericalComparison {
     dot: Bins,
     maximum: BigInt,
 }
+impl Default for NumericalComparison {
+    fn default() -> Self {
+        Self::new()
+    }
+}
 #[wasm_bindgen]
 impl NumericalComparison {
     #[wasm_bindgen(constructor)]
@@ -604,6 +609,11 @@ impl NumericalStatistics {
         } else {
             Ok(())
         }
+    }
+}
+impl Default for NumericalStatistics {
+    fn default() -> Self {
+        Self::new()
     }
 }
 #[wasm_bindgen]

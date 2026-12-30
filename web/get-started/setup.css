@@ -106,3 +106,8 @@ button:focus-visible, summary:focus-visible, .os-panel:focus-visible { outline: 
 }
 
 .quick-steps{padding-left:1.4rem}.quick-steps li{padding:.6rem 0}.quick-steps .action{margin:.4rem .5rem .4rem 0}.channel-card:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.quick-steps p{margin:.4rem 0}.quick-steps code{overflow-wrap:anywhere}
+
+.section-links a,.download-actions a{min-height:28px;display:inline-flex;align-items:center}.release-boundary{font-size:.875rem;color:var(--ink-soft)}
+@media(max-width:620px){.status,.assistant-caption,.context-note,.section-links{font-size:.8rem}.section-links a,.download-actions a{min-height:36px}}
+
+.status,.assistant-caption{font-size:.8rem}

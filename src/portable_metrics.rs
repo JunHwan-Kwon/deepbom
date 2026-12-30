@@ -247,8 +247,7 @@ fn ssim(p: &[f64], t: &[f64], shape: &[usize], o: &Value) -> Result<f64, JsValue
     let c1 = (k1 * range).powi(2);
     let c2 = (k2 * range).powi(2);
     let mut total = 0.0;
-    for i in 0..filtered[0].len() {
-        let mp = filtered[0][i];
+    for (i, &mp) in filtered[0].iter().enumerate() {
         let mt = filtered[1][i];
         let vp = (filtered[2][i] - mp * mp).max(0.0);
         let vt = (filtered[3][i] - mt * mt).max(0.0);

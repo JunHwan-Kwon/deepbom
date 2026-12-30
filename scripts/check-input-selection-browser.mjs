@@ -35,6 +35,23 @@ try{
  assert.equal(await p.locator('#runAudit').textContent(),'Analyze & compare');
  assert.equal(await p.locator('#selectedModelName').textContent(),'new-deployment.onnx');
  assert.equal(await p.locator('#onnxExternalDataInput').isDisabled(),false);
+ // Embedded role changes must keep the workspace and actual comparison in sync.
+ await p.locator('#fileInput').setInputFiles(['web/samples/mnist-8.onnx','web/samples/tensorrt_supported_probe.onnx']);
+ await p.getByRole('button',{name:'Analyze & compare',exact:true}).click();
+ const pairFrame=p.frameLocator('#comparisonWorkspace iframe');
+ await pairFrame.locator('#lineageProcedureWarning button').waitFor({timeout:90000});
+ await p.locator('#comparisonWorkspace iframe').evaluate(e=>e.dataset.retained='true');
+ for(const reference of ['tensorrt_supported_probe.onnx','mnist-8.onnx']){
+  await pairFrame.locator('#lineageProcedureWarning button').click();
+  await pairFrame.locator('#lineageProcedureWarning button:not(:disabled)').waitFor({timeout:90000});
+  const candidate=await pairFrame.locator('#lineageCandidate').evaluate(e=>e.files[0].name);
+  assert.equal(await pairFrame.locator('#lineageBaseline').evaluate(e=>e.files[0].name),reference);
+  assert.deepEqual(await p.locator('.entry-pair dd').allTextContents(),[reference+'×',candidate+'×']);
+  assert.equal(await p.locator('#selectedModelName').textContent(),candidate);
+  await p.getByRole('button',{name:'← Back to workspace',exact:true}).click();
+  await p.getByRole('button',{name:'View comparison',exact:true}).click();
+  assert.equal(await p.locator('#comparisonWorkspace iframe').getAttribute('data-retained'),'true');
+ }
  for(const width of [320,390,1440])for(const theme of ['light','dark']){
   await p.setViewportSize({width,height:900});await p.evaluate(t=>document.documentElement.dataset.theme=t,theme);
   assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));

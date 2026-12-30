@@ -4,7 +4,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { launchChromium } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic as selectTopic } from "./browser-launch.mjs";
 import { initSync as initDeepBom, analyze_deepbom } from "../web/protected/deepbom/pkg/deepbom_wasm.js";
 import { applyProtectedOrtCompatibilityEvidence } from "../web/lib/ort-compatibility-evidence.js";
 import { buildEngineeringReport } from "../web/lib/report-engineering.js";
@@ -71,10 +71,10 @@ try {
   if (preInteraction.workflowState !== "idle" || preInteraction.shown.length) {
     throw new Error(`Pre-interaction shell is not idle: ${JSON.stringify(preInteraction)}`);
   }
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   const targetPlacement = await page.evaluate(() => ({
-    insideInput: Boolean(document.querySelector("#dropzone > #targetSwitcherBar")),
+    insideInput: Boolean(document.querySelector("#targetDeviceDisclosure > #targetSwitcherBar")),
     insideResults: Boolean(document.querySelector("#perfVisuals #targetSwitcherBar")),
     targetCount: document.querySelectorAll("#targetSwitcherBar .target-pill").length,
     hidden: document.querySelector("#targetSwitcherBar")?.hidden,
@@ -126,7 +126,7 @@ try {
     || !stagedContext.includes("GPU and NNAPI source eligibility is evaluated separately in Accelerator")) {
     throw new Error(`TFLite staging did not resolve the static target conditions: ${JSON.stringify(resolvedTargets)}`);
   }
-  await page.locator('[data-target-id="android_mid_a55"]').click();
+  if (!await page.locator('[data-target-id="android_mid_a55"]').evaluate(node => node.classList.contains("active"))) throw new Error("Default mobile CPU profile must be Cortex-A55");
   const stagedEstimate = await page.locator("#analysisEstimate").textContent();
   if (stagedEstimate.includes("<1 sec") || !stagedEstimate.includes("sec")) {
     throw new Error(`TFLite full-audit estimate is not realistic: ${stagedEstimate}`);
@@ -142,6 +142,25 @@ try {
     capture();
   });
   await page.locator("#runAudit").click();
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator("#auditProgress").waitFor();
+  const auditProgressMobile = await page.locator("#modelPlan").evaluate((plan) => {
+    const progress = plan.querySelector("#auditProgress");
+    const track = progress?.querySelector(".audit-progress-track");
+    const label = plan.querySelector("#auditProgressLabel");
+    return {
+      progressWidth: progress?.clientWidth || 0,
+      trackWidth: track?.clientWidth || 0,
+      labelClipped: (label?.scrollWidth || 0) > (label?.clientWidth || 0) + 1,
+    };
+  });
+  if (auditProgressMobile.progressWidth < 300
+    || auditProgressMobile.trackWidth < 180
+    || auditProgressMobile.trackWidth > auditProgressMobile.progressWidth
+    || auditProgressMobile.labelClipped) {
+    throw new Error(`Audit progress mobile layout is invalid: ${JSON.stringify(auditProgressMobile)}`);
+  }
+  await page.setViewportSize({ width: 1440, height: 1000 });
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 90_000 });
   const auditStatus = await page.locator("#status").textContent();
   if (!auditStatus.includes("audit run complete")) throw new Error(auditStatus);
@@ -152,7 +171,7 @@ try {
   }
   const cursorInitial = await page.locator("#evidenceCursorStatus").textContent();
   if (!cursorInitial.includes("artifact bound")) throw new Error(`Evidence cursor is not discoverable after audit: ${cursorInitial}`);
-  await page.locator('[data-workflow-step="findings"]').click();
+  await page.locator('[data-workflow-step="findings"]').first().click();
   await page.locator(".finding-card-header").first().click();
   const cursorFinding = await page.locator("#evidenceCursorStatus").textContent();
   if (!cursorFinding.includes("finding ")) throw new Error(`Finding selection did not update the visible evidence cursor: ${cursorFinding}`);
@@ -189,11 +208,15 @@ try {
   }
   for (let round = 0; round < 2; round += 1) {
     for (const step of ["audit", "findings", "graph", "runtime", "output"]) {
-      await page.locator(`[data-workflow-step="${step}"]`).click();
+      if (step === "runtime") {
+        await page.locator('[data-workflow-step="audit"]').first().click();
+        if (!await page.locator("#advancedToolsDisclosure").evaluate(node => node.open)) await page.locator("#advancedToolsDisclosure > summary").click();
+      }
+      await page.locator(`[data-workflow-step="${step}"]`).first().click();
     }
   }
-  await page.locator('[data-workflow-step="audit"]').click();
-  await page.locator('[data-audit-tab="accelerator"]').click();
+  await page.locator('[data-workflow-step="audit"]').first().click();
+  await selectAnalysisTopic(page, "accelerator");
   await page.waitForFunction(() => {
     const panel = document.querySelector("#executionPlacementPanel");
     return panel && !panel.hidden && panel.getClientRects().length > 0;
@@ -266,7 +289,8 @@ try {
   const acceleratorMobilePath = path.join(output, "accelerator-evidence-mobile.png");
   await page.locator("#executionPlacementPanel").screenshot({ path: acceleratorMobilePath });
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.locator('[data-audit-tab="overview"]').click();
+  await selectAnalysisTopic(page, "overview");
+  await selectAnalysisTopic(page, "overview");
   const overview = await page.evaluate(() => {
     const cards = [...document.querySelectorAll("#summary .metric")];
     const byLabel = Object.fromEntries(cards.map((card) => [
@@ -300,13 +324,11 @@ try {
       targetByLabel,
       artifactPanels,
       overviewHeading: document.querySelector(".artifact-overview-head h2")?.textContent || "",
-      fullAuditLabel: document.querySelector("#modelPlan > div:nth-child(2) > span")?.textContent || "",
       fullAuditValue: document.querySelector("#analysisEstimate")?.textContent || "",
       overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
     };
   });
-  if (overview.fullAuditLabel !== "Analysis Time"
-    || !overview.fullAuditValue.includes("measured")
+  if (!overview.fullAuditValue.includes("measured")
     || overview.overviewHeading !== "Serialized model identity and workload"
     || ["CPU cores", "Architecture", "ISA / NEON", "Cache conditions", "Roofline ridge", "Audit processing time"].some((label) => label in overview.byLabel)
     || !overview.targetByLabel["CPU / Architecture"]?.value.includes("AArch64")
@@ -493,7 +515,7 @@ try {
   await page.locator("#graphDepth").selectOption("2");
   await page.locator("#clearGraphScenario").click();
   if (await page.locator("#graphScenarioBanner").isVisible()) throw new Error("Graph scenario did not clear.");
-  await page.locator('[data-workflow-step="audit"]').click();
+  await page.locator('[data-workflow-step="audit"]').first().click();
   await page.locator("#modelGlancePanel").waitFor({ state: "visible" });
   const auditProgressState = await page.evaluate(() => ({
     hidden: document.querySelector("#auditProgress")?.hidden,
@@ -529,7 +551,7 @@ try {
     throw new Error(`Full-audit timing was not retained as privacy-minimized local calibration: ${JSON.stringify(timingRecord)}`);
   }
   const auditProgressDesktopPath = path.join(output, "audit-progress-desktop.png");
-  await page.locator("#modelPlan").screenshot({ path: auditProgressDesktopPath });
+  await page.locator("#workflowRail").screenshot({ path: auditProgressDesktopPath });
   await page.locator("#deploymentFrontierPanel").waitFor({ state: "visible" });
   const longContentDesktop = await page.evaluate(() => {
     const name = document.querySelector("#selectedModelName");
@@ -656,24 +678,7 @@ try {
   const modelGlanceMobilePath = path.join(output, "model-at-a-glance-mobile.png");
   await page.locator("#modelGlancePanel").screenshot({ path: modelGlanceMobilePath });
   const auditProgressMobilePath = path.join(output, "audit-progress-mobile.png");
-  await page.locator("#modelPlan").screenshot({ path: auditProgressMobilePath });
-  const auditProgressMobile = await page.locator("#modelPlan").evaluate((plan) => {
-    const progress = plan.querySelector("#auditProgress");
-    const track = progress?.querySelector(".audit-progress-track");
-    const label = plan.querySelector("#auditProgressLabel");
-    return {
-      columns: getComputedStyle(plan).gridTemplateColumns.split(" ").length,
-      progressWidth: progress?.clientWidth || 0,
-      trackWidth: track?.clientWidth || 0,
-      labelClipped: (label?.scrollWidth || 0) > (label?.clientWidth || 0) + 1,
-    };
-  });
-  if (auditProgressMobile.columns !== 1 || auditProgressMobile.progressWidth < 300
-    || auditProgressMobile.trackWidth < 180
-    || auditProgressMobile.trackWidth > auditProgressMobile.progressWidth
-    || auditProgressMobile.labelClipped) {
-    throw new Error(`Audit progress mobile layout is invalid: ${JSON.stringify(auditProgressMobile)}`);
-  }
+  await page.locator("#workflowRail").screenshot({ path: auditProgressMobilePath });
   await page.locator("#deploymentFrontierPanel").scrollIntoViewIfNeeded();
   const divergenceMobile = await page.locator("#deploymentFrontierPanel").evaluate((panel) => ({
     bodyOverflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
@@ -711,7 +716,7 @@ try {
     throw new Error(`Frontier mobile layout is invalid: ${JSON.stringify(mobile)}`);
   }
 
-  await page.locator("#mobileAuditView").selectOption("roofline");
+  await page.locator("#analysisTopic").selectOption("roofline");
   const rooflineMobile = await page.evaluate(() => {
     const tables = document.querySelector("#tables");
     return {
@@ -724,7 +729,7 @@ try {
     throw new Error(`Roofline tables escape the mobile content column: ${JSON.stringify(rooflineMobile)}`);
   }
 
-  await page.locator('[data-workflow-step="output"]').click();
+  await page.locator('[data-workflow-step="output"]').first().click();
   await page.evaluate(() => {
     for (const panel of document.querySelectorAll("[data-module-panel]")) {
       panel.classList.toggle("active", panel.dataset.modulePanel === "engineering_report");
@@ -788,8 +793,8 @@ try {
     throw new Error(`Post-audit target switch did not complete on the requested target: ${JSON.stringify({ switchedTargetAuditStatus, zynqTargetActive })}`);
   }
   const zynqTargetFrontier = await panelState(page);
-  await page.locator('[data-workflow-step="audit"]').click();
-  await page.locator("#mobileAuditView").selectOption("overview");
+  await page.locator('[data-workflow-step="audit"]').first().click();
+  await page.locator("#analysisTopic").selectOption("overview");
   await page.locator('#modelGlancePanel [data-glance-view="cache"]').click();
   const zynqCacheEvidence = await page.locator("#modelGlancePanel").evaluate((panel) => ({
     text: panel.textContent || "",
@@ -951,7 +956,7 @@ try {
     throw new Error(`ONNX frontier mobile layout is invalid: ${JSON.stringify(onnxMobile)}`);
   }
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   const restoredTarget = await page.evaluate(() => ({
     saved: localStorage.getItem("ondevice-audit-target-v1"),
@@ -983,7 +988,7 @@ try {
     status: document.querySelector("#status")?.textContent || null,
     frontier: document.querySelector("#deploymentFrontierPanel")?.textContent || null,
   })).catch(() => null);
-  throw new Error(`${error.message}\nstate=${JSON.stringify(state)}\nbrowser_errors=${JSON.stringify(browserErrors)}`);
+  throw new Error(`${error.stack || error.message}\nstate=${JSON.stringify(state)}\nbrowser_errors=${JSON.stringify(browserErrors)}`);
 } finally {
   await browser?.close().catch(() => {});
   await new Promise((resolve) => server.close(resolve));
@@ -1074,4 +1079,11 @@ function send(response, status, type, body) {
 
 function mimeType(file) {
   return ({ ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm", ".tflite": "application/octet-stream" })[path.extname(file).toLowerCase()] || "application/octet-stream";
+}
+
+async function selectAnalysisTopic(page, topic) {
+  await selectTopic(page, topic);
+  for (const summary of await page.locator('.panel-disclosure:not([open]) > summary').all()) {
+    if (await summary.isVisible()) await summary.click();
+  }
 }

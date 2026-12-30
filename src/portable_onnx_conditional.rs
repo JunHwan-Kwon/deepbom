@@ -47,7 +47,8 @@ fn unique_variants(vs: Vec<Value>) -> Vec<Value> {
 }
 fn unique_failures(vs: Vec<Value>) -> Vec<Value> {
     let mut seen = BTreeSet::new();
-    vs.into_iter().filter_map(|v|{let mut n=json!({"status":v["status"].as_str().filter(|s|!s.is_empty()).unwrap_or("not_assessed"),"reason":v["reason"].as_str().filter(|s|!s.is_empty()).unwrap_or("conditional_shape_variant_not_assessed"),"conditions":if v["conditions"].is_array(){v["conditions"].clone()}else{json!([])},"details":v["details"]});if truth(&v["output_name"]){n["output_name"]=v["output_name"].clone();}if seen.insert(n.to_string()){Some(n)}else{None}}).collect()
+    vs.into_iter().filter_map(|v|{let mut n=json!({"status":v["status"].as_str().filter(|s|!s.is_empty()).unwrap_or("not_assessed"),"reason":v["reason"].as_str().filter(|s|!s.is_empty()).unwrap_or("conditional_shape_variant_not_assessed"),"conditions":if v["conditions"].is_array(){v["conditions"].clone()}else{json!([])},"details":v["details"]});if truth(&v["output_name"]){n["output_name"]=v["output_name"].clone();}
+if seen.insert(n.to_string()){Some(n)}else{None}}).collect()
 }
 fn infer(v: &Value) -> R<Value> {
     Ok(crate::portable_onnx_node::run(v)?

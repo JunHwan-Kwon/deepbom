@@ -160,7 +160,9 @@ pub(crate) fn cost(v: &Value) -> Result<Value, String> {
                 return Ok(no(format!("{op} MACs require known equal-rank N,C,D1...Dn input/output and M,C/group,k1...kn weight shapes.")));
             }
             if !crate::portable_shape::conv_attributes_valid(a, &weight["shape"]) {
-                return Ok(no(format!("{op} spatial attributes contradict the serialized kernel or spatial contract.")));
+                return Ok(no(format!(
+                    "{op} spatial attributes contradict the serialized kernel or spatial contract."
+                )));
             }
             let g = int(a, "group", 1).unwrap_or(0);
             if g <= 0

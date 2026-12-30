@@ -1,7 +1,7 @@
 {
   "schema": "deepbom.artifact_derived_interface_baseline.v1",
   "source_kind": "artifact_derived_baseline",
-  "captured_at": "2026-12-29T02:17:56.948Z",
+  "captured_at": "2026-12-29T14:08:09.843Z",
   "artifact_sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5",
   "artifact": {
     "filename": "mobilenetv2-12.onnx",
@@ -10,11 +10,11 @@
   },
   "analyzer": {
     "name": "DEEPBOM",
-    "semantic_version": "2.9.4",
-    "build_commit": "16e7c2a7a3aae41b65c475ea8d3843c11c9432c9",
-    "build_content_sha256": "d0291a751ab1113a6dd5e3610b30a685e41072daeba48443e84c79d3ebae891a",
+    "semantic_version": "2.9.8",
+    "build_commit": "0ef5fb3f97b82be8452fbb0ffdcd8f9aa5247687",
+    "build_content_sha256": "fb982a781372e4578ece3b9a65d7b9c9cf256676b4431a11987e87cdef42fae4",
     "rulepack_version": "deepbom.rulepack.2026-07-24.63",
-    "rulepack_sha256": "59ea1a4560013c068aafd7856a46d9bdd37351c383a294fd3380d824e51192b8"
+    "rulepack_sha256": "e76f4f8f0959be21b6c97b84a7a268e75d18c4171a813d8dcc3b6042bb88096f"
   },
   "interface_contract_ledger_sha256": "a4241441fad90ca6faf2107cf2950d9b31a7feaf195d36a5f76f58ff9cc198d4",
   "parameters": [
@@ -336,5 +336,5 @@
     }
   ],
   "interpretation_boundary": "This is an artifact-derived baseline for later serialized external-interface comparison. It is not an approved production declaration, implementation attestation, runtime contract, task-quality result, or release authorization.",
-  "baseline_contract_sha256": "b1adbb7ef6cd99c731d4a10ec3e537d98cc982fce810c41f294a9485fdabc112"
+  "baseline_contract_sha256": "828af994ae1a80eb762e41d6eba934d51225d4278ef7f94fa9b807ca4fa477ca"
 }

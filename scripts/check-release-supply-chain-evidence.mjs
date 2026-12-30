@@ -22,7 +22,7 @@ const run = spawnSync(process.execPath, [
   "--provenance", provenancePath,
   "--subject-dir", release,
   "--commit", commit,
-], { cwd: root, encoding: "utf8", env: { ...process.env, SOURCE_DATE_EPOCH: "0" } });
+], { cwd: root, encoding: "utf8", env: { ...process.env, SOURCE_DATE_EPOCH: "0", GITHUB_RUN_ID: "", GITHUB_WORKFLOW_REF: "" } });
 assert.equal(run.status, 0, `${run.stdout}\n${run.stderr}`);
 
 const sbom = JSON.parse(await readFile(sbomPath, "utf8"));

@@ -457,7 +457,7 @@ fn assess_op_inner(row: &KernelWitnessOpRow) -> Result<ChannelVitalityOpRow, Str
         mode_dependent_constant_channel_indices: mode_dependent_indices,
         top_channels: witnesses.into_iter().take(TOP_CHANNEL_LIMIT).collect(),
         source_witness_ledger_sha256: row.witness_ledger_sha256.clone(),
-        vitality_ledger_sha256: hex_digest(ledger.finalize().as_slice()),
+        vitality_ledger_sha256: crate::hex_lower(ledger.finalize().as_slice()),
         ledger_hash_method: "SHA-256 over deepbom.channel_vitality.v1 NUL, the 64-byte lowercase source witness-ledger digest, then 13 signed i64 little-endian fields per channel: op, channel, default min/max preclamp, default min/max output, single min/max preclamp, single min/max output, sign code, default reason code, single reason code; missing values use INT64_MIN.",
     })
 }
@@ -694,10 +694,6 @@ fn sign_label(code: i8) -> &'static str {
 
 fn sum<T>(rows: &[&T], value: impl Fn(&T) -> usize) -> usize {
     rows.iter().map(|row| value(row)).sum()
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn source_references() -> Vec<SourceReference> {

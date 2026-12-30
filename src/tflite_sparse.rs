@@ -665,10 +665,7 @@ fn metadata_digest(
         update_usizes(&mut hash, &dimension.indices);
     }
     update_usizes(&mut hash, dense_indices);
-    hash.finalize()
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect()
+    crate::hex_lower(&hash.finalize())
 }
 
 fn update_i32s(hash: &mut Sha256, values: &[i32]) {

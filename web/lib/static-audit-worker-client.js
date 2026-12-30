@@ -7,19 +7,18 @@ export function createStaticAuditWorkerClient({ createWorker = null, inactivityT
   if (!Number.isSafeInteger(inactivityTimeoutMs) || inactivityTimeoutMs <= 0) {
     throw new Error("Static audit Worker inactivity timeout must be a positive safe integer.");
   }
-  let worker = null;
-  let sequence = 0;
-  let loadedBytes = null;
-  let loadedFilename = "";
+  let worker = null, sequence = 0, generation = 0, loaded = {};
+  let modelQueue = Promise.resolve();
   const pending = new Map();
 
   function ensureWorker() {
     if (worker) return worker;
-    const factory = createWorker || (() => new Worker(WORKER_URL, { type: "module", name: "deepbom-static-audit" }));
-    worker = factory();
+    worker = createWorker ? createWorker() : new Worker(WORKER_URL, { type: "module", name: "deepbom-static-audit" });
     worker.addEventListener("message", handleMessage);
-    worker.addEventListener("error", (event) => failWorker(event.message || "Static audit worker failed."));
-    worker.addEventListener("messageerror", () => failWorker("Static audit worker returned an unreadable message."));
+    const active = worker;
+    const fail = message => { if (worker === active) failWorker(message); };
+    worker.addEventListener("error", event => fail(event.message || "Static audit worker failed."));
+    worker.addEventListener("messageerror", () => fail("Static audit worker returned an unreadable message."));
     return worker;
   }
 
@@ -38,6 +37,8 @@ export function createStaticAuditWorkerClient({ createWorker = null, inactivityT
   }
 
   function failWorker(message) {
+    generation++;
+    modelQueue = Promise.resolve();
     for (const request of pending.values()) {
       clearTimeout(request.timeoutId);
       request.reject(new Error(message));
@@ -45,8 +46,7 @@ export function createStaticAuditWorkerClient({ createWorker = null, inactivityT
     pending.clear();
     worker?.terminate();
     worker = null;
-    loadedBytes = null;
-    loadedFilename = "";
+    loaded = {};
   }
 
   function request(operation, payload = {}, onStatus = null) {
@@ -55,7 +55,8 @@ export function createStaticAuditWorkerClient({ createWorker = null, inactivityT
       const state = { resolve, reject, onStatus, operation, timeoutId: null };
       pending.set(id, state);
       armTimeout(id, state);
-      ensureWorker().postMessage({ id, operation, payload });
+      try { ensureWorker().postMessage({ id, operation, payload }); }
+      catch (error) { failWorker(error.message); }
     });
   }
 
@@ -67,42 +68,37 @@ export function createStaticAuditWorkerClient({ createWorker = null, inactivityT
     }, inactivityTimeoutMs);
   }
 
-  async function ensureModel(bytes, filename, onStatus) {
-    if (bytes === loadedBytes && filename === loadedFilename) return;
-    await request(STATIC_AUDIT_OPERATION.LOAD_MODEL, { bytes, filename }, onStatus);
-    loadedBytes = bytes;
-    loadedFilename = filename;
-  }
-
   async function run(operation, { bytes, filename, onStatus = null, ...payload }) {
     if (!(bytes instanceof Uint8Array)) {
       throw new Error("Static audit Worker model operations require Uint8Array bytes.");
     }
-    await ensureModel(bytes, filename, onStatus);
-    return request(operation, payload, onStatus);
+    const epoch = generation;
+    const check = () => { if (epoch !== generation) throw new Error("Static audit worker was reset."); };
+    // Loading and using a model form one unit; resets also invalidate queued work.
+    const next = modelQueue.then(async () => {
+      check();
+      if (bytes !== loaded.bytes || filename !== loaded.filename) {
+        await request(STATIC_AUDIT_OPERATION.LOAD_MODEL, { bytes, filename }, onStatus);
+        check();
+        loaded = { bytes, filename };
+      }
+      return request(operation, payload, onStatus);
+    });
+    modelQueue = next.catch(() => {});
+    return next;
   }
 
   function runFile(operation, { file = null, files = null, onStatus = null, ...payload }) {
-    const hasFile = Boolean(file && typeof file.slice === "function" && Number.isFinite(file.size));
-    const hasFiles = Array.isArray(files) && files.length > 0
-      && files.every((item) => item && typeof item.slice === "function" && Number.isFinite(item.size));
+    const valid = f => Boolean(f && typeof f.slice === "function" && Number.isFinite(f.size));
+    const hasFile = valid(file), hasFiles = Array.isArray(files) && files.length > 0 && files.every(valid);
     if (hasFile === hasFiles) {
       throw new Error("Static audit Worker file operations require exactly one file or one non-empty file array.");
     }
-    const filePayload = hasFile
-      ? { file }
-      : {
-          files: files.map((item) => ({
-            file: item,
-            path: String(item.webkitRelativePath || item.name || ""),
-          })),
-        };
-    return request(operation, { ...payload, ...filePayload }, onStatus);
+    const input = hasFile ? { file } : {
+      files: files.map(file => ({ file, path: String(file.webkitRelativePath || file.name || "") })),
+    };
+    return request(operation, { ...payload, ...input }, onStatus);
   }
 
-  function reset() {
-    failWorker("Static audit worker was reset.");
-  }
-
-  return { reset, run, runFile };
+  return { reset: () => failWorker("Static audit worker was reset."), run, runFile };
 }

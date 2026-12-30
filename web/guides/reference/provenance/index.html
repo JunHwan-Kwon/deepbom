@@ -1,5 +1,19 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Provenance &amp; identity | DEEPBOM Documentation</title><meta name="description" content="Connect artifact evidence to explicit data, code, run and evaluation declarations while keeping identity separate from truth."><link rel="canonical" href="https://deepbom.org/guides/reference/provenance/"><link rel="stylesheet" href="/evaluate/evaluation.css"></head><body class="agent-guide"><main class="brief-main"><p class="eyebrow">DEEPBOM documentation</p><h1>Provenance &amp; identity</h1><p class="lede">Connect artifact evidence to explicit data, code, run and evaluation declarations while keeping identity separate from truth.</p>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Provenance &amp; identity | DEEPBOM Documentation</title><meta name="description" content="Connect artifact evidence to explicit data, code, run and evaluation declarations while keeping identity separate from truth."><link rel="canonical" href="https://deepbom.org/guides/reference/provenance/"><link rel="stylesheet" href="/evaluate/evaluation.css"><meta property="og:type" content="website" />
+<meta property="og:title" content="Provenance &amp; identity | DEEPBOM Documentation" />
+<meta property="og:description" content="Connect artifact evidence to explicit data, code, run and evaluation declarations while keeping identity separate from truth." />
+<meta property="og:url" content="https://deepbom.org/guides/reference/provenance/" />
+<meta property="og:site_name" content="DEEPBOM" />
+<meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Provenance &amp; identity | DEEPBOM Documentation" />
+<meta name="twitter:description" content="Connect artifact evidence to explicit data, code, run and evaluation declarations while keeping identity separate from truth." />
+<meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+</head><body class="agent-guide"><main class="brief-main"><p class="eyebrow">DEEPBOM documentation</p><h1>Provenance &amp; identity</h1><p class="lede">Connect artifact evidence to explicit data, code, run and evaluation declarations while keeping identity separate from truth.</p>
 <h2 id="binding">Bind the source before adding context</h2>
 <p>Provenance IR connections attach to a validated Model IR and its artifact/artifact-set identity. The input names the full artifact SHA-256 and the artifact-set SHA-256, or explicit null when there is no set. An optional Model IR digest must agree when supplied. A matching filename is not a sufficient binding.</p>
 <p>The input is <code>deepbom.provenance_input.v1</code>; the result is <code>deepbom.provenance_ir.v1</code>, with digest field <code>provenance_ir_sha256</code>. Read the <a href="/schemas/deepbom-provenance-ir-v1.schema.json">schema</a> and <a href="/guides/omop-metadata/">OMOP connection walkthrough</a>.</p>

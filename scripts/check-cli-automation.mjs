@@ -117,6 +117,7 @@ assert.deepEqual(regulatoryGate.blocking_finding_ids, ["EA-TEST-0001", "EA-TEST-
 assert.match(regulatoryGate.interpretation_boundary, /does not determine legal compliance/);
 
 const sarif = buildSarifDocument(syntheticEnvelope, { version, policyResult: blockHigh });
+assert.equal(sarif.runs[0].tool.driver.version, version);
 assert.equal(sarif.version, "2.1.0");
 assert.equal(sarif.runs[0].tool.driver.rules.length, syntheticEnvelope.findings.length);
 assert.equal(sarif.runs[0].results.length, syntheticEnvelope.findings.length);

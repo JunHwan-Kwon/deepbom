@@ -1187,7 +1187,7 @@ fn graph_ledger_sha256(edges: &[PropagationGraphEdge]) -> String {
         update_string(&mut digest, &edge.consumer_domain);
         update_string(&mut digest, &edge.predicted_boundary_direction);
     }
-    hex_digest(digest.finalize().as_slice())
+    crate::hex_lower(digest.finalize().as_slice())
 }
 
 fn source_ledger_sha256(source: &PropagationSource, graph_ledger_sha256: &str) -> String {
@@ -1240,7 +1240,7 @@ fn source_ledger_sha256(source: &PropagationSource, graph_ledger_sha256: &str) -
         update_usize_slice(&mut digest, &point.influenced_input_tensor_indices);
         update_usize_slice(&mut digest, &point.uninfluenced_input_tensor_indices);
     }
-    hex_digest(digest.finalize().as_slice())
+    crate::hex_lower(digest.finalize().as_slice())
 }
 
 fn update_u64(digest: &mut Sha256, value: usize) {
@@ -1343,10 +1343,6 @@ fn sum_source_decimals(
         .filter_map(|source| field(source).parse::<u128>().ok())
         .sum::<u128>()
         .to_string()
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 fn empty_rounding_equivalence() -> RoundingEquivalenceAnalysis {

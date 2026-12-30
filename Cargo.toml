@@ -1,7 +1,8 @@
 [package]
 name = "tflite_wasm_audit"
-version = "2.9.8"
+version = "2.9.9"
 edition = "2021"
+rust-version = "1.85"
 description = "Browser-side TFLite static audit WebAssembly module."
 repository = "https://github.com/JunHwan-Kwon/deepbom"
 license-file = "LICENSE"

@@ -6,16 +6,30 @@
   <title>CLI Handbook | DEEPBOM Guides</title>
   <meta name="description" content="Learn DEEPBOM CLI commands with practical examples: audit models, inspect tensors, compare artifacts, export CycloneDX and diagrams, automate checks, and connect local AI tools." />
   <link rel="canonical" href="https://deepbom.org/guides/cli/" />
-  <meta property="og:title" content="DEEPBOM CLI Handbook" />
-  <meta property="og:description" content="A practical command-line guide, from a first model audit to reproducible evidence and automation." />
-  <meta property="og:image" content="https://deepbom.org/web/og-image.png" />
+
+
+
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"DEEPBOM CLI Handbook","url":"https://deepbom.org/guides/cli/","about":{"@id":"https://deepbom.org/#app"},"author":{"@id":"https://deepbom.org/#author"}}</script>
   <link rel="icon" href="/chatgpt/deepbom-app-icon.svg" type="image/svg+xml" />
   <link rel="stylesheet" href="../../evaluate/evaluation.css" />
   <link rel="stylesheet" href="./book.css" />
   <script type="module" src="./book.js"></script>
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guides","item":"https://deepbom.org/guides/"},{"@type":"ListItem","position":2,"name":"CLI Handbook","item":"https://deepbom.org/guides/cli/"}]}</script>
-<script src="/web/lib/theme-ui.js"></script></head>
+<script src="/web/lib/theme-ui.js"></script><meta property="og:type" content="website" />
+<meta property="og:title" content="CLI Handbook | DEEPBOM Guides" />
+<meta property="og:description" content="Learn DEEPBOM CLI commands with practical examples: audit models, inspect tensors, compare artifacts, export CycloneDX and diagrams, automate checks, and connect local AI tools." />
+<meta property="og:url" content="https://deepbom.org/guides/cli/" />
+<meta property="og:site_name" content="DEEPBOM" />
+<meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="CLI Handbook | DEEPBOM Guides" />
+<meta name="twitter:description" content="Learn DEEPBOM CLI commands with practical examples: audit models, inspect tensors, compare artifacts, export CycloneDX and diagrams, automate checks, and connect local AI tools." />
+<meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+</head>
 <body class="cli-book">
   <a class="book-skip" href="#main">Skip to handbook</a>
   <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/" aria-current="location">Docs</a><a href="/evaluate/">For reviewers</a></nav></header>
@@ -36,7 +50,7 @@
     </nav></aside>
     <main class="book-main" id="main">
       <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/guides/">Guides</a></li><li><span aria-current="page">CLI Handbook</span></li></ol></nav>
-      <p class="eyebrow">CLI / <span data-cli-version>2.9.8</span></p>
+      <p class="eyebrow">CLI / <span data-cli-version>2.9.9</span></p>
       <h1>CLI Handbook</h1>
       <p class="lede">Inspect a model, understand its evidence, and save a reproducible result. Work through the chapters or jump directly to the command you need.</p>
       <div class="book-actions"><a class="primary" href="#start">Run your first audit</a><a href="./reference/">Command reference</a><button type="button" data-print hidden>Print / Save as PDF</button></div>
@@ -44,10 +58,10 @@
 
       <section id="start"><p class="eyebrow">01 / Getting started</p><h2>Install once. Inspect your first file.</h2>
         <p>With Node.js 20 or newer, install the pinned release and verify the installation:</p>
-        <div class="book-code"><pre><code>npm install -g deepbom@2.9.6
+        <div class="book-code"><pre><code>npm install -g deepbom@2.9.8
 deepbom --version
 deepbom self-test --compact</code></pre></div>
-        <p>For Python, Cargo, standalone binaries, or a graphical application, see <a href="/get-started/#cli">installation methods</a>. To run without a global installation, replace <code>deepbom</code> with <code>npx -y deepbom@2.9.6</code>; its first run downloads the package.</p>
+        <p>For Python, Cargo, standalone binaries, or a graphical application, see <a href="/get-started/#cli">installation methods</a>. To run without a global installation, replace <code>deepbom</code> with <code>npx -y deepbom@2.9.8</code>; its first run downloads the package.</p>
         <p>Try the small <a href="/web/samples/mnist-8.onnx" download>MNIST ONNX sample</a> (26,454 bytes; <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/web/samples/README.md">source and license</a>). Open a terminal in its download directory:</p>
         <div class="book-code"><pre><code>deepbom audit "./mnist-8.onnx" --summary --expected-sha256 2f06e72de813a8635c9bc0397ac447a601bdbfa7df4bebc278723b958831c9bf --offline</code></pre></div>
         <p>The summary identifies the artifact by its full SHA-256 and separates artifact defects, cautions, and evidence gaps. <code>self-test</code> checks the installation; it does not validate the quality of your model.</p>

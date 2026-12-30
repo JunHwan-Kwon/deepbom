@@ -16,7 +16,7 @@ const ready=()=>page.waitForFunction(()=>document.getElementById('status')?.text
 try{
  await page.goto(base+'/search/');await ready();
  assert.match(await page.locator('#resultCount').textContent(),new RegExp('^'+entries.length+' model records'));
- assert.equal(await page.locator('header nav a[href="/evaluate/"]').count(),0);
+ assert.equal(await page.locator('header nav a[href="/evaluate/"]').textContent(),'For reviewers');
  const inspectionOnly=entries.find(e=>!e.structure&&records.models.some(m=>m.repository===e.title&&m.revision===e.revision&&m.bom_directory));
  await page.getByRole('searchbox',{name:'Find a model in the atlas'}).fill(inspectionOnly.title);
  assert.match(await page.locator('.atlas-panel').textContent(),/Inspection records/);
@@ -53,6 +53,7 @@ try{
  await page.goto(base+'/search/#atlas='+encodeURIComponent(graph.id));await page.locator('.atlas-panel').getByRole('button',{name:'Inspection & BOM',exact:true}).click();
  await page.locator('#inspectionPanel').waitFor();assert.equal(await page.locator('#inspectionTitle').textContent(),graph.title);
  assert.match(await page.locator('#inspectionDetails').textContent(),/Full payload inspection is not established/);
+ const recorded=page.waitForEvent('download');await page.getByRole('button',{name:'Download recorded BOM',exact:true}).click();assert((await readFile(await(await recorded).path())).equals(await readFile('web'+graph.bom)));
  assert(await page.getByRole('button',{name:'Compare this model',exact:true}).isVisible());
  await page.getByRole('button',{name:'Compare this model',exact:true}).click();await page.waitForFunction(()=>!document.querySelector('#queryPanel').hidden&&!document.querySelector('#localFiles').disabled,null,{timeout:90000});
  assert.match(await page.locator('#selectedTitle').textContent(),/mobilenet/);

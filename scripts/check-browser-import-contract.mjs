@@ -4,24 +4,23 @@ import { parse } from "acorn";
 import { normalizePath } from "./path-utils.mjs";
 import { collectFileSizes } from "./size-utils.mjs";
 
-const roots = ["web"];
 const errors = [];
 const exportCache = new Map();
 let checkedImports = 0;
 let checkedUsage = 0;
 
-const files = (await Promise.all(roots.map((root) => collectFileSizes(root, { relativeRoot: "." }))))
-  .flat()
+const files = (await collectFileSizes("web", { relativeRoot: "." }))
   .map((file) => file.path)
   .filter((file) => file.endsWith(".js"))
   .filter((file) => !file.includes("/protected/deepbom/pkg/"));
 
 for (const file of files) {
   const source = readFileSync(file, "utf8");
-  const body = sourceWithoutStaticImports(source);
-  for (const item of parseStaticImports(source)) {
+  const imports = staticImports(source);
+  const body = sourceWithoutStaticImports(source, imports);
+  for (const item of parseStaticImports(imports)) {
     for (const localName of item.localNames) {
-      checkedUsage += 1;
+      checkedUsage++;
       if (!identifierUsed(body, localName)) {
         errors.push(`${file}: imports ${localName} from ${item.specifier}, but does not use it.`);
       }
@@ -37,7 +36,7 @@ for (const file of files) {
     }
     const exports = exportedNames(resolved);
     for (const name of item.names) {
-      checkedImports += 1;
+      checkedImports++;
       if (!exports.has(name)) {
         errors.push(`${file}: imports ${name} from ${item.specifier}, but ${resolved} does not export it.`);
       }
@@ -47,9 +46,7 @@ for (const file of files) {
 
 if (errors.length) {
   console.error("Browser import contract check failed:");
-  for (const error of errors) {
-    console.error(`- ${error}`);
-  }
+  console.error(errors.join("\n"));
   process.exit(1);
 }
 
@@ -60,8 +57,8 @@ function staticImports(source) {
     .filter((node) => node.type === "ImportDeclaration");
 }
 
-function parseStaticImports(source) {
-  return staticImports(source).map((node) => ({
+function parseStaticImports(imports) {
+  return imports.map((node) => ({
     specifier: node.source.value,
     names: node.specifiers.flatMap((item) => item.type === "ImportNamespaceSpecifier" ? []
       : [item.type === "ImportDefaultSpecifier" ? "default" : (item.imported.name ?? item.imported.value)]),
@@ -70,23 +67,15 @@ function parseStaticImports(source) {
 }
 
 function isLocalManagedImport(specifier, resolved) {
-  if (!specifier.startsWith(".") && !specifier.startsWith("..")) {
-    return false;
-  }
-  return resolved.startsWith("web/") || resolved.startsWith("pkg/");
+  return specifier.startsWith(".") && /^(web|pkg)\//.test(resolved);
 }
 
 function exportedNames(file) {
-  if (exportCache.has(file)) {
-    return exportCache.get(file);
-  }
+  if (exportCache.has(file)) return exportCache.get(file);
   const source = readFileSync(file, "utf8");
   const names = new Set();
 
-  for (const match of source.matchAll(/export\s+(?:async\s+)?function\s+([a-zA-Z_$][\w$]*)/g)) {
-    names.add(match[1]);
-  }
-  for (const match of source.matchAll(/export\s+(?:const|let|var|class)\s+([a-zA-Z_$][\w$]*)/g)) {
+  for (const match of source.matchAll(/export\s+(?:(?:async\s+)?function|const|let|var|class)\s+([a-zA-Z_$][\w$]*)/g)) {
     names.add(match[1]);
   }
   for (const match of source.matchAll(/export\s*\{([\s\S]*?)\}/g)) {
@@ -105,8 +94,8 @@ function exportedNames(file) {
   return names;
 }
 
-function sourceWithoutStaticImports(source) {
-  for (const node of staticImports(source).reverse()) {
+function sourceWithoutStaticImports(source, imports) {
+  for (const node of imports.toReversed()) {
     source = source.slice(0, node.start) + source.slice(node.end);
   }
   return source;

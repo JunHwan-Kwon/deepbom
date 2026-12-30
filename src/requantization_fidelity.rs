@@ -640,7 +640,7 @@ fn assess_op(
         channel_single_rounding_quantized_multipliers: single_multipliers,
         channel_single_rounding_shifts: single_shifts,
         worst_channel,
-        channel_ledger_sha256: hex_digest(ledger.finalize().as_slice()),
+        channel_ledger_sha256: crate::hex_lower(ledger.finalize().as_slice()),
         ledger_hash_method: ledger_hash_method(),
     }
 }
@@ -718,7 +718,8 @@ fn valid_scale(value: f64) -> bool {
 }
 
 fn quantized_code_range(dtype: &str) -> Option<[i64; 2]> {
-    crate::quantization_math::storage_code_range_8bit(dtype).map(|(minimum, maximum)| [minimum, maximum])
+    crate::quantization_math::storage_code_range_8bit(dtype)
+        .map(|(minimum, maximum)| [minimum, maximum])
 }
 
 fn tensor_at(tensors: &[TensorInfo], index: i32) -> Option<&TensorInfo> {
@@ -790,10 +791,6 @@ fn source_reference(
         url: format!("https://github.com/tensorflow/tensorflow/blob/{TFLITE_SOURCE_COMMIT}/{file}"),
         sha256,
     }
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[cfg(test)]

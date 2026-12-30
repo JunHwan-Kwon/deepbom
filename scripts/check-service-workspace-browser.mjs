@@ -19,7 +19,7 @@ try{
  assert.equal(await page.locator('#modelPlan').isVisible(),false);
  assert.equal(await page.locator('#authLogout').isVisible().catch(()=>false),false);
  await page.locator('#modelNameSearch').fill('qwen');await page.locator('#homeSearchResults article').first().waitFor();
- assert(!requests.some(r=>new URL(r.url).pathname==='/web/app.js'),'Name search must not load the analyzer');
+ assert(!requests.some(r=>new URL(r.url).pathname==='/web/app.js'),'Name search stays lightweight');
  assert((await page.locator('#homeSearchResults article').count())>0);
  assert((await page.locator('#homeSearchResults a').evaluateAll(es=>es.map(e=>e.href))).every(u=>!u.startsWith('javascript:')));
  await page.locator('#modelNameSearch').fill('<img src=x onerror=alert(1)>');await page.waitForFunction(()=>document.querySelector('#homeSearchStatus').textContent.includes('No matching public record'));
@@ -32,9 +32,9 @@ try{
  result.elapsed_seconds=(Date.now()-started)/1000;
  await page.evaluate(()=>window.auditNavigationSentinel=true);
  await page.locator('a.skip-link').focus();await page.keyboard.press('Enter');
- assert(await page.evaluate(()=>window.auditNavigationSentinel===true&&document.body.dataset.workflowState==='audited'),'Skip link must preserve the analyzed session');
+ assert(await page.evaluate(()=>window.auditNavigationSentinel===true&&document.body.dataset.workflowState==='audited'),'Skip link preserves the session');
  assert.equal(await page.locator('a[href="/guides/evidence-ir/standards/"]').first().evaluate(a=>new URL(a.href).pathname),'/guides/evidence-ir/standards/');
- assert(await page.locator('#modelAtlas').isHidden(),'Map collapses while the audit is active');
+ assert(await page.locator('#modelAtlas').isHidden(),'Map collapses during audit');
 
  const observed=await page.evaluate(()=>window.progressObservations);assert(observed.length>0);assert(!observed.some(r=>/ready to run/i.test(`${r.plan} ${r.mode} ${r.action}`)));
  const reviewHeadline=await page.locator('#reviewSummaryPanel h2').textContent();assert.match(reviewHeadline,/0 artifact defects.*high-priority findings to review/);
@@ -64,7 +64,6 @@ try{
  assert(await page.locator('#reviewSummaryPanel').isVisible());
  assert.match(await page.locator('.review-audit-duration').textContent(),/completed in [\d.]+ s/);
  assert(await page.evaluate(()=>['summary','insightDashboard','perfVisuals','graphExplorer'].every(id=>document.getElementById('workflowConsole').contains(document.getElementById(id)))));
- // Follow an operation link before Graph has ever been opened.
  await tab('audit').click();await page.locator('#analysisTopic').selectOption('quant-labs');await page.locator('[data-quant-lab-tab=residual-contract]').click();
  const migration=page.locator('#contractMigrationPanel');await migration.evaluate(e=>{for(let p=e.parentElement;p;p=p.parentElement)if(p.tagName==='DETAILS')p.open=true;});await migration.scrollIntoViewIfNeeded();
  const opLink=page.locator('[data-migration-open-graph="28"]').first();
@@ -85,7 +84,6 @@ try{
  const contextGroup=page.locator('#findingsBody .finding-group').filter({has:page.locator('[data-finding-id="EA-LIN-0001"]')});
  assert.equal(await contextGroup.getAttribute('open'),null);await contextGroup.locator('> summary').click();
  const lineage=page.locator('[data-finding-id="EA-LIN-0001"]');await lineage.locator('> summary').click();
- // Inline comparison keeps the analyzed file and never opens a second tab.
  await lineage.getByRole('button',{name:'Compare with a reference'}).click();
  const search=page.frameLocator('#comparisonWorkspace iframe');
  await search.locator('#lineageCandidate').evaluate(async e=>{while(!e.files.length)await new Promise(r=>setTimeout(r,100));});
@@ -94,12 +92,13 @@ try{
  result.inline_comparison=true;
  await tab('audit').click();assert(await page.locator('#analysisTopic').isVisible());
  await page.locator('#deploymentDecisionDetails > summary').click();const hotspot=page.locator('.glance-hotspot-row').last();await hotspot.scrollIntoViewIfNeeded();
- const selected=await hotspot.getAttribute('data-op-index'),previousY=await page.evaluate(()=>scrollY);await hotspot.click();
+ const selected=await hotspot.getAttribute('data-op-index');await hotspot.evaluate(n=>n.addEventListener('click',()=>n.returnTop=n.getBoundingClientRect().top,true));await hotspot.click();
  await page.waitForFunction(()=>document.body.dataset.workspace==='graph');assert(await page.locator('#returnToReview').isVisible());assert(await page.locator('#graphViewChoice').isVisible());
  await page.waitForTimeout(500);
  result.graph_focus=await page.locator(`#nodeViewPanel [data-op-index="${selected}"]`).first().evaluate(el=>{const a=el.getBoundingClientRect(),v=el.closest('.nv-viewport')?.getBoundingClientRect();return {selected:el.dataset.opIndex,visible:!!v&&a.bottom>v.top&&a.top<v.bottom&&a.right>v.left&&a.left<v.right};});
- assert(result.graph_focus.visible,'Selected operation must be revealed in graph viewport');
- await page.locator('#returnToReview').click();assert.equal(await page.locator('body').getAttribute('data-workspace'),'audit');await page.waitForTimeout(500);assert(Math.abs(await page.evaluate(()=>scrollY)-previousY)<200,'Return restores reading position');
+ assert(result.graph_focus.visible,'Selected operation remains visible');
+ await page.locator('#workflowConsole').evaluate(n=>n.style.paddingTop='300px');
+ await page.locator('#returnToReview').click();assert.equal(await page.locator('body').getAttribute('data-workspace'),'audit');await page.waitForTimeout(500);assert(Math.abs(await hotspot.evaluate(n=>n.getBoundingClientRect().top-n.returnTop))<200,'Return restores reading anchor');await page.locator('#workflowConsole').evaluate(n=>n.style.paddingTop='');
  await tab('graph').click();
  await page.getByRole('button',{name:'Overview',exact:true}).click();
  const overviewCards=page.locator('#nodeViewPanel .nv-overview-op');
@@ -107,18 +106,27 @@ try{
  assert(await page.locator('#nodeViewPanel .nv-overview-grid').first().isVisible());
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  const overview=await overviewCards.evaluateAll(nodes=>({total:nodes.length,readable:nodes.every(n=>{const r=n.getBoundingClientRect();return r.width>=100&&r.height>=44;})}));
- assert(overview.readable,'Overview operator cards must remain readable');
+ assert(overview.readable,'Overview cards remain readable');
  await page.locator('#nodeViewPanel .nv-overview-op[data-op-index="28"]').click();
  await page.locator('#nodeViewPanel .nv-node.selected').waitFor();
  for(let i=0;i<4;i++)await page.getByRole('button',{name:'Zoom out',exact:true}).first().click();
  const zoomedOut=await page.locator('#nodeViewPanel .nv-node.selected').evaluate(n=>{const a=n.getBoundingClientRect(),v=n.closest('.nv-viewport').getBoundingClientRect();return {selected:n.dataset.opIndex,visible:a.bottom>v.top&&a.top<v.bottom&&a.right>v.left&&a.left<v.right};});
- assert(zoomedOut.visible,'Zooming out must retain the selected operation in view');
+ assert(zoomedOut.visible,'Zoom retains the selected operation');
  result.graph_extent={overview,zoomed_out:zoomedOut};
  await tab('output').click();await page.locator('[data-module-tab=engineering_report]').click();assert(await page.locator('#actions').evaluate(n=>document.getElementById('workflowConsole').contains(n)));assert(await page.evaluate(()=>document.getElementById('actions').getBoundingClientRect().top<document.getElementById('atlasSection').getBoundingClientRect().top),'Report precedes discovery');const pending=page.waitForEvent('download');await page.locator('#downloadEvidenceJson').click();const d=await pending;const evidence=JSON.parse(await readFile(await d.path()));
  assert.deepEqual(ids.sort(),evidence.findings.map(f=>f.id).sort());result.artifact_sha256=evidence.identity.sha256;
- const priority=evidence.findings.filter(f=>['high','critical'].includes(f.severity)).length;assert(reviewHeadline.includes(`${priority} high-priority findings`),'Headline count comes from the exported evidence');
- const cliRun=spawnSync(process.execPath,['bin/deepbom.mjs','audit','web/samples/mobilenet_v2_1.0_224_quant.tflite','--target','android_mid_a55','--format','envelope'],{encoding:'utf8',maxBuffer:32*1024*1024,timeout:90000});assert.equal(cliRun.status,0,cliRun.stderr);const cli=JSON.parse(cliRun.stdout);assert.equal(evidence.identity.sha256,cli.identity.sha256);assert.deepEqual(evidence.findings,cli.findings,'UI regrouping must preserve complete CLI findings');result.cli_finding_parity=true;
+ const priority=evidence.findings.filter(f=>['high','critical'].includes(f.severity)).length;assert(reviewHeadline.includes(`${priority} high-priority findings`),'Headline matches exported evidence');
+ const cliRun=spawnSync(process.execPath,['bin/deepbom.mjs','audit','web/samples/mobilenet_v2_1.0_224_quant.tflite','--target','android_mid_a55','--format','envelope'],{encoding:'utf8',maxBuffer:32*1024*1024,timeout:90000});assert.equal(cliRun.status,0,cliRun.stderr);const cli=JSON.parse(cliRun.stdout);assert.equal(evidence.identity.sha256,cli.identity.sha256);assert.deepEqual(evidence.findings,cli.findings,'UI preserves all CLI findings');result.cli_finding_parity=true;
  await writeFile(out+'/evidence.json',JSON.stringify(evidence));
+ const history=await page.evaluate(async()=>{
+  const m=await import('/web/lib/report-store.js'),snapshot={sha256:'d'.repeat(64),target:'concurrent-history'};
+  const {id}=await m.saveAuditSnapshot(snapshot);
+  await Promise.all([m.recordReportArtifact(snapshot.sha256,snapshot.target,{kind:'CycloneDX'}),m.recordReportArtifact(snapshot.sha256,snapshot.target,{kind:'SPDX'}),m.updateSnapshotNote(id,'Keep this note')]);
+  await Promise.all([m.saveAuditSnapshot(snapshot),m.saveAuditSnapshot(snapshot)]);
+  let rejected=false;try{await m.saveAuditSnapshot({...snapshot,uncloneable:()=>{}});}catch{rejected=true;}
+  const row=(await m.listSnapshots()).find(r=>r.id===id);await m.deleteSnapshot(id);
+  return {kinds:row.artifacts.map(a=>a.kind).sort(),runs:row.runCount,note:row.userNote,rejected};
+ });assert.deepEqual(history,{kinds:['CycloneDX','SPDX'],runs:3,note:'Keep this note',rejected:true});result.atomic_history=true;
  await page.evaluate(async()=>{const {saveAuditSnapshot}=await import('/web/lib/report-store.js');for(let i=0;i<21;i++)await saveAuditSnapshot({sha256:String(i).padStart(64,'0'),target:'android_mid_a55',filename:`history-fixture-${i}.tflite`,operatorCount:65,analyzerVersion:'test',rulepackVersion:'test'});});
  await page.locator('#reportHistoryRetention').dispatchEvent('change');
  await page.waitForFunction(()=>document.querySelectorAll('#localReportsList .local-report-row').length===21);
@@ -136,6 +144,10 @@ try{
  assert(await older.getAttribute('open')!==null);await older.locator('.local-report-row').first().getByRole('button',{name:'Delete',exact:true}).click();
  await page.waitForFunction(()=>document.querySelectorAll('#localReportsList .local-report-row').length===20);result.saved_history_actions=true;
 
+ await page.locator('#saveReportHistory').check();await tab('output').click();await page.locator('[data-module-tab=engineering_report]').click();
+ await page.getByText('More report formats',{exact:true}).click();
+ const historyReport=page.waitForEvent('download');await page.locator('#downloadMarkdown').click();assert.match(await readFile(await(await historyReport).path(),'utf8'),/local IndexedDB in this browser/);result.anonymous_history_disclosure=true;
+
  for(const name of ['input','findings','graph','audit','output']){await page.setViewportSize({width:390,height:844});await tab(name).click();assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),`${name}: mobile page overflow`);}
  await tab('input').click();assert(await page.locator('.review-audit-duration').isVisible());await page.screenshot({path:out+'/summary-mobile.png',fullPage:true});await page.emulateMedia({colorScheme:'dark'});await page.screenshot({path:out+'/summary-dark.png'});
  await page.locator('[data-review-summary-action=replace]').click();assert(await page.locator('#artifactInputDisclosure').evaluate(e=>e.open));assert(await page.locator('#changeModelFile').isVisible());
@@ -144,6 +156,13 @@ try{
  await onnx.waitForFunction(()=>document.body.dataset.workflowState==='audited',null,{timeout:120000});
  assert.match(await onnx.locator('.review-summary-coverage').textContent(),/Zynq.*selected assumption.*Shared by ONNX and TFLite.*not a detected device/);
  result.shared_cpu_profile_explicit=true;result.repeat_inspection_action=true;await onnx.close();
- assert(!requests.some(r=>r.url.includes('mobilenet_v2_1.0_224_quant.tflite')||r.body?.includes('mobilenet_v2_1.0_224_quant.tflite')),'Selected file must never leave browser memory');
+ assert(!requests.some(r=>r.url.includes('mobilenet_v2_1.0_224_quant.tflite')||r.body?.includes('mobilenet_v2_1.0_224_quant.tflite')),'No model bytes leave the browser');
+ const recovery=await page.evaluate(async()=>{
+  const {mountWorkspaceDiscovery}=await import('/web/lib/workspace-discovery.js'),WorkerClass=Worker;
+  const root=document.createElement('section');root.innerHTML='<div class="review-summary-actions"></div>';document.body.append(root);
+  try{window.Worker=class{postMessage(){queueMicrotask(()=>this.onmessageerror?.({}));}terminate(){}};
+   mountWorkspaceDiscovery(root,{tensors:[]});root.querySelector('button').click();await new Promise(r=>setTimeout(r,50));return !root.querySelector('button').disabled;
+  }finally{window.Worker=WorkerClass;root.remove();}
+ });assert(recovery,'Unreadable reply allows retry');
  assert.deepEqual(errors,[]);result.page_errors=errors;result.status='passed';console.log(JSON.stringify(result));await writeFile(out+'/result.json',JSON.stringify(result,null,2));
 }catch(error){console.error(JSON.stringify({errors,state:await page.locator('body').getAttribute('data-workflow-state'),workspace:await page.locator('body').getAttribute('data-workspace'),status:await page.locator('#status').textContent()}));await page.screenshot({path:out+'/failure.png',fullPage:true});throw error;}finally{await browser.close();await new Promise(r=>server.close(r));}

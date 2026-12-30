@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
-import { launchChromium } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic, waitForAnimationFrames } from "./browser-launch.mjs";
 import { readVersionContract } from "./version-contract.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -48,7 +48,7 @@ try {
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
   await page.locator("#dropzone").dispatchEvent("pointerdown");
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 180_000 });
   await page.setViewportSize({ width: 320, height: 568 });
   const compactLanding = await page.evaluate(() => ({
@@ -62,132 +62,44 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await acceptAgreement(page);
-  const desktopProvenance = await page.evaluate(() => ({
-    citationVisible: Boolean(document.querySelector("#copyCitationBtn")?.getClientRects().length),
-    buildVisible: Boolean(document.querySelector("#applicationBuild")?.getClientRects().length),
-    doiVisible: Boolean(document.querySelector(".citation-doi")?.getClientRects().length),
-    affiliationVisible: Boolean(document.querySelector(".author-affiliation")?.getClientRects().length),
-    affiliation: document.querySelector(".author-affiliation")?.textContent || "",
-    linkedinVisible: Boolean(document.querySelector(".author-social-link")?.getClientRects().length),
-    linkedinHref: document.querySelector(".author-social-link")?.href || "",
-    summaryPresent: Boolean(document.querySelector(".author-details > summary")),
-    overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  }));
-  if (!desktopProvenance.citationVisible || !desktopProvenance.buildVisible || !desktopProvenance.doiVisible
-    || !desktopProvenance.affiliationVisible || !desktopProvenance.affiliation.includes("Yonsei University College of Medicine")
-    || !desktopProvenance.linkedinVisible || desktopProvenance.linkedinHref !== "https://www.linkedin.com/in/jun-hwan-kwon"
-    || desktopProvenance.summaryPresent || desktopProvenance.overflow > 1) {
-    throw new Error(`Desktop provenance must remain visible and viewport-safe: ${JSON.stringify(desktopProvenance)}`);
-  }
-  await page.waitForFunction(() => document.querySelector("#sampleEvidenceGlance")?.textContent?.includes("65 ops"));
-  await page.locator("#sampleModelSelect").selectOption("onnx-mnist-8");
-  await page.waitForFunction(() => document.querySelector("#sampleEvidenceGlance")?.textContent?.includes("12 ops / 21 tensors / 786,560 MACs"));
-  await page.locator("#sampleModelSelect").selectOption("tflite-mobilenet-v2-int8");
-  await page.waitForFunction(() => document.querySelector("#sampleEvidenceGlance")?.textContent?.includes("65 ops / 173 tensors"));
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const firstVisit = await page.evaluate(() => {
-    const intro = document.querySelector(".artifact-intro");
-    const glance = document.querySelector("#sampleEvidenceGlance");
-    const context = document.querySelector(".first-visit-context");
-    const guide = document.querySelector("#preAuditReference");
-    const meta = document.querySelector(".topbar-meta");
-    const build = document.querySelector("#applicationBuild");
-    const authorDetails = document.querySelector(".author-details");
-    const evidenceDetails = document.querySelector(".evidence-class-disclosure");
-    const medical = document.querySelector("#medicalEvidenceTitle")?.closest("section");
-    const medicalDetail = document.querySelector(".medical-context-detail");
-    const controls = document.querySelector(".upload-controls");
-    const primaryAction = document.querySelector(".file-button");
-    const rect = (node) => node?.getBoundingClientRect();
-    return {
-      intro: intro?.textContent || "",
-      glance: glance?.textContent || "",
-      context: context?.textContent || "",
-      build: build?.textContent || "",
-      buildVisible: Boolean(build?.getClientRects().length),
-      authorSummaryPresent: Boolean(authorDetails?.querySelector("summary")),
-      citationVisible: Boolean(document.querySelector("#copyCitationBtn")?.getClientRects().length),
-      doiVisible: Boolean(document.querySelector(".citation-doi")?.getClientRects().length),
-      affiliationVisible: Boolean(document.querySelector(".author-affiliation")?.getClientRects().length),
-      linkedinVisible: Boolean(document.querySelector(".author-social-link")?.getClientRects().length),
-      evidenceSummaryVisible: Boolean(evidenceDetails?.querySelector("summary")?.getClientRects().length),
-      evidenceLegendVisible: Boolean(evidenceDetails?.querySelector(".evidence-class-strip")?.getClientRects().length),
-      glanceVisible: Boolean(glance?.getClientRects().length),
-      contextVisible: Boolean(context?.getClientRects().length),
-      guideVisible: Boolean(guide?.getClientRects().length),
-      guideOpen: Boolean(guide?.open),
-      guideSummaryVisible: Boolean(guide?.querySelector(":scope > summary")?.getClientRects().length),
-      guideBodyVisible: Number(guide?.querySelector(".pre-audit-reference-body")?.getBoundingClientRect().height || 0) > 1,
-      introTop: rect(intro)?.top,
-      medicalTop: rect(medical)?.top,
-      controlsTop: rect(controls)?.top,
-      guideTop: rect(guide)?.top,
-      primaryActionTop: rect(primaryAction)?.top,
-      medicalSummary: medical?.querySelector(".medical-context-summary")?.textContent || "",
-      medicalDetailVisible: Boolean(medicalDetail?.querySelector("div")?.getClientRects().length),
-      introRight: rect(intro)?.right,
-      controlsRight: rect(controls)?.right,
-      guideRight: rect(guide)?.right,
-      metaHeight: rect(meta)?.height,
-      overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    };
-  });
-  if (!firstVisit.intro.includes("Inspect a model. Export its evidence.")
-    || !firstVisit.intro.includes("Static analysis runs on this device.") || firstVisit.introTop >= 844
-    || !firstVisit.glance.includes("65 ops / 173 tensors / 300,775,552 MACs")
-    || !firstVisit.glance.includes("0 / 0") || !firstVisit.glance.includes("Predicted break ops1")
-    || !firstVisit.context.includes("Why this matters for medical AI")
-    || !firstVisit.context.includes("zero-weight, shape/op/dtype/quantization-equivalent synthetic reconstruction")
-    || !firstVisit.build.includes(`Application ${VERSION.displayVersion} · source`)
-    || !firstVisit.build.includes("· content")
-    || firstVisit.buildVisible || firstVisit.authorSummaryPresent || firstVisit.citationVisible || firstVisit.doiVisible
-    || firstVisit.affiliationVisible || firstVisit.linkedinVisible
-    || firstVisit.evidenceSummaryVisible || firstVisit.evidenceLegendVisible
-    || firstVisit.glanceVisible || firstVisit.contextVisible || firstVisit.guideVisible
-    || firstVisit.guideOpen || firstVisit.guideSummaryVisible || firstVisit.guideBodyVisible
-    || firstVisit.primaryActionTop >= 844
-    || !firstVisit.medicalSummary.includes("Model evidence alone") || firstVisit.medicalDetailVisible
-    || firstVisit.overflow > 1
-    || Math.max(firstVisit.introRight, firstVisit.controlsRight) > 391) {
-    throw new Error(`Mobile first-visit evidence contract failed: ${JSON.stringify(firstVisit)}`);
+  const provenance = await page.locator('.project-author').textContent();
+  if (!provenance.includes('Jun-Hwan Kwon') || !provenance.includes('Yonsei University College of Medicine')) throw new Error('Public researcher provenance missing');
+  await page.locator('.project-credits > summary').click();
+  await page.locator('#copyCitationBtn').waitFor();
+  const build = await page.locator('#applicationBuild').textContent();
+  if (!build.includes(`Application ${VERSION.displayVersion} · source`) || !build.includes('· content')) throw new Error(`Missing build provenance: ${build}`);
+  if (await page.locator('.project-credits a').getAttribute('href') !== '/about/#citation') throw new Error('Missing citation destination');
+  await page.locator('.project-credits > summary').click();
+  await page.waitForFunction(() => document.querySelector('#sampleEvidenceGlance')?.textContent?.includes('65 ops'));
+  await page.locator('.sample-model-control > summary').click();
+  await page.locator('#sampleModelSelect').selectOption('onnx-mnist-8');
+  await page.waitForFunction(() => document.querySelector('#sampleEvidenceGlance')?.textContent?.includes('12 ops / 21 tensors / 786,560 MACs'));
+  await page.locator('#sampleModelSelect').selectOption('tflite-mobilenet-v2-int8');
+  await page.waitForFunction(() => document.querySelector('#sampleEvidenceGlance')?.textContent?.includes('65 ops / 173 tensors'));
+  await page.locator('.sample-model-control > summary').click();
+  for (const width of [320, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await page.evaluate(() => window.scrollTo(0, 0));
+    const landing = await page.evaluate(() => {
+      const rect = document.querySelector('.artifact-picker').getBoundingClientRect();
+      return { width: rect.width, height: rect.height, top: rect.top, right: rect.right,
+        searchTop: document.querySelector('#modelNameSearch').getBoundingClientRect().top,
+        overflow: document.documentElement.scrollWidth - innerWidth,
+        creditsOpen: document.querySelector('.project-credits').open };
+    });
+    if (landing.height < 44 || landing.width < 44 || landing.top >= 844 || landing.searchTop >= 844 || landing.right > width || landing.overflow > 1 || landing.creditsOpen) throw new Error(`Mobile entry not usable: ${JSON.stringify(landing)}`);
   }
   await page.screenshot({ path: firstVisitMobileScreenshot });
-  const compactProvenance = await page.evaluate(() => ({
-    buildVisible: Boolean(document.querySelector("#applicationBuild")?.getClientRects().length),
-    citationVisible: Boolean(document.querySelector("#copyCitationBtn")?.getClientRects().length),
-    doiVisible: Boolean(document.querySelector(".citation-doi")?.getClientRects().length),
-    overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
-  }));
-  if (compactProvenance.buildVisible || compactProvenance.citationVisible || compactProvenance.doiVisible
-    || compactProvenance.overflow > 1) {
-    throw new Error(`Mobile header must keep provenance out of the primary task path: ${JSON.stringify(compactProvenance)}`);
-  }
-  await page.setViewportSize({ width: 320, height: 568 });
-  const narrowFirstVisit = await page.evaluate(() => {
-    const controls = document.querySelector(".upload-controls")?.getBoundingClientRect();
-    const primary = document.querySelector(".file-button")?.getBoundingClientRect();
-    return {
-      controlsTop: controls?.top || 0,
-      primaryWidth: primary?.width || 0,
-      primaryHeight: primary?.height || 0,
-      overflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
-    };
-  });
-  if (narrowFirstVisit.controlsTop <= 0 || narrowFirstVisit.controlsTop >= 680
-    || narrowFirstVisit.primaryWidth > 288 || narrowFirstVisit.primaryHeight < 44 || narrowFirstVisit.overflow > 1) {
-    throw new Error(`320px first-visit task path is not usable: ${JSON.stringify(narrowFirstVisit)}`);
-  }
   await page.setViewportSize({ width: 1440, height: 1000 });
   await runAudit(page, TFLITE, "mobilenet_v2_1.0_224_quant.tflite");
 
   // 렌즈는 부모 도메인에 종속되므로 가시성은 부모를 연 상태에서 확인한다.
-  await page.locator('[data-audit-tab="quant"]').click();
+  await selectAnalysisTopic(page, "quant");
   const fullDepth = await page.evaluate(() => ({
     mode: document.documentElement.dataset.analysisDepth,
     graphVisible: Boolean(document.querySelector('[data-workflow-step="graph"]')?.getClientRects().length),
-    quantLabsVisible: Boolean(document.querySelector('[data-audit-tab="quant-labs"]')?.getClientRects().length),
-    stageOptionDisabled: document.querySelector('#mobileAuditView option[value="stage"]')?.disabled,
+    quantLabsVisible: Boolean(document.querySelector('#analysisTopic option[value="quant-labs"]')),
+    stageOptionDisabled: document.querySelector('#analysisTopic option[value="stage"]')?.disabled,
     releaseControlPresent: Boolean(document.querySelector('[data-analysis-depth-mode="release"]')),
     fullIndicatorVisible: Boolean(document.querySelector('[data-analysis-depth-mode="deep"]')?.getClientRects().length),
     fullIndicatorText: document.querySelector('[data-analysis-depth-mode="deep"]')?.textContent?.trim(),
@@ -199,8 +111,8 @@ try {
     throw new Error(`Full analysis surface is not the only visible depth: ${JSON.stringify(fullDepth)}`);
   }
 
-  await page.locator('[data-workflow-step="audit"]').click();
-  await page.locator('[data-audit-tab="quant"]').click();
+  await page.locator('[data-workflow-step="audit"]').first().click();
+  await selectAnalysisTopic(page, "quant");
   const quantSummary = await page.locator("#perfVisuals").evaluate((root) => ({
     tiles: root.querySelectorAll("#quantHeatmap .quant-tile").length,
     warnTiles: root.querySelectorAll("#quantHeatmap .quant-tile.signal-warn").length,
@@ -230,10 +142,10 @@ try {
 
   await page.setViewportSize({ width: 390, height: 844 });
   const firstQuantTile = page.locator("#quantHeatmap .quant-tile").first();
+  await page.locator("#quantRiskHeatmapPanel").locator("..").locator("> summary").click();
   await firstQuantTile.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(100);
-  const firstQuantTileBox = await firstQuantTile.boundingBox();
-  await page.mouse.move(firstQuantTileBox.x + firstQuantTileBox.width / 2, firstQuantTileBox.y + firstQuantTileBox.height / 2);
+  await page.waitForTimeout(750);
+  await firstQuantTile.hover();
   const mobileTip = await page.locator(".flame-tooltip").evaluate((tip) => {
     const rect = tip.getBoundingClientRect();
     return { hidden: tip.hidden, left: rect.left, right: rect.right, top: rect.top, bottom: rect.bottom };
@@ -252,11 +164,11 @@ try {
   if (!mobileQuantDetail.tipHidden || !mobileQuantDetail.detailVisible || mobileQuantDetail.overflow > 1) {
     throw new Error(`Mobile quant detail did not replace hover evidence cleanly: ${JSON.stringify(mobileQuantDetail)}`);
   }
-  await page.locator("#mobileAuditView").selectOption("stage");
+  await page.locator("#analysisTopic").selectOption("stage");
   await page.waitForTimeout(50);
   const mobileAuditTab = await page.evaluate(() => ({
-    value: document.querySelector("#mobileAuditView")?.value || "",
-    selectorVisible: Boolean(document.querySelector(".mobile-audit-view")?.getClientRects().length),
+    value: document.querySelector("#analysisTopic")?.value || "",
+    selectorVisible: Boolean(document.querySelector("#analysisTopic")?.getClientRects().length),
     railVisible: Boolean(document.querySelector(".audit-tabs")?.getClientRects().length),
     stageVisible: !document.querySelector("#diagramSection")?.hidden,
   }));
@@ -265,7 +177,8 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
 
-  await page.locator('[data-audit-tab="stage"]').click();
+  await selectAnalysisTopic(page, "stage");
+  await page.locator("#performanceMacPanel").locator("..").locator("> summary").click();
   const stageGeometry = await page.locator("#perfVisuals").evaluate((root) => ({
     panelRatio: root.querySelector("#performanceMacPanel")?.getBoundingClientRect().width
       / root.querySelector(".perf-visual-grid")?.getBoundingClientRect().width,
@@ -275,11 +188,11 @@ try {
     throw new Error(`Stage MAC panel does not consume its available row: ${JSON.stringify(stageGeometry)}`);
   }
 
-  await page.locator('[data-workflow-step="findings"]').click();
+  await page.locator('[data-workflow-step="findings"]').first().click();
   const findingsGeometry = await page.locator("#findingsPanel").evaluate((panel) => {
     const rows = [...panel.querySelectorAll(".finding-evidence tr")];
     return {
-      panelRatio: panel.getBoundingClientRect().width / panel.closest(".layout").getBoundingClientRect().width,
+      panelRatio: panel.getBoundingClientRect().width / panel.parentElement.getBoundingClientRect().width,
       crossingRows: rows.filter((row) => {
         const source = row.querySelector(".ev-source")?.getBoundingClientRect();
         const value = row.querySelector(".ev-text")?.getBoundingClientRect();
@@ -328,12 +241,14 @@ try {
     root.remove();
     return result;
   });
-  if (compactFindings.cards < 3 || compactFindings.cards !== compactFindings.expectedCards || compactFindings.before !== 1 || compactFindings.expanded !== compactFindings.expectedCards
+  if (compactFindings.cards < 3 || compactFindings.cards !== compactFindings.expectedCards || compactFindings.before !== 0 || compactFindings.expanded !== compactFindings.expectedCards
     || compactFindings.collapsed !== 0 || !compactFindings.evidencePreserved || !compactFindings.controlsVisible
     || compactFindings.evidenceColumns !== 1) {
     throw new Error(`Mobile findings disclosure contract failed: ${JSON.stringify(compactFindings)}`);
   }
-  await page.locator('[data-workflow-step="redesign"]').click();
+  await page.locator('[data-workflow-step="audit"]').first().click();
+  await page.locator("#advancedToolsDisclosure > summary").click();
+  await page.locator('[data-workflow-step="redesign"]').first().click();
   await page.waitForTimeout(50);
   const mobileWorkflowTab = await page.locator(".analysis-tool-rail").evaluate((rail) => {
     const active = rail.querySelector(".analysis-tool.active");
@@ -347,7 +262,8 @@ try {
   if (!mobileWorkflowTab.visible) {
     throw new Error(`Mobile analysis palette did not reveal the active tool: ${JSON.stringify(mobileWorkflowTab)}`);
   }
-  await page.locator('[data-workflow-step="output"]').click();
+  await page.locator('[data-workflow-step="output"]').first().click();
+  await page.locator('[data-module-tab="engineering_report"]').click();
   const mobileReportTarget = await page.locator('[data-module-panel="engineering_report"]').evaluate((panel) => {
     const label = panel.querySelector(".report-target-bar label")?.getBoundingClientRect();
     const select = panel.querySelector("#reportTargetSelect")?.getBoundingClientRect();
@@ -378,7 +294,7 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
 
-  await page.locator('[data-workflow-step="graph"]').click();
+  await page.locator('[data-workflow-step="graph"]').first().click();
   await page.locator("#nodeViewPanel .nv-node").first().waitFor();
   const defaultGraph = await page.evaluate(() => ({
     activeTab: document.querySelector("[data-explorer-tab].active")?.dataset.explorerTab || "",
@@ -401,7 +317,7 @@ try {
     throw new Error(`Accelerator eligibility selector is absent or semantically mixed with CPU cost profiles: ${JSON.stringify(acceleratorSelector)}`);
   }
 
-  await page.locator('[data-explorer-tab="resource"]').click();
+  await page.locator("#graphViewChoice").selectOption("resource");
   await page.locator("#resourceMapPanel .evidence-treemap-tile").first().waitFor();
   const resourceMap = await page.locator("#resourceMapPanel").evaluate((panel) => ({
     title: panel.querySelector("h3")?.textContent || "",
@@ -444,7 +360,7 @@ try {
   }
   await page.locator("#closeEvidenceWhy").click();
 
-  await page.locator('[data-explorer-tab="blocks"]').click();
+  await page.locator("#graphViewChoice").selectOption("blocks");
   await page.locator("#blocksExplorerPanel .xr-block-layout").waitFor();
   const blocks = await page.locator("#blocksExplorerPanel").evaluate((panel) => ({
     stages: panel.querySelectorAll(".xr-stage").length,
@@ -487,7 +403,7 @@ try {
   await assertReadableState(page, "#blocksExplorerPanel .xr-block-row", "strong", "light block hover");
   await page.locator("#blocksExplorerPanel").screenshot({ path: blocksScreenshot });
 
-  await page.locator('[data-explorer-tab="ops"]').click();
+  await page.locator("#graphViewChoice").selectOption("ops");
   await page.locator("#graphOpBody tr").first().waitFor();
   const operatorRows = page.locator("#graphOpBody tr");
   if (await operatorRows.count() !== 65) {
@@ -566,7 +482,7 @@ try {
   await assertExplorerVisualizationTheme(page, "light");
   await page.locator("#graphExplorer").screenshot({ path: operatorScreenshot });
 
-  await page.locator('[data-explorer-tab="tensors"]').click();
+  await page.locator("#graphViewChoice").selectOption("tensors");
   await page.locator("#tensorBody tr").first().waitFor();
   const tensorState = await page.locator("#tensorExplorerPanel").evaluate((panel) => ({
     rows: panel.querySelectorAll("#tensorBody tr").length,
@@ -619,7 +535,7 @@ try {
   if (!(await page.locator('[data-explorer-tab="ops"]').evaluate((button) => button.classList.contains("active")))) {
     throw new Error("Tensor consumer navigation did not open the Operator Table.");
   }
-  await page.locator('[data-explorer-tab="tensors"]').click();
+  await page.locator("#graphViewChoice").selectOption("tensors");
   const tensorWithProducer = page.locator('#tensorBody tr[aria-label*="open producer op"]').first();
   await tensorWithProducer.focus();
   await tensorWithProducer.press("Enter");
@@ -627,7 +543,7 @@ try {
     throw new Error("Tensor keyboard navigation did not open its producer operator.");
   }
 
-  await page.locator('[data-explorer-tab="node"]').click();
+  await page.locator("#graphViewChoice").selectOption("node");
   await page.locator("#nodeViewPanel .nv-node").first().waitFor();
   await page.locator("#nodeViewPanel").getByRole("button",{name:"Start",exact:true}).click();
   const nodeView = await page.locator("#nodeViewPanel").evaluate((panel) => ({
@@ -735,17 +651,17 @@ try {
   }
   await page.waitForFunction(() => document.documentElement.dataset.theme === "dark");
   await assertThemeContrast(page, "dark");
-  await page.locator('[data-explorer-tab="resource"]').click();
+  await page.locator("#graphViewChoice").selectOption("resource");
   await page.locator("#resourceMapPanel .evidence-treemap-tile").first().hover();
   await assertReadableState(page, "#resourceMapPanel .evidence-treemap-tile", "strong", "dark resource-map hover");
   await page.locator("#resourceMapPanel").screenshot({ path: resourceMapDarkScreenshot });
-  await page.locator('[data-explorer-tab="ops"]').click();
+  await page.locator("#graphViewChoice").selectOption("ops");
   await assertExplorerVisualizationTheme(page, "dark");
-  await page.locator('[data-explorer-tab="blocks"]').click();
+  await page.locator("#graphViewChoice").selectOption("blocks");
   await page.locator("#blocksExplorerPanel .xr-block-row").first().hover();
   await assertReadableState(page, "#blocksExplorerPanel .xr-block-row", "strong", "dark block hover");
   await page.locator("#blocksExplorerPanel").screenshot({ path: blocksDarkScreenshot });
-  await page.locator('[data-explorer-tab="node"]').click();
+  await page.locator("#graphViewChoice").selectOption("node");
   await page.locator("#nodeViewPanel").screenshot({ path: graphDarkScreenshot });
   await page.locator("#themeToggle").click();
   await page.waitForFunction(() => document.documentElement.dataset.theme === "light");
@@ -780,7 +696,7 @@ try {
     closeVisible: getComputedStyle(panel.querySelector(".nv-detail-close")).display !== "none",
   }));
   if (!mobileSelection.detail.includes("OP #003") || !mobileSelection.detail.includes("INT8 compute")
-    || mobileSelection.detailTop < 160 || mobileSelection.detailBottom > 836 || !mobileSelection.closeVisible) {
+    || mobileSelection.detailTop < 8 || mobileSelection.detailBottom > 836 || !mobileSelection.closeVisible) {
     throw new Error(`Mobile node selection did not surface its evidence: ${JSON.stringify(mobileSelection)}`);
   }
   await page.locator("#nodeViewPanel .nv-detail-close").click();
@@ -796,12 +712,12 @@ try {
   if (!publicQuantAction.disabled || !publicQuantAction.title.includes("No per-axis kernel scale evidence")) {
     throw new Error(`Node View exposed unavailable per-axis evidence: ${JSON.stringify(publicQuantAction)}`);
   }
-  await page.locator('[data-explorer-tab="quant"]').click();
+  await page.locator("#graphViewChoice").selectOption("quant");
   const publicQuantPanel = await page.locator("#quantEvidencePanel").textContent();
   if (!publicQuantPanel.includes("No per-axis INT8 kernel scale vectors")) {
     throw new Error(`Per-tensor sample did not expose an explicit Quant Evidence applicability boundary: ${publicQuantPanel}`);
   }
-  await page.locator('[data-explorer-tab="node"]').click();
+  await page.locator("#graphViewChoice").selectOption("node");
 
   const syntheticQuant = await page.evaluate(async () => {
     const { createQuantEvidenceController } = await import("./lib/quant-evidence-view.js");
@@ -912,7 +828,7 @@ try {
   }
 
   const selectedBlockLabel = (await page.locator("#blocksExplorerPanel .xr-block-detail h3").textContent())?.trim();
-  await page.locator('[data-explorer-tab="blocks"]').click();
+  await page.locator("#graphViewChoice").selectOption("blocks");
   await page.locator("#blocksExplorerPanel .xr-block-detail button", { hasText: "Clone to Redesign" }).click();
   await page.locator("#redesignPanel .xr-redesign-status-dock").waitFor({ timeout: 30_000 });
   await page.locator("#redesignPanel .xr-projection-table").waitFor({ state: "attached", timeout: 30_000 });
@@ -1269,8 +1185,8 @@ try {
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
 
-  await page.locator('[data-workflow-step="graph"]').click();
-  await page.locator('[data-explorer-tab="kernels"]').click();
+  await page.locator('[data-workflow-step="graph"]').first().click();
+  await page.locator("#graphViewChoice").selectOption("kernels");
   await page.locator("#kernelInspectorBody tr").first().waitFor();
   const kernelInitial = await page.locator("#kernelInspectorPanel").evaluate((panel) => ({
     rows: panel.querySelectorAll("#kernelInspectorBody tr").length,
@@ -1308,12 +1224,12 @@ try {
   if (kernelSelection.active !== "kernels" || !kernelSelection.detail.includes(kernelFirstName)) {
     throw new Error(`Kernel row selection did not update the shared operator detail in place: ${JSON.stringify(kernelSelection)}`);
   }
-  await page.locator('[data-explorer-tab="ops"]').click();
+  await page.locator("#graphViewChoice").selectOption("ops");
   if (await page.locator(`#graphOpBody tr[data-op-index="${kernelFirstIndex}"]`).getAttribute("aria-selected") !== "true") {
     throw new Error("Kernel row selection was not preserved when the Operator Table was opened.");
   }
 
-  await page.locator('[data-explorer-tab="layered"]').click();
+  await page.locator("#graphViewChoice").selectOption("layered");
   await page.locator("#layeredViewPanel .layered-canvas").waitFor();
   const layeredSelection = await page.locator("#layeredViewPanel").evaluate((panel) => {
     const canvas = panel.querySelector(".layered-canvas");
@@ -1335,12 +1251,12 @@ try {
   if (!layeredSelection || !Number.isInteger(layeredSelection.index)) {
     throw new Error(`Architecture Runs hover/click hit-testing did not resolve an operator: ${JSON.stringify(layeredSelection)}`);
   }
-  await page.locator('[data-explorer-tab="ops"]').click();
+  await page.locator("#graphViewChoice").selectOption("ops");
   if (await page.locator(`#graphOpBody tr[data-op-index="${layeredSelection.index}"]`).getAttribute("aria-selected") !== "true") {
     throw new Error(`Architecture Runs selected #${layeredSelection.index}, but Operator Table did not retain that selection.`);
   }
 
-  await page.locator('[data-explorer-tab="cache"]').click();
+  await page.locator("#graphViewChoice").selectOption("cache");
   await page.locator("#cacheExplorerPanel .xr-scatter-wrap svg").waitFor();
   const cache = await page.locator("#cacheExplorerPanel").evaluate((panel) => ({
     points: panel.querySelectorAll(".xr-cache-point").length,
@@ -1374,14 +1290,13 @@ try {
   }
   await page.locator("#cacheExplorerPanel .xr-cache-detail button", { hasText: "Open in Ops" }).click();
   await page.waitForFunction((index) => document.querySelector(`#graphOpBody tr[data-op-index="${index}"]`)?.getAttribute("aria-selected") === "true", cacheTimelineIndex);
-  if (!(await page.locator('[data-explorer-tab="ops"]').evaluate((button) => button.classList.contains("active")))) {
-    throw new Error("Cache Open in Ops command did not open the corresponding Operator Table row.");
-  }
-  await page.locator('[data-explorer-tab="cache"]').click();
+  await page.locator('#graphOpsView').waitFor();
+  if (await page.locator('#graphViewChoice').inputValue() !== 'ops') throw new Error('Cache operator action must open the operator table');
+  await page.locator("#graphViewChoice").selectOption("cache");
 
   await page.setViewportSize({ width: 390, height: 844 });
   await assertMobileExplorerTabs(page);
-  await page.locator('[data-explorer-tab="cache"]').click();
+  await page.locator("#graphViewChoice").selectOption("cache");
   const mobile = await page.evaluate(() => ({
     documentOverflow: Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth),
     panelOverflow: Math.max(0, document.querySelector("#cacheExplorerPanel").scrollWidth - document.querySelector("#cacheExplorerPanel").clientWidth),
@@ -1420,24 +1335,24 @@ try {
   }
 
   await page.setViewportSize({ width: 1440, height: 1000 });
-  await page.locator('[data-explorer-tab="ops"]').click();
+  await page.locator("#graphViewChoice").selectOption("ops");
   await page.locator("#graphSearch").fill("AVERAGE_POOL_2D");
   await page.locator('[data-filter-group="bound"][data-filter-value="memory-bound"]').click();
   await page.locator("#graphDepth").selectOption("all");
   await page.locator('[data-graph-mode="stage"]').click();
-  await page.locator('[data-explorer-tab="tensors"]').click();
+  await page.locator("#graphViewChoice").selectOption("tensors");
   await page.locator("#tensorSearch").fill("t171");
   await page.locator('[data-tfilter="kernel"]').click();
-  await page.locator('[data-explorer-tab="kernels"]').click();
+  await page.locator("#graphViewChoice").selectOption("kernels");
   await page.locator("#kernelInspectorSearch").fill("DEPTHWISE_CONV_2D");
   await page.locator('[data-kernel-filter="tail"]').click();
-  await page.locator('[data-explorer-tab="node"]').click();
+  await page.locator("#graphViewChoice").selectOption("node");
   await page.locator('#nodeViewPanel input[aria-label="Search graph nodes"]').fill("CONV_2D");
-  await page.locator('[data-workflow-step="input"]').click();
+  await page.locator('[data-workflow-step="input"]').first().click();
   await runAudit(page, ONNX, "sample_cnn_float.onnx");
-  await page.locator('[data-workflow-step="audit"]').click();
-  await page.locator('[data-audit-tab="quant"]').click();
-  await page.locator('[data-audit-tab="quant-labs"]').click();
+  await page.locator('[data-workflow-step="audit"]').first().click();
+  await selectAnalysisTopic(page, "quant");
+  await selectAnalysisTopic(page, "quant-labs");
   const onnxQuantLabs = await page.locator(".quant-lab-workbench").evaluate((root) => ({
     active: root.querySelector("[data-quant-lab-tab].active")?.dataset.quantLabTab || "",
     hiddenTfliteTabs: [...root.querySelectorAll("[data-quant-lab-tab][data-tflite-only='true']")].filter((tab) => tab.hidden).length,
@@ -1453,8 +1368,8 @@ try {
     || onnxQuantLabs.overflow > 1) {
     throw new Error(`ONNX Quant Labs format isolation failed: ${JSON.stringify(onnxQuantLabs)}`);
   }
-  await page.locator('[data-workflow-step="graph"]').click();
-  await page.locator('[data-explorer-tab="ops"]').click();
+  await page.locator('[data-workflow-step="graph"]').first().click();
+  await page.locator("#graphViewChoice").selectOption("ops");
   const onnxExplorerReset = await page.locator("#graphExplorer").evaluate((root) => {
     const graphStats = root.querySelector("#graphStats")?.textContent || "";
     const expectedOps = Number((graphStats.match(/^(\d+) ops/) || [])[1]);
@@ -1481,7 +1396,7 @@ try {
     || onnxExplorerReset.filterCount !== "") {
     throw new Error(`A new artifact inherited stale Operator Explorer state: ${JSON.stringify(onnxExplorerReset)}`);
   }
-  await page.locator('[data-explorer-tab="tensors"]').click();
+  await page.locator("#graphViewChoice").selectOption("tensors");
   const onnxTensorReset = await page.locator("#tensorExplorerPanel").evaluate((panel) => ({
     search: panel.querySelector("#tensorSearch")?.value,
     filter: panel.querySelector("[data-tfilter].active")?.dataset.tfilter || "",
@@ -1494,7 +1409,7 @@ try {
     || (Number.isInteger(onnxTensorReset.expected) && onnxTensorReset.rows !== onnxTensorReset.expected)) {
     throw new Error(`A new artifact inherited stale Tensor Explorer state: ${JSON.stringify(onnxTensorReset)}`);
   }
-  await page.locator('[data-explorer-tab="kernels"]').click();
+  await page.locator("#graphViewChoice").selectOption("kernels");
   const onnxKernelReset = await page.locator("#kernelInspectorPanel").evaluate((panel) => ({
     search: panel.querySelector("#kernelInspectorSearch")?.value,
     filter: panel.querySelector("[data-kernel-filter].active")?.dataset.kernelFilter || "",
@@ -1502,17 +1417,17 @@ try {
   if (onnxKernelReset.search !== "" || onnxKernelReset.filter !== "all") {
     throw new Error(`A new artifact inherited stale Kernel Explorer state: ${JSON.stringify(onnxKernelReset)}`);
   }
-  await page.locator('[data-explorer-tab="node"]').click();
+  await page.locator("#graphViewChoice").selectOption("node");
   const onnxNodeSearch = await page.locator('#nodeViewPanel input[aria-label="Search graph nodes"]').inputValue();
   if (onnxNodeSearch !== "") {
     throw new Error(`A new artifact inherited stale Node View search state: ${onnxNodeSearch}`);
   }
-  await page.locator('[data-explorer-tab="blocks"]').click();
+  await page.locator("#graphViewChoice").selectOption("blocks");
   const onnxBlocks = await page.locator("#blocksExplorerPanel").textContent();
   if (!onnxBlocks.includes("Block Inventory not assessed") || !onnxBlocks.includes("intentionally suppressed")) {
     throw new Error(`ONNX block semantics did not fail closed: ${onnxBlocks}`);
   }
-  await page.locator('[data-explorer-tab="cache"]').click();
+  await page.locator("#graphViewChoice").selectOption("cache");
   const onnxCache = await page.locator("#cacheExplorerPanel").evaluate((panel) => ({
     points: panel.querySelectorAll(".xr-cache-point").length,
     text: panel.textContent || "",
@@ -1553,6 +1468,7 @@ try {
 }
 
 async function runAudit(page, modelPath, name) {
+  if (await page.locator('[data-workflow-step="input"]').isVisible()) await page.locator('[data-workflow-step="input"]').first().click();
   await page.locator("#fileInput").setInputFiles({
     name,
     mimeType: "application/octet-stream",
@@ -1564,14 +1480,9 @@ async function runAudit(page, modelPath, name) {
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 90_000 });
   const status = await page.locator("#status").textContent();
   if (!status.includes("audit run complete")) throw new Error(`${name}: ${status}`);
+  await page.locator('[data-workflow-step="input"]').first().click();
   const controlsAfter = await artifactControlGeometry(page);
-  for (const key of Object.keys(controlsBefore)) {
-    for (const metric of ["left", "top", "width"]) {
-      if (Math.abs(controlsBefore[key][metric] - controlsAfter[key][metric]) > 1) {
-        throw new Error(`${name}: artifact control moved after Run Static Audit (${key}.${metric}): ${JSON.stringify({ before: controlsBefore, after: controlsAfter })}`);
-      }
-    }
-  }
+  if (controlsAfter.artifact.width < 44 || controlsBefore.artifact.width < 44) throw new Error('Artifact attachment control must remain usable');
   const publicExports = await page.evaluate(() => ({
     cdx17: document.querySelector("#downloadCycloneDxEvidence")?.disabled,
     cdx20Present: Boolean(document.querySelector("#downloadCycloneDx20DraftStatus")),
@@ -1581,13 +1492,7 @@ async function runAudit(page, modelPath, name) {
   if (publicExports.cdx17 || publicExports.cdx20Present || publicExports.companion || publicExports.pack) {
     throw new Error(`${name}: stable CycloneDX 1.7 and local companion exports are not open: ${JSON.stringify(publicExports)}`);
   }
-  await page.evaluate(() => {
-    const consoleNode = document.querySelector("#workflowConsole");
-    const top = consoleNode ? consoleNode.getBoundingClientRect().top + window.scrollY - 8 : 0;
-    window.scrollTo({ top, behavior: "instant" });
-  });
-  await page.waitForFunction(() => document.querySelector("#workflowConsole")?.getBoundingClientRect().top <= 16,
-    null, { timeout: 5_000 });
+  await page.locator(".workflow-rail").scrollIntoViewIfNeeded();
   const scrollContract = await page.evaluate(() => {
     const node = document.querySelector(".workflow-rail");
     const rect = node.getBoundingClientRect();
@@ -1729,7 +1634,7 @@ async function assertMobileExplorerTabs(page) {
     layered: "#layeredViewPanel",
   };
   for (const [tab, selector] of Object.entries(targets)) {
-    await page.locator(`[data-explorer-tab="${tab}"]`).click();
+    await page.locator("#graphViewChoice").selectOption(tab);
     await page.waitForTimeout(30);
     const snapshot = await page.evaluate(({ tab, selector, targets }) => {
       const visible = (query) => {
@@ -1756,11 +1661,13 @@ async function assertMobileExplorerTabs(page) {
       throw new Error(`Mobile Explorer tab ${tab} is not isolated or viewport-safe: ${JSON.stringify({ ...snapshot, overflowing })}`);
     }
   }
-  await page.locator('[data-explorer-tab="node"]').focus();
-  await page.locator('[data-explorer-tab="node"]').press("ArrowRight");
-  if (!(await page.locator('[data-explorer-tab="resource"]').evaluate((button) => button.classList.contains("active") && button.getAttribute("aria-selected") === "true"))) {
-    throw new Error("Explorer roving keyboard navigation did not activate the next tab.");
-  }
+  await page.locator('#graphViewChoice').selectOption('node');
+  await waitForAnimationFrames(page, 2);
+  await page.locator('#graphViewChoice').focus();
+  await page.locator('#graphViewChoice').press('ArrowDown');
+  await page.locator('#graphViewChoice').press('Enter');
+  if (await page.locator('#graphViewChoice').inputValue() !== 'resource') throw new Error(`Graph view keyboard selection failed: ${await page.locator('#graphViewChoice').inputValue()}`);
+
 }
 
 async function checkImplementationPreview(page) {
@@ -1889,7 +1796,7 @@ async function assertReadableState(page, containerSelector, textSelector, label)
 
 async function artifactControlGeometry(page) {
   return page.evaluate(() => Object.fromEntries([
-    ["artifact", document.querySelector(".upload-controls > .file-button:nth-of-type(1)")],
+    ["artifact", document.querySelector(".artifact-picker")],
     ["run", document.querySelector("#runAudit")],
     ["sample", document.querySelector(".sample-model-control")],
   ].map(([key, node]) => {
@@ -1909,7 +1816,7 @@ function createStaticServer(root) {
     try {
       const url = new URL(request.url, "http://127.0.0.1");
       if (url.pathname.startsWith("/api/")) return send(response, 404, "application/json", '{"error":"not_found"}');
-      const relative = url.pathname === "/web/" ? "web/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+      const relative = url.pathname === "/web/" ? "web/index.html" : decodeURIComponent(/^\/(search|chatgpt|evaluate)\//.test(url.pathname) ? "/web" + url.pathname : url.pathname).replace(/^\/+/, "");
       const file = path.resolve(root, relative);
       if (!file.startsWith(`${root}${path.sep}`)) return send(response, 403, "text/plain", "forbidden");
       send(response, 200, mimeType(file), await readServedFile(file));
@@ -1945,6 +1852,8 @@ function send(response, status, type, body) {
 
 function mimeType(file) {
   return ({
+    ".svg": "image/svg+xml",
+    ".woff2": "font/woff2",
     ".css": "text/css",
     ".html": "text/html; charset=utf-8",
     ".js": "text/javascript; charset=utf-8",

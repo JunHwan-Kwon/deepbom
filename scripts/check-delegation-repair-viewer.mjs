@@ -3,7 +3,7 @@ import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { chromium } from "playwright";
-import { launchChromium } from "./browser-launch.mjs";
+import { launchChromium, selectAnalysisTopic } from "./browser-launch.mjs";
 
 const ROOT = path.resolve(new URL("..", import.meta.url).pathname.replace(/^\/(?:[A-Za-z]:)/, (value) => value.slice(1)));
 const SERVE_ROOT = process.env.DEEPBOM_E2E_SERVE_ROOT ? path.resolve(process.env.DEEPBOM_E2E_SERVE_ROOT) : ROOT;
@@ -24,7 +24,7 @@ try {
     if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) browserErrors.push(`console: ${message.text()}`);
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();
@@ -36,8 +36,10 @@ try {
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 90_000 });
   const auditStatus = await page.locator("#status").textContent();
   if (!auditStatus.includes("audit run complete")) throw new Error(auditStatus);
-  await page.locator('[data-audit-tab="accelerator"]').click();
-  await page.locator('[data-audit-tab="xnnpack"]').click();
+  await selectAnalysisTopic(page, "accelerator");
+  await selectAnalysisTopic(page, "xnnpack");
+  await page.locator("#delegationRepairPanel").locator("..").locator("> summary").click();
+  await page.locator("#delegationRepairPanel").scrollIntoViewIfNeeded();
   await page.locator("#delegationRepairPanel").waitFor({ state: "visible" });
   await page.waitForFunction(
     () => document.querySelector("#delegationRepairStatus")?.textContent?.includes("1 repair / 0 group-only / 62 fragility"),

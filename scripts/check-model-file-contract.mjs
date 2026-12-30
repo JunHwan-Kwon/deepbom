@@ -1,5 +1,6 @@
 import {
   buildModelIdentity,
+  validateModelFileHeader,
   detectModelFormat,
   estimateModelAnalysis,
   FULL_AUDIT_ESTIMATE_METHOD,
@@ -33,6 +34,13 @@ import { applyProtectedOrtCompatibilityEvidence } from "../web/lib/ort-compatibi
 import { createCheck } from "./check-assert.mjs";
 
 const { done, expect, expectEqual, expectThrows } = createCheck("Model file contract check");
+
+for (const [name, bytes, reason] of [
+  ["empty.onnx", new Uint8Array(), "Empty model file"],
+  ["wrong.tflite", new Uint8Array([8, 9, 18, 0, 67, 78, 84, 75]), "header resembles onnx"],
+  ["wrong.gguf", new Uint8Array(12), "File format mismatch"],
+]) expectThrows(() => validateModelFileHeader({name, size:bytes.length}, bytes), reason, name);
+validateModelFileHeader({name:"valid.tflite",size:12},new TextEncoder().encode("xxxxTFL3yyyy"));
 
 const tfliteFile = { name: "edge_model.tflite", size: 1024 * 1024 };
 const onnxFile = { name: "edge_model.onnx", size: 24 * 1024 * 1024 };

@@ -515,7 +515,7 @@ fn evaluate_candidate_inner(
         .iter()
         .filter(|row| row.absolute_tensor_code_error == 0)
         .count();
-    let fixture_sha = hex_digest(Sha256::digest(&fixture).as_slice());
+    let fixture_sha = crate::hex_lower(Sha256::digest(&fixture).as_slice());
     let exact_tensor = exact_elements == tensor_codes.len();
     let mut candidate = PreprocessingCandidate {
         witness_index,
@@ -767,7 +767,7 @@ fn candidate_ledger(candidate: &PreprocessingCandidate) -> String {
         candidate.nearest_rgb_fixture_sha256,
         candidate.exact_rgb_fixture_sha256.as_deref().unwrap_or("none")
     ));
-    hex_digest(Sha256::digest(canonical.as_bytes()).as_slice())
+    crate::hex_lower(Sha256::digest(canonical.as_bytes()).as_slice())
 }
 
 fn portfolio_ledger(source: &str, candidates: &[PreprocessingCandidate]) -> String {
@@ -782,7 +782,7 @@ fn portfolio_ledger(source: &str, candidates: &[PreprocessingCandidate]) -> Stri
             candidate.candidate_ledger_sha256
         ));
     }
-    hex_digest(Sha256::digest(canonical.as_bytes()).as_slice())
+    crate::hex_lower(Sha256::digest(canonical.as_bytes()).as_slice())
 }
 
 fn join_i64(values: &[i64]) -> String {
@@ -803,10 +803,6 @@ fn join_u8(values: &[u8]) -> String {
 
 fn decimal(value: &str) -> u128 {
     value.parse().unwrap_or(u128::MAX)
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[cfg(test)]

@@ -114,7 +114,10 @@ pub(super) fn declared_tensor_payload_bytes_exact(tensor: &TensorInfo) -> Result
         return Err("Declared tensor shape contains a dynamic or unknown dimension.".to_string());
     }
     if tensor_math::scalar_dtype_bits(&tensor.dtype).is_none() {
-        return Err(format!("{} does not have a fixed inline scalar width for arena projection.", tensor.dtype));
+        return Err(format!(
+            "{} does not have a fixed inline scalar width for arena projection.",
+            tensor.dtype
+        ));
     }
     tensor_math::shape_elements(&tensor.shape)
         .and_then(|elements| tensor_math::logical_bytes(&tensor.dtype, elements))

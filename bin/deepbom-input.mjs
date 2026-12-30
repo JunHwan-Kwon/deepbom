@@ -4,6 +4,8 @@ import path from "node:path";
 import { sha256FileHex, sha256Hex } from "../web/lib/hash.js";
 import { prepareExternalDataFiles, prepareOnnxExternalDataFiles } from "../web/lib/onnx-external-data.js";
 
+import { validateModelFileHeader } from "../web/lib/model-file.js";
+
 const MAX_BUNDLE_FILES = 20_000;
 
 export async function loadCliInput(inputPath) {
@@ -11,6 +13,7 @@ export async function loadCliInput(inputPath) {
   if (metadata.isFile()) {
     const file = new DiskFile(inputPath, path.basename(inputPath), metadata);
     const prefix = new Uint8Array(await file.slice(0, Math.min(file.size, 4096)).arrayBuffer());
+    validateModelFileHeader(file, prefix);
     return { kind: "file", path: inputPath, filename: file.name, file, prefix };
   }
   if (!metadata.isDirectory()) throw new Error("Artifact input must be a regular file or directory.");

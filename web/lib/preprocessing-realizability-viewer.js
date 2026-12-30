@@ -1,4 +1,5 @@
 import {witnessVerifier} from './witness-verification-client.js';
+import { buildCandidateRgbFixture } from "./preprocessing-realizability.js";
 import { formatNumber, padOp } from "./format.js";
 
 const CHANNEL_COLORS = ["#e86f61", "#59c49f", "#5b9fe3"];
@@ -196,7 +197,7 @@ export function renderPreprocessingRealizabilityCanvas(analysis, filename = "") 
   const candidate = evidence?.candidates?.[0];
   const witness = analysis?.input_counterexample?.witnesses?.[candidate?.witness_index];
   if (!candidate || !witness || typeof document === "undefined") return null;
-  const fixture = safeFixture(candidate, witness);
+  const fixture = buildCandidateRgbFixture(candidate, witness);
   const canvas = document.createElement("canvas");
   canvas.width = 2360;
   canvas.height = 1600;

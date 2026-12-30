@@ -28,7 +28,7 @@ try {
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
   try {
-    await page.locator("#fileInput").focus();
+    await page.locator(".sample-model-control > summary").focus();
     await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   } catch (error) {
     const status = await page.locator("#status").textContent().catch(() => "missing #status");
@@ -39,6 +39,12 @@ try {
     await page.locator("#acceptAgreement").click();
   }
 
+  await page.locator("#fileInput").setInputFiles(path.join(ROOT, "web/samples/sample_cnn_float.onnx"));
+  await page.locator("#runAudit:not([disabled])").click();
+  await page.waitForFunction(() => /Audit run complete/i.test(document.querySelector("#status")?.textContent), null, {timeout:120_000});
+  await page.locator('[data-workflow-step="output"]').click();
+  await page.locator('[data-module-tab="export_contracts"]').click();
+  await page.locator(".export-contract-companions > summary").click();
   await page.evaluate(() => {
     document.querySelector("#outputModuleSelector").hidden = false;
     document.querySelector("#actions").hidden = false;

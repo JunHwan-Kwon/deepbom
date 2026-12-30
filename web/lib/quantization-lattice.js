@@ -179,7 +179,7 @@ export function createQuantizationLatticeController({
     render(getAnalysis());
   });
   residualSelection?.subscribe((selection, source) => {
-    if (source === selectionSource) return;
+    if (source === selectionSource || selection.opIndex === selectedOpIndex) return;
     const analysis = getAnalysis?.();
     const assessed = (analysis?.quantization_lattice?.residual_adds || []).filter((row) => row.assessment_status === "assessed");
     if (assessed.some((row) => row.op_index === selection.opIndex)) {

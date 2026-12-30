@@ -1,10 +1,12 @@
+import {browserTestSite} from './browser-launch.mjs';
 import assert from 'node:assert/strict';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {chromium} from 'playwright';
 import AdmZip from 'adm-zip';
 import {parseIntegrationBom} from '../web/lib/bom-integration.js';
-const base=process.argv[2]||'http://127.0.0.1:8798',dir='.local-validation/bom-integration-20261207';await mkdir(dir,{recursive:true});
+const site=await browserTestSite(process.argv[2]);
+const base=site.url,dir='.local-validation/bom-integration-20261207';await mkdir(dir,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];page.on('pageerror',e=>errors.push(e.message));
 const action=name=>page.locator('#bomIntegration [data-action="'+name+'"]');
 const expectedSha=createHash('sha256').update(await readFile('scripts/fixtures/artifact-metadata/observable.onnx')).digest('hex');
@@ -46,4 +48,4 @@ try{
  await action('clear-product-bom').click();assert(await action('download-merged-bom').isDisabled());
  assert.deepEqual(errors,[]);
  console.log('BOM integration browser passed: four input versions, keyboard chooser, digest conservation, dependency opt-in, five-file ZIP, invalid input, mobile and clear.');
-}finally{await browser.close();}
+}finally{await browser.close();await site.close();}

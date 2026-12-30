@@ -1,10 +1,10 @@
 {
   "name": "deepbom",
-  "version": "2.9.6",
+  "version": "2.9.8",
   "archive": "vendor/deepbom.tgz",
-  "url": "https://registry.npmjs.org/deepbom/-/deepbom-2.9.6.tgz",
-  "integrity": "sha512-XkIcsPGzwjlqVj7VUAwya7JznI6HrNNFo1Qiml0C4eqQ9ziYa0B3BNTHhnGVfHSA3T2/VDerzNzMrvFSbMAg1g==",
-  "size": 3913219,
-  "unpacked_size": 16070408,
+  "url": "https://registry.npmjs.org/deepbom/-/deepbom-2.9.8.tgz",
+  "integrity": "sha512-oO2H13LpiK0ALecVyy7PLVkSVqc1M62azuKE30VR9RcOnCIx4AN1pDgzNwB9YTAdTGhib0tZG8g+Ld5dqbhP/w==",
+  "size": 3920738,
+  "unpacked_size": 16095556,
   "node_minimum": 20
 }

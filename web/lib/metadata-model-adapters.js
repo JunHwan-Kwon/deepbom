@@ -772,8 +772,9 @@ export async function readMetadataModelFile(file, format, { onProgress, scanMode
         return { analysis, retainedBytes: bytes, payloadLoaded: false, payloadScanned: scanMode !== "structure" };
       } catch (error) {
         if (!(error instanceof NeedMoreData)) throw error;
+        if (length === file.size || error.requiredBytes > file.size) throw new Error("Truncated GGUF metadata: the file ends before the declared header is complete");
         const next = Math.max(length * 2, error.requiredBytes);
-        if (next <= length || next > MAX_GGUF_HEADER || length === file.size) throw new Error(`GGUF metadata header exceeds the ${MAX_GGUF_HEADER}-byte inspection limit`);
+        if (next <= length || next > MAX_GGUF_HEADER) throw new Error(`GGUF metadata header exceeds the ${MAX_GGUF_HEADER}-byte inspection limit`);
         length = Math.min(file.size, next);
       }
     }

@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.weight_lineage.v1",
-  "method_version": "1.5.0",
+  "method_version": "1.6.0",
   "baseline": {
     "filename": "mobilenetv2-12.onnx",
     "sha256": "c0c3f76d93fa3fd6580652a45618618a220fced18babf65774ed169de0432ad5"
@@ -11,7 +11,7 @@
   },
   "hypothesis": {
     "method": "nearest_even_fp32",
-    "fold_batchnorm": true,
+    "fold_batchnorm": false,
     "mapping": []
   },
   "status": "incomplete",
@@ -18341,5 +18341,5 @@
   "historical_derivation": "not_established",
   "model_execution": false,
   "interpretation_boundary": "Exhaustive comparison of the reported paired tensor values under an explicit conversion hypothesis. Numerical consistency does not authenticate publisher identity, prove historical derivation, or establish graph equivalence, accuracy, calibration quality or regulatory approval. Unpaired and unassessed tensors remain outside the conclusion.",
-  "receipt_sha256": "2f88f47e4ce5d82677e820b272ec9f8c32a9319d2d02d7aaf92929847ebe2d85"
+  "receipt_sha256": "fe8b4d5c35bd859e58b2c74eb1a06b2003e80ea6acbc971c88b0a284a8859637"
 }

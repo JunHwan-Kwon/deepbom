@@ -1,3 +1,4 @@
+import {reportImportFailure,reportExample} from './report-import-ui.js';
 import {mountFilePickers} from './file-picker.js';
 import { initializeNumericalWasm } from "./numerical-wasm.js";
 import {queryOptimizationReport,REPORT_MAX_BYTES} from './optimization-report-access.js';
@@ -36,12 +37,14 @@ function ready(){const {report:r,diff:d}=data;$('report-content').hidden=false;$
   $('report-summary').append(node('p',`${d.counts.changed} changed · ${d.counts.added} added · ${d.counts.removed} removed · ${d.counts.unchanged} unchanged modules`),node('p',`MAC coverage: Before ${r.baseline.cost.unmapped_invocations} / After ${r.candidate.cost.unmapped_invocations} unmapped calls.`));
   $('report-boundary').textContent=d.boundary;offset=0;previousOffsets=[];treePage=0;selected=null;$('report-search').value='';$('report-filter').value='changes';list();trees();
 }
-$('report-file').onchange=async()=>{const id=++loadId,file=$('report-file').files[0];worker?.terminate();data=null;$('report-content').hidden=true;const status=$('report-status');status.dataset.error='false';if(!file)return;status.textContent='Checking report schema, identities and common diff…';
+$('report-file').onchange=()=>load($('report-file').files[0]);
+$('try-example').onclick=async()=>{try{await load(await reportExample('optimization'));}catch(error){reportImportFailure($('report-status'),error,'optimization report (report.json)');}};
+async function load(file){const id=++loadId;document.querySelector('[data-import-error]')?.remove();worker?.terminate();data=null;$('report-content').hidden=true;const status=$('report-status');status.dataset.error='false';if(!file)return;status.textContent='Checking report schema, identities and common diff…';
   try{if(file.size>REPORT_MAX_BYTES)throw Error('Report exceeds the 16 MiB import limit');await initializeNumericalWasm();const text=await file.text();if(id!==loadId)return;
     const w=worker=new Worker(new URL('../workers/optimization-report-worker.js',import.meta.url),{type:'module'});
     const result=await new Promise((resolve,reject)=>{const t=setTimeout(()=>{w.terminate();reject(Error('Report validation timed out'));},60000);w.onmessage=e=>{clearTimeout(t);resolve(e.data);};w.onerror=()=>{clearTimeout(t);reject(Error('Report worker could not complete validation'));};w.postMessage({text});});w.terminate();if(id!==loadId)return;
     if(!result.ok)throw Error(result.error);data=result.data;ready();status.textContent='Report ready. Schema, report digest and internal bindings checked. Original model bytes and producer authenticity are not verified.';
-  }catch(error){if(id!==loadId)return;status.dataset.error='true';status.textContent=error.message;data=null;$('report-content').hidden=true;}
+  }catch(error){if(id!==loadId)return;status.dataset.error='true';reportImportFailure(status,error,'optimization report (report.json)');data=null;$('report-content').hidden=true;}
 };
 for(const id of ['report-search','report-filter'])$(id).addEventListener(id==='report-search'?'input':'change',()=>{offset=0;previousOffsets=[];list();});
 $('report-prev').onclick=()=>{offset=previousOffsets.pop()??0;list();};$('report-next').onclick=()=>{if(currentQuery.next_offset!==null){previousOffsets.push(offset);offset=currentQuery.next_offset;list();}};$('tree-prev').onclick=()=>{treePage--;trees();};$('tree-next').onclick=()=>{treePage++;trees();};

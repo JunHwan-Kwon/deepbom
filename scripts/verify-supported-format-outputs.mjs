@@ -36,6 +36,7 @@ function walk(dir, rel = "") {
   const matrix = json("validation-matrix.json");
   const declared = new Map(manifest.files.map((f) => [String(f.path).replaceAll("\\", "/"), f]));
   const actual = walk(LATEST).filter((p) => p !== "sha256-manifest.json");
+  check(!actual.some((p) => p.endsWith(".error.txt")), "downloaded archives contain no renderer failures");
   const actualSet = new Set(actual);
 
   check(manifest.file_count === manifest.files.length, "manifest.file_count matches manifest.files.length",

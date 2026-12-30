@@ -178,7 +178,7 @@ try {
     throw new Error(`Op detail did not expose the complete protected selector matrix: ${JSON.stringify(result)}.`);
   }
 
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   if (await page.locator("#agreementBackdrop").isVisible()) {
     await page.locator("#privacyAgree").check();

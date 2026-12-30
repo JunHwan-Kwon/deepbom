@@ -43,7 +43,7 @@ try {
   page.on("response", (response) => {
     if (response.status() >= 400) badResponses.push({ status: response.status(), url: response.url() });
   });
-  await page.goto(baseUrl.href, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  await page.goto(new URL("/", baseUrl).href, { waitUntil: "domcontentloaded", timeout: 120_000 });
   const firstPaint = await page.evaluate(() => ({
     workflowState: document.body.dataset.workflowState,
     dropzoneVisible: document.querySelector("#dropzone")?.getClientRects().length > 0,
@@ -122,6 +122,7 @@ try {
     if (pathname === "/favicon.ico") return false;
     return !(server && status === 404 && pathname.startsWith("/api/"));
   });
+  await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistrations()).some(r => r.active?.scriptURL === new URL("/web/sw.js", location.origin).href));
   assert.deepEqual(browserErrors, [], `Browser errors: ${browserErrors.join(" | ")}`);
   assert.deepEqual(unexpectedResponses, [], `Unexpected HTTP responses: ${JSON.stringify(unexpectedResponses)}`);
 
@@ -164,7 +165,7 @@ try {
 
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const mobilePage = await mobile.newPage();
-  await mobilePage.goto(baseUrl.href, { waitUntil: "domcontentloaded", timeout: 120_000 });
+  await mobilePage.goto(new URL("/", baseUrl).href, { waitUntil: "domcontentloaded", timeout: 120_000 });
   await acceptPrivacy(mobilePage);
   await mobilePage.locator(".sample-model-control > summary").click();
   await mobilePage.locator("#sampleModelSelect").waitFor({ state: "visible" });
@@ -268,7 +269,7 @@ function argument(name) {
 function createStaticServer(root) {
   return createServer(async (request, response) => {
     const url = new URL(request.url, "http://127.0.0.1");
-    const relative = url.pathname === "/web/" ? "web/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
+    const relative = url.pathname === "/" ? "index.html" : url.pathname === "/web/" ? "web/index.html" : decodeURIComponent(url.pathname).replace(/^\/+/, "");
     const file = path.resolve(root, relative);
     if (!file.startsWith(`${root}${path.sep}`)) return send(response, 403, "text/plain; charset=utf-8", "forbidden");
     try {

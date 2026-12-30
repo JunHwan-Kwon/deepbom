@@ -58,11 +58,11 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements.txt -
 python -m deepbom self-test --compact
 ```
 
-The fallback is pinned to deepbom==2.9.6. pip automatically installs its
+The fallback is pinned to deepbom==2.9.8. pip automatically installs its
 `nodejs-wheel-binaries` dependency, whose wheel hashes are also in the lock.
 No separate Node installation is needed. If PyPI is unavailable and GitHub
 access is allowed, repeat the install with
-`--find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/channels-v2.9.6`.
+`--find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/channels-v2.9.8`.
 Keep the same hash lock. The GitHub fallback still needs the runtime wheel from
 PyPI or a preloaded wheel directory. Never assume package-manager access includes
 GitHub releases.

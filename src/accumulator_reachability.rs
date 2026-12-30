@@ -570,7 +570,7 @@ fn assess_op_inner(
         top_channels,
         source_witness_ledger_sha256: witness.witness_ledger_sha256.clone(),
         source_rounding_equivalence_ledger_sha256: equivalence.equivalence_ledger_sha256.clone(),
-        reachability_ledger_sha256: hex_digest(ledger.finalize().as_slice()),
+        reachability_ledger_sha256: crate::hex_lower(ledger.finalize().as_slice()),
         ledger_hash_method: ledger_hash_method(),
     })
 }
@@ -1080,12 +1080,10 @@ pub(super) fn construct_input_codes_for_accumulator(
     let mut minimum_codes = Vec::with_capacity(centered_weights.len());
     let mut dot_minimum = 0i64;
     for weight in centered_weights {
-        let code = if *weight > 0 {
-            qmin
-        } else if *weight < 0 {
-            qmax
-        } else {
-            input_zero_point
+        let code = match weight.cmp(&0) {
+            std::cmp::Ordering::Greater => qmin,
+            std::cmp::Ordering::Less => qmax,
+            std::cmp::Ordering::Equal => input_zero_point,
         };
         let centered = code - input_zero_point;
         dot_minimum = dot_minimum
@@ -1137,16 +1135,14 @@ pub(super) fn construct_input_codes_for_accumulator(
             *remaining -= selected;
             i64::try_from(selected).map_err(|_| "Term delta exceeds i64.".to_string())?
         };
-        let code = if *weight > 0 {
-            minimum_codes[term]
+        let code = match weight.cmp(&0) {
+            std::cmp::Ordering::Greater => minimum_codes[term]
                 .checked_add(delta)
-                .ok_or_else(|| "Positive input code exceeds i64.".to_string())?
-        } else if *weight < 0 {
-            minimum_codes[term]
+                .ok_or_else(|| "Positive input code exceeds i64.".to_string())?,
+            std::cmp::Ordering::Less => minimum_codes[term]
                 .checked_sub(delta)
-                .ok_or_else(|| "Negative input code exceeds i64.".to_string())?
-        } else {
-            minimum_codes[term]
+                .ok_or_else(|| "Negative input code exceeds i64.".to_string())?,
+            std::cmp::Ordering::Equal => minimum_codes[term],
         };
         if code < qmin || code > qmax {
             return Err("Constructed input code escapes the legal range.".to_string());
@@ -1482,10 +1478,6 @@ fn source_reference(
         url: format!("https://github.com/tensorflow/tensorflow/blob/{SOURCE_COMMIT}/{file}"),
         sha256,
     }
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[cfg(test)]

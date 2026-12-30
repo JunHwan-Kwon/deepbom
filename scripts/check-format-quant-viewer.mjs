@@ -25,7 +25,7 @@ try {
     if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) errors.push(message.text());
   });
   await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-  await page.locator("#fileInput").focus();
+  await page.locator(".sample-model-control > summary").focus();
   await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
   const bootStatus = await page.locator("#status").textContent();
   if (!bootStatus || bootStatus === "Waiting") {
@@ -101,8 +101,6 @@ try {
   for (const [format, filename] of FIXTURES) {
     if (format === "tflite") await runVerifiedExample(page);
     else await runAudit(page, path.join(ROOT, "web", "samples", filename), filename);
-    if (await page.locator("html").getAttribute("data-analysis-depth") !== "deep") {
-    }
     if (await page.locator("html").getAttribute("data-analysis-depth") !== "deep") {
       throw new Error("Format viewer did not initialize the Full analysis surface before graph and quantization checks.");
     }
@@ -327,8 +325,8 @@ async function runAudit(page, modelPath, name) {
   await openInput(page);
   await page.locator("#fileInput").setInputFiles({ name, mimeType: "application/octet-stream", buffer: readFileSync(modelPath) });
   await page.waitForFunction(() => !document.querySelector("#runAudit")?.disabled, null, { timeout: 30_000 });
-  if (await page.locator("#workflowConsole").evaluate((node) => node.hidden)) {
-    throw new Error(`${name}: workflow navigation remained hidden after artifact staging.`);
+  if (!await page.locator("#workflowConsole").evaluate((node) => node.hidden)) {
+    throw new Error(`${name}: previous results remained visible before the new artifact was analyzed.`);
   }
   const stagedFormat = name.toLowerCase().endsWith(".tflite") ? "tflite" : "other";
   const targetSwitcherHidden = await page.locator("#targetSwitcherBar").evaluate((node) => node.hidden);
@@ -348,6 +346,7 @@ async function runAudit(page, modelPath, name) {
 
 async function runVerifiedExample(page) {
   await openInput(page);
+  if (!await page.locator(".sample-model-control").evaluate(n=>n.open)) await page.locator(".sample-model-control > summary").click();
   await page.locator("#sampleModelSelect").selectOption("tflite-mobilenet-v2-int8");
   await page.locator("#trySampleModel").click();
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 120_000 });
@@ -363,6 +362,7 @@ async function runVerifiedExample(page) {
 async function runMobileVerifiedExample(page) {
   await openInput(page);
   await page.setViewportSize({ width: 390, height: 844 });
+  if (!await page.locator(".sample-model-control").evaluate(n=>n.open)) await page.locator(".sample-model-control > summary").click();
   await page.locator("#sampleModelSelect").selectOption("tflite-mobilenet-v2-int8");
   await page.locator("#trySampleModel").click();
   await page.waitForFunction(() => Number(document.querySelector("#auditProgress")?.getAttribute("aria-valuenow") || 0) > 0, null, { timeout: 10_000 });

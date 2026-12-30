@@ -116,3 +116,13 @@ export function revealWorkspace(target, isCurrent) {
   const start = setTimeout(reveal, 0), stop = setTimeout(() => observer.disconnect(), 1500);
   return () => {observer.disconnect(); clearTimeout(start); clearTimeout(stop);};
 }
+
+export function rememberViewport() {
+  const node=document.activeElement, top=node.getBoundingClientRect().top, y=scrollY;
+  return () => {
+    const present=node!==document.body&&node.isConnected&&node.getClientRects().length;
+    window.scrollTo({top:present?scrollY+node.getBoundingClientRect().top-top:y,behavior:'instant'});
+    if(present)node.focus({preventScroll:true});
+    return present;
+  };
+}

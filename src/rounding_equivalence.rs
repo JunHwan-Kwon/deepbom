@@ -500,7 +500,7 @@ fn assess_op_inner(
         top_channels,
         source_witness_ledger_sha256: witness.witness_ledger_sha256.clone(),
         source_requantization_ledger_sha256: requant.channel_ledger_sha256.clone(),
-        equivalence_ledger_sha256: hex_digest(ledger.finalize().as_slice()),
+        equivalence_ledger_sha256: crate::hex_lower(ledger.finalize().as_slice()),
         ledger_hash_method: ledger_hash_method(),
         channel_outcomes: outcomes,
     })
@@ -1009,10 +1009,6 @@ fn source_reference(
         url: format!("https://github.com/tensorflow/tensorflow/blob/{SOURCE_COMMIT}/{file}"),
         sha256,
     }
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[cfg(test)]

@@ -304,13 +304,15 @@ pub(super) fn build_tflite_subgraph_inventory(
                 checked_tensor_indices(fb, operator, 2, "Operator.outputs", tensors.len(), true)?;
             let adjoints = batch_matmul_adjoints(fb, operator, op_name)?;
             operator_intrinsics.push(build_operator_intrinsic(
-                adjoints,
-                pool_filter(fb, operator, op_name)?,
-                op_index,
-                op_name,
-                op_version,
-                op_inputs.clone(),
-                op_outputs.clone(),
+                OperatorSpec {
+                    adjoints,
+                    pool_filter: pool_filter(fb, operator, op_name)?,
+                    operator_index: op_index,
+                    name: op_name,
+                    version: op_version,
+                    inputs: op_inputs.clone(),
+                    outputs: op_outputs.clone(),
+                },
                 tensors,
                 &tensor_intrinsics,
             )?);
@@ -483,7 +485,6 @@ pub(super) fn build_tflite_subgraph_inventory(
     })
 }
 
-
 struct PayloadLedger {
     total_bytes: Option<u128>,
     assessed_bytes: u128,
@@ -506,7 +507,9 @@ fn build_tensor_intrinsic(tensor: &TensorInfo) -> SubgraphTensorIntrinsic {
         scale_sample: tensor.scale_sample.clone(),
         zero_point_sample: tensor.zero_point_sample.clone(),
         dtype: tensor.dtype.clone(),
-        logical_payload_bytes: payload.bytes.and_then(crate::tensor_math::safe_count_number),
+        logical_payload_bytes: payload
+            .bytes
+            .and_then(crate::tensor_math::safe_count_number),
         logical_payload_bytes_decimal: payload.bytes.map(|v| v.to_string()),
         logical_payload_bytes_exact: payload.bytes,
         payload_status: payload.status,
@@ -519,17 +522,29 @@ fn build_tensor_intrinsic(tensor: &TensorInfo) -> SubgraphTensorIntrinsic {
     }
 }
 
-fn build_operator_intrinsic(
+struct OperatorSpec<'a> {
     adjoints: (bool, bool),
     pool_filter: Option<(i32, i32)>,
     operator_index: usize,
-    name: &str,
+    name: &'a str,
     version: i32,
     inputs: Vec<i32>,
     outputs: Vec<i32>,
+}
+fn build_operator_intrinsic(
+    spec: OperatorSpec<'_>,
     tensors: &[TensorInfo],
     tensor_intrinsics: &[SubgraphTensorIntrinsic],
 ) -> Result<SubgraphOperatorIntrinsic, String> {
+    let OperatorSpec {
+        adjoints,
+        pool_filter,
+        operator_index,
+        name,
+        version,
+        inputs,
+        outputs,
+    } = spec;
     let (estimated_macs, estimated_ops, estimated_bytes, estimated_input_strip) =
         estimate_op(name, &inputs, &outputs, tensors, adjoints, pool_filter);
     let (mac_assessment_status, mac_formula_class, mac_value, mac_reason) =
@@ -549,9 +564,13 @@ fn build_operator_intrinsic(
         mac_assessment_status,
         mac_formula_class,
         mac_assessment_reason: mac_reason,
-        logical_io_payload_bytes: io_payload.total_bytes.and_then(crate::tensor_math::safe_count_number),
+        logical_io_payload_bytes: io_payload
+            .total_bytes
+            .and_then(crate::tensor_math::safe_count_number),
         logical_io_payload_bytes_decimal: io_payload.total_bytes.map(|v| v.to_string()),
-        assessed_logical_io_payload_bytes: crate::tensor_math::safe_count_number(io_payload.assessed_bytes),
+        assessed_logical_io_payload_bytes: crate::tensor_math::safe_count_number(
+            io_payload.assessed_bytes,
+        ),
         assessed_logical_io_payload_bytes_decimal: io_payload.assessed_bytes.to_string(),
         assessed_logical_io_payload_bytes_exact: io_payload.assessed_bytes,
         logical_io_payload_status: if io_payload.unassessed_slot_count == 0 {
@@ -588,7 +607,9 @@ pub(super) fn assess_intrinsic_macs(
         );
     }
     if formula_class == "derived_nominal_dense" || name == "TRANSPOSE_CONV" {
-        if let Err(reason) = validate_nominal_mac_shape_contract(name, inputs, outputs, tensors, adjoints) {
+        if let Err(reason) =
+            validate_nominal_mac_shape_contract(name, inputs, outputs, tensors, adjoints)
+        {
             return ("not_assessed", formula_class, None, reason);
         }
     }
@@ -640,9 +661,8 @@ pub(super) fn assess_intrinsic_macs(
 
 fn mac_formula_class(name: &str) -> &'static str {
     match name {
-        "CONV_2D" | "DEPTHWISE_CONV_2D" | "FULLY_CONNECTED" | "TRANSPOSE_CONV" | "CONV_3D" | "CONV_3D_TRANSPOSE" | "BATCH_MATMUL" => {
-            "derived_nominal_dense"
-        }
+        "CONV_2D" | "DEPTHWISE_CONV_2D" | "FULLY_CONNECTED" | "TRANSPOSE_CONV" | "CONV_3D"
+        | "CONV_3D_TRANSPOSE" | "BATCH_MATMUL" => "derived_nominal_dense",
         "STABLEHLO_CONVOLUTION"
         | "STABLEHLO_DOT_GENERAL"
         | "LSTM"
@@ -756,22 +776,40 @@ fn validate_nominal_mac_shape_contract(
             static_rank(lhs, lhs.shape.len(), "lhs")?;
             static_rank(rhs, rhs.shape.len(), "rhs")?;
             static_rank(output, rank, "output")?;
-            let l = lhs.shape.len(); let r = rhs.shape.len();
+            let l = lhs.shape.len();
+            let r = rhs.shape.len();
             let m = lhs.shape[l - if adjoints.0 { 1 } else { 2 }];
             let k = lhs.shape[l - if adjoints.0 { 2 } else { 1 }];
             let rk = rhs.shape[r - if adjoints.1 { 1 } else { 2 }];
             let n = rhs.shape[r - if adjoints.1 { 2 } else { 1 }];
             if k != rk || output.shape[rank - 2] != m || output.shape[rank - 1] != n {
-                return Err("BATCH_MATMUL contracting/output dimensions conflict with adj_x/adj_y".to_string());
+                return Err(
+                    "BATCH_MATMUL contracting/output dimensions conflict with adj_x/adj_y"
+                        .to_string(),
+                );
             }
             for axis in 0..rank - 2 {
-                let a = if axis < rank - l { 1 } else { lhs.shape[axis - (rank - l)] };
-                let b = if axis < rank - r { 1 } else { rhs.shape[axis - (rank - r)] };
-                let broadcast = if a == b || b == 1 { a } else if a == 1 { b } else {
+                let a = if axis < rank - l {
+                    1
+                } else {
+                    lhs.shape[axis - (rank - l)]
+                };
+                let b = if axis < rank - r {
+                    1
+                } else {
+                    rhs.shape[axis - (rank - r)]
+                };
+                let broadcast = if a == b || b == 1 {
+                    a
+                } else if a == 1 {
+                    b
+                } else {
                     return Err("BATCH_MATMUL batch dimensions cannot broadcast".to_string());
                 };
                 if output.shape[axis] != broadcast {
-                    return Err("BATCH_MATMUL output batch dimension contradicts broadcast".to_string());
+                    return Err(
+                        "BATCH_MATMUL output batch dimension contradicts broadcast".to_string()
+                    );
                 }
             }
         }
@@ -870,7 +908,8 @@ fn build_subgraph_intrinsic_cost(
             .filter(|row| row.mac_assessment_status == status)
             .try_fold(0u128, |sum, row| {
                 let value = row
-                    .nominal_macs_decimal.as_ref()
+                    .nominal_macs_decimal
+                    .as_ref()
                     .and_then(|value| value.parse::<u128>().ok())
                     .ok_or_else(|| {
                         format!(
@@ -1358,37 +1397,77 @@ fn push_reference(
 
 // FlatBuffer booleans are bytes; reject malformed values instead of coercing
 // them into a different arithmetic contract.
-pub(super) fn batch_matmul_adjoints(fb: &Fb<'_>, operator: usize, name: &str) -> Result<(bool, bool), String> {
-    if name != "BATCH_MATMUL" { return Ok((false, false)); }
+pub(super) fn batch_matmul_adjoints(
+    fb: &Fb<'_>,
+    operator: usize,
+    name: &str,
+) -> Result<(bool, bool), String> {
+    if name != "BATCH_MATMUL" {
+        return Ok((false, false));
+    }
     let kind = fb.checked_i8_field(operator, 3, 0, "Operator.builtin_options_type")?;
     let options = fb.checked_table_field(operator, 4, "Operator.builtin_options")?;
-    if kind != 0 && kind != 101 { return Err("BATCH_MATMUL requires BatchMatMulOptions (101)".to_string()); }
+    if kind != 0 && kind != 101 {
+        return Err("BATCH_MATMUL requires BatchMatMulOptions (101)".to_string());
+    }
     let flag = |field, label| -> Result<bool, String> {
-        let value = match options { Some(table) => fb.checked_i8_field(table, field, 0, label)?, None => 0 };
-        match value { 0 => Ok(false), 1 => Ok(true), _ => Err(format!("{label} must be a serialized boolean")) }
+        let value = match options {
+            Some(table) => fb.checked_i8_field(table, field, 0, label)?,
+            None => 0,
+        };
+        match value {
+            0 => Ok(false),
+            1 => Ok(true),
+            _ => Err(format!("{label} must be a serialized boolean")),
+        }
     };
-    Ok((flag(0, "BatchMatMulOptions.adj_x")?, flag(1, "BatchMatMulOptions.adj_y")?))
+    Ok((
+        flag(0, "BatchMatMulOptions.adj_x")?,
+        flag(1, "BatchMatMulOptions.adj_y")?,
+    ))
 }
 
-pub(super) fn exact_nominal_macs(name: &str, inputs: &[i32], outputs: &[i32], tensors: &[TensorInfo], adjoints: (bool, bool)) -> Option<u128> {
+pub(super) fn exact_nominal_macs(
+    name: &str,
+    inputs: &[i32],
+    outputs: &[i32],
+    tensors: &[TensorInfo],
+    adjoints: (bool, bool),
+) -> Option<u128> {
     // Shared by artifact analysis and redesign; never index an unvalidated contract.
     validate_nominal_mac_shape_contract(name, inputs, outputs, tensors, adjoints).ok()?;
     let weight = &tensors[*inputs.get(1)? as usize].shape;
     let output = &tensors[*outputs.first()? as usize].shape;
     let factors: Vec<i32> = match name {
         "CONV_2D" => output[..3].iter().chain(weight.iter()).copied().collect(),
-        "DEPTHWISE_CONV_2D" => output.iter().copied().chain([weight[1], weight[2]]).collect(),
+        "DEPTHWISE_CONV_2D" => output
+            .iter()
+            .copied()
+            .chain([weight[1], weight[2]])
+            .collect(),
         "FULLY_CONNECTED" => output.iter().copied().chain([weight[1]]).collect(),
-        "BATCH_MATMUL" => output.iter().copied().chain([weight[weight.len() - if adjoints.1 { 1 } else { 2 }]]).collect(),
+        "BATCH_MATMUL" => output
+            .iter()
+            .copied()
+            .chain([weight[weight.len() - if adjoints.1 { 1 } else { 2 }]])
+            .collect(),
         "CONV_3D" => output[..4].iter().chain(weight.iter()).copied().collect(),
         "TRANSPOSE_CONV" | "CONV_3D_TRANSPOSE" => {
             let input = &tensors[*inputs.get(2)? as usize].shape;
-            input[..input.len() - 1].iter().chain(weight.iter()).copied().collect()
+            input[..input.len() - 1]
+                .iter()
+                .chain(weight.iter())
+                .copied()
+                .collect()
         }
         _ => return None,
     };
-    if factors.contains(&0) { return Some(0); }
-    factors.iter().try_fold(1u128, |product, value| product.checked_mul(u128::try_from(*value).ok()?))
+    if factors.contains(&0) {
+        return Some(0);
+    }
+    factors.iter().try_fold(1u128, |product, value| {
+        product.checked_mul(u128::try_from(*value).ok()?)
+    })
 }
 
 #[derive(Clone, serde::Serialize)]
@@ -1398,40 +1477,95 @@ pub(super) struct SpatialOptions {
     pub(super) dilations: [usize; 2],
 }
 
-pub(super) fn spatial_options(fb: &Fb<'_>, operator: usize, name: &str) -> Result<Option<SpatialOptions>, String> {
-    if !matches!(name, "CONV_2D" | "DEPTHWISE_CONV_2D" | "AVERAGE_POOL_2D" | "MAX_POOL_2D") { return Ok(None); }
-    let Some(options) = fb.checked_table_field(operator, 4, "Operator.builtin_options")? else { return Ok(None); };
+pub(super) fn spatial_options(
+    fb: &Fb<'_>,
+    operator: usize,
+    name: &str,
+) -> Result<Option<SpatialOptions>, String> {
+    if !matches!(
+        name,
+        "CONV_2D" | "DEPTHWISE_CONV_2D" | "AVERAGE_POOL_2D" | "MAX_POOL_2D"
+    ) {
+        return Ok(None);
+    }
+    let Some(options) = fb.checked_table_field(operator, 4, "Operator.builtin_options")? else {
+        return Ok(None);
+    };
     let padding = match fb.checked_i8_field(options, 0, 0, "SpatialOptions.padding")? {
-        0 => "same", 1 => "valid", _ => return Err("Unknown spatial padding enum".into()),
+        0 => "same",
+        1 => "valid",
+        _ => return Err("Unknown spatial padding enum".into()),
     };
     let positive = |field, default, label| -> Result<usize, String> {
         let value = fb.checked_i32_field(options, field, default, label)?;
-        if value <= 0 { return Err(format!("{label} must be positive")); }
+        if value <= 0 {
+            return Err(format!("{label} must be positive"));
+        }
         Ok(value as usize)
     };
-    let strides = [positive(2, 0, "SpatialOptions.stride_h")?, positive(1, 0, "SpatialOptions.stride_w")?];
+    let strides = [
+        positive(2, 0, "SpatialOptions.stride_h")?,
+        positive(1, 0, "SpatialOptions.stride_w")?,
+    ];
     let dilations = match name {
-        "CONV_2D" => [positive(5, 1, "Conv2DOptions.dilation_h")?, positive(4, 1, "Conv2DOptions.dilation_w")?],
-        "DEPTHWISE_CONV_2D" => [positive(6, 1, "DepthwiseConv2DOptions.dilation_h")?, positive(5, 1, "DepthwiseConv2DOptions.dilation_w")?],
+        "CONV_2D" => [
+            positive(5, 1, "Conv2DOptions.dilation_h")?,
+            positive(4, 1, "Conv2DOptions.dilation_w")?,
+        ],
+        "DEPTHWISE_CONV_2D" => [
+            positive(6, 1, "DepthwiseConv2DOptions.dilation_h")?,
+            positive(5, 1, "DepthwiseConv2DOptions.dilation_w")?,
+        ],
         _ => [1, 1],
     };
-    Ok(Some(SpatialOptions {padding: padding.into(), strides, dilations}))
+    Ok(Some(SpatialOptions {
+        padding: padding.into(),
+        strides,
+        dilations,
+    }))
 }
 
-pub(super) fn spatial_output(size: i32, kernel: i32, stride: usize, dilation: usize, padding: &str) -> Option<i32> {
-    if size <= 0 || kernel <= 0 || stride == 0 || dilation == 0 { return None; }
-    let effective = (kernel as u128 - 1).checked_mul(dilation as u128)?.checked_add(1)?;
-    let extent = if padding == "same" { (size as u128).div_ceil(stride as u128) }
-        else if padding == "valid" { if (size as u128) < effective { return None; } (size as u128 - effective) / stride as u128 + 1 }
-        else { return None; };
+pub(super) fn spatial_output(
+    size: i32,
+    kernel: i32,
+    stride: usize,
+    dilation: usize,
+    padding: &str,
+) -> Option<i32> {
+    if size <= 0 || kernel <= 0 || stride == 0 || dilation == 0 {
+        return None;
+    }
+    let effective = (kernel as u128 - 1)
+        .checked_mul(dilation as u128)?
+        .checked_add(1)?;
+    let extent = if padding == "same" {
+        (size as u128).div_ceil(stride as u128)
+    } else if padding == "valid" {
+        if (size as u128) < effective {
+            return None;
+        }
+        (size as u128 - effective) / stride as u128 + 1
+    } else {
+        return None;
+    };
     i32::try_from(extent).ok()
 }
 
-pub(super) fn pool_filter(fb: &Fb<'_>, operator: usize, name: &str) -> Result<Option<(i32, i32)>, String> {
-    if !matches!(name, "AVERAGE_POOL_2D" | "MAX_POOL_2D" | "L2_POOL_2D") { return Ok(None); }
-    let Some(options) = fb.checked_table_field(operator, 4, "Operator.builtin_options")? else { return Ok(None); };
+pub(super) fn pool_filter(
+    fb: &Fb<'_>,
+    operator: usize,
+    name: &str,
+) -> Result<Option<(i32, i32)>, String> {
+    if !matches!(name, "AVERAGE_POOL_2D" | "MAX_POOL_2D" | "L2_POOL_2D") {
+        return Ok(None);
+    }
+    let Some(options) = fb.checked_table_field(operator, 4, "Operator.builtin_options")? else {
+        return Ok(None);
+    };
     let width = fb.checked_i32_field(options, 3, 0, "Pool2DOptions.filter_width")?;
     let height = fb.checked_i32_field(options, 4, 0, "Pool2DOptions.filter_height")?;
-    if width <= 0 || height <= 0 { return Err("Pool2D filter dimensions must be positive".to_string()); }
+    if width <= 0 || height <= 0 {
+        return Err("Pool2D filter dimensions must be positive".to_string());
+    }
     Ok(Some((height, width)))
 }

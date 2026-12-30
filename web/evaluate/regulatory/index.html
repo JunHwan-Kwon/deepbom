@@ -4,23 +4,23 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Regulatory Evaluation | DEEPBOM</title>
-  <meta name="description" content="A bounded regulatory evaluation brief for DEEPBOM deployment-artifact evidence." />
+  <meta name="description" content="Map model identity, conversion records and AI BOM evidence to technical review topics, with explicit limits and separate responsibilities for validation." />
   <link rel="canonical" href="https://deepbom.org/evaluate/regulatory/" />
   <meta name="theme-color" content="#fffefa" />
   <meta property="og:type" content="article" />
-  <meta property="og:url" content="https://deepbom.org/evaluate/regulatory/" />
-  <meta property="og:title" content="Regulatory Evaluation | DEEPBOM" />
-  <meta property="og:description" content="How DEEPBOM deployment-artifact records can serve as supporting technical evidence in a controlled process, and where that evidence stops." />
-  <meta property="og:site_name" content="DEEPBOM" />
+
+
+
+
   <meta property="og:locale" content="en_US" />
-  <meta property="og:image" content="https://deepbom.org/web/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="DEEPBOM browser-native deployment artifact audit" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Regulatory Evaluation | DEEPBOM" />
-  <meta name="twitter:description" content="How DEEPBOM deployment-artifact records can serve as supporting technical evidence in a controlled process, and where that evidence stops." />
-  <meta name="twitter:image" content="https://deepbom.org/web/og-image.png" />
+
+
+
+
+
+
+
+
   <meta name="author" content="Jun-Hwan Kwon, Ph.D., Yonsei University College of Medicine" />
   <script type="application/ld+json">
 {
@@ -73,13 +73,27 @@
 }
   </script>
   <link rel="stylesheet" href="../evaluation.css" />
-<script src="/web/lib/theme-ui.js"></script></head>
+<script src="/web/lib/theme-ui.js"></script><meta property="og:title" content="Regulatory Evaluation | DEEPBOM" />
+<meta property="og:description" content="Map model identity, conversion records and AI BOM evidence to technical review topics, with explicit limits and separate responsibilities for validation." />
+<meta property="og:url" content="https://deepbom.org/evaluate/regulatory/" />
+<meta property="og:site_name" content="DEEPBOM" />
+<meta property="og:image" content="https://deepbom.org/web/share-regulatory.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DEEPBOM — Technical evidence for regulatory review" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Regulatory Evaluation | DEEPBOM" />
+<meta name="twitter:description" content="Map model identity, conversion records and AI BOM evidence to technical review topics, with explicit limits and separate responsibilities for validation." />
+<meta name="twitter:image" content="https://deepbom.org/web/share-regulatory.png" />
+<meta name="twitter:image:alt" content="DEEPBOM — Technical evidence for regulatory review" />
+</head>
 <body>
+  <a class="model-skip" href="#main">Skip to content</a>
   <header class="brief-header">
     <a class="brand" href="/">DEEPBOM</a>
     <nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav>
   </header>
-  <main class="brief-main">
+  <main id="main" class="brief-main">
     <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="/evaluate/">Evaluate</a></li><li><span aria-current="page">Regulatory</span></li></ol></nav>
     <p class="eyebrow">Regulatory evaluation brief</p>
     <h1>Technical evidence for the artifact that is actually deployed.</h1>
@@ -124,12 +138,12 @@
       <h2>Map an artifact record to your review.</h2><p>Quality and risk processes may reference ISO 13485 and ISO 14971. DEEPBOM does not reproduce licensed requirements or claim conformity.</p>
       <p>This is an engineering cross-reference, not a conformity checklist. Determine applicability, editions and transition dates for your device and jurisdiction. DEEPBOM is not endorsed by a regulator or notified body.</p>
       <div class="review-table-wrap"><table class="fact-table"><thead><tr><th>Review topic / source</th><th>DEEPBOM supplies</th><th>Still required from your process</th></tr></thead><tbody>
-        <tr><th><a href="https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng">MDR Annex II §6.1(b)</a><br>Software verification and validation</th><td>Exact file hashes, serialized input/output contracts, comparison receipts and explicit gaps.</td><td>Device-level V&amp;V, representative inputs, clinical evaluation and approval of the controlled record.</td></tr>
-        <tr><th><a href="https://webstore.iec.ch/en/publication/22794">IEC 62304:2006+A1:2015</a><br>§6 maintenance; §8 configuration management</th><td>Baseline/candidate identification, recorded changes and versioned analyzer evidence.</td><td>Lifecycle procedures, impact analysis, configuration status and authorized change control.</td></tr>
-        <tr><th><a href="https://webstore.iec.ch/en/publication/63293">IEC 81001-5-1:2021</a> and <a href="https://health.ec.europa.eu/system/files/2022-01/md_cybersecurity_en.pdf">MDCG 2019-16 rev.1</a><br>Security lifecycle</th><td>Model inventory, observed metadata, provenance boundaries and CycloneDX/SPDX exports.</td><td>Complete product SBOM, threat analysis, vulnerability management and security testing.</td></tr>
-        <tr><th><a href="https://www.fda.gov/medical-devices/medical-device-cybersecurity/cybersecurity-resources-medical-device-manufacturers-guidance-resources-and-faqs">FD&amp;C Act §524B(b)(3)</a><br>SBOM for cyber devices</th><td>A model component record that can be integrated into a product SBOM.</td><td>All commercial, open-source and off-the-shelf device software components; model inventory alone is incomplete.</td></tr>
-        <tr><th><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act Annex IV</a><br>Technical documentation</th><td>Versioned model identity, calculation methods, comparison scope and limitations.</td><td>System design, data governance, validation, risk management and other applicable documentation.</td></tr>
-        <tr><th><a href="https://www.team-nb.org/wp-content/uploads/2024/12/Joint-Team-NB-IG-NB-PositionPaper-AI-in-MD-Questionnaire-V1.1.pdf">IG-NB / Team-NB AI questionnaire v1.1</a><br>Process review prompts</th><td>Traceable artifact evidence for answering relevant change and verification questions.</td><td>Lifecycle and organizational evidence. This questionnaire is not mandatory certification criteria and does not cover all AI Act requirements.</td></tr>
+        <tr><th data-label="Review topic / source"><a href="https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng">MDR Annex II §6.1(b)</a><br>Software verification and validation</th><td data-label="DEEPBOM supplies">Exact file hashes, serialized input/output contracts, comparison receipts and explicit gaps.</td><td data-label="Still required from your process">Device-level V&amp;V, representative inputs, clinical evaluation and approval of the controlled record.</td></tr>
+        <tr><th data-label="Review topic / source"><a href="https://webstore.iec.ch/en/publication/22794">IEC 62304:2006+A1:2015</a><br>§6 maintenance; §8 configuration management</th><td data-label="DEEPBOM supplies">Baseline/candidate identification, recorded changes and versioned analyzer evidence.</td><td data-label="Still required from your process">Lifecycle procedures, impact analysis, configuration status and authorized change control.</td></tr>
+        <tr><th data-label="Review topic / source"><a href="https://webstore.iec.ch/en/publication/63293">IEC 81001-5-1:2021</a> and <a href="https://health.ec.europa.eu/system/files/2022-01/md_cybersecurity_en.pdf">MDCG 2019-16 rev.1</a><br>Security lifecycle</th><td data-label="DEEPBOM supplies">Model inventory, observed metadata, provenance boundaries and CycloneDX/SPDX exports.</td><td data-label="Still required from your process">Complete product SBOM, threat analysis, vulnerability management and security testing.</td></tr>
+        <tr><th data-label="Review topic / source"><a href="https://www.fda.gov/medical-devices/medical-device-cybersecurity/cybersecurity-resources-medical-device-manufacturers-guidance-resources-and-faqs">FD&amp;C Act §524B(b)(3)</a><br>SBOM for cyber devices</th><td data-label="DEEPBOM supplies">A model component record that can be integrated into a product SBOM.</td><td data-label="Still required from your process">All commercial, open-source and off-the-shelf device software components; model inventory alone is incomplete.</td></tr>
+        <tr><th data-label="Review topic / source"><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act Annex IV</a><br>Technical documentation</th><td data-label="DEEPBOM supplies">Versioned model identity, calculation methods, comparison scope and limitations.</td><td data-label="Still required from your process">System design, data governance, validation, risk management and other applicable documentation.</td></tr>
+        <tr><th data-label="Review topic / source"><a href="https://www.team-nb.org/wp-content/uploads/2024/12/Joint-Team-NB-IG-NB-PositionPaper-AI-in-MD-Questionnaire-V1.1.pdf">IG-NB / Team-NB AI questionnaire v1.1</a><br>Process review prompts</th><td data-label="DEEPBOM supplies">Traceable artifact evidence for answering relevant change and verification questions.</td><td data-label="Still required from your process">Lifecycle and organizational evidence. This questionnaire is not mandatory certification criteria and does not cover all AI Act requirements.</td></tr>
       </tbody></table></div>
       <p>Terminology: <a href="https://health.ec.europa.eu/system/files/2025-06/mdcg_2019_11_en.pdf">MDCG 2019-11 rev.1</a> addresses EU software qualification/classification. Intended purpose determines applicability; DEEPBOM does not classify your device.</p>
     </section>
@@ -145,10 +159,10 @@
       <p>The example identifies its original evidence separately from the current document renderer. A parameter-scope match does not close reference-only records or establish clinical equivalence.</p>
       <h3>Capability maturity and adoption boundary</h3>
       <table class="fact-table"><thead><tr><th>Capability</th><th>Published status / scope</th><th>Before relying on it</th></tr></thead><tbody>
-        <tr><th>Core artifact inspection and evidence export</th><td>Existing supported formats, with regression-tested contracts; format-specific gaps remain explicit.</td><td>Validate the installed release for your intended formats and uses.</td></tr>
-        <tr><th>Numerical conversion comparison and change gate</th><td>Named, versioned procedures; only supported tensors and explicit policies are assessed.</td><td>Retain the procedure and coverage, check applicability and producer records.</td></tr>
-        <tr><th>Input drift, geometry and sensitivity investigations</th><td>Research preview / synthetic observations; no task-performance certificate.</td><td>Use representative data and target execution for safety or performance claims.</td></tr>
-        <tr><th>Model map and similarity retrieval</th><td>Exploration aid; scores organize recorded features.</td><td>Confirm identity and conversion separately; similarity is not ancestry.</td></tr>
+        <tr><th data-label="Capability">Core artifact inspection and evidence export</th><td data-label="Published status / scope">Existing supported formats, with regression-tested contracts; format-specific gaps remain explicit.</td><td data-label="Before relying on it">Validate the installed release for your intended formats and uses.</td></tr>
+        <tr><th data-label="Capability">Numerical conversion comparison and change gate</th><td data-label="Published status / scope">Named, versioned procedures; only supported tensors and explicit policies are assessed.</td><td data-label="Before relying on it">Retain the procedure and coverage, check applicability and producer records.</td></tr>
+        <tr><th data-label="Capability">Input drift, geometry and sensitivity investigations</th><td data-label="Published status / scope">Research preview / synthetic observations; no task-performance certificate.</td><td data-label="Before relying on it">Use representative data and target execution for safety or performance claims.</td></tr>
+        <tr><th data-label="Capability">Model map and similarity retrieval</th><td data-label="Published status / scope">Exploration aid; scores organize recorded features.</td><td data-label="Before relying on it">Confirm identity and conversion separately; similarity is not ancestry.</td></tr>
       </tbody></table>
     </section>
     <section class="brief-section">

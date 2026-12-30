@@ -39,13 +39,7 @@ fn haar_decompose_patch(patch: &[f64], kh: usize, kw: usize) -> KernelHaarEnergy
     let hh_val: f64 = patch
         .iter()
         .enumerate()
-        .map(|(i, &v)| {
-            if (i / kw + i % kw) % 2 == 0 {
-                v
-            } else {
-                -v
-            }
-        })
+        .map(|(i, &v)| if (i / kw + i % kw) % 2 == 0 { v } else { -v })
         .sum::<f64>()
         / n;
 

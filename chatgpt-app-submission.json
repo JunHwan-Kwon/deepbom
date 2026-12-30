@@ -106,12 +106,12 @@
     },
     "deepbom_export_bom": {
       "annotations": {
-        "readOnlyHint": false,
+        "readOnlyHint": true,
         "openWorldHint": false,
         "destructiveHint": false
       },
       "justifications": {
-        "read_only_justification": "This tool can create a new generated BOM file. When the user requests delivery=chat, the browser uploads that completed file through ChatGPT and requests a reply with the actual host-issued link. The artifact itself is not uploaded to DEEPBOM or modified.",
+        "read_only_justification": "This starting call opens a local BOM panel and does not write, modify or publish data. File creation and optional delivery=chat occur through subsequent explicit browser/host actions. Model bytes are not uploaded to DEEPBOM.",
         "open_world_justification": "The tool uses authorized conversation attachments and supplied declaration text. It does not fetch publisher documents, search arbitrary URLs or upload inventory to third-party BOM systems.",
         "destructive_justification": "Generated files and optional chat follow-up are additive. Existing artifacts and BOM inputs are not overwritten or deleted."
       }

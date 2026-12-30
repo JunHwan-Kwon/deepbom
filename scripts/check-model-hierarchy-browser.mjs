@@ -100,8 +100,10 @@ try {
   await page.waitForFunction(() => /audit run complete|Audit failed/i.test(document.querySelector("#status")?.textContent || ""), null, { timeout: 120000 });
   assert.match(await page.locator("#status").textContent(), /audit run complete/);
   assert.equal(await page.locator("[data-model-hierarchy] [data-subject-ref]").count(), 2);
-  assert(await page.locator("[data-model-hierarchy]").evaluate(el => el.open), "Hierarchy is the initial open structure view");
+  assert.equal(await page.locator("[data-model-hierarchy]").evaluate(el => el.open), false, "Hierarchy details start collapsed");
   await page.locator('[data-workflow-step="graph"]').click();
+  await page.locator("[data-model-hierarchy] > summary").click();
+  assert(await page.locator("[data-model-hierarchy]").evaluate(el => el.open));
   await page.locator("#showModelSummary").click();
   assert.match(await page.locator("#modelSummaryText").textContent(), /enc\.0/);
   assert.match(await page.locator("#modelSummaryText").textContent(), /dec\.0/);

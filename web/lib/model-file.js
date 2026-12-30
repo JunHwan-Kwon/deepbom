@@ -118,10 +118,22 @@ export function estimateModelAnalysis(file, probe, options = {}) {
   };
 }
 
+export function validateModelFileHeader(file, bytes) {
+  if (file.size === 0) throw new Error("Empty model file: choose a complete artifact");
+  const format = detectModelFormat(file.name);
+  const magic = String.fromCharCode(...bytes.slice(4, 8));
+  if (format === "tflite" && magic !== "TFL3" || format === "gguf" && String.fromCharCode(...bytes.slice(0, 4)) !== "GGUF"
+    || format === "executorch" && !["ET12", "FT01"].includes(magic)) {
+    const observed = detectModelFormat("", bytes);
+    throw new Error(`File format mismatch: expected ${format}; ${observed === "unsupported" ? "header is missing or incomplete" : `header resembles ${observed}, which still requires parser validation`}. Choose the complete file with its original extension.`);
+  }
+}
+
 export async function inspectModelFile(file, options = {}) {
   const readBytes = Math.min(file.size, 64 * 1024);
   const started = performance.now();
   const header = new Uint8Array(await file.slice(0, readBytes).arrayBuffer());
+  validateModelFileHeader(file, header);
   const elapsed = Math.max(0.1, performance.now() - started);
   return estimateModelAnalysis(file, { readBytes, elapsed, header }, typeof options === "function" ? options(header) : options);
 }

@@ -460,7 +460,7 @@ fn construct_tensor_abi_witness(
         })
         .collect::<Vec<_>>();
     let raw_input = encode_tensor_codes(&full_codes, &input.dtype)?;
-    let full_tensor_sha256 = hex_digest(Sha256::digest(&raw_input).as_slice());
+    let full_tensor_sha256 = crate::hex_lower(Sha256::digest(&raw_input).as_slice());
     let patch_codes_hwc = extract_patch_codes(&full_codes, &shape, &geometry)?;
     let histogram = code_histogram(&constructed.codes);
     let mut witness = TensorAbiInputWitness {
@@ -759,7 +759,7 @@ fn witness_ledger(witness: &TensorAbiInputWitness) -> String {
             value.input_linear_index, value.input_code
         ));
     }
-    hex_digest(Sha256::digest(canonical.as_bytes()).as_slice())
+    crate::hex_lower(Sha256::digest(canonical.as_bytes()).as_slice())
 }
 
 fn portfolio_ledger(sources: &[InputCounterexampleSource]) -> String {
@@ -781,7 +781,7 @@ fn portfolio_ledger(sources: &[InputCounterexampleSource]) -> String {
             source.representative_witness_ledger_sha256
         ));
     }
-    hex_digest(Sha256::digest(canonical.as_bytes()).as_slice())
+    crate::hex_lower(Sha256::digest(canonical.as_bytes()).as_slice())
 }
 
 fn encode_tensor_codes(codes: &[i64], dtype: &str) -> Result<Vec<u8>, String> {
@@ -894,10 +894,6 @@ fn join_usize(values: &[usize]) -> String {
         .map(ToString::to_string)
         .collect::<Vec<_>>()
         .join(",")
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[cfg(test)]

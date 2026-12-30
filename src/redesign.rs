@@ -1,8 +1,8 @@
 use crate::block_inventory::BlockRecord;
 use crate::{
-    compute_bottleneck_estimates, compute_tensor_arena_plan,
-    compute_tensor_liveness, estimate_op, logical_cache_payload_for_op, Analysis, OpInfo,
-    TargetProfile, TensorInfo, L1_WORKING_SET_WATCH_RATIO,
+    compute_bottleneck_estimates, compute_tensor_arena_plan, compute_tensor_liveness, estimate_op,
+    logical_cache_payload_for_op, Analysis, OpInfo, TargetProfile, TensorInfo,
+    L1_WORKING_SET_WATCH_RATIO,
 };
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -346,7 +346,9 @@ fn validate_source_binding(bytes: &[u8], request: &RedesignRequest) -> Result<St
     if !request.source_sha256.is_empty()
         && !request.source_sha256.eq_ignore_ascii_case(&source_hash)
     {
-        return Err("Redesign source SHA-256 does not match the loaded artifact bytes.".to_string());
+        return Err(
+            "Redesign source SHA-256 does not match the loaded artifact bytes.".to_string(),
+        );
     }
     Ok(source_hash)
 }
@@ -390,8 +392,11 @@ pub(crate) fn build_redesign_projection(
         .iter()
         .filter_map(|index| usize::try_from(*index).ok())
         .collect::<HashSet<_>>();
-    let protected_output_indices = crate::graph_output_semantic_tensors(&analysis.ops, &analysis.output_tensor_indices)
-        .into_iter().filter_map(|index| usize::try_from(index).ok()).collect::<HashSet<_>>();
+    let protected_output_indices =
+        crate::graph_output_semantic_tensors(&analysis.ops, &analysis.output_tensor_indices)
+            .into_iter()
+            .filter_map(|index| usize::try_from(index).ok())
+            .collect::<HashSet<_>>();
     let mut tensors = analysis.tensors.clone();
     let mut ops = analysis.ops.clone();
     let activation_dtype = request.activation_dtype.to_ascii_lowercase();
@@ -448,13 +453,31 @@ pub(crate) fn build_redesign_projection(
             ShapeRuleStatus::Unassessed => unassessed_op_count += 1,
         }
         shape_rule_status_by_op.insert(op.index, status);
-        if structural_edit && !matches!(status, ShapeRuleStatus::Exact)
-            && matches!(op.name.as_str(), "CONV_2D" | "DEPTHWISE_CONV_2D" | "AVERAGE_POOL_2D" | "MAX_POOL_2D") {
+        if structural_edit
+            && !matches!(status, ShapeRuleStatus::Exact)
+            && matches!(
+                op.name.as_str(),
+                "CONV_2D" | "DEPTHWISE_CONV_2D" | "AVERAGE_POOL_2D" | "MAX_POOL_2D"
+            )
+        {
             constraints.push(RedesignConstraint { severity:"error".into(), code:"RD-SHAPE-SPATIAL-001".into(), scope:format!("#{}",op.index), detail:"Projected spatial shape is not established by serialized kernel, stride, dilation and padding; this candidate cannot be exported.".into(), evidence_class:"DERIVED_PROJECTED_TENSOR_CONTRACT".into() });
         }
         if structural_edit {
             let source_groups = convolution_groups(op, &analysis.tensors);
-            if op.name == "CONV_2D" && source_groups.is_some_and(|groups| [op.inputs.first(), op.outputs.first()].into_iter().flatten().any(|i| usize::try_from(*i).ok().and_then(|i| tensors.get(i)).and_then(|t| t.shape.last()).is_some_and(|c| *c > 0 && *c as usize % groups != 0))) {
+            if op.name == "CONV_2D"
+                && source_groups.is_some_and(|groups| {
+                    [op.inputs.first(), op.outputs.first()]
+                        .into_iter()
+                        .flatten()
+                        .any(|i| {
+                            usize::try_from(*i)
+                                .ok()
+                                .and_then(|i| tensors.get(i))
+                                .and_then(|t| t.shape.last())
+                                .is_some_and(|c| *c > 0 && *c as usize % groups != 0)
+                        })
+                })
+            {
                 constraints.push(RedesignConstraint { severity:"error".into(), code:"RD-SHAPE-GROUPS-001".into(), scope:format!("#{}", op.index), detail:"Projected input and output channels must be divisible by the source convolution groups.".into(), evidence_class:"DERIVED_PROJECTED_TENSOR_CONTRACT".into() });
             }
             project_constant_storage(op, &mut tensors, &activation_dtype, source_groups);
@@ -465,8 +488,14 @@ pub(crate) fn build_redesign_projection(
                 .filter_map(|index| tensors.get(index))
                 .map(|tensor| tensor.shape.clone())
                 .collect::<Vec<_>>();
-            let (macs, operations, estimated_bytes, input_strip) =
-                estimate_op(&op.name, &op.inputs, &op.outputs, &tensors, op.batch_matmul_adjoints, op.pool_filter);
+            let (macs, operations, estimated_bytes, input_strip) = estimate_op(
+                &op.name,
+                &op.inputs,
+                &op.outputs,
+                &tensors,
+                op.batch_matmul_adjoints,
+                op.pool_filter,
+            );
             let source_cache = analysis
                 .ops
                 .iter()
@@ -491,9 +520,15 @@ pub(crate) fn build_redesign_projection(
                 dilation_h,
             );
             op.output_shapes = output_shapes;
-            let (mac_status, _, exact_macs, mac_reason) = crate::tflite_subgraphs::assess_intrinsic_macs(
-                &op.name, &op.inputs, &op.outputs, &tensors, macs, op.batch_matmul_adjoints,
-            );
+            let (mac_status, _, exact_macs, mac_reason) =
+                crate::tflite_subgraphs::assess_intrinsic_macs(
+                    &op.name,
+                    &op.inputs,
+                    &op.outputs,
+                    &tensors,
+                    macs,
+                    op.batch_matmul_adjoints,
+                );
             op.macs = macs;
             op.macs_status = mac_status.to_string();
             op.macs_reason = mac_reason;
@@ -501,9 +536,18 @@ pub(crate) fn build_redesign_projection(
             op.reported_macs = exact_macs.and_then(crate::tensor_math::safe_count_number);
             op.ops = operations;
             op.estimated_bytes = estimated_bytes;
-            op.estimated_bytes_status = if crate::tensor_math::exact_safe_count(estimated_bytes).is_some()
-                { "assessed" } else { "not_assessed" }.to_string();
-            op.intensity_ops_per_byte = if estimated_bytes > 0.0 { operations / estimated_bytes } else { 0.0 };
+            op.estimated_bytes_status =
+                if crate::tensor_math::exact_safe_count(estimated_bytes).is_some() {
+                    "assessed"
+                } else {
+                    "not_assessed"
+                }
+                .to_string();
+            op.intensity_ops_per_byte = if estimated_bytes > 0.0 {
+                operations / estimated_bytes
+            } else {
+                0.0
+            };
             op.row_working_set_bytes = cache_payload
                 .input_strip_bytes
                 .map(|value| value as f64)
@@ -839,11 +883,29 @@ fn build_implementation_plan(
             .first()
             .and_then(|shape| shape.get(2))
             .and_then(|value| positive(*value));
-        let stride_height = op.spatial_options.as_ref().map(|s| s.strides[0]).or_else(|| infer_projected_stride(input_h, output_h));
-        let stride_width = op.spatial_options.as_ref().map(|s| s.strides[1]).or_else(|| infer_projected_stride(input_w, output_w));
-        let kernel_height = op.pool_filter.and_then(|s| positive(s.0)).or(op.cache_payload.kernel_height);
-        let kernel_width = op.pool_filter.and_then(|s| positive(s.1)).or(op.cache_payload.kernel_width);
-        let groups = if op.name == "DEPTHWISE_CONV_2D" { input_channels } else { convolution_groups(op, projected_tensors) };
+        let stride_height = op
+            .spatial_options
+            .as_ref()
+            .map(|s| s.strides[0])
+            .or_else(|| infer_projected_stride(input_h, output_h));
+        let stride_width = op
+            .spatial_options
+            .as_ref()
+            .map(|s| s.strides[1])
+            .or_else(|| infer_projected_stride(input_w, output_w));
+        let kernel_height = op
+            .pool_filter
+            .and_then(|s| positive(s.0))
+            .or(op.cache_payload.kernel_height);
+        let kernel_width = op
+            .pool_filter
+            .and_then(|s| positive(s.1))
+            .or(op.cache_payload.kernel_width);
+        let groups = if op.name == "DEPTHWISE_CONV_2D" {
+            input_channels
+        } else {
+            convolution_groups(op, projected_tensors)
+        };
         let (module_kind, codegen_status, codegen_reason, concatenation_axis_nhwc) =
             reviewed_implementation_codegen_contract(&ReviewedCodegenInput {
                 op_name: &op.name,
@@ -1379,7 +1441,12 @@ fn pareto_dominates(left: &RedesignParetoCandidate, right: &RedesignParetoCandid
 }
 
 fn validate_request(analysis: &Analysis, request: &RedesignRequest) -> Result<(), String> {
-    if analysis.total_macs.is_none() || analysis.ops.iter().any(|op| op.bottleneck_assessment_status != "assessed") {
+    if analysis.total_macs.is_none()
+        || analysis
+            .ops
+            .iter()
+            .any(|op| op.bottleneck_assessment_status != "assessed")
+    {
         return Err("Redesign projection requires a complete numeric source MAC ledger. This artifact retains symbolic or partial compute cost; bind its runtime dimensions before projecting structural changes.".to_string());
     }
     if request.schema != "deepbom.redesign_request.v1" {
@@ -1621,11 +1688,21 @@ fn project_op_shape(
                         status = ShapeRuleStatus::Exact;
                         if let (Some(options), Some(kernel)) = (&op.spatial_options, &kernel) {
                             for axis in 0..2 {
-                                if let Some(size) = crate::tflite_subgraphs::spatial_output(input[axis + 1], kernel[axis + 1], options.strides[axis], options.dilations[axis], &options.padding) {
+                                if let Some(size) = crate::tflite_subgraphs::spatial_output(
+                                    input[axis + 1],
+                                    kernel[axis + 1],
+                                    options.strides[axis],
+                                    options.dilations[axis],
+                                    &options.padding,
+                                ) {
                                     projected[axis + 1] = size;
-                                } else { status = ShapeRuleStatus::Unassessed; }
+                                } else {
+                                    status = ShapeRuleStatus::Unassessed;
+                                }
                             }
-                        } else { status = ShapeRuleStatus::ScaledFallback; }
+                        } else {
+                            status = ShapeRuleStatus::ScaledFallback;
+                        }
                     }
                 }
             }
@@ -1638,10 +1715,27 @@ fn project_op_shape(
                     status = ShapeRuleStatus::ScaledFallback;
                     if let (Some(options), Some((kh, kw))) = (&op.spatial_options, op.pool_filter) {
                         if let (Some(h), Some(w)) = (
-                            crate::tflite_subgraphs::spatial_output(input[1], kh, options.strides[0], 1, &options.padding),
-                            crate::tflite_subgraphs::spatial_output(input[2], kw, options.strides[1], 1, &options.padding),
-                        ) { projected[1] = h; projected[2] = w; status = ShapeRuleStatus::Exact; }
-                        else { status = ShapeRuleStatus::Unassessed; }
+                            crate::tflite_subgraphs::spatial_output(
+                                input[1],
+                                kh,
+                                options.strides[0],
+                                1,
+                                &options.padding,
+                            ),
+                            crate::tflite_subgraphs::spatial_output(
+                                input[2],
+                                kw,
+                                options.strides[1],
+                                1,
+                                &options.padding,
+                            ),
+                        ) {
+                            projected[1] = h;
+                            projected[2] = w;
+                            status = ShapeRuleStatus::Exact;
+                        } else {
+                            status = ShapeRuleStatus::Unassessed;
+                        }
                     }
                 }
             }
@@ -1663,7 +1757,10 @@ fn project_op_shape(
             }
             "RESHAPE" | "SQUEEZE" | "EXPAND_DIMS" => {
                 if !projected.is_empty() {
-                    if !output_indices_usize.iter().any(|index| output_indices.contains(index)) {
+                    if !output_indices_usize
+                        .iter()
+                        .any(|index| output_indices.contains(index))
+                    {
                         projected = scaled_serialized_shape(&projected, &shape_projection, false);
                     }
                     status = ShapeRuleStatus::ScaledFallback;
@@ -1711,13 +1808,27 @@ fn project_op_shape(
 }
 
 fn convolution_groups(op: &OpInfo, tensors: &[TensorInfo]) -> Option<usize> {
-    if op.name != "CONV_2D" { return None; }
-    let channels = |slot: usize, axis: usize| op.inputs.get(slot).and_then(|i| usize::try_from(*i).ok()).and_then(|i| tensors.get(i)).and_then(|t| t.shape.get(axis)).and_then(|c| positive(*c));
+    if op.name != "CONV_2D" {
+        return None;
+    }
+    let channels = |slot: usize, axis: usize| {
+        op.inputs
+            .get(slot)
+            .and_then(|i| usize::try_from(*i).ok())
+            .and_then(|i| tensors.get(i))
+            .and_then(|t| t.shape.get(axis))
+            .and_then(|c| positive(*c))
+    };
     let (input, kernel) = channels(0, 3).zip(channels(1, 3))?;
     (input % kernel == 0).then_some(input / kernel)
 }
 
-fn project_constant_storage(op: &OpInfo, tensors: &mut [TensorInfo], activation_dtype: &str, source_groups: Option<usize>) {
+fn project_constant_storage(
+    op: &OpInfo,
+    tensors: &mut [TensorInfo],
+    activation_dtype: &str,
+    source_groups: Option<usize>,
+) {
     let input_shape = op
         .inputs
         .first()
@@ -1742,7 +1853,9 @@ fn project_constant_storage(op: &OpInfo, tensors: &mut [TensorInfo], activation_
                 if let Some(weight) = tensors.get_mut(weight_index) {
                     if weight.shape.len() == 4 && input.len() == 4 && output.len() == 4 {
                         weight.shape[0] = output[3];
-                        if let Some(groups) = source_groups.filter(|g| input[3] > 0 && input[3] as usize % g == 0) {
+                        if let Some(groups) =
+                            source_groups.filter(|g| input[3] > 0 && input[3] as usize % g == 0)
+                        {
                             weight.shape[3] = (input[3] as usize / groups) as i32;
                         }
                         apply_weight_storage(weight, activation_dtype, false);
@@ -2199,20 +2312,45 @@ fn append_global_constraints(
     }
 }
 
-fn append_reshape_contract_constraints(tensors: &[TensorInfo], ops: &[OpInfo], constraints: &mut Vec<RedesignConstraint>) {
-    for op in ops.iter().filter(|op| matches!(op.name.as_str(), "RESHAPE" | "SQUEEZE" | "EXPAND_DIMS")) {
-        let input = op.inputs.first().and_then(|index| usize::try_from(*index).ok()).and_then(|index| tensors.get(index));
-        let output = op.outputs.first().and_then(|index| usize::try_from(*index).ok()).and_then(|index| tensors.get(index));
-        let counts = input.zip(output).and_then(|(a, b)| crate::tensor_math::shape_elements(&a.shape).zip(crate::tensor_math::shape_elements(&b.shape)));
+fn append_reshape_contract_constraints(
+    tensors: &[TensorInfo],
+    ops: &[OpInfo],
+    constraints: &mut Vec<RedesignConstraint>,
+) {
+    for op in ops
+        .iter()
+        .filter(|op| matches!(op.name.as_str(), "RESHAPE" | "SQUEEZE" | "EXPAND_DIMS"))
+    {
+        let input = op
+            .inputs
+            .first()
+            .and_then(|index| usize::try_from(*index).ok())
+            .and_then(|index| tensors.get(index));
+        let output = op
+            .outputs
+            .first()
+            .and_then(|index| usize::try_from(*index).ok())
+            .and_then(|index| tensors.get(index));
+        let counts = input.zip(output).and_then(|(a, b)| {
+            crate::tensor_math::shape_elements(&a.shape)
+                .zip(crate::tensor_math::shape_elements(&b.shape))
+        });
         let (severity, detail) = match counts {
             Some((a, b)) if a != b => ("error", format!("Projected reshape cannot preserve elements: input {a}, output {b}.")),
             None => ("warning", "Projected reshape cardinality is not assessed because an input or output shape is incomplete.".into()),
             _ => continue,
         };
         constraints.push(RedesignConstraint {
-            severity: severity.into(), code: "RD-SHAPE-RESHAPE-001".into(),
-            scope: format!("#{:03} {}", op.index, op.name), detail,
-            evidence_class: if severity == "error" { "DERIVED_PROJECTED_TENSOR_CONTRACT" } else { "NOT_ASSESSABLE" }.into(),
+            severity: severity.into(),
+            code: "RD-SHAPE-RESHAPE-001".into(),
+            scope: format!("#{:03} {}", op.index, op.name),
+            detail,
+            evidence_class: if severity == "error" {
+                "DERIVED_PROJECTED_TENSOR_CONTRACT"
+            } else {
+                "NOT_ASSESSABLE"
+            }
+            .into(),
         });
     }
 }

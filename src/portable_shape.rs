@@ -184,7 +184,7 @@ fn quotient(a: &[Dim], b: &[Dim]) -> Dim {
     }
     let mut denominator: Vec<String> = counts
         .into_iter()
-        .flat_map(|(s, n)| std::iter::repeat(s).take(n))
+        .flat_map(|(s, n)| std::iter::repeat_n(s, n))
         .collect();
     denominator.sort_by(|a, b| a.encode_utf16().cmp(b.encode_utf16()));
     if denominator.is_empty() && (&n % &d).is_zero() {
@@ -333,7 +333,10 @@ fn ints(v: &Value) -> Option<Vec<i64>> {
 // Defaults apply only to absent attributes. Invalid serialized values must
 // never be repaired into apparently exact dimensions or contraction costs.
 pub(crate) fn spatial_attributes_valid(a: &Value, rank: usize) -> bool {
-    let mode = a.get("auto_pad").map(|v| v.as_str()).unwrap_or(Some("NOTSET"));
+    let mode = a
+        .get("auto_pad")
+        .map(|v| v.as_str())
+        .unwrap_or(Some("NOTSET"));
     matches!(mode, Some("NOTSET" | "VALID" | "SAME_UPPER" | "SAME_LOWER"))
         && strict(a, "strides", rank, 1, false, true).is_some()
         && strict(a, "dilations", rank, 1, false, true).is_some()
@@ -341,12 +344,15 @@ pub(crate) fn spatial_attributes_valid(a: &Value, rank: usize) -> bool {
         && (mode == Some("NOTSET") || a.get("pads").is_none())
 }
 pub(crate) fn conv_attributes_valid(a: &Value, weight: &Value) -> bool {
-    let Some(w) = ints(weight) else { return false; };
+    let Some(w) = ints(weight) else {
+        return false;
+    };
     if w.len() < 3 || !spatial_attributes_valid(a, w.len() - 2) {
         return false;
     }
-    a.get("kernel_shape").is_none() || strict(a, "kernel_shape", w.len() - 2, 0, false, false)
-        .is_some_and(|k| k.iter().zip(&w[2..]).all(|(k, w)| *w < 0 || k == w))
+    a.get("kernel_shape").is_none()
+        || strict(a, "kernel_shape", w.len() - 2, 0, false, false)
+            .is_some_and(|k| k.iter().zip(&w[2..]).all(|(k, w)| *w < 0 || k == w))
 }
 fn floor(n: i128, d: i128) -> i128 {
     n.div_euclid(d)
@@ -360,7 +366,9 @@ fn spatial(input: &[Dim], kernels: &[i64], attrs: &Value) -> Option<Vec<Dim>> {
     if rank != kernels.len() || kernels.iter().any(|k| *k <= 0) {
         return None;
     }
-    if !spatial_attributes_valid(attrs, rank) { return None; }
+    if !spatial_attributes_valid(attrs, rank) {
+        return None;
+    }
     let strides = strict(attrs, "strides", rank, 1, false, true)?;
     let dilations = strict(attrs, "dilations", rank, 1, false, true)?;
     let mut pads = strict(attrs, "pads", rank * 2, 0, true, true)?;
@@ -501,7 +509,9 @@ fn conv(v: &Value, transpose: bool) -> Option<Vec<Dim>> {
         return None;
     }
     if !transpose {
-        if !conv_attributes_valid(a, &v["weight"]) { return None; }
+        if !conv_attributes_valid(a, &v["weight"]) {
+            return None;
+        }
         if x[1]
             .number()
             .is_some_and(|n| n as i128 != w[1] as i128 * group as i128)

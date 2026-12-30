@@ -9,3 +9,5 @@
 h1{font-family:var(--display-serif);font-weight:400}header.brief-header{max-width:1480px;padding:24px 4vw}header .brand{font-family:var(--display-serif);font-weight:400}
 
 .import label.comparison-file-picker{display:inline-flex;max-width:100%}.import .comparison-file-picker input[type=file]{margin:0}
+
+#identity{font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere}.import>[id="try-example"]{min-height:44px}.import>a{display:inline-flex;align-items:center;min-height:28px;margin:8px}[data-import-error] pre{white-space:pre-wrap;overflow-wrap:anywhere}

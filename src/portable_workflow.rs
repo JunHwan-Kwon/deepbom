@@ -164,9 +164,9 @@ fn snapshot(v: &Value) -> Check {
             let p = p.as_str().unwrap();
             let b = p.as_bytes();
             need(
-                !p.contains(['\\', '\0'])
-                    && !p.starts_with('/')
-                    && !(b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':')
+                !(p.contains(['\\', '\0'])
+                    || p.starts_with('/')
+                    || b.len() >= 2 && b[0].is_ascii_alphabetic() && b[1] == b':')
                     && p.split('/').all(|s| !s.is_empty() && s != "." && s != ".."),
                 "unsafe manifest content path",
             )?;

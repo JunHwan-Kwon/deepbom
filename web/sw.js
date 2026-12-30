@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v685";
+const CACHE_NAME = "tflite-wasm-static-audit-v693";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/motion.js",
@@ -632,7 +632,7 @@ self.addEventListener("activate", (event) => {
     // cache therefore requires one atomic navigation after the cache swap.
     const requiresAtomicReload = keys.some((key) =>
       key.startsWith(APP_CACHE_PREFIX) && key !== CACHE_NAME);
-    await Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)));
+    await Promise.all(keys.filter((key) => key.startsWith(APP_CACHE_PREFIX) && key !== CACHE_NAME).map((key) => caches.delete(key)));
     await self.clients.claim();
     if (!requiresAtomicReload) return;
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
@@ -644,6 +644,7 @@ self.addEventListener("activate", (event) => {
 
 self.addEventListener("fetch", (event) => {
   const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
   if (isAuthenticatedAssetPath(url.pathname)) {
     return;
   }

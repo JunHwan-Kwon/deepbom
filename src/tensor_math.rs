@@ -17,19 +17,32 @@ pub(crate) fn scalar_dtype_bytes(dtype: &str) -> Option<usize> {
 }
 
 pub(crate) fn shape_elements(shape: &[i32]) -> Option<u128> {
-    if shape.iter().any(|dimension| *dimension < 0) { return None; }
-    element_product(&shape.iter().map(|dimension| *dimension as u128).collect::<Vec<_>>())
+    if shape.iter().any(|dimension| *dimension < 0) {
+        return None;
+    }
+    element_product(
+        &shape
+            .iter()
+            .map(|dimension| *dimension as u128)
+            .collect::<Vec<_>>(),
+    )
 }
 
 pub(crate) fn element_product(dimensions: &[u128]) -> Option<u128> {
-    if dimensions.contains(&0) { return Some(0); }
-    dimensions.iter().try_fold(1u128, |product, dimension| product.checked_mul(*dimension))
+    if dimensions.contains(&0) {
+        return Some(0);
+    }
+    dimensions
+        .iter()
+        .try_fold(1u128, |product, dimension| product.checked_mul(*dimension))
 }
 
 pub(crate) fn logical_bytes(dtype: &str, elements: u128) -> Option<u128> {
     let bits = scalar_dtype_bits(dtype)? as u128;
     // Avoid overflowing the intermediate bit count when the byte count fits.
-    (elements / 8).checked_mul(bits)?.checked_add(((elements % 8) * bits).div_ceil(8))
+    (elements / 8)
+        .checked_mul(bits)?
+        .checked_add(((elements % 8) * bits).div_ceil(8))
 }
 
 pub(crate) fn shape_payload_bytes(dtype: &str, shape: &[i32]) -> Option<usize> {
@@ -43,7 +56,10 @@ mod tests {
     #[test]
     fn scalar_empty_unknown_and_overflow_are_distinct() {
         assert_eq!(shape_elements(&[]), Some(1));
-        assert_eq!(shape_elements(&[i32::MAX, i32::MAX, i32::MAX, i32::MAX, i32::MAX, 0]), Some(0));
+        assert_eq!(
+            shape_elements(&[i32::MAX, i32::MAX, i32::MAX, i32::MAX, i32::MAX, 0]),
+            Some(0)
+        );
         assert_eq!(shape_elements(&[0, -1]), None);
         assert_eq!(shape_payload_bytes("INT4", &[3]), Some(2));
         assert_eq!(shape_payload_bytes("INT2", &[3]), Some(1));
@@ -56,6 +72,9 @@ mod tests {
         assert_eq!(safe_count_number(MAX_SAFE_INTEGER + 1), None);
         assert_eq!(exact_safe_count(f64::NAN), None);
         assert_eq!(exact_safe_count(0.5), None);
-        assert_eq!(exact_safe_count(MAX_SAFE_INTEGER as f64), Some(MAX_SAFE_INTEGER));
+        assert_eq!(
+            exact_safe_count(MAX_SAFE_INTEGER as f64),
+            Some(MAX_SAFE_INTEGER)
+        );
     }
 }

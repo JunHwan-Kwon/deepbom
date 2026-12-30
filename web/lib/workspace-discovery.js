@@ -1,15 +1,16 @@
-import {profileFromSearchDocument} from './model-search-io.js';
+import {scrollBehavior} from './motion.js';
+import {createSearchWorkerClient} from './search-worker-client.js';
 import {searchScore} from './search-presentation.js';
 const el=(tag,value)=>{const n=document.createElement(tag);if(value!=null)n.textContent=value;return n;};
 let stop=()=>{};
 export function mountWorkspaceDiscovery(root,analysis){
- stop();root.querySelector('[data-review-summary-action=similar]')?.remove();root.querySelector('#workspaceSimilarModels')?.remove();root.querySelector('.workspace-identity-answer')?.remove();let disposed=false;let worker=null,sequence=0,pending=new Map(),timer=null;
+ stop();root.querySelector('[data-review-summary-action=similar]')?.remove();root.querySelector('#workspaceSimilarModels')?.remove();root.querySelector('.workspace-identity-answer')?.remove();let disposed=false,client=null;
  const button=el('button','Similar public models');button.type='button';button.className='secondary-action';button.dataset.reviewSummaryAction='similar';button.setAttribute('aria-expanded','false');
  const panel=el('section');panel.id='workspaceSimilarModels';panel.className='workspace-similar';panel.hidden=true;
  const heading=el('h3','Similar public structures'),message=el('p'),results=el('div');heading.tabIndex=-1;button.setAttribute('aria-controls',panel.id);message.setAttribute('role','status');panel.append(heading,message,results);
  root.querySelector('.review-summary-actions')?.prepend(button);root.append(panel);
- function reveal(){panel.hidden=false;heading.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
- function terminate(){worker?.terminate();worker=null;clearTimeout(timer);for(const p of pending.values())p.reject(Error('Comparison cancelled.'));pending.clear();}
+ function reveal(){panel.hidden=false;heading.focus({preventScroll:true});panel.scrollIntoView({block:'start',behavior:scrollBehavior()});}
+ function terminate(){client?.close('Comparison cancelled.');client=null;}
  stop=()=>{disposed=true;terminate();};
  const identity=el('section');identity.className='workspace-identity-answer';identity.setAttribute('aria-label','File identity in the public catalog');identity.append(el('strong','File identity'),el('p','Checking the recorded catalog for this file hash…'));root.querySelector('.review-summary-actions')?.before(identity);
  if(!/^[a-f0-9]{64}$/i.test(analysis.model_sha256||''))identity.replaceChildren(el('strong','File identity not checked'),el('p','This inspection does not contain a complete-file SHA-256. Structural comparison remains available.'));
@@ -17,22 +18,15 @@ export function mountWorkspaceDiscovery(root,analysis){
  for(const model of matches){const a=el('a',model.title);a.href=model.structure;identity.append(a,el('p',`Revision ${model.revision.slice(0,12)} · declared license ${model.license}. SHA-256 matches the selected file.`));}
  if(!matches.length)identity.append(el('p','Inspect the local findings or compare similar public structures below. A missing catalog entry does not determine the file’s origin.'));
  }).catch(()=>{if(!disposed)identity.replaceChildren(el('strong','Catalog identity not checked'),el('p','The public index is unavailable. Local inspection remains available.'));});
- const request=(operation,payload={})=>new Promise((resolve,reject)=>{const id=++sequence;pending.set(id,{resolve,reject});worker.postMessage({id,operation,payload});});
  async function compare(){
   reveal();button.setAttribute('aria-expanded','true');button.disabled=true;message.textContent='Comparing this inspection with the public structure catalog…';results.replaceChildren();
   const cancel=el('button','Cancel comparison');cancel.type='button';cancel.onclick=terminate;results.append(cancel);
   try{
-   worker=new Worker('/search/search-worker.js',{type:'module'});
-   worker.onmessage=({data})=>{const p=pending.get(data.id);if(!p)return;if(data.type==='status'){message.textContent=data.message;return;}pending.delete(data.id);data.type==='error'?p.reject(Error(data.message)):p.resolve(data.result);};
-   worker.onerror=()=>{message.textContent='Comparison could not finish. Try again or open Search.';terminate();};
-   timer=setTimeout(terminate,180000);
-   const catalog=await request('init');
-   const profile=await profileFromSearchDocument(analysis,{filename:analysis.filename||'Your file'});
-   profile.identity.artifact_sha256=analysis.model_sha256;
-   profile.scope={...profile.scope,source:'local_workspace_inspection',structure:'Current static inspection; comparison covers its decoded structure'};
-   const {ranked}=await request('query',{profile});
+   client=createSearchWorkerClient({onStatus:text=>{message.textContent=text;}});
+   const catalog=await client.request('init');
+   const {ranked}=await client.request('query',{analysis});
    const models=new Map(catalog.models.map(m=>[m.id,m]));
-   const digest=profile.identity.artifact_sha256;
+   const digest=analysis.model_sha256;
    const identical=/^[a-f0-9]{64}$/.test(digest||'')?catalog.models.filter(model=>model.artifact_sha256===digest):[];
    const identicalIds=new Set(identical.map(model=>model.id));
    const candidates=ranked.filter(row=>!identicalIds.has(row.id)).map(row=>({...row,score:searchScore(row.comparison)}));

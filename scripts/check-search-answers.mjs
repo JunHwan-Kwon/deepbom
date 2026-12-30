@@ -97,6 +97,12 @@ assert.equal(matches('int8 nnapi').length,0,'Unindexed runtime proof must not pa
 assert(matches('int8 <5mb').length>0,'Hash-bound sample sizes are searchable');assert(matches('int8 <5mb').every(e=>e.facts.bytes!=null&&e.facts.bytes<5e6),'Unknown sizes must not pass');
 assert(entries.some(e=>matchModelEntry(e,parseModelQuery('int8 <5mb'))==='unknown'));
 assert.equal(matchModelEntry({kind:'model',title:'unknown rank',facts:{inputs:[{shape:null}]}},parseModelQuery('224x224')),'unknown');
+for(const [shape,term,expected]of [
+ [['N',224,224,3],'1x224x224','unknown'],[[null,224,224,3],'999x999','no'],
+ [['N',28,28,1],'1x224x224','no'],[[null],'224x224','no'],[[],'224x224','no'],
+ [[-1,224,224,3],'1x224x224','unknown'],[[0,224,224,3],'1x224x224','no'],
+ [[null,224,224,3],'224x224','match'],[null,'224x224','unknown'],
+])assert.equal(matchModelEntry({kind:'model',title:'shape fixture',facts:{inputs:[{shape}]}},parseModelQuery(term)),expected,JSON.stringify({shape,term}));
 const artifact=entries.find(e=>e.artifact_sha256);assert.equal(matches('sha256:'+artifact.artifact_sha256.toUpperCase())[0].id,artifact.id);
 assert(matches('Q4_K_M').some(e=>e.variant?.includes('Q4_K_M')));
 assert(matches('SmolLM2 Q4_K_M').some(e=>e.title.includes('SmolLM2')));

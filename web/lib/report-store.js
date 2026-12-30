@@ -1,27 +1,22 @@
+import {formatNumber, formatPercent as pct, formatUs} from './format.js';
 import { artifactIrOperators } from "./artifact-ir-selectors.js";
 import { buildGraphDiffSnapshot } from "./artifact-diff.js";
 
-// Local report history + model-version comparison, entirely in-browser.
-//
-// Every completed audit stores a compact snapshot (identity, counts, contracts,
-// quantization coverage, delegation summary, static hotspots, optional runtime
-// results — NOT model bytes or full tensors) in IndexedDB, keyed by
-// sha256+target. Report exports append to the entry's artifact log. Snapshots
-// are what the version-comparison diff runs on, so two audits of different
-// builds of the same model can be compared without re-selecting either file.
+// Local IndexedDB snapshots retain identity, contracts, static estimates and
+// optional runtime observations, never model bytes or full tensors. The key
+// is sha256+target; comparisons and report exports use these saved snapshots.
 
 const DB_NAME = "deepbom-local-reports";
 const DB_VERSION = 1;
 const STORE = "snapshots";
 const SETTINGS_KEY = "deepbom.local-report-settings.v1";
 const DEFAULT_SETTINGS = Object.freeze({ enabled: false, retentionDays: 90, maxSnapshots: 50 });
+const retention = value => [0, 30, 90, 365].includes(value) ? value : DEFAULT_SETTINGS.retentionDays;
 
 export function readReportHistorySettings(storage = null) {
   try {
     const parsed = JSON.parse((storage || globalThis.localStorage)?.getItem(SETTINGS_KEY) || "{}");
-    const retentionDays = [0, 30, 90, 365].includes(Number(parsed.retentionDays))
-      ? Number(parsed.retentionDays)
-      : DEFAULT_SETTINGS.retentionDays;
+    const retentionDays = retention(parsed.retentionDays);
     return { enabled: parsed.enabled === true, retentionDays, maxSnapshots: DEFAULT_SETTINGS.maxSnapshots };
   } catch {
     return { ...DEFAULT_SETTINGS };
@@ -31,7 +26,7 @@ export function readReportHistorySettings(storage = null) {
 export function writeReportHistorySettings(settings, storage = null) {
   const normalized = {
     enabled: settings?.enabled === true,
-    retentionDays: [0, 30, 90, 365].includes(Number(settings?.retentionDays)) ? Number(settings.retentionDays) : DEFAULT_SETTINGS.retentionDays,
+    retentionDays: retention(settings?.retentionDays),
     maxSnapshots: DEFAULT_SETTINGS.maxSnapshots,
   };
   try { (storage || globalThis.localStorage)?.setItem(SETTINGS_KEY, JSON.stringify(normalized)); } catch { /* local storage unavailable */ }
@@ -54,13 +49,31 @@ function openDb() {
   });
 }
 
-function tx(db, mode, run) {
-  return new Promise((resolve, reject) => {
-    const t = db.transaction(STORE, mode);
-    const store = t.objectStore(STORE);
-    const out = run(store);
-    t.oncomplete = () => resolve(out?.result ?? out);
-    t.onerror = () => reject(t.error);
+// Read-modify-write stays in one transaction, including concurrent tabs.
+async function tx(mode, request, update) {
+  const db = await openDb();
+  try {
+    return await new Promise((resolve, reject) => {
+      const t = db.transaction(STORE, mode), store = t.objectStore(STORE);
+      let value, failure;
+      t.oncomplete = () => resolve(value);
+      t.onabort = t.onerror = () => reject(failure || t.error || new Error("Local history transaction aborted."));
+      try {
+        const req = request(store);
+        req.onsuccess = () => {
+          try { value = update ? update(store, req.result) : req.result; }
+          catch (error) { failure = error; t.abort(); }
+        };
+      } catch (error) { failure = error; t.abort(); }
+    });
+  } finally { db.close(); }
+}
+
+function updateSnapshot(id, update) {
+  return tx("readwrite", s => s.get(id), (s, entry) => {
+    const updated = update(entry);
+    if (updated) s.put(updated);
+    return updated;
   });
 }
 
@@ -69,11 +82,13 @@ function tx(db, mode, run) {
 export function buildAuditSnapshot(analysis, { analyzerVersion = "", rulepackVersion = "", runtimeBenchmarkResults = [], sha256 = "", reportMarkdown = "" } = {}) {
   if (!analysis) return null;
   const ops = artifactIrOperators(analysis) || [];
-  const costsAssessed = ops.length > 0 && ops.every((op) => (
+  const costAssessed = op => (
     op.bottleneck_assessment_status !== "not_assessed"
     && [op.bottleneck_total_us, op.bottleneck_packing_us, op.bottleneck_break_us]
       .every((value) => value != null && Number.isFinite(Number(value)))
-  ));
+  );
+  const costsAssessed = ops.length > 0 && ops.every(costAssessed);
+  const delegateAssessed = analysis.format === "tflite" && ops.length > 0 && ops.every(op => Number.isSafeInteger(op.xnnpack_chain_id));
   const totalColdStartUs = costsAssessed ? ops.reduce((s, op) => s + Number(op.bottleneck_total_us), 0) : null;
   const totalPackingUs = costsAssessed ? ops.reduce((s, op) => s + Number(op.bottleneck_packing_us), 0) : null;
   const totalBoundarySetupUs = costsAssessed ? ops.reduce((s, op) => s + Number(op.bottleneck_break_us), 0) : null;
@@ -81,7 +96,7 @@ export function buildAuditSnapshot(analysis, { analyzerVersion = "", rulepackVer
   const hotspots = [...ops]
     .map((op) => ({
       op,
-      steadyUs: op.bottleneck_assessment_status === "not_assessed" || op.bottleneck_total_us == null
+      steadyUs: !costAssessed(op)
         ? null
         : Math.max(0, Number(op.bottleneck_total_us) - Number(op.bottleneck_packing_us) - Number(op.bottleneck_break_us)),
     }))
@@ -132,11 +147,11 @@ export function buildAuditSnapshot(analysis, { analyzerVersion = "", rulepackVer
       classification: analysis.quantization_status?.classification || "",
     },
     delegation: {
-      delegatedOps: ops.filter((op) => Number(op.xnnpack_chain_id) >= 0).length,
-      chainBreaks: analysis.xnnpack_chain_breaks || 0,
-      effectiveChainBreaks: analysis.xnnpack_effective_chain_breaks || 0,
-      chains: (analysis.xnnpack_chains || []).length,
-      delegatedMacPercent: Number(analysis.delegated_mac_percent || 0),
+      delegatedOps: delegateAssessed ? ops.filter(op => op.xnnpack_chain_id >= 0).length : null,
+      chainBreaks: delegateAssessed ? analysis.xnnpack_chain_breaks ?? null : null,
+      effectiveChainBreaks: delegateAssessed ? analysis.xnnpack_effective_chain_breaks ?? null : null,
+      chains: delegateAssessed ? analysis.xnnpack_chains?.length ?? null : null,
+      delegatedMacPercent: delegateAssessed ? analysis.delegated_mac_percent ?? null : null,
     },
     hotspots,
     runtime: (runtimeBenchmarkResults || []).map((r) => ({
@@ -151,86 +166,56 @@ export function buildAuditSnapshot(analysis, { analyzerVersion = "", rulepackVer
   };
 }
 
-export async function updateSnapshotNote(id, userNote) {
-  const db = await openDb();
-  const entry = await tx(db, "readonly", (s) => s.get(id)).catch(() => null);
-  if (entry) {
-    entry.userNote = String(userNote || "").slice(0, 500);
-    entry.updatedAt = new Date().toISOString();
-    await tx(db, "readwrite", (s) => s.put(entry));
-  }
-  db.close();
-  return entry;
+export function updateSnapshotNote(id, userNote) {
+  return updateSnapshot(id, entry => entry && {
+    ...entry, userNote: String(userNote || "").slice(0, 500), updatedAt: new Date().toISOString(),
+  });
 }
-
-// ── CRUD ─────────────────────────────────────────────────────────────────────
 
 export async function saveAuditSnapshot(snapshot) {
   if (!snapshot?.sha256) return null;
-  const db = await openDb();
   const id = `${snapshot.sha256}:${snapshot.target}`;
-  const existing = await tx(db, "readonly", (s) => s.get(id)).catch(() => null);
-  const entry = {
-    id,
+  return updateSnapshot(id, existing => ({
+    ...snapshot, id,
     createdAt: existing?.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
     runCount: (existing?.runCount || 0) + 1,
     artifacts: existing?.artifacts || [],
     userNote: existing?.userNote || "",
-    ...snapshot,
-  };
-  await tx(db, "readwrite", (s) => s.put(entry));
-  db.close();
-  return entry;
+  }));
 }
 
-export async function recordReportArtifact(sha256, target, artifact) {
-  const db = await openDb();
-  const id = `${sha256}:${target}`;
-  const entry = await tx(db, "readonly", (s) => s.get(id)).catch(() => null);
-  if (entry) {
-    entry.artifacts = [...(entry.artifacts || []), { ...artifact, at: new Date().toISOString() }].slice(-20);
-    entry.updatedAt = new Date().toISOString();
-    await tx(db, "readwrite", (s) => s.put(entry));
-  }
-  db.close();
-  return entry;
+export function recordReportArtifact(sha256, target, artifact) {
+  return updateSnapshot(`${sha256}:${target}`, entry => entry && {
+    ...entry,
+    artifacts: [...(entry.artifacts || []), { ...artifact, at: new Date().toISOString() }].slice(-20),
+    updatedAt: new Date().toISOString(),
+  });
 }
 
 export async function listSnapshots() {
-  const db = await openDb();
-  const all = await tx(db, "readonly", (s) => s.getAll());
-  db.close();
-  return (all || []).sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+  const all = await tx("readonly", s => s.getAll());
+  return all.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
 }
 
-export async function deleteSnapshot(id) {
-  const db = await openDb();
-  await tx(db, "readwrite", (s) => s.delete(id));
-  db.close();
+export function deleteSnapshot(id) {
+  return tx("readwrite", s => s.delete(id));
 }
 
-export async function pruneAuditSnapshots(settings = readReportHistorySettings()) {
-  const db = await openDb();
-  const all = await tx(db, "readonly", (s) => s.getAll());
-  const cutoff = settings.retentionDays > 0 ? Date.now() - settings.retentionDays * 86400000 : null;
-  const ordered = [...(all || [])].sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
-  const remove = ordered.filter((entry, index) => {
-    const expired = cutoff != null && (!Date.parse(entry.updatedAt || entry.createdAt || "") || Date.parse(entry.updatedAt || entry.createdAt || "") < cutoff);
-    return expired || index >= settings.maxSnapshots;
+export function pruneAuditSnapshots(settings = readReportHistorySettings()) {
+  return tx("readwrite", s => s.getAll(), (s, all) => {
+    const cutoff = settings.retentionDays > 0 ? Date.now() - settings.retentionDays * 86400000 : null;
+    const ordered = all.sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+    const remove = ordered.filter((entry, index) => {
+      const date = Date.parse(entry.updatedAt || entry.createdAt || "");
+      return (cutoff != null && (!Number.isFinite(date) || date < cutoff)) || index >= settings.maxSnapshots;
+    });
+    for (const entry of remove) s.delete(entry.id);
+    return remove.length;
   });
-  if (remove.length) await tx(db, "readwrite", (s) => { for (const entry of remove) s.delete(entry.id); });
-  db.close();
-  return remove.length;
 }
 
 // ── Version-comparison diff engine (pure functions, testable in Node) ────────
-
-function pct(value) {
-  if (value == null) return "N/A";
-  const scaled = Number(value || 0) * 100;
-  return `${Object.is(Math.round(scaled * 10) / 10, -0) ? 0 : Number(scaled.toFixed(1))}%`;
-}
 
 export function diffHistograms(histA = [], histB = []) {
   const names = new Set([...histA.map((h) => h.name), ...histB.map((h) => h.name)]);
@@ -277,7 +262,6 @@ export function diffHotspots(hotA = [], hotB = []) {
 export function buildComparisonReport(a, b) {
   const lines = [];
   const same = Boolean(a.sha256) && a.sha256 === b.sha256;
-  const fmtNum = (n) => new Intl.NumberFormat("en-US").format(Math.round(n || 0));
   lines.push(`# DEEPBOM Artifact Version Comparison`);
   lines.push("");
   lines.push(`**Evidence level: Static comparison of stored audit snapshots** — values are static estimates from each audit run, not measurements.`);
@@ -290,7 +274,7 @@ export function buildComparisonReport(a, b) {
   lines.push(`| Audited | ${a.updatedAt || a.createdAt || "-"} | ${b.updatedAt || b.createdAt || "-"} |`);
   lines.push(`| Target profile | ${a.target} | ${b.target} |`);
   lines.push(`| Analyzer / rulepack | ${a.analyzerVersion} / ${a.rulepackVersion} | ${b.analyzerVersion} / ${b.rulepackVersion} |`);
-  lines.push(`| File size | ${fmtNum(a.fileSize)} B | ${fmtNum(b.fileSize)} B |`);
+  lines.push(`| File size | ${formatNumber(a.fileSize)} B | ${formatNumber(b.fileSize)} B |`);
   lines.push("");
 
   lines.push(`## Operator Diff`);
@@ -309,7 +293,8 @@ export function buildComparisonReport(a, b) {
   lines.push(`## Tensor Contract Diff`);
   const inDiff = diffContracts(a.inputContract, b.inputContract);
   const outDiff = diffContracts(a.outputContract, b.outputContract);
-  if (!inDiff.length && !outDiff.length) lines.push(`Input/output contracts are identical (${a.inputContract.join(", ")} → ${a.outputContract.join(", ")}).`);
+  if (!a.inputContract.length && !a.outputContract.length && !b.inputContract.length && !b.outputContract.length) lines.push("No input/output contract was retained in either snapshot.");
+  else if (!inDiff.length && !outDiff.length) lines.push(`Input/output contracts are identical (${a.inputContract.join(", ")} → ${a.outputContract.join(", ")}).`);
   for (const row of inDiff) lines.push(`- input[${row.slot}]: ${row.a} → ${row.b}`);
   for (const row of outDiff) lines.push(`- output[${row.slot}]: ${row.a} → ${row.b}`);
   lines.push("");
@@ -324,20 +309,28 @@ export function buildComparisonReport(a, b) {
   lines.push(`| Classification | ${a.quant.classification || "-"} | ${b.quant.classification || "-"} |`);
   lines.push("");
 
-  lines.push(`## Predicted Delegate Segment Diff`);
-  lines.push(`| Metric | A | B |`);
-  lines.push(`|---|---|---|`);
-  lines.push(`| Conditionally delegatable ops | ${a.delegation.delegatedOps}/${a.operatorCount} | ${b.delegation.delegatedOps}/${b.operatorCount} |`);
-  lines.push(`| Chains | ${a.delegation.chains} | ${b.delegation.chains} |`);
-  lines.push(`| Compute-adjacent predicted boundaries | ${a.delegation.effectiveChainBreaks} | ${b.delegation.effectiveChainBreaks} |`);
-  lines.push(`| Conditionally delegatable MACs | ${pct(a.delegation.delegatedMacPercent)} | ${pct(b.delegation.delegatedMacPercent)} |`);
+  lines.push(`## Predicted TFLite XNNPACK segment diff`);
+  lines.push(`| Metric | A | B |`, `|---|---|---|`);
+  for (const [label,key,format=formatNumber] of [
+    ["Conditionally delegatable ops","delegatedOps"], ["Chains","chains"],
+    ["Compute-adjacent predicted boundaries","effectiveChainBreaks"],
+    ["Conditionally delegatable MACs","delegatedMacPercent",pct],
+  ]) {
+    const cell = snapshot => {
+      const value = snapshot.format === "tflite" ? snapshot.delegation[key] : null;
+      return format(value) + (key === "delegatedOps" && value != null ? `/${snapshot.operatorCount}` : "");
+    };
+    lines.push(`| ${label} | ${cell(a)} | ${cell(b)} |`);
+  }
   lines.push("");
 
   lines.push(`## Static Hotspot Diff`);
-  lines.push(`Steady-state est. time: ${a.totalEstUs} µs → ${b.totalEstUs} µs (heuristic static estimate)`);
-  lines.push(`Cold-start est. time: ${a.totalColdStartEstUs ?? a.totalEstUs} µs → ${b.totalColdStartEstUs ?? b.totalEstUs} µs (includes one-time packing)`);
-  const hot = diffHotspots(a.hotspots, b.hotspots);
-  if (hot.length) {
+  lines.push(`Steady-state est. time: ${formatUs(a.totalEstUs)} → ${formatUs(b.totalEstUs)} (heuristic static estimate)`);
+  lines.push(`Cold-start est. time: ${formatUs(a.totalColdStartEstUs ?? a.totalEstUs)} → ${formatUs(b.totalColdStartEstUs ?? b.totalEstUs)} (includes one-time packing)`);
+  const comparable = a.totalEstUs != null && b.totalEstUs != null && ["target", "analyzerVersion", "rulepackVersion"].every(key => a[key] && a[key] === b[key]);
+  const hot = comparable ? diffHotspots(a.hotspots, b.hotspots) : [];
+  if (!comparable) lines.push("Hotspots are not comparable: costs must be assessed under the same target, analyzer and rulepack.");
+  else if (hot.length) {
     for (const row of hot.slice(0, 12)) lines.push(`- ${row.op}: ${row.change}`);
   } else {
     lines.push(`Top-10 static hotspots unchanged within tolerance.`);

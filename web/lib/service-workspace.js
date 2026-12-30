@@ -1,6 +1,6 @@
 import {scrollBehavior} from './motion.js';
-import {openLocalWeightComparison} from './workspace-comparison.js';
-export {openLocalWeightComparison} from './workspace-comparison.js';
+import {openLocalWeightComparison,hideComparison} from './workspace-comparison.js';
+export {openLocalWeightComparison,hideComparison};
 import {mountPairedFileEntry} from './paired-file-entry.js';
 import {buildModelAtGlance} from './model-glance.js';
 import {renderExplorerQuestionEntry} from './explorer-question-view.js';

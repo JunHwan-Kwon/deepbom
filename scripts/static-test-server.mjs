@@ -8,7 +8,7 @@ import path from "node:path";
 // failures that look like product defects. Retry those once, then fail loudly.
 const TRANSIENT_READ_CODES = new Set(["EMFILE", "ENFILE", "EBUSY", "EAGAIN", "EPERM", "EACCES"]);
 
-export function createStaticTestServer(root, { directoryIndexes = false } = {}) {
+export function createStaticTestServer(root, { directoryIndexes = false, responseHeaders = {} } = {}) {
   root = path.resolve(root);
   return createServer(async (request, response) => {
     let file;
@@ -28,7 +28,7 @@ export function createStaticTestServer(root, { directoryIndexes = false } = {}) 
     }
     try {
       const body = await readContents(file);
-      send(response, 200, mimeType(file), request.method === "HEAD" ? undefined : body);
+      send(response, 200, mimeType(file), request.method === "HEAD" ? undefined : body, responseHeaders);
     } catch (error) {
       if (error?.code === "ENOENT" || error?.code === "EISDIR") {
         return send(response, 404, "text/plain", "not found");
@@ -49,8 +49,8 @@ async function readContents(file) {
   }
 }
 
-function send(response, status, type, body) {
-  response.writeHead(status, { "content-type": type, "cache-control": "no-store" });
+function send(response, status, type, body, extra = {}) {
+  response.writeHead(status, { "content-type": type, "cache-control": "no-store", ...extra });
   response.end(body);
 }
 

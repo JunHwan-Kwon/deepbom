@@ -204,18 +204,25 @@ fn transform(raw: &[f32], targets: usize, mode: &str, binary: bool) -> Option<Ve
 fn unresolved(t: &Value, status: Option<&str>) -> Value {
     json!({"status":status.unwrap_or(if t["role"]=="initializer"{"not_assessed_initializer_values"}else{"not_assessed_runtime_values"}),"inputValueCount":null,"rawScoreCount":null,"nonFiniteRawScoreCount":null,"decisionBoundaryCount":null,"rawScorePreview":[],"outputPreview":[],"labelPreview":[]})
 }
-fn reference(
-    v: &Value,
-    c: &Input,
-    r: &Runtime,
+struct LinearParameters<'a> {
     targets: Option<i64>,
-    coefficients: &[f32],
-    intercepts: &[f32],
-    labels: &[String],
-    mode: &str,
+    coefficients: &'a [f32],
+    intercepts: &'a [f32],
+    labels: &'a [String],
+    mode: &'a str,
     classifier: bool,
     binary: bool,
-) -> Value {
+}
+fn reference(v: &Value, c: &Input, r: &Runtime, parameters: LinearParameters<'_>) -> Value {
+    let LinearParameters {
+        targets,
+        coefficients,
+        intercepts,
+        labels,
+        mode,
+        classifier,
+        binary,
+    } = parameters;
     let t = input(v, 0);
     let Some(source) = source(t, &c.dtype) else {
         return unresolved(t, None);
@@ -476,13 +483,15 @@ pub(crate) fn run(v: &Value) -> R<Value> {
         v,
         &c,
         &runtime,
-        targets,
-        &coefficients,
-        ref_intercepts,
-        &labels,
-        mode.unwrap_or("NONE"),
-        classifier,
-        binary,
+        LinearParameters {
+            targets,
+            coefficients: &coefficients,
+            intercepts: ref_intercepts,
+            labels: &labels,
+            mode: mode.unwrap_or("NONE"),
+            classifier,
+            binary,
+        },
     );
     let mut risks = vec![];
     let mode = mode.unwrap_or("unresolved");

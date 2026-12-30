@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.9.9
+
+- Register the browser worker for the canonical workspace, keep other applications’ caches, and guard navigation while analysis results or work are present.
+- Share empty-file and format-header admission between the browser and CLI; distinguish truncated GGUF headers from inspection limits. Include the analyzer version in SARIF.
+- Explain automatic optimization rule eligibility and skipped transformations without relaxing execution or fusion preconditions. Preserve these observations in existing report validation records.
+- Add synthetic evidence and optimization report examples, readable check summaries, bounded import diagnostics, and stale-worker response protection.
+- Refresh social cards, mobile reviewer tables, navigation, input labels and researcher affiliation. Keep SPDX AI profile declarations explicit and IR schemas compatible.
+
 ## 2.9.8
 
 - The unpublished 2.9.7 candidate exposed Node 24.24 Intel Mac SEA packaging regression. Intel Mac native builds use the security-maintained Node 22.24 LTS; other builds retain Node 24.24. The failed tag is retained and never reassigned.

@@ -113,18 +113,30 @@ struct Execution {
     negative: Vec<usize>,
     matches: u64,
 }
+struct ExecutionPlan<'a> {
+    indexes: &'a [i64],
+    weights: &'a [f32],
+    present: bool,
+    mode: &'a str,
+    skip: u64,
+    gram: u64,
+    width: usize,
+}
 fn execute(
     values: &[String],
     shape: &[u64],
     defs: &Definitions,
-    indexes: &[i64],
-    weights: &[f32],
-    present: bool,
-    mode: &str,
-    skip: u64,
-    gram: u64,
-    width: usize,
+    plan: ExecutionPlan<'_>,
 ) -> Execution {
+    let ExecutionPlan {
+        indexes,
+        weights,
+        present,
+        mode,
+        skip,
+        gram,
+        width,
+    } = plan;
     let batches = if shape.len() == 1 {
         1
     } else {
@@ -309,11 +321,11 @@ pub(crate) fn run(v: &Value) -> R<Value> {
         };
     }
     fail!(
-        safe(&v["imported_opset"]).map_or(true, |x| x < 9),
+        safe(&v["imported_opset"]).is_none_or(|x| x < 9),
         "tfidf_opset_9_not_imported"
     );
     fail!(
-        shape.as_ref().map_or(true, |s| ![1, 2].contains(&s.len())),
+        shape.as_ref().is_none_or(|s| ![1, 2].contains(&s.len())),
         "tfidf_input_rank_must_be_one_or_two"
     );
     fail!(
@@ -325,15 +337,15 @@ pub(crate) fn run(v: &Value) -> R<Value> {
         "tfidf_mode_invalid"
     );
     fail!(
-        minimum.map_or(true, |x| x <= 0),
+        minimum.is_none_or(|x| x <= 0),
         "tfidf_min_gram_length_not_positive"
     );
     fail!(
-        maximum.zip(minimum).map_or(true, |(x, y)| x < y),
+        maximum.zip(minimum).is_none_or(|(x, y)| x < y),
         "tfidf_max_gram_length_below_minimum"
     );
     fail!(
-        skip.map_or(true, |x| x < 0),
+        skip.is_none_or(|x| x < 0),
         "tfidf_max_skip_count_negative_or_unsafe"
     );
     fail!(
@@ -361,7 +373,7 @@ pub(crate) fn run(v: &Value) -> R<Value> {
         }
     );
     fail!(
-        pool.as_ref().map_or(true, Vec::is_empty),
+        pool.as_ref().is_none_or(Vec::is_empty),
         if pool.is_none() {
             pool_reason
         } else {
@@ -466,28 +478,33 @@ pub(crate) fn run(v: &Value) -> R<Value> {
     });
     let mut execution_status = "not_assessed_input_values_unavailable";
     let mut execution = None;
-    if reasons.is_empty() && tokens.is_some() && output_shape.is_some() {
+    if let Some(tokens) = tokens
+        .as_ref()
+        .filter(|_| reasons.is_empty() && output_shape.is_some())
+    {
         if output_shape
             .as_ref()
             .and_then(|s| product(s))
-            .map_or(true, |x| x > OUTPUT_LIMIT)
+            .is_none_or(|x| x > OUTPUT_LIMIT)
         {
             execution_status = "not_assessed_output_element_limit";
-        } else if work.map_or(true, |x| x > WORK_LIMIT) {
+        } else if work.is_none_or(|x| x > WORK_LIMIT) {
             execution_status = "not_assessed_work_limit";
         } else {
             execution_status = "assessed_exact";
             execution = Some(execute(
-                tokens.as_ref().unwrap(),
+                tokens,
                 shape.as_ref().unwrap(),
                 &defs,
-                ix,
-                ws,
-                present,
-                mode,
-                skip.unwrap() as u64,
-                maximum.unwrap() as u64,
-                width.unwrap() as usize,
+                ExecutionPlan {
+                    indexes: ix,
+                    weights: ws,
+                    present,
+                    mode,
+                    skip: skip.unwrap() as u64,
+                    gram: maximum.unwrap() as u64,
+                    width: width.unwrap() as usize,
+                },
             ));
         }
     }

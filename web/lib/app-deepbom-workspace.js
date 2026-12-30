@@ -143,7 +143,7 @@ function resetDeepBomPanel() {
 function renderDeepBomSkeleton() {
   deepBomPanel.hidden = false;
   deepBomStatus.textContent = "Ready";
-  deepBomNotes.textContent = "Run Artifact Geometry to analyze weight, entropy, and topology proxy signals.";
+  deepBomNotes.textContent = "Run Artifact geometry to analyze weight, entropy, and topology proxy signals.";
   deepBomProtocols.replaceChildren();
   if (deepBomCaveats) { deepBomCaveats.replaceChildren(); deepBomCaveats.hidden = true; }
   downloadDeepBom.hidden = true;

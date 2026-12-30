@@ -128,7 +128,7 @@ for (const requiredHeaderContract of [
   "/pkg/tflite_wasm_audit_bg.wasm",
   "Access-Control-Allow-Origin: *",
   "Cross-Origin-Resource-Policy: cross-origin",
-  "Cache-Control: no-store, no-cache, must-revalidate, no-transform",
+  "Cache-Control: private, no-cache, must-revalidate, no-transform",
 ]) {
   if (!cloudflareStaticHeaders.includes(requiredHeaderContract)) {
     throw new Error(`dist/_headers is missing the static delivery contract: ${requiredHeaderContract}`);

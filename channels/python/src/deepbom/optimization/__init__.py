@@ -20,94 +20,90 @@ from .._native.core import (
 from ._models import apply_rules, model_spec, restore_model, has_sequential_call_path, require_rule_applicability
 
 
-def suggest(model, *, objective="cpu_inference"):
-    """Return bounded candidates, not measured optimization benefits."""
+def suggest(model, *, objective="cpu_inference", explain=False):
+    """Return bounded candidates, or candidates plus each checked rule's rationale."""
+    review = _suggestion_review(model, objective)
+    return review if explain else review["proposals"]
+
+
+def _suggestion_review(model, objective):
     require_supported_execution(model)
-    fw = framework_of(model)
-    proposals = []
     if objective not in ("cpu_inference", "structure"):
         raise ValueError("Unsupported objective")
+    fw = framework_of(model)
+    proposals, checks = [], []
+
+    def assess(subject, rule, reason):
+        if reason is None:
+            try:
+                require_rule_applicability(model, rule)
+            except ValueError as error:
+                reason = str(error)
+        checks.append({"subject": subject, "rule": rule["kind"], "rule_version": "1.0.0",
+                       "status": "not_applicable" if reason else "eligible",
+                       "reason": reason or "Supported preconditions met; benefit is not measured."})
+        if reason is None:
+            proposals.append(rule)
+
     if fw == "pytorch":
         import torch
-
-        for path, parent in model.named_modules():
-            if not isinstance(parent, torch.nn.Sequential):
+        modules = dict(model.named_modules())
+        for subject, layer in modules.items():
+            if type(layer) is not torch.nn.Conv2d:
                 continue
-            items = list(parent._modules.items())
-            for i, (name, layer) in enumerate(items):
-                subject = path + "." + name if path else name
-                if type(layer) is not torch.nn.Conv2d:
-                    continue
-                if objective == "cpu_inference" and i + 1 < len(items):
-                    bnname, bn = items[i + 1]
-                    if (
-                        type(bn) is torch.nn.BatchNorm2d
-                        and not layer.training
-                        and not bn.training
-                        and bn.running_mean is not None
-                        and has_sequential_call_path(model, subject)
-                    ):
-                        proposals.append(
-                            {
-                                "kind": "fold_conv_bn",
-                                "subject": subject,
-                                "batchnorm": path + "." + bnname if path else bnname,
-                            }
-                        )
-                        continue
-                if (
-                    objective == "structure"
-                    and layer.groups == 1
-                    and layer.padding_mode == "zeros"
-                    and layer.kernel_size != (1, 1)
-                ):
-                    proposals.append(
-                        {"kind": "inverted", "subject": subject, "expansion": 1}
-                    )
+            parent_path, _, child = subject.rpartition(".")
+            parent = modules.get(parent_path)
+            sequential = bool(subject) and isinstance(parent, torch.nn.Sequential)
+            items = list(parent._modules.items()) if sequential else []
+            position = next((i for i, (name, _) in enumerate(items) if name == child), -1)
+            following = items[position + 1] if position >= 0 and position + 1 < len(items) else (None, None)
+            bnname, bn = following
+            if objective == "cpu_inference":
+                rule = {"kind": "fold_conv_bn", "subject": subject}
+                reason = None
+                if not sequential or not has_sequential_call_path(model, subject):
+                    reason = "Automatic discovery requires a proven Sequential call path; custom forward adjacency is not inferred."
+                elif type(bn) is not torch.nn.BatchNorm2d:
+                    reason = "No immediately following BatchNorm2d on the supported path."
+                elif layer.training or bn.training:
+                    reason = "Convolution and BatchNorm must both be in eval mode; training statistics cannot be folded."
+                elif bn.running_mean is None or bn.running_var is None:
+                    reason = "BatchNorm has no fixed running statistics."
+                else:
+                    rule["batchnorm"] = parent_path + "." + bnname if parent_path else bnname
+            else:
+                rule = {"kind": "inverted", "subject": subject, "expansion": 1}
+                reason = ("Automatic discovery requires a Sequential parent." if not sequential else
+                          "Requires a dense spatial kernel, groups=1 and zero padding mode."
+                          if layer.groups != 1 or layer.padding_mode != "zeros" or layer.kernel_size == (1, 1) else None)
+            assess(subject, rule, reason)
     else:
         import keras
-
         for layer in model.layers:
-            if (
-                type(layer) is not keras.layers.Conv2D
-                or layer.groups != 1
-                or layer.data_format != "channels_last"
-                or len(layer._inbound_nodes) != 1
-            ):
+            if type(layer) is not keras.layers.Conv2D:
                 continue
-            if objective == "structure" and layer.kernel_size != (1, 1):
-                proposals.append(
-                    {"kind": "inverted", "subject": layer.name, "expansion": 1}
-                )
-            elif (
-                objective == "cpu_inference"
-                and keras.activations.serialize(layer.activation) == "linear"
-                and len(layer._outbound_nodes) == 1
-            ):
-                for bn in model.layers:
-                    if (
-                        type(bn) is keras.layers.BatchNormalization
-                        and bn.axis in (-1, 3)
-                        and getattr(
-                            getattr(bn.input, "_keras_history", None), "operation", None
-                        )
-                        is layer
-                    ):
-                        proposals.append(
-                            {
-                                "kind": "fold_conv_bn",
-                                "subject": layer.name,
-                                "batchnorm": bn.name,
-                            }
-                        )
-    applicable = []
-    for proposal in proposals:
-        try:
-            require_rule_applicability(model, proposal)
-        except ValueError:
-            continue
-        applicable.append(proposal)
-    return applicable
+            reason = None
+            if layer.groups != 1 or layer.data_format != "channels_last" or len(layer._inbound_nodes) != 1:
+                reason = "Requires a single-use, channels-last dense Conv2D."
+            if objective == "structure":
+                rule = {"kind": "inverted", "subject": layer.name, "expansion": 1}
+                if layer.kernel_size == (1, 1):
+                    reason = reason or "Automatic structure proposals require a spatial kernel."
+            else:
+                rule = {"kind": "fold_conv_bn", "subject": layer.name}
+                matches = [bn for bn in model.layers if type(bn) is keras.layers.BatchNormalization
+                           and bn.axis in (-1, 3) and getattr(getattr(bn.input, "_keras_history", None), "operation", None) is layer]
+                if keras.activations.serialize(layer.activation) != "linear" or len(layer._outbound_nodes) != 1 or len(matches) != 1:
+                    reason = reason or "Requires a linear convolution with one direct, unique BatchNorm consumer."
+                else:
+                    rule["batchnorm"] = matches[0].name
+            assess(layer.name, rule, reason)
+    if not checks:
+        checks.append({"subject": "(model)", "rule": "fold_conv_bn" if objective == "cpu_inference" else "inverted",
+                       "rule_version": "1.0.0", "status": "not_applicable",
+                       "reason": "No supported Conv2d/Conv2D modules were found. Other transformations are outside this rule set."})
+    return {"objective": objective, "proposals": proposals, "checks": checks,
+            "scope": "Bounded automatic rules; no speedup, equivalence or task-quality claim."}
 
 
 class Candidate:
@@ -339,7 +335,8 @@ def optimize(
     ):
         raise ValueError("rationale must be a string of at most 4096 characters")
     selection = "automatic_rules" if rules is None else "explicit_rules"
-    rules = suggest(model, objective=objective) if rules is None else rules
+    rule_review = _suggestion_review(model, objective) if rules is None else None
+    rules = rule_review["proposals"] if rule_review else rules
     # No automatic source mutation, optimizer restoration or training.
     original = independent_copy(model)
     baseline = snapshot(original, advanced=advanced)
@@ -373,6 +370,8 @@ def optimize(
     )
     result._baseline_model = original
     result.validation = validation
+    if rule_review is not None:
+        result.validation["rule_review"] = rule_review
     result.factory = factory
     from ._report_probe import capture_shapes
 

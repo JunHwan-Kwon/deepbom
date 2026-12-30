@@ -1,8 +1,22 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore a local DEEPBOM model optimization report: before and after structure, changed fields and rule evidence."><title>Model optimization reports | DEEPBOM</title><link rel="canonical" href="https://deepbom.org/reports/optimization/"><script src="/web/lib/theme-ui.js"></script><link rel="stylesheet" href="/web/optimization-report.css"></head>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Explore a local DEEPBOM model optimization report: before and after structure, changed fields and rule evidence."><title>Model optimization reports | DEEPBOM</title><link rel="canonical" href="https://deepbom.org/reports/optimization/"><script src="/web/lib/theme-ui.js"></script><link rel="stylesheet" href="/web/optimization-report.css"><meta property="og:type" content="website" />
+<meta property="og:title" content="Model optimization reports | DEEPBOM" />
+<meta property="og:description" content="Explore a local DEEPBOM model optimization report: before and after structure, changed fields and rule evidence." />
+<meta property="og:url" content="https://deepbom.org/reports/optimization/" />
+<meta property="og:site_name" content="DEEPBOM" />
+<meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Model optimization reports | DEEPBOM" />
+<meta name="twitter:description" content="Explore a local DEEPBOM model optimization report: before and after structure, changed fields and rule evidence." />
+<meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
+<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+</head>
 <body><header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/models/">Models</a><a href="/evaluate/">For reviewers</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a></nav></header>
 <main><p class="eyebrow">MODEL DEVELOPMENT / SAVED EVIDENCE</p><h1>Understand what changed.</h1><p class="lead">Compare the model before and after optimization. Inspect the changed modules, rule rationale and recorded static results.</p>
-<section class="import"><label class="action comparison-file-picker">Open report JSON<span data-file-name>Drop a file here or choose a file</span><input id="report-file" type="file" accept=".json,application/json"></label><p>Select <code>report.json</code> from a DEEPBOM optimization package. It stays in this browser. Model code is not executed.</p><details><summary>Create a report locally</summary><pre>python -m deepbom.optimization optimize --factory my_model:build_model --output candidate
+<section class="import"><button type="button" class="action" id="try-example">Try a synthetic example</button><a href="/web/samples/optimization-report-example.json" download>Download example JSON</a><label class="action comparison-file-picker">Open report JSON<span data-file-name>Drop a file here or choose a file</span><input id="report-file" type="file" accept=".json,application/json"></label><p>Select <code>report.json</code> from a DEEPBOM optimization package. It stays in this browser. Model code is not executed.</p><details><summary>Create a report locally</summary><pre>python -m deepbom.optimization optimize --factory my_model:build_model --output candidate
 # Open candidate/report.json here.
 # Re-export PDF locally:
 deepbom optimization-report candidate/report.json --format pdf --output report.pdf</pre><p>The last command is the npm CLI; PDF requires the matching Python <code>deepbom[report]</code> installation.</p></details><p id="report-status" role="status" aria-live="polite">No report selected. Maximum JSON size: 16 MiB.</p></section>

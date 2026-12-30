@@ -1,0 +1,840 @@
+{
+  "schema": "deepbom.evidence_workflow_result.v1",
+  "operation": "review",
+  "request": {
+    "schema": "deepbom.evidence_workflow_request.v1",
+    "operation": "review",
+    "input": {
+      "schema": "deepbom.change_review_input.v1",
+      "before": {
+        "kind": "artifact_file",
+        "schema": null,
+        "sha256": "8558f4c350c93b46d4bd06c468f0006a7d259ef57b2599aaa34113d7cc877130",
+        "digest_scope": "file_bytes",
+        "subject_ref": null
+      },
+      "after": {
+        "kind": "artifact_file",
+        "schema": null,
+        "sha256": "367741e61ee66914e0e275a8abaeb094727af6f87c5991249d07567132eeeee6",
+        "digest_scope": "file_bytes",
+        "subject_ref": null
+      },
+      "change_kind": "model_change",
+      "protocol": {
+        "kind": "evidence_document",
+        "schema": "deepbom.evaluation_protocol.v1",
+        "sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0",
+        "digest_scope": "canonical_document",
+        "subject_ref": null
+      },
+      "evaluations": [
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "d51854f46aa506471c563861981a6647d69c58f941775324613917856e8d435f",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "9db38dd8f1752181c2acb250d2d4e108fa12c789bb5738c26032f93508f1023d",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "7676e22e76808482c727ac338f4d1841762095eb94cf7a2d723ed543179b0d38",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "0769d5dea1289e9d1eec0100d47d14779d1cc2cc3d9fd2c92210c713d96600a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        }
+      ],
+      "evidence": []
+    },
+    "documents": [
+      {
+        "schema": "deepbom.snapshot_ir.v1",
+        "method_version": "1.0.0",
+        "kind": "dataset_release",
+        "identity": {
+          "namespace": "synthetic",
+          "name": "population-0",
+          "version": "1"
+        },
+        "scope": {
+          "fixed_aspects": [
+            "extract_bytes"
+          ],
+          "excluded_aspects": [
+            "patient_identity"
+          ],
+          "consistency": "manifest_declared_scope"
+        },
+        "contents": [
+          {
+            "id": "extract",
+            "role": "evaluation_data",
+            "ref": {
+              "kind": "artifact_file",
+              "schema": null,
+              "sha256": "8bfd3c98b17e6768bded14a8c1d9c9652b54deee1ea1ce88dcf10674abd91b13",
+              "digest_scope": "file_bytes",
+              "subject_ref": null
+            }
+          }
+        ],
+        "completeness": "declared_scope_only",
+        "boundary": "Fixed state only within the declared scope. Identity is not authenticity, complete data capture, execution equivalence or clinical validation.",
+        "snapshot_ir_sha256": "5af04f7ba8f997eada3ee4ed28722f2fa06742d8f4216aec758a3fd243d7484d"
+      },
+      {
+        "schema": "deepbom.snapshot_ir.v1",
+        "method_version": "1.0.0",
+        "kind": "dataset_release",
+        "identity": {
+          "namespace": "synthetic",
+          "name": "population-1",
+          "version": "1"
+        },
+        "scope": {
+          "fixed_aspects": [
+            "extract_bytes"
+          ],
+          "excluded_aspects": [
+            "patient_identity"
+          ],
+          "consistency": "manifest_declared_scope"
+        },
+        "contents": [
+          {
+            "id": "extract",
+            "role": "evaluation_data",
+            "ref": {
+              "kind": "artifact_file",
+              "schema": null,
+              "sha256": "fdbd356bb8dc09f275c4e56913602b814d4097ab1685b070a99b4e11aae934a7",
+              "digest_scope": "file_bytes",
+              "subject_ref": null
+            }
+          }
+        ],
+        "completeness": "declared_scope_only",
+        "boundary": "Fixed state only within the declared scope. Identity is not authenticity, complete data capture, execution equivalence or clinical validation.",
+        "snapshot_ir_sha256": "eaf37f9c06516d4d13e3d76ff9dabae5dd72fc4e6aebe19bf75b6acceecd72b6"
+      },
+      {
+        "schema": "deepbom.evaluation_protocol.v1",
+        "id": "synthetic-regression",
+        "comparison": "paired",
+        "data_policy": "same_release",
+        "metrics": [
+          {
+            "id": "absolute_error",
+            "unit": "synthetic_units",
+            "analysis_unit": "synthetic_subject",
+            "higher_is_better": false,
+            "max_regression": 0.25,
+            "range": [
+              0,
+              100
+            ],
+            "aggregation": "arithmetic_mean_absolute_error",
+            "missing_policy": "exclude and count separately",
+            "repeated_observations": "one observation per synthetic subject"
+          }
+        ],
+        "required_populations": [
+          "adaptation",
+          "original"
+        ],
+        "boundary": "Synthetic demonstration. No patient measurements; threshold timing is not attested.",
+        "protocol_sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0"
+      },
+      {
+        "schema": "deepbom.evaluation_record.v1",
+        "subject": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "8558f4c350c93b46d4bd06c468f0006a7d259ef57b2599aaa34113d7cc877130",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "protocol": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_protocol.v1",
+          "sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "dataset": {
+          "kind": "snapshot",
+          "schema": "deepbom.snapshot_ir.v1",
+          "sha256": "5af04f7ba8f997eada3ee4ed28722f2fa06742d8f4216aec758a3fd243d7484d",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "cohort": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "6c2b1455ce9dec66bf726eda14600a90fbf8cd476f910d0334f79bd0a7569fc3",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "code": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f8c8f83ae659833bbd52349197e33aa67ff169623d66ee1bbbca3f8e2da6a287",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "environment": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "configuration": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "run": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f82dc18f9df8172287521cfd539f2e3ae77014fa72b52e8ff7825ef68c0c2fca",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "population": "adaptation",
+        "origin": "externally_reported",
+        "comparison": "paired",
+        "pair_set": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "3d93704721cdfba18af5778c28b758aa879c87ceab938f4de2e2f8baec7ad7a6",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "metrics": [
+          {
+            "id": "absolute_error",
+            "value": 2,
+            "unit": "synthetic_units",
+            "analysis_unit": "synthetic_subject",
+            "denominator": "100",
+            "missing_count": "0",
+            "resolution": null,
+            "ci": null
+          }
+        ],
+        "boundary": "Synthetic externally reported estimate; not independently recomputed.",
+        "evaluation_sha256": "d51854f46aa506471c563861981a6647d69c58f941775324613917856e8d435f"
+      },
+      {
+        "schema": "deepbom.evaluation_record.v1",
+        "subject": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "367741e61ee66914e0e275a8abaeb094727af6f87c5991249d07567132eeeee6",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "protocol": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_protocol.v1",
+          "sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "dataset": {
+          "kind": "snapshot",
+          "schema": "deepbom.snapshot_ir.v1",
+          "sha256": "5af04f7ba8f997eada3ee4ed28722f2fa06742d8f4216aec758a3fd243d7484d",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "cohort": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "6c2b1455ce9dec66bf726eda14600a90fbf8cd476f910d0334f79bd0a7569fc3",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "code": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f8c8f83ae659833bbd52349197e33aa67ff169623d66ee1bbbca3f8e2da6a287",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "environment": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "configuration": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "run": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f82dc18f9df8172287521cfd539f2e3ae77014fa72b52e8ff7825ef68c0c2fca",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "population": "adaptation",
+        "origin": "externally_reported",
+        "comparison": "paired",
+        "pair_set": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "3d93704721cdfba18af5778c28b758aa879c87ceab938f4de2e2f8baec7ad7a6",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "metrics": [
+          {
+            "id": "absolute_error",
+            "value": 1,
+            "unit": "synthetic_units",
+            "analysis_unit": "synthetic_subject",
+            "denominator": "100",
+            "missing_count": "0",
+            "resolution": null,
+            "ci": null
+          }
+        ],
+        "boundary": "Synthetic externally reported estimate; not independently recomputed.",
+        "evaluation_sha256": "9db38dd8f1752181c2acb250d2d4e108fa12c789bb5738c26032f93508f1023d"
+      },
+      {
+        "schema": "deepbom.evaluation_record.v1",
+        "subject": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "8558f4c350c93b46d4bd06c468f0006a7d259ef57b2599aaa34113d7cc877130",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "protocol": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_protocol.v1",
+          "sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "dataset": {
+          "kind": "snapshot",
+          "schema": "deepbom.snapshot_ir.v1",
+          "sha256": "eaf37f9c06516d4d13e3d76ff9dabae5dd72fc4e6aebe19bf75b6acceecd72b6",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "cohort": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "6c2b1455ce9dec66bf726eda14600a90fbf8cd476f910d0334f79bd0a7569fc3",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "code": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f8c8f83ae659833bbd52349197e33aa67ff169623d66ee1bbbca3f8e2da6a287",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "environment": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "configuration": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "run": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f82dc18f9df8172287521cfd539f2e3ae77014fa72b52e8ff7825ef68c0c2fca",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "population": "original",
+        "origin": "externally_reported",
+        "comparison": "paired",
+        "pair_set": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f04e7a63dbf3b6e0b654123466bdb76983d5ae21387d6f6465eb7a3f1cc59997",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "metrics": [
+          {
+            "id": "absolute_error",
+            "value": 2,
+            "unit": "synthetic_units",
+            "analysis_unit": "synthetic_subject",
+            "denominator": "100",
+            "missing_count": "0",
+            "resolution": null,
+            "ci": null
+          }
+        ],
+        "boundary": "Synthetic externally reported estimate; not independently recomputed.",
+        "evaluation_sha256": "7676e22e76808482c727ac338f4d1841762095eb94cf7a2d723ed543179b0d38"
+      },
+      {
+        "schema": "deepbom.evaluation_record.v1",
+        "subject": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "367741e61ee66914e0e275a8abaeb094727af6f87c5991249d07567132eeeee6",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "protocol": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_protocol.v1",
+          "sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "dataset": {
+          "kind": "snapshot",
+          "schema": "deepbom.snapshot_ir.v1",
+          "sha256": "eaf37f9c06516d4d13e3d76ff9dabae5dd72fc4e6aebe19bf75b6acceecd72b6",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "cohort": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "6c2b1455ce9dec66bf726eda14600a90fbf8cd476f910d0334f79bd0a7569fc3",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "code": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f8c8f83ae659833bbd52349197e33aa67ff169623d66ee1bbbca3f8e2da6a287",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "environment": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "configuration": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "run": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f82dc18f9df8172287521cfd539f2e3ae77014fa72b52e8ff7825ef68c0c2fca",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "population": "original",
+        "origin": "externally_reported",
+        "comparison": "paired",
+        "pair_set": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "f04e7a63dbf3b6e0b654123466bdb76983d5ae21387d6f6465eb7a3f1cc59997",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "metrics": [
+          {
+            "id": "absolute_error",
+            "value": 3,
+            "unit": "synthetic_units",
+            "analysis_unit": "synthetic_subject",
+            "denominator": "100",
+            "missing_count": "0",
+            "resolution": null,
+            "ci": null
+          }
+        ],
+        "boundary": "Synthetic externally reported estimate; not independently recomputed.",
+        "evaluation_sha256": "0769d5dea1289e9d1eec0100d47d14779d1cc2cc3d9fd2c92210c713d96600a0"
+      }
+    ]
+  },
+  "file_observations": [
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "367741e61ee66914e0e275a8abaeb094727af6f87c5991249d07567132eeeee6",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "3d93704721cdfba18af5778c28b758aa879c87ceab938f4de2e2f8baec7ad7a6",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "6c2b1455ce9dec66bf726eda14600a90fbf8cd476f910d0334f79bd0a7569fc3",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "8558f4c350c93b46d4bd06c468f0006a7d259ef57b2599aaa34113d7cc877130",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "8bfd3c98b17e6768bded14a8c1d9c9652b54deee1ea1ce88dcf10674abd91b13",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "a06ff8ad6bd9cb3dc3b3239618713e640124f030ddaafd76563522aecc8bac7f",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "f04e7a63dbf3b6e0b654123466bdb76983d5ae21387d6f6465eb7a3f1cc59997",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "f82dc18f9df8172287521cfd539f2e3ae77014fa72b52e8ff7825ef68c0c2fca",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "f8c8f83ae659833bbd52349197e33aa67ff169623d66ee1bbbca3f8e2da6a287",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    },
+    {
+      "kind": "artifact_file",
+      "schema": null,
+      "sha256": "fdbd356bb8dc09f275c4e56913602b814d4097ab1685b070a99b4e11aae934a7",
+      "digest_scope": "file_bytes",
+      "subject_ref": null
+    }
+  ],
+  "request_sha256": "5e81fd1c666268c01c96bbc231a38b374b8f061b5e0998b4655de483a2472ee0",
+  "context_sha256": "8b7bd1cd8b08d04b7ba8d74dc0db3ff6d22d8fe4afbddf32db9b73c6c26c08e0",
+  "execution_status": "completed",
+  "document": {
+    "schema": "deepbom.change_review.v1",
+    "method_version": "1.0.0",
+    "input": {
+      "schema": "deepbom.change_review_input.v1",
+      "before": {
+        "kind": "artifact_file",
+        "schema": null,
+        "sha256": "8558f4c350c93b46d4bd06c468f0006a7d259ef57b2599aaa34113d7cc877130",
+        "digest_scope": "file_bytes",
+        "subject_ref": null
+      },
+      "after": {
+        "kind": "artifact_file",
+        "schema": null,
+        "sha256": "367741e61ee66914e0e275a8abaeb094727af6f87c5991249d07567132eeeee6",
+        "digest_scope": "file_bytes",
+        "subject_ref": null
+      },
+      "change_kind": "model_change",
+      "protocol": {
+        "kind": "evidence_document",
+        "schema": "deepbom.evaluation_protocol.v1",
+        "sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0",
+        "digest_scope": "canonical_document",
+        "subject_ref": null
+      },
+      "evaluations": [
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "d51854f46aa506471c563861981a6647d69c58f941775324613917856e8d435f",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "9db38dd8f1752181c2acb250d2d4e108fa12c789bb5738c26032f93508f1023d",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "7676e22e76808482c727ac338f4d1841762095eb94cf7a2d723ed543179b0d38",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "0769d5dea1289e9d1eec0100d47d14779d1cc2cc3d9fd2c92210c713d96600a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        }
+      ],
+      "evidence": []
+    },
+    "protocol": {
+      "schema": "deepbom.evaluation_protocol.v1",
+      "id": "synthetic-regression",
+      "comparison": "paired",
+      "data_policy": "same_release",
+      "metrics": [
+        {
+          "id": "absolute_error",
+          "unit": "synthetic_units",
+          "analysis_unit": "synthetic_subject",
+          "higher_is_better": false,
+          "max_regression": 0.25,
+          "range": [
+            0,
+            100
+          ],
+          "aggregation": "arithmetic_mean_absolute_error",
+          "missing_policy": "exclude and count separately",
+          "repeated_observations": "one observation per synthetic subject"
+        }
+      ],
+      "required_populations": [
+        "adaptation",
+        "original"
+      ],
+      "boundary": "Synthetic demonstration. No patient measurements; threshold timing is not attested.",
+      "protocol_sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0"
+    },
+    "bindings": [
+      {
+        "ref": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "8558f4c350c93b46d4bd06c468f0006a7d259ef57b2599aaa34113d7cc877130",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "status": "matched",
+        "verification": "supplied_file_bytes",
+        "authenticity": "not_verified"
+      },
+      {
+        "ref": {
+          "kind": "artifact_file",
+          "schema": null,
+          "sha256": "367741e61ee66914e0e275a8abaeb094727af6f87c5991249d07567132eeeee6",
+          "digest_scope": "file_bytes",
+          "subject_ref": null
+        },
+        "status": "matched",
+        "verification": "supplied_file_bytes",
+        "authenticity": "not_verified"
+      },
+      {
+        "ref": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_protocol.v1",
+          "sha256": "34976534d1670815257d9212db34cf87aa68d10fcd9731c0a6dbe60baa9631a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "status": "matched",
+        "verification": "document_semantics_and_digest",
+        "authenticity": "not_verified"
+      },
+      {
+        "ref": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "d51854f46aa506471c563861981a6647d69c58f941775324613917856e8d435f",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "status": "matched",
+        "verification": "document_semantics_and_digest",
+        "authenticity": "not_verified"
+      },
+      {
+        "ref": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "9db38dd8f1752181c2acb250d2d4e108fa12c789bb5738c26032f93508f1023d",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "status": "matched",
+        "verification": "document_semantics_and_digest",
+        "authenticity": "not_verified"
+      },
+      {
+        "ref": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "7676e22e76808482c727ac338f4d1841762095eb94cf7a2d723ed543179b0d38",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "status": "matched",
+        "verification": "document_semantics_and_digest",
+        "authenticity": "not_verified"
+      },
+      {
+        "ref": {
+          "kind": "evidence_document",
+          "schema": "deepbom.evaluation_record.v1",
+          "sha256": "0769d5dea1289e9d1eec0100d47d14779d1cc2cc3d9fd2c92210c713d96600a0",
+          "digest_scope": "canonical_document",
+          "subject_ref": null
+        },
+        "status": "matched",
+        "verification": "document_semantics_and_digest",
+        "authenticity": "not_verified"
+      }
+    ],
+    "checks": [
+      {
+        "id": "[\"adaptation\",\"absolute_error\"]",
+        "population": "adaptation",
+        "metric": "absolute_error",
+        "rule_id": "DB-CHANGE-REGRESSION",
+        "rule_version": "1.0.0",
+        "status": "pass",
+        "reason": "Within declared regression threshold",
+        "before": 2,
+        "after": 1,
+        "delta": -1,
+        "delta_exact": "-1",
+        "delta_ci": null,
+        "unit": "synthetic_units",
+        "analysis_unit": "synthetic_subject",
+        "source_refs": [
+          {
+            "evaluation_sha256": "d51854f46aa506471c563861981a6647d69c58f941775324613917856e8d435f",
+            "pointer": "/metrics/0"
+          },
+          {
+            "evaluation_sha256": "9db38dd8f1752181c2acb250d2d4e108fa12c789bb5738c26032f93508f1023d",
+            "pointer": "/metrics/0"
+          }
+        ],
+        "rounding_uncertainty": 0,
+        "rounding_uncertainty_exact": "0"
+      },
+      {
+        "id": "[\"original\",\"absolute_error\"]",
+        "population": "original",
+        "metric": "absolute_error",
+        "rule_id": "DB-CHANGE-REGRESSION",
+        "rule_version": "1.0.0",
+        "status": "fail",
+        "reason": "Declared regression threshold exceeded",
+        "before": 2,
+        "after": 3,
+        "delta": 1,
+        "delta_exact": "1",
+        "delta_ci": null,
+        "unit": "synthetic_units",
+        "analysis_unit": "synthetic_subject",
+        "source_refs": [
+          {
+            "evaluation_sha256": "7676e22e76808482c727ac338f4d1841762095eb94cf7a2d723ed543179b0d38",
+            "pointer": "/metrics/0"
+          },
+          {
+            "evaluation_sha256": "0769d5dea1289e9d1eec0100d47d14779d1cc2cc3d9fd2c92210c713d96600a0",
+            "pointer": "/metrics/0"
+          }
+        ],
+        "rounding_uncertainty": 0,
+        "rounding_uncertainty_exact": "0"
+      }
+    ],
+    "counts": {
+      "total": 2,
+      "pass": 1,
+      "fail": 1,
+      "not_assessed": 0
+    },
+    "structural_evidence": [],
+    "structural_coverage": "not_supplied",
+    "criterion_scope": "externally_reported_evaluations",
+    "transformation_equivalence": "not_established",
+    "rules": [
+      {
+        "id": "DB-CHANGE-BINDING",
+        "version": "1.0.0",
+        "owner": "evidence-context.js",
+        "purpose": "Resolve exactly the declared subjects and supplied evidence"
+      },
+      {
+        "id": "DB-CHANGE-COMPARABILITY",
+        "version": "1.0.0",
+        "owner": "change-review.js",
+        "purpose": "Same protocol, release, cohort, code, environment, unit and paired set when required"
+      },
+      {
+        "id": "DB-CHANGE-REGRESSION",
+        "version": "1.0.0",
+        "owner": "change-review.js",
+        "purpose": "After-minus-before with declared direction and rounding interval; no derived CI"
+      }
+    ],
+    "status": "criteria_not_met",
+    "decision": "not_made",
+    "boundary": "External measurements are not independently recomputed. Criteria satisfaction is not clinical safety, regulatory compliance or deployment approval. No CI is inferred from marginal CIs.",
+    "review_sha256": "63069ca8fb8790dce4b4495d1329dc40866a28f60ab21c4ac1d1e271c652f2c3"
+  },
+  "content_checks": [],
+  "boundary": "Completion means the requested evidence operation ran. Content identity, observation coverage, external assertions and decision status remain separate.",
+  "result_sha256": "9e953d767441b25f5322e2e61b7f2cf97dc6fb76172f54f47b98dd2312200594"
+}

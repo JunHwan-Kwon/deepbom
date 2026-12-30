@@ -291,6 +291,7 @@ export function buildSarifDocument(envelope, { version, policyResult = null } = 
       tool: {
         driver: {
           name: "DEEPBOM",
+          version: String(version),
           semanticVersion: String(version),
           informationUri: "https://deepbom.org",
           rules,

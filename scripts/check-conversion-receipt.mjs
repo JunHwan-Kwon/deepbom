@@ -1,9 +1,8 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync } from "node:fs";
-import { mkdtemp, readFile, rm, stat, writeFile } from "node:fs/promises";
-import { createServer } from "node:http";
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { createStaticTestServer } from "./static-test-server.mjs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
@@ -152,7 +151,7 @@ async function verifyBrowserReceipt(receiptPath, wrongPath) {
     import("playwright"),
     import("./browser-launch.mjs"),
   ]);
-  const server = createStaticServer(path.resolve("."));
+  const server = createStaticTestServer(path.resolve("."), {directoryIndexes:true});
   const browserErrors = [];
   let browser;
   try {
@@ -164,7 +163,7 @@ async function verifyBrowserReceipt(receiptPath, wrongPath) {
       if (message.type() === "error" && !/Failed to load resource/i.test(message.text())) browserErrors.push(`console: ${message.text()}`);
     });
     await page.goto(`http://127.0.0.1:${server.address().port}/web/`, { waitUntil: "domcontentloaded" });
-    await page.locator("#fileInput").focus();
+    await page.locator(".sample-model-control > summary").focus();
     await page.waitForFunction(() => document.querySelector("#status")?.textContent?.includes("Ready"), null, { timeout: 60_000 });
     await page.locator("#fileInput").setInputFiles(artifactPath);
     await page.waitForFunction(() => !document.querySelector("#runAudit")?.disabled, null, { timeout: 30_000 });
@@ -194,27 +193,4 @@ function parseOptions(args) {
   const unknown = args.filter((arg) => !supported.has(arg));
   if (unknown.length) throw new Error(`Unknown conversion-receipt check option: ${unknown.join(", ")}`);
   return !args.includes("--no-browser");
-}
-
-function createStaticServer(root) {
-  const mime = new Map([
-    [".html", "text/html; charset=utf-8"], [".js", "text/javascript; charset=utf-8"], [".mjs", "text/javascript; charset=utf-8"],
-    [".css", "text/css; charset=utf-8"], [".wasm", "application/wasm"], [".json", "application/json; charset=utf-8"],
-    [".onnx", "application/octet-stream"], [".png", "image/png"], [".svg", "image/svg+xml"],
-  ]);
-  return createServer(async (request, response) => {
-    try {
-      const pathname = decodeURIComponent(new URL(request.url, "http://127.0.0.1").pathname);
-      let target = path.join(root, pathname.replace(/^\/+/, ""));
-      if (pathname.endsWith("/")) target = path.join(target, "index.html");
-      if (!path.resolve(target).startsWith(path.resolve(root)) || !existsSync(target) || !(await stat(target)).isFile()) {
-        response.writeHead(404).end("not found");
-        return;
-      }
-      response.writeHead(200, { "Content-Type": mime.get(path.extname(target).toLowerCase()) || "application/octet-stream", "Cache-Control": "no-store" });
-      createReadStream(target).pipe(response);
-    } catch (error) {
-      response.writeHead(500).end(error.message);
-    }
-  });
 }

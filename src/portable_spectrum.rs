@@ -268,8 +268,7 @@ pub fn numerical_spectrum(
         || u64::from(rows) * u64::from(columns) != data.len() as u64
         || data.iter().any(|x| !x.is_finite())
         || !max_work.is_finite()
-        || max_work < 0.0
-        || max_work > 1_000_000_000.0
+        || !(0.0..=1_000_000_000.0).contains(&max_work)
     {
         return Err(JsValue::from_str("Invalid spectrum input or budget"));
     }

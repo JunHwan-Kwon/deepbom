@@ -26,13 +26,22 @@ export function launchChromium(chromium, options = {}) {
 }
 
 export function waitForAnimationFrames(page, frameCount = 2) {
-  return page.evaluate((requestedFrames) => new Promise((resolve) => {
-    let remaining = Math.max(1, Number(requestedFrames) || 1);
-    const advance = () => {
-      remaining -= 1;
-      if (remaining === 0) resolve();
-      else requestAnimationFrame(advance);
-    };
-    requestAnimationFrame(advance);
-  }), frameCount);
+  return page.evaluate(async frames => {
+    for (let i = 0; i < Math.max(1, Number(frames) || 1); i++) await new Promise(requestAnimationFrame);
+  }, frameCount);
+}
+
+// Follow the same visible topic control at desktop and phone widths.
+export async function selectAnalysisTopic(page, topic) {
+  const selector = page.locator("#analysisTopic");
+  if (!await selector.isVisible()) await page.locator('[data-workflow-step="audit"]').click();
+  await selector.selectOption(topic);
+}
+
+export async function browserTestSite(url) {
+  if (url) return {url, close:async()=>{}};
+  const {createStaticTestServer} = await import("./static-test-server.mjs");
+  const server = createStaticTestServer("dist", {directoryIndexes:true});
+  await new Promise(resolve=>server.listen(0,"127.0.0.1",resolve));
+  return {url:`http://127.0.0.1:${server.address().port}`, close:()=>new Promise(resolve=>server.close(resolve))};
 }

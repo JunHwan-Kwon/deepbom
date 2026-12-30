@@ -628,7 +628,8 @@ fn tflite_op_mac_polynomial(
             Ok((
                 multiply_all(&[output_elements, reduction])
                     .ok_or("BATCH_MATMUL polynomial overflow")?,
-                "output_element_count*K with serialized adj_x for batched matrix multiplication".to_string(),
+                "output_element_count*K with serialized adj_x for batched matrix multiplication"
+                    .to_string(),
             ))
         }
         "TRANSPOSE_CONV" => {
@@ -658,8 +659,12 @@ fn tflite_op_mac_polynomial(
         }
         "CONV_3D" | "CONV_3D_TRANSPOSE" => {
             let transposed = op.name == "CONV_3D_TRANSPOSE";
-            let spatial_tensor = if transposed { op.inputs.get(2).and_then(|index| tensor(tensors, *index)) } else { output }
-                .ok_or("3D convolution spatial tensor is missing")?;
+            let spatial_tensor = if transposed {
+                op.inputs.get(2).and_then(|index| tensor(tensors, *index))
+            } else {
+                output
+            }
+            .ok_or("3D convolution spatial tensor is missing")?;
             let weight = op
                 .inputs
                 .get(1)
@@ -674,7 +679,12 @@ fn tflite_op_mac_polynomial(
                 .ok_or("3D convolution filter dimensions are unresolved")?;
             Ok((
                 multiply_all(&[spatial, kernel]).ok_or("3D convolution polynomial overflow")?,
-                if transposed { "N*Din*Hin*Win*Cin*Kd*Kh*Kw*Cout nominal dense scatter footprint" } else { "N*Dout*Hout*Wout*Cout*Kd*Kh*Kw*Cin" }.to_string(),
+                if transposed {
+                    "N*Din*Hin*Win*Cin*Kd*Kh*Kw*Cout nominal dense scatter footprint"
+                } else {
+                    "N*Dout*Hout*Wout*Cout*Kd*Kh*Kw*Cin"
+                }
+                .to_string(),
             ))
         }
         _ => Err(format!(
@@ -685,9 +695,14 @@ fn tflite_op_mac_polynomial(
 }
 
 fn exact_projected_macs(op: &OpInfo) -> Option<u64> {
-    if op.macs_status != "assessed_nominal" { return None; }
+    if op.macs_status != "assessed_nominal" {
+        return None;
+    }
     if let Some(decimal) = &op.macs_decimal {
-        return decimal.parse::<u64>().ok().filter(|value| u128::from(*value) <= crate::tensor_math::MAX_SAFE_INTEGER);
+        return decimal
+            .parse::<u64>()
+            .ok()
+            .filter(|value| u128::from(*value) <= crate::tensor_math::MAX_SAFE_INTEGER);
     }
     crate::tensor_math::exact_safe_count(op.macs).and_then(|value| u64::try_from(value).ok())
 }
@@ -760,15 +775,22 @@ fn total_mac_polynomial(
             });
         } else if dynamic_compute_op(&op.name) || op.macs > 0.0 {
             let value = if op.macs_status == "assessed_nominal" {
-                op.macs_decimal.as_ref().and_then(|value| value.parse::<u128>().ok())
+                op.macs_decimal
+                    .as_ref()
+                    .and_then(|value| value.parse::<u128>().ok())
                     .or_else(|| exact_projected_macs(op).map(u128::from))
-            } else { None };
+            } else {
+                None
+            };
             let Some(value) = value else {
-                issues.push(DynamicOpIssue { op_index: op.index, op_name: op.name.clone(),
-                    reason: "static compute operation has no assessed exact MAC count".to_string() });
+                issues.push(DynamicOpIssue {
+                    op_index: op.index,
+                    op_name: op.name.clone(),
+                    reason: "static compute operation has no assessed exact MAC count".to_string(),
+                });
                 continue;
             };
-            let Some(next) = total.add(&Polynomial::constant(value as u128)) else {
+            let Some(next) = total.add(&Polynomial::constant(value)) else {
                 issues.push(DynamicOpIssue {
                     op_index: op.index,
                     op_name: op.name.clone(),

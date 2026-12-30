@@ -55,6 +55,7 @@ export function createWorkflowController({
     actions,
   } = elements;
 
+  const guardNavigation = event => { event.preventDefault(); event.returnValue = ""; };
   let state = "idle";
   let activeWorkspace = "input";
   let activeAuditTab = "overview";
@@ -271,6 +272,7 @@ export function createWorkflowController({
   mobileAuditView?.addEventListener("change", () => setAuditTab(mobileAuditView.value));
 
   function updateState(nextState, detail = {}) {
+    body.ownerDocument.defaultView?.[getAnalysis() || nextState === "running" ? "addEventListener" : "removeEventListener"]("beforeunload", guardNavigation);
     state = nextState;
     body.dataset.workflowState = nextState;
     const input = body.querySelector('#artifactInputDisclosure');

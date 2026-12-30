@@ -61,6 +61,14 @@ try{
  const header=Buffer.from(JSON.stringify({w:{dtype:'F32',shape:[2,2],data_offsets:[0,16]}})),prefix=Buffer.alloc(8);prefix.writeBigUInt64LE(BigInt(header.length));const safe=Buffer.concat([prefix,header,Buffer.from(new Float32Array([1,2,3,4]).buffer)]);
  for(const id of ['lineageBaseline','lineageCandidate'])await page.locator('#'+id).setInputFiles({name:'PRIVATE-local.safetensors',mimeType:'application/octet-stream',buffer:safe});
  await run();assert.equal(validateWeightLineage(await download('lineageReceipt')).coverage.compared_values,'4');
+ const dimensions=await page.evaluate(async()=>{
+  const {createPairedDriftPanel}=await import('/web/lib/paired-input-drift-panel.js');
+  const a={format:'onnx',inputs:[{name:'x',dtype:'FLOAT32',shape:[-1,4],type_proto:{shapeDimensions:[{parameter:'batch'}]}}],outputs:[{dtype:'FLOAT32',shape:[1,2]}]};
+  createPairedDriftPanel().prepare({reference:a,deployment:a},new File([],'a'),new File([],'b'));
+  const input=document.querySelector('#pairedDriftDimensions input'),result=[];
+  for(const v of ['9007199254740992','1']){input.value=v;input.dispatchEvent(new Event('input'));const confirm=document.getElementById('pairedDriftConfirm');confirm.checked=true;confirm.dispatchEvent(new Event('change'));result.push(document.getElementById('pairedDriftRun').disabled);}
+  return result;
+ });assert.deepEqual(dimensions,[true,false]);
  assert.deepEqual(errors,[]);assert(!requests.some(r=>r.method!=='GET'));assert(!requests.some(r=>r.url.includes('PRIVATE-')||r.body?.includes('PRIVATE-')));
  console.log(JSON.stringify({status:'passed',base,completeComparison:true,oneValueMutation:true,qatBoundary:true,bomSchemas:3,searchReceiptBinding:true,pagination:true,mobile:true,errorRecovery:true,noUpload:true,pageErrors:errors}));
 }catch(e){console.error({searchStatus:await page.locator('#status').textContent(),status:await page.locator('#lineageStatus').textContent(),errors,recent:requests.slice(-6)});throw e;}finally{await browser.close();if(server)await new Promise(r=>server.close(r));}

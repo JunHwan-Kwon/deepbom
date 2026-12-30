@@ -332,7 +332,8 @@ function boundedModelSummary() {
 async function rpc(method, params = undefined) {
   const response = await rawRpc(method, params);
   if (response.error) throw new Error(response.error.message);
-  if (method === "tools/call") assert(response.result.content[0].text.startsWith(CONVERSATION_LANGUAGE_GUIDANCE), `${params.name} must apply the shared response-language policy`);
+  if (method === "tools/call") assert(!response.result.content[0].text.startsWith(CONVERSATION_LANGUAGE_GUIDANCE), "Language instructions belong in initialize, not every result");
+  if (method === "initialize") assert(response.result.instructions.includes(CONVERSATION_LANGUAGE_GUIDANCE));
   return response.result;
 }
 

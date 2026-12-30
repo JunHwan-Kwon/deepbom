@@ -45,7 +45,7 @@ export function mountModelInspection(root,entry,store,{standard='cyclonedx-1.7',
   if(downloading||!selected)return;downloading=true;download.disabled=true;message.textContent='Preparing download…';
   const url=selected,name=downloadName;
   try{
-   if(!url.startsWith(raw))throw Error('Unrecognized evidence source');
+   if(!url.startsWith(raw)&&!/^\/search\/data\/boms\/[a-f0-9]{64}\.cdx\.json$/.test(url))throw Error('Unrecognized evidence source');
    const r=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(60000)});if(!r.ok)throw Error(`HTTP ${r.status}`);
    const blob=await r.blob(),href=URL.createObjectURL(blob),a=link('Download',href);a.download=entry.title.replaceAll('/','--')+'--'+entry.revision.slice(0,12)+'--'+name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(href),10000);message.textContent='BOM download prepared.';
   }catch{message.textContent='Could not download the BOM. Retry or open the source JSON.';}finally{downloading=false;download.disabled=false;}

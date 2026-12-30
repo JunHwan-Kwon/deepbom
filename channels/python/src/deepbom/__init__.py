@@ -1,6 +1,6 @@
 """Public Python SDK and launcher for the verified DEEPBOM engine."""
 
-__version__ = "2.9.8"
+__version__ = "2.9.9"
 
 from .inspection import inspect_native
 from .autolog import autolog

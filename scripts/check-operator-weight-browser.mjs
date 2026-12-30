@@ -37,10 +37,12 @@ try{
   expected=await buildWeightIr(actual.model,actual.analysis,bytes);
   await page.evaluate(()=>globalThis.__flowSelect(0));
   await page.waitForFunction(()=>document.querySelectorAll('#opDetail .weight-explorer-evidence').length>0,null,{timeout:120000});
+  await page.locator('#graphViewChoice').selectOption('ops');
   const card=page.locator('#opDetail .weight-explorer-evidence').first();
   assert.match(await card.textContent(),/Stored elements/);
   assert.match(await card.textContent(),new RegExp(expected.weight_ir_sha256));
   assert.equal(await card.locator(':scope > svg').count(),1);
+  await card.locator('[data-bin]').first().waitFor();
   await card.locator('[data-bin]').first().focus();await page.keyboard.press('Enter');
   assert.match(await card.locator('[role=status]').textContent(),/stored values/);
   assert(!/Eff\. Rank|\bparams\b|NaN/.test(await card.textContent()));

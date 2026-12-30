@@ -3,7 +3,7 @@ import {outputRealValues, outputTop1, driftOutputText} from './drift-output.js';
 // Bounded, descriptive execution protocol. No learned thresholds or release verdict.
 export const INPUT_DRIFT_PROTOCOL = "deepbom.input_drift.zero_alternating.v1";
 const TYPES = { FLOAT32: Float32Array, INT8: Int8Array, UINT8: Uint8Array };
-const LIMIT = 4_000_000;
+export const INPUT_DRIFT_LIMIT = 4_000_000;
 
 export function imageInputLayout(input) {
   const s = input?.shape;
@@ -38,9 +38,10 @@ export function inputDriftAvailability(analysis, payloadLoaded = true) {
   let total = 0;
   for (const input of analysis.inputs) {
     if (!TYPES[input.dtype]) return { ready: false, reason: `Synthetic drift is not defined for ${input.dtype} inputs; integer token IDs and control inputs need a prepared input contract.` };
+    if (input.shape?.includes(0)) return { ready: false, reason: "A recorded input has a zero-length dimension; this drift protocol requires nonempty inputs." };
     if (!input.shape?.length || !input.shape.every(v => Number.isInteger(v) && v > 0)) return { ready: false, reason: "Resolve all input dimensions before running local drift." };
     total += input.shape.reduce((a, b) => a * b, 1);
-    if (!Number.isSafeInteger(total) || total > LIMIT) return { ready: false, reason: "The recorded inputs exceed the local drift limit of four million values." };
+    if (!Number.isSafeInteger(total) || total > INPUT_DRIFT_LIMIT) return { ready: false, reason: "The recorded inputs exceed the local drift limit of four million values." };
     if (input.dtype !== "FLOAT32") {
       const zp = input.zero_point_sample;
       const scales = input.scale_sample;

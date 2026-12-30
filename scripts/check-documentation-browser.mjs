@@ -1,9 +1,11 @@
+import {browserTestSite} from './browser-launch.mjs';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {DOCUMENTATION_PAGES as pages} from '../web/guides/docs-catalog.js';
 import {build} from 'esbuild';
-const base=process.argv[2]||'http://127.0.0.1:8798';
+const site=await browserTestSite(process.argv[2]);
+const base=site.url;
 const out=process.env.DEEPBOM_DOCS_OUTPUT_DIR;
 if(out)await mkdir(out,{recursive:true});
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
@@ -64,4 +66,4 @@ try{
   await page.locator('select').selectOption('provenance');assert.equal(await page.locator('[data-action=workflow-docs]').getAttribute('href'),'https://deepbom.org/guides/reference/provenance/');
   assert.deepEqual(errors,[]);
   console.log(JSON.stringify({base,status:'passed',pages:pages.length,desktop:true,mobile:true,dark:true,noJavaScript:true,search:true,searchFailureRecovery:true,anchors:true,cliSearch:true,workflowLinks:true,pageErrors:errors}));
-}finally{await browser.close();}
+}finally{await browser.close();await site.close();}

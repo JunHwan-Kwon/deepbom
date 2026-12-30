@@ -99,6 +99,28 @@ def cli_rule_files():
 check("Native CLI JSON rule arrays, empty baseline and duplicate rejection", cli_rule_files)
 
 
+def suggestion_explanations():
+    from deepbom.optimization import suggest
+    model = torch.nn.Sequential(torch.nn.Conv2d(3, 4, 3), torch.nn.BatchNorm2d(4))
+    review = suggest(model, explain=True)
+    assert not review["proposals"] and "eval mode" in review["checks"][0]["reason"]
+    model.eval()
+    assert suggest(model) == suggest(model, explain=True)["proposals"]
+    candidate = optimize(model)
+    assert candidate.validation["candidate_status"] == "transformed"
+    assert candidate.validation["rule_review"]["checks"][0]["status"] == "eligible"
+    class Custom(torch.nn.Module):
+        def __init__(self):
+            super().__init__()
+            self.conv = torch.nn.Conv2d(3, 4, 3)
+            self.bn = torch.nn.BatchNorm2d(4)
+        def forward(self, x):
+            return self.bn(self.conv(x))
+    review = suggest(Custom().eval(), explain=True)
+    assert not review["proposals"] and "custom forward" in review["checks"][0]["reason"]
+
+check("Automatic rule selection explanations", suggestion_explanations)
+
 def torch_candidates():
     torch.manual_seed(14)
     model = torch.nn.Sequential(

@@ -884,12 +884,11 @@ pub(crate) fn build(model: &Value, metadata: &Value, observations: &Value) -> R<
         }
         let observation = by_observation.get(string(id));
         if !node["sha256"].is_null() || !node["file"].is_null() || observation.is_some() {
-            let status = if observation.is_none() || node["sha256"].is_null() {
-                "not_assessed"
-            } else if observation.unwrap().1["sha256"] == node["sha256"] {
-                "match"
-            } else {
-                "mismatch"
+            let status = match observation {
+                None => "not_assessed",
+                Some(_) if node["sha256"].is_null() => "not_assessed",
+                Some(observed) if observed.1["sha256"] == node["sha256"] => "match",
+                Some(_) => "mismatch",
             };
             let message = if observation.is_none() {
                 "Referenced bytes were not provided."
@@ -948,7 +947,7 @@ pub(crate) fn build(model: &Value, metadata: &Value, observations: &Value) -> R<
         );
         for r in rows(&edge["evidence_refs"]) {
             let n = node_index.get(string(r));
-            check(&mut checks,&edge["id"],&format!("evidence_reference:{}",string(r)),if n.is_none(){"unresolved"}else if REPORTS.contains(&string(&n.unwrap()["kind"])){"match"}else{"mismatch"},"Evidence references must resolve to a supporting document, manifest or run record.");
+            check(&mut checks,&edge["id"],&format!("evidence_reference:{}",string(r)),match n {None=>"unresolved",Some(n) if REPORTS.contains(&string(&n["kind"]))=>"match",Some(_)=>"mismatch"},"Evidence references must resolve to a supporting document, manifest or run record.");
         }
         let mut e = edge.clone();
         e["evidence_refs"] = json!(rows(&edge["evidence_refs"]));

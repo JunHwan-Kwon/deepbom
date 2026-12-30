@@ -72,7 +72,7 @@ const action = await readFile(path.join(root, ".github", "actions", "deepbom-aud
 for (const value of ["expected-sha256", "evidence_sha256", "--format envelope", "--gate", "--policy"]) assert(action.includes(value));
 assert.doesNotMatch(action, /curl|wget|upload-artifact|pull-request|comment/i);
 const containerDockerfile = await readFile(path.join(root, "channels", "container", "Dockerfile"), "utf8");
-assert.match(containerDockerfile, /^FROM node:24\.12\.0-bookworm-slim@sha256:[a-f0-9]{64}$/m);
+assert.match(containerDockerfile, /^FROM node:24\.24\.0-bookworm-slim@sha256:[a-f0-9]{64}$/m);
 assert.match(containerDockerfile, /^USER node$/m);
 assert.doesNotMatch(containerDockerfile, /:latest|curl|wget/i);
 const integrationReadme = await readFile(path.join(root, "integrations", "README.md"), "utf8");

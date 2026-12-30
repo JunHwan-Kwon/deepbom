@@ -66,7 +66,7 @@ pub(crate) fn dtype(v: &Value) -> &str {
         s
     }
 }
-pub(crate) fn input<'a>(v: &'a Value, i: usize) -> &'a Value {
+pub(crate) fn input(v: &Value, i: usize) -> &Value {
     let n = &v["node"]["inputs"][i];
     &v["tensors"][string(n)]
 }
@@ -264,8 +264,7 @@ pub(crate) fn schema(v: &Value) -> Value {
     let opset = &v["imported_opset"];
     let form = rows(&v["forms"])
         .iter()
-        .filter(|f| f[0].as_i64().unwrap_or(i64::MAX) <= opset.as_i64().unwrap_or(0))
-        .last();
+        .rfind(|f| f[0].as_i64().unwrap_or(i64::MAX) <= opset.as_i64().unwrap_or(0));
     let mut names = rows(&n["attributes"])
         .iter()
         .map(|a| a[0].clone())

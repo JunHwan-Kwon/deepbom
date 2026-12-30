@@ -1,9 +1,11 @@
+import {browserTestSite} from './browser-launch.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {chromium} from 'playwright';
 import {validateStandardBom} from '../web/lib/bom-input.js';
 import {embeddedEvidence,decodeEvidenceBlock} from '../web/lib/bom-variants.js';
-const base=process.argv[2]||'http://127.0.0.1:8808';
+const site=await browserTestSite(process.argv[2]);
+const base=site.url;
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),page=await browser.newPage({viewport:{width:1440,height:1000}}),errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 try{
@@ -24,4 +26,4 @@ try{
  }
  await page.setViewportSize({width:390,height:844});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow');assert.deepEqual(errors,[]);
  console.log('Browser: six actual downloads, native validation, identical complete analysis across formats, filenames and mobile layout passed');
-}finally{await browser.close();}
+}finally{await browser.close();await site.close();}

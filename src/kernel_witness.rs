@@ -605,7 +605,7 @@ fn try_assess_op(
             update_i16(&mut pattern, *minimum_code)?;
             update_i16(&mut pattern, *maximum_code)?;
         }
-        let pattern_sha256 = hex_digest(pattern.finalize().as_slice());
+        let pattern_sha256 = crate::hex_lower(pattern.finalize().as_slice());
         update_channel_ledger(
             &mut op_ledger,
             op.index,
@@ -695,7 +695,7 @@ fn try_assess_op(
             .max(),
         top_channels: witnesses.into_iter().take(TOP_WITNESS_LIMIT).collect(),
         worst_channel,
-        witness_ledger_sha256: hex_digest(op_ledger.finalize().as_slice()),
+        witness_ledger_sha256: crate::hex_lower(op_ledger.finalize().as_slice()),
         ledger_hash_method: ledger_hash_method(),
         channel_outcomes,
     })
@@ -1065,10 +1065,6 @@ fn method() -> &'static str {
 
 fn interpretation_boundary() -> &'static str {
     "This is an exact per-output-channel synthetic witness for one full-valid receptive field under independent legal input codes and the pinned TFLite reference integer algebra. Different output channels generally require different input patterns, edge positions with padding use fewer nonzero terms, and the artifact does not identify the runtime build flag, delegate lowering, executed microkernel, or observed activation probability. The witness is not a full-model input, calibration recommendation, accuracy result, or proof that a deployed backend executed this path."
-}
-
-fn hex_digest(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
 #[cfg(test)]

@@ -1,7 +1,7 @@
 import {orderedGraphDiff} from '/web/lib/model-ordered-diff.js';
 import {explainGraphSearch,compareGraphSummaries} from '/web/lib/model-search-graph.js';
 import {rankSearch,compareSearchProfiles,validateSearchProfile,SEARCH_METHOD} from '/web/lib/model-search.js';
-import {fetchSearchAsset,profileFromSearchFiles} from '/web/lib/model-search-io.js';
+import {fetchSearchAsset,profileFromSearchFiles,profileFromSearchDocument} from '/web/lib/model-search-io.js';
 import {buildModelAtlas,radialAtlasLayout,modelComponents,componentPeers,inspectAtlasModel} from '/web/lib/model-atlas.js';
 import {buildAtlasTopology,ATLAS_EVIDENCE} from '/web/lib/model-atlas-topology.js';
 let index=null,query=null,comparison=null,queryId=null,topology=null;
@@ -50,6 +50,13 @@ self.onmessage=({data})=>{queue=queue.then(async()=>{
     if(!group)throw Error('Choose a recorded component.');
     result={id:payload.id,component:payload.component,kind:data.kind,peers:componentPeers(group,data.kind,index.models,payload.id)};
    }else if(operation==='query'){
+    if(payload.analysis){
+     status('Preparing the local structure for comparison…');
+     const value=await profileFromSearchDocument(payload.analysis,{filename:payload.analysis.filename||'Your file'});
+     value.identity.artifact_sha256=payload.analysis.model_sha256;
+     value.scope={...value.scope,source:'local_workspace_inspection',structure:'Current static inspection; comparison covers its decoded structure'};
+     payload.profile=value;
+    }
     query=payload.profile?validateSearchProfile(payload.profile):payload.files?await profileFromSearchFiles(payload.files,status):await profile(payload.id);queryId=payload.files||payload.profile?null:payload.id;comparison=null;
     if(payload.lineageReceipt){const {validateWeightLineage}=await import('/web/lib/weight-lineage.js');const receipt=validateWeightLineage(payload.lineageReceipt);if(query.identity.artifact_sha256!==receipt.candidate.sha256)throw Error('Lineage receipt does not bind this candidate file.');query.scope.weight_lineage={status:receipt.status,receipt_sha256:receipt.receipt_sha256,baseline_sha256:receipt.baseline.sha256,origin:'local_paired_verification'};query.provenance.push({weight_lineage:receipt});}
     const ranked=rankSearch(query.summary,index.models,index.graph_corpus).filter(row=>row.id!==queryId).map(row=>({id:row.id,comparison:row.comparison}));
