@@ -8,7 +8,7 @@
       "displayName": "DEEPBOM / wasm-static-analyzer",
       "version": "2026-08-03",
       "semanticVersion": "2.10.0",
-      "buildCommit": "f399f8aa226b3c0ad7e75fa805443c82c00dc3bc",
+      "buildCommit": "b3b9b42ed2914dd5700c379addf8acd190c2c887",
       "buildSourceState": "clean",
       "buildContentSha256": "95336f4bbb0b0707723595b02872f35b5a6e11438c8fe133777897bb8958684c",
       "buildContentHashMethod": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
@@ -403,15 +403,15 @@
     }
   },
   "files": {
-    "deepbom_cyclonedx_evidence.cdx.json": "9bde88575c5fd41f4a6d8d0d1bcd3a6e04e7cbcf921f1060ae51a7a68d817992",
-    "deepbom_artifact_evidence_envelope.json": "935796ff79ccc6db4098689cace89544662d436695f4e6f32ead432b2adff1ad",
+    "deepbom_cyclonedx_evidence.cdx.json": "c15585f5a65e362e2025f83833b64f565ffc64562891ccfc88eed23c7285f259",
+    "deepbom_artifact_evidence_envelope.json": "110d025f63b77fb3dc5e6fa8ef32ef4a69680761508058ab163ce6de0a51118b",
     "deepbom_artifact_ir.json": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0",
     "deepbom_model_ir.json": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928",
-    "deepbom_interface_contracts.json": "4c486ea7db42c9c745b73c4476c0d0d1d3dbba5e6f19d7f38bbf23e273724b5d",
-    "deepbom_observed_formulation.cdx.json": "5e984e228aaae69aa4f2bc70eabb77b385c6b150c8d2a2ca5bdf4a3f27c34bb3",
-    "deepbom_runtime_requirements.json": "e9064beb45e5d7718bfa85d8dd9064ddae74eb8ee1ff673fa16eb72bcf0c4843",
-    "deepbom_missing_provenance_fields.json": "8785048948d1abcafdf82bc223c5af587b442dc6ef597179ba00ea4bfd661d66"
+    "deepbom_interface_contracts.json": "f9877229e29b2e249276dc168280e60f7be512054d0be5fa0d338dcefda09f3f",
+    "deepbom_observed_formulation.cdx.json": "3d278649112dbe7b430c4711f3e5f74ae7e95755ccab580a4f012503e4cf95db",
+    "deepbom_runtime_requirements.json": "1d072909ee58ab3d1558af2baf36a4af761cd0310f47d43706fd1af9f31be3bf",
+    "deepbom_missing_provenance_fields.json": "5768c30e1564784d0d8490d530b1e36e5ca2587e326da816a325b589fbd00268"
   },
-  "directory": "mobilenet-v2-quant-5ee86144e9bb0d83f0a05c2e7d54dabc2ccb2efb3f156f643ac79756b9f68648",
-  "manifest_sha256": "600f6848384569e19c127bf4e738fc78dfa317c0649eb3b6e0c0533f105627eb"
+  "directory": "mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9",
+  "manifest_sha256": "ed390331bbc4d9e47f42006cbb7e470c49f0965c48f7210f9cc206f2f1c7f6e0"
 }
