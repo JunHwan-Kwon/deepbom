@@ -7,12 +7,15 @@
 // 2.10.1 adds shared review attachments and a new compatibility snapshot.
 // Measured distribution size is 203.11 MiB (0.21 MiB above 2.10.0).
 // Allow 204 MiB aggregate; keep startup and 16 MiB per-file limits unchanged.
+// Review projections retain every published compatibility snapshot byte-for-byte.
+// Allow 205 MiB aggregate for the additional on-demand snapshot and reviewer code;
+// initial-load and 16 MiB per-file budgets remain unchanged.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { collectFileSizes, formatBytes, mibToBytes } from "./size-utils.mjs";
 
 const dist = path.resolve("dist");
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 204);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 205);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

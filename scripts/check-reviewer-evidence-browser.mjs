@@ -1,4 +1,9 @@
 import assert from 'node:assert/strict';
+import {initializeNumericalWasm} from '../web/lib/numerical-wasm.js';
+import {canonicalJson} from '../web/lib/report-utils.js';
+import {sha256TextHex} from '../web/lib/sha256-sync.js';
+import {linkReceipts} from '../web/lib/receipt-chain.js';
+await initializeNumericalWasm();
 import {buildSpdxArtifactDocument} from '../web/lib/spdx-artifact-export.js';
 import {chromium} from 'playwright';
 import {resolve} from 'node:path';
@@ -77,6 +82,23 @@ try{
  const pendingSpdx=page.waitForEvent('download');await page.locator('#download-json').click();
  const importedSpdx=JSON.parse(await readFile(await(await pendingSpdx).path(),'utf8'));
  assert.equal(importedSpdx.artifacts.length,1);assert.equal(importedSpdx.artifacts[0].sha256,envelope.identity.sha256);
+ const receipt=JSON.parse(exampleBytes).entries[0].receipt;
+ const next=structuredClone(receipt);next.baseline=structuredClone(receipt.candidate);delete next.receipt_sha256;next.receipt_sha256=sha256TextHex(canonicalJson(next));
+ const explicit=linkReceipts([receipt,next]);
+ await page.locator('#model-input').setInputFiles([]);
+ await page.locator('#evidence-input').setInputFiles([
+  {name:'x'.repeat(255)+'😀.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(explicit))},
+  {name:'duplicate-receipt.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(receipt))}
+ ]);
+ await page.locator('#build-review').click();await page.waitForFunction(()=>document.querySelector('#review-status').textContent.startsWith('Source contracts checked'),{},{timeout:90000});
+ assert.equal(await page.locator('.receipt-timeline li').count(),2);
+ const pendingChain=page.waitForEvent('download');await page.locator('#download-chain').click();
+ assert.deepEqual(JSON.parse(await readFile(await(await pendingChain).path(),'utf8')),explicit);
+ const malformed=JSON.parse(exampleBytes);malformed.changes.semantic_diff.weight_lineage={...receipt,receipt_sha256:'0'.repeat(64)};
+ delete malformed.changes.semantic_diff.semantic_diff_sha256;malformed.changes.semantic_diff.semantic_diff_sha256=sha256TextHex(canonicalJson(malformed.changes.semantic_diff));
+ await page.locator('#evidence-input').setInputFiles({name:'nested-invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(malformed))});
+ await page.locator('#build-review').click();await page.waitForFunction(()=>document.querySelector('#review-status').textContent.includes('digest mismatch'));
+ assert(await page.locator('#review-actions').isHidden());
  assert.equal(errors.length,0,errors.join('\n'));assert.deepEqual(writes,[],'unexpected outbound write');
  console.log('Reviewer browser: example, worker, standard lineage exports, local card, continuation identity and Swap, standards filter, mobile themes, malformed input, delayed-selection/download cancellation, SPDX 2.3 round trip and no upload passed.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}

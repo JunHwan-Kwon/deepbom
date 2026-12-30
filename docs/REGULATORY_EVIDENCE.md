@@ -94,3 +94,5 @@ Conflicting SHA-256 declarations inside one model component are rejected instead
 Projection 1.1.1 returns detached review objects. Editing a review or its attachments cannot mutate the supplied IR, source receipts, another review, or the shared crosswalk.
 
 Word and Excel display XML-disallowed characters as literal `\uXXXX` escapes and preserve complete Unicode characters when abbreviating long cells. Their text-representation note explains this projection; the bundled review/source JSON remains the complete original-value reference.
+
+Projection 1.1.2 checks embedded numerical receipts and scope gates inside a comparison session using the same validators as standalone evidence. The bundle retains both the nested source and its containing document with resolvable pointers. Repeated artifact identities do not hide an explicitly ordered timeline; identical receipt uploads are deduplicated. Multiple independent reports for one pair are not treated as successive versions without an explicit chain. Timelines support up to 128 distinct steps; larger source collections remain reviewable without a combined timeline.

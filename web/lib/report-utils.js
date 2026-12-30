@@ -30,6 +30,16 @@ export function csvCell(value) {
   return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 }
 
+// Bound display/scanning text in UTF-16 units without splitting a Unicode pair.
+// Invalid original strings remain invalid; this does not repair evidence.
+export function truncateText(value, max) {
+  if (!Number.isSafeInteger(max) || max < 0) throw new TypeError('Text limit must be a nonnegative integer.');
+  if (value.length <= max) return value;
+  const before = value.charCodeAt(max - 1), after = value.charCodeAt(max);
+  const end = before >= 0xd800 && before <= 0xdbff && after >= 0xdc00 && after <= 0xdfff ? max - 1 : max;
+  return value.slice(0, end);
+}
+
 export function zipTextFile(name, text) {
   return { name, data: String(text ?? "") };
 }

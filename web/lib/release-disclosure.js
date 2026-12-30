@@ -1,3 +1,4 @@
+import {truncateText} from './report-utils.js';
 import {sha256TextHex} from './sha256-sync.js';
 const pointer = value => String(value).replaceAll('~', '~0').replaceAll('/', '~1');
 // Bounded review of selected serialized fields. This is not a secret classifier.
@@ -7,7 +8,7 @@ export function createDisclosureReview({maxNodes=12000,maxString=8192,maxDepth=1
     if (count >= maxNodes || depth > maxDepth) { limited=true; return; }
     count++;
     if (typeof value === 'string') {
-      const v=value.slice(0,maxString); if(value.length>maxString)limited=true;
+      const v=truncateText(value,maxString); if(value.length>maxString)limited=true;
       const categories=[];
       if (/(?:\/(?:home|Users|mnt|workspace|tmp|var|opt)\/[^\s]+|[A-Za-z]:\\(?:Users|work|Temp)[^\s]*|\\\\[\w.-]+\\[^\s]+)/.test(v)) categories.push('Local path');
       if (/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(v)) categories.push('Email-like string');

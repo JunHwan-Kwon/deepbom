@@ -1,7 +1,7 @@
 import {artifactContext} from './reviewer-context.js';
 import {reviewerDeliverables,reviewThreatInputs} from './reviewer-deliverables.js';
 import {createZipBlob} from './zip.js';
-import {canonicalJson} from './report-utils.js';
+import {canonicalJson,truncateText} from './report-utils.js';
 import {sha256TextHex,sha256BytesHex} from './sha256-sync.js';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c])).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'');
 const declarationValue=(a,field)=>{const values=new Map((a.declaration_sources??[]).filter(c=>c[field]!=null).map(c=>[canonicalJson(c[field]),c[field]]));return values.size>1?'Conflicting source declarations — review intake rows':values.size===1?[...values.values()][0]:a[field+'_declared']??null;};
@@ -36,7 +36,7 @@ export function reviewTables(record){
  };
 }
 export function reviewCsv(rows){return '\ufeff'+rows.map(row=>row.map(value=>{let s=show(value);if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(',')).join('\r\n')+'\r\n';}
-function compact(value,max=900){const s=show(value);if(s.length<=max)return s;const end=/[\uD800-\uDBFF]/.test(s[max-1])?max-1:max;return s.slice(0,end)+'… [abbreviated; exact value in review.json and source]';}
+function compact(value,max=900){const s=show(value);if(s.length<=max)return s;return truncateText(s,max)+'… [abbreviated; exact value in review.json and source]';}
 function htmlTable(rows){return `<div class="table-scroll"><table><thead><tr>${rows[0].map(h=>`<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(1).map(r=>'<tr>'+r.map((c,i)=>`<td data-label="${esc(rows[0][i])}">${esc(compact(c))}</td>`).join('')+'</tr>').join('')}</tbody></table></div>`;}
 export function reviewerMarkup(record,{family='all',limit=Infinity}={}){
  if(limit!==Infinity&&(!Number.isSafeInteger(limit)||limit<1))throw Error('Review row limit must be a positive integer.');

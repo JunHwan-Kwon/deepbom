@@ -1,3 +1,7 @@
+## Web review projection 1.1.2 — 31 December 2026
+
+Validation impact: partial revalidation of review/import/export. Apply the same receipt and gate validation to nested semantic differences and standalone inputs, retaining all source containers in the review bundle. Preserve valid Unicode at bounded filename, disclosure-scan and document-display boundaries. Keep explicitly supplied receipt timelines when artifact identities repeat, deduplicate identical receipt uploads, and keep alternative reports for one pair separate from inferred chronology. Original Artifact IR, Model IR and numerical receipt calculations remain unchanged. Immutable package tags are not changed.
+
 ## Web review projection 1.1.1 — 31 December 2026
 
 Validation impact: partial revalidation of review/import/export. Detach projection objects from source IR and shared crosswalks, cancel stale example/download work when selections change, and reject contradictory SHA-256 identities within one BOM component. Import SPDX 2.3 model identities through the existing explicit, validated artifact annotation; the standard has no MODEL package purpose. Bound all on-screen worksheet rows while retaining full exported tables. Escape XML-disallowed characters in Office documents, enforce cell limits after escape expansion, and preserve Unicode pairs when abbreviating cells. IR and numerical receipt schemas and algorithms remain unchanged; immutable installation-channel tags are not changed.

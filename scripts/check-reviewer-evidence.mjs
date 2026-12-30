@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {initializeNumericalWasm} from '../web/lib/numerical-wasm.js';
-import {buildReviewerRecord,reviewDeclarationsTemplate,attachReviewerFileChecks} from '../web/lib/reviewer-evidence.js';
+import {buildReviewerRecord,reviewDeclarationsTemplate,attachReviewerFileChecks,reviewerReceiptChain} from '../web/lib/reviewer-evidence.js';
 import {reviewCsv,reviewTables,reviewerMarkup,reviewerHtml,reviewXlsx,reviewDocx,reviewBundle} from '../web/lib/reviewer-exports.js';
 import {linkReceipts,validateReceiptChain} from '../web/lib/receipt-chain.js';
 import {canonicalJson} from '../web/lib/report-utils.js';
@@ -22,7 +22,7 @@ const expected=await read('web/evaluate/quality/validation-kit/expected.json');f
 const artifactIr=await read('reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_ir.json');
 const irReview=buildReviewerRecord([artifactIr]);const graphFact=irReview.facts.find(f=>f.label==='Serialized graph scope');
 assert.equal(graphFact.value.operators,artifactIr.graph.operators.length);assert.equal(graphFact.value.scopes,artifactIr.graph.scopes.length);
-assert.equal(irReview.renderer.projection_version,'1.1.1');
+assert.equal(irReview.renderer.projection_version,'1.1.2');
 const original=canonicalJson(session),record=buildReviewerRecord([{name:'comparison.json',document:session},{name:'artifact.json',document:envelope}]);
 assert.equal(canonicalJson(session),original,'source remains untouched');
 const ajv=new Ajv2020({strict:false});const validate=ajv.compile(await read('docs/schemas/deepbom-reviewer-record-v1.schema.json'));assert(validate(record),JSON.stringify(validate.errors));
@@ -158,3 +158,58 @@ for ext in ('docx','xlsx'):
   assert chr(0xFFFD) not in text
 print('Office XML and Unicode preservation checks passed.')`],{encoding:'utf8',timeout:30000});
 assert.equal(xmlCheck.status,0,xmlCheck.stderr);console.log(xmlCheck.stdout.trim());
+
+// Unicode boundaries must not turn valid names/metadata into invalid canonical JSON.
+const unicodeName='x'.repeat(255)+'😀.json';
+const unicodeReview=buildReviewerRecord([{name:unicodeName,document:receipt}]);
+assert.equal(unicodeReview.sources[0].name,'x'.repeat(255));
+assert.throws(()=>buildReviewerRecord([{name:'bad\ud800',document:receipt}]),/unpaired surrogate/);
+
+// Embedded evidence has identical admission whether standalone or in a session.
+const resealDiff=d=>{delete d.semantic_diff_sha256;d.semantic_diff_sha256=sha256TextHex(canonicalJson(d));};
+for(const [key,valid]of [['weight_lineage',receipt],['change_policy',session.changes.policies.weights_only]]){
+ const nested=structuredClone(session);nested.changes.semantic_diff[key]=structuredClone(valid);
+ if(key==='weight_lineage')nested.changes.semantic_diff[key].receipt_sha256='0'.repeat(64);
+ else nested.changes.semantic_diff[key].checks[0].status='block';
+ resealDiff(nested.changes.semantic_diff);
+ for(const input of [nested,nested.changes.semantic_diff])assert.throws(()=>buildReviewerRecord([input]),undefined,'nested and standalone invalid evidence must both fail');
+}
+const nested=structuredClone(session);nested.changes.semantic_diff.weight_lineage=structuredClone(receipt);nested.changes.semantic_diff.change_policy=structuredClone(session.changes.policies.weights_only);delete nested.changes.policies;resealDiff(nested.changes.semantic_diff);
+const nestedSnapshot=canonicalJson(nested),nestedRecord=buildReviewerRecord([nested]);
+assert.equal(nestedRecord.policies.length,1);assert.equal(nestedRecord.changes.length,1);
+assert.equal(canonicalJson(nested),nestedSnapshot);
+await writeFile('/tmp/deepbom-review-nested.zip',new Uint8Array(await(await reviewBundle(nestedRecord,[nested])).arrayBuffer()));
+const closure=spawnSync('python3',['-c',`import json,hashlib
+from zipfile import ZipFile
+with ZipFile('/tmp/deepbom-review-nested.zip') as z:
+ record=json.loads(z.read('review.json'))
+ manifest=json.loads(z.read('manifest.json'))
+ for item in manifest['files']:
+  assert hashlib.sha256(z.read(item['name'])).hexdigest()==item['sha256']
+ for source in record['sources']:
+  document=json.loads(z.read('sources/'+source['sha256']+'.json'))
+  if source['container_sha256']:
+   parent=json.loads(z.read('sources/'+source['container_sha256']+'.json'))
+   for token in source['container_pointer'][1:].split('/'):
+    key=token.replace('~1','/').replace('~0','~')
+    parent=parent[int(key)] if isinstance(parent,list) else parent[key]
+   assert parent==document
+print('Nested evidence ZIP membership and source pointers passed.')`],{encoding:'utf8',timeout:30000});
+assert.equal(closure.status,0,closure.stderr);console.log(closure.stdout.trim());
+const nullEntry=structuredClone(session);nullEntry.entries.push(null);assert.throws(()=>buildReviewerRecord([nullEntry]),/one reference/);
+
+// Repeated artifact identities and duplicate uploads do not erase explicit order.
+const repeat=structuredClone(receipt);repeat.baseline=structuredClone(receipt.candidate);delete repeat.receipt_sha256;repeat.receipt_sha256=sha256TextHex(canonicalJson(repeat));
+const repeatedChain=linkReceipts([receipt,repeat]);
+assert.equal(repeatedChain.status,'linked_in_supplied_order');
+assert.deepEqual(reviewerReceiptChain([repeatedChain]),repeatedChain);
+assert.deepEqual(reviewerReceiptChain([repeatedChain,receipt,repeatedChain]),repeatedChain);
+assert.deepEqual(reviewerReceiptChain([{document:receipt},{document:receipt}]),linkReceipts([receipt]));
+assert.equal(reviewerReceiptChain([receipt,changed]).status,'broken');
+const alternate=structuredClone(receipt);alternate.baseline.filename='alternate-procedure-report';delete alternate.receipt_sha256;alternate.receipt_sha256=sha256TextHex(canonicalJson(alternate));
+assert.equal(reviewerReceiptChain([receipt,alternate]),null,'multiple independent reports for one pair must not imply chronology');
+assert.deepEqual(reviewerReceiptChain([linkReceipts([receipt,alternate])]),linkReceipts([receipt,alternate]),'explicit steps retain caller order');
+console.log('Unicode projection, nested evidence parity/source closure, repeated artifact and duplicate receipt timeline checks passed.');
+
+const manyReceipts=Array.from({length:129},(_,i)=>{const r=structuredClone(receipt);r.candidate.sha256=(i+1).toString(16).padStart(64,'0');delete r.receipt_sha256;r.receipt_sha256=sha256TextHex(canonicalJson(r));return r;});
+assert.equal(reviewerReceiptChain([linkReceipts(manyReceipts.slice(0,128)),manyReceipts[128]]),null,'the timeline step limit must not prevent reviewing multiple valid source documents');

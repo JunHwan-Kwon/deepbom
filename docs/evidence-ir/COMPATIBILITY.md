@@ -47,3 +47,7 @@ The browser change summary consumes the canonical Artifact IR and the existing s
 ## Review projection 1.1.0 (catalog 0.58.62)
 
 This compatible snapshot pins the corrected reviewer projections: source-bound supplier and license claims, conflicting declaration preservation, Artifact IR graph counts, and explicit worksheet exports. Artifact IR and numerical receipt schemas remain unchanged. Prior catalog bytes and digests remain immutable.
+
+## Review projection 1.1.2 (catalog 0.58.66)
+
+Nested comparison evidence uses the same admission as standalone documents. The review worker preserves supplied receipt order across repeated artifact identities and duplicate uploads. Bounded text projections retain complete Unicode characters. Artifact IR, Model IR and numerical receipt algorithms are unchanged; previous catalog snapshots retain their exact bytes. Aggregate static asset allowance is 205 MiB to retain the appended on-demand snapshot; initial-load and per-file limits are unchanged.

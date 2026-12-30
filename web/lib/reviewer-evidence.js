@@ -1,10 +1,10 @@
-import {canonicalJson} from './report-utils.js';
+import {canonicalJson,truncateText} from './report-utils.js';
 import {sha256TextHex} from './sha256-sync.js';
 import {validateArtifactEvidenceEnvelope} from './artifact-evidence-envelope.js';
 import {validateArtifactEvidenceIr} from './artifact-ir.js';
 import {validateWeightLineage} from './weight-lineage.js';
 import {validateChangePolicyResult} from './change-policy.js';
-import {validateReceiptChain} from './receipt-chain.js';
+import {validateReceiptChain,linkReceipts} from './receipt-chain.js';
 import {validateSemanticArtifactDiff} from './semantic-artifact-diff.js';
 import {ANALYZER_SEMANTIC_VERSION} from './app-config.js';
 import {reviewerBom} from './reviewer-bom.js';
@@ -18,8 +18,7 @@ const digest=d=>sha256TextHex(canonicalJson(d));
 // another record, or the shared standards crosswalk. Canonicalize only once.
 const sealRecord=body=>{const bytes=canonicalJson(body);return {...JSON.parse(bytes),record_sha256:sha256TextHex(bytes)};};
 const clone=d=>JSON.parse(canonicalJson(d));
-const escapePointer=s=>String(s).replaceAll('~','~0').replaceAll('/','~1');
-const text=(v,max=4096)=>typeof v==='string'?v.slice(0,max):v;
+const text=(v,max=4096)=>typeof v==='string'?truncateText(v,max):v;
 export function reviewDeclarationsTemplate(){return {schema:CONTEXT_SCHEMA,artifact_contexts:[],trace_ids:{change_request:'',problem_report:'',hazard:'',risk_control:'',verification:''},product:'',module:'',module_purpose:'',supplier:'',source_url:'',revision:'',license:'',converter:{name:'',version:'',command_reference:''},reviewer:'',approval_reference:'',intended_use:'',impact_assessment:'',udi_decision:'',applicability_rationale:''};}
 function declarations(input,identities){
  const base=reviewDeclarationsTemplate();if(input===undefined)return base;
@@ -36,35 +35,50 @@ function declarations(input,identities){
  if(out.source_url&&!/^https:\/\/[^\s]+$/i.test(out.source_url))throw Error('Source URL must be an HTTPS declaration.');
  return out;
 }
+function expandSemanticDiff(entry){
+ const d=entry?.document??entry;
+ validateSemanticArtifactDiff(d);const entries=[entry],source=digest(d),name=entry.name||'diff.json';
+ for(const [key,value]of [['weight_lineage',d.weight_lineage],['change_policy',d.change_policy]])if(value){
+  if(key==='change_policy'){validateChangePolicyResult(value);if(value.baseline_sha256!==d.baseline.sha256||value.candidate_sha256!==d.candidate.sha256)throw Error('Gate does not bind the diff pair.');}
+  else {validateWeightLineage(value);if(value.baseline.sha256!==d.baseline.sha256||value.candidate.sha256!==d.candidate.sha256)throw Error('Numerical receipt does not bind the diff pair.');}
+  entries.push({name:name+'#'+key,document:value,container_sha256:source,container_pointer:'/'+key});
+ }
+ return entries;
+}
 export function expandReviewDocuments(documents){
  return documents.flatMap(entry=>{
   const d=entry?.document??entry;
   if(d.schema==='deepbom.receipt_chain.v1'){
    validateReceiptChain(d);return d.steps.map((s,i)=>({name:(entry.name||'chain.json')+'#steps/'+i+'/receipt',document:s.receipt,container_sha256:digest(d),container_pointer:'/steps/'+i+'/receipt'}));
   }
-  if(d.schema==='deepbom.semantic_artifact_diff.v1'){
-   validateSemanticArtifactDiff(d);const entries=[entry],source=digest(d),name=entry.name||'diff.json';
-   for(const [key,value]of [['weight_lineage',d.weight_lineage],['change_policy',d.change_policy]])if(value){
-    if(key==='change_policy'){validateChangePolicyResult(value);if(value.baseline_sha256!==d.baseline.sha256||value.candidate_sha256!==d.candidate.sha256)throw Error('Gate does not bind the diff pair.');}
-    else {validateWeightLineage(value);if(value.baseline.sha256!==d.baseline.sha256||value.candidate.sha256!==d.candidate.sha256)throw Error('Numerical receipt does not bind the diff pair.');}
-    entries.push({name:name+'#'+key,document:value,container_sha256:source,container_pointer:'/'+key});
-   }return entries;
-  }
+  if(d.schema==='deepbom.semantic_artifact_diff.v1')return expandSemanticDiff(entry);
   if(d.schema!=='deepbom.comparison_session.v1')return [entry];
   if(!Array.isArray(d.entries)||!d.entries.length||d.entries.length>32)throw Error('Invalid comparison session.');
   const baseline=d.entries[0]?.receipt?.baseline?.sha256,candidate=d.entries[0]?.receipt?.candidate?.sha256;
-  if(!hash.test(baseline||'')||!hash.test(candidate||'')||d.entries.some(e=>e.receipt?.baseline?.sha256!==baseline||e.receipt?.candidate?.sha256!==candidate))throw Error('A comparison session must bind one reference/candidate pair across all procedures.');
+  if(!hash.test(baseline||'')||!hash.test(candidate||'')||d.entries.some(e=>e?.receipt?.baseline?.sha256!==baseline||e?.receipt?.candidate?.sha256!==candidate))throw Error('A comparison session must bind one reference/candidate pair across all procedures.');
   if(d.changes?.semantic_diff&&(d.changes.semantic_diff.baseline?.sha256!==baseline||d.changes.semantic_diff.candidate?.sha256!==candidate))throw Error('Semantic differences do not bind the comparison pair.');
   const source=digest(d),name=entry.name||'comparison.json';
   const extracted=d.entries.map((e,i)=>({name:name+'#entries/'+i+'/receipt',document:e.receipt,container_sha256:source,container_pointer:'/entries/'+i+'/receipt'}));
-  if(d.changes?.semantic_diff)extracted.push({name:name+'#changes/semantic_diff',document:d.changes.semantic_diff,container_sha256:source,container_pointer:'/changes/semantic_diff'});
+  if(d.changes?.semantic_diff)extracted.push(...expandSemanticDiff({name:name+'#changes/semantic_diff',document:d.changes.semantic_diff,container_sha256:source,container_pointer:'/changes/semantic_diff'}));
   for(const [profile,result] of Object.entries(d.changes?.policies||{}))if(result){
    validateChangePolicyResult(result);
-   if(result.policy.profile!==profile||d.entries.some(e=>e.receipt?.baseline?.sha256!==result.baseline_sha256||e.receipt?.candidate?.sha256!==result.candidate_sha256))throw Error('Change-policy result does not bind the comparison pair.');
+   if(result.policy.profile!==profile||d.entries.some(e=>e?.receipt?.baseline?.sha256!==result.baseline_sha256||e?.receipt?.candidate?.sha256!==result.candidate_sha256))throw Error('Change-policy result does not bind the comparison pair.');
    extracted.push({name:name+'#changes/policies/'+profile,document:result,container_sha256:source,container_pointer:'/changes/policies/'+profile});
   }
   return extracted;
  });
+}
+// Respect supplied order, deduplicate the same receipt, and avoid interpreting
+// alternate procedures for one pair as successive versions unless the caller
+// explicitly supplied those steps in a validated chain. Repeated artifacts are
+// valid (e.g. an unchanged-file comparison) and do not erase a timeline.
+export function reviewerReceiptChain(documents){
+ const receipts=[...new Map(expandReviewDocuments(documents).map(e=>e?.document??e).filter(d=>d.schema==='deepbom.weight_lineage.v1').map(r=>[r.receipt_sha256,r])).values()];
+ if(!receipts.length||receipts.length>128)return null;
+ const explicit=new Set(documents.flatMap(e=>{const d=e?.document??e;return d.schema==='deepbom.receipt_chain.v1'?d.steps.map(s=>s.receipt.receipt_sha256):[];}));
+ const pairs=new Map();for(const receipt of receipts){const key=receipt.baseline.sha256+':'+receipt.candidate.sha256;const group=pairs.get(key)||[];group.push(receipt);pairs.set(key,group);}
+ if([...pairs.values()].some(group=>group.length>1&&group.some(r=>!explicit.has(r.receipt_sha256))))return null;
+ return linkReceipts(receipts);
 }
 export function buildReviewerRecord(documents,{declaration}={}){
  if(!Array.isArray(documents)||!documents.length||documents.length>64)throw Error('Select 1–64 evidence documents.');
@@ -153,7 +167,7 @@ export function buildReviewerRecord(documents,{declaration}={}){
    if(context.runtimes.length)add(declarationSource,'G','Declared runtime dependencies',context.runtimes,'declared',`/artifact_contexts/${i}/runtimes`,'Not inferred from format/opset. Confirm against the actual deployment and runtime SBOM before vulnerability assessment.');
   }
  }
- const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.1',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
+ const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.2',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
  return sealRecord(body);
 }
 

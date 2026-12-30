@@ -62,3 +62,10 @@ const zip=new Uint8Array(await(await reviewBundle(record,[envelope,session])).ar
 const text=new TextDecoder().decode(zip);for(const s of record.sources)assert(text.includes('sources/'+s.sha256+'.json'));
 for(const format of ['onnx','tflite','gguf','safetensors','coreml','executorch']){const posture=buildSecurityPostureEvidence({analysis:{format},model:{}});assert.equal(posture.execution_surface.format,format);assert.equal(posture.execution_integrity.conclusion,'not_assessed');}
 console.log('Reviewer deliverables: declared bindings, official CycloneDX schema, non-inference, source preservation, digests, source closure, size contradictions and bounded disclosure passed.');
+
+const prefix='/home/operator/'+ 'x'.repeat(8176);
+assert.equal(prefix.length,8191);
+const unicodeScan=createDisclosureReview();unicodeScan.scan({sha256:'a'.repeat(64)},prefix+'😀tail','/metadata/name');
+const unicodeDisclosure=unicodeScan.result();assert(unicodeDisclosure.scan_limited);
+assert.equal(unicodeDisclosure.candidates[0].value_sha256,sha256TextHex(prefix),'bounded scan must hash the exact complete-character prefix');
+assert.equal(unicodeDisclosure.candidates[0].hash_scope,'scanned_prefix');
