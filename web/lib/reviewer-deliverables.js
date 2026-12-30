@@ -6,7 +6,8 @@ const digest=value=>sha256TextHex(canonicalJson(value));
 const source=fact=>({...fact.source,information_type:fact.information_type});
 function bound(record,schema,payload) {
   const body={schema,review_record_sha256:record.record_sha256,renderer:record.renderer,...payload};
-  return {...body,document_sha256:digest(body)};
+  const bytes=canonicalJson(body);
+  return {...JSON.parse(bytes),document_sha256:sha256TextHex(bytes)};
 }
 export function reviewReleaseManifest(record) {
   const artifacts=record.artifacts.map(a=>({filename:a.filename??null,sha256:a.sha256,byte_length_decimal:a.byte_length_decimal??null,source_documents:a.evidence_sources,local_file_checks:(record.file_checks||[]).filter(c=>c.sha256===a.sha256),approval:'not_established'}));

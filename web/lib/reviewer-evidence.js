@@ -14,6 +14,9 @@ import {REVIEW_CROSSWALK,REVIEW_BOUNDARY} from './reviewer-crosswalk.js';
 export const REVIEW_RECORD_SCHEMA='deepbom.reviewer_record.v1';
 const hash=/^[a-f0-9]{64}$/;
 const digest=d=>sha256TextHex(canonicalJson(d));
+// Own the projection graph: editing a review must never mutate supplied IR,
+// another record, or the shared standards crosswalk. Canonicalize only once.
+const sealRecord=body=>{const bytes=canonicalJson(body);return {...JSON.parse(bytes),record_sha256:sha256TextHex(bytes)};};
 const clone=d=>JSON.parse(canonicalJson(d));
 const escapePointer=s=>String(s).replaceAll('~','~0').replaceAll('/','~1');
 const text=(v,max=4096)=>typeof v==='string'?v.slice(0,max):v;
@@ -150,8 +153,8 @@ export function buildReviewerRecord(documents,{declaration}={}){
    if(context.runtimes.length)add(declarationSource,'G','Declared runtime dependencies',context.runtimes,'declared',`/artifact_contexts/${i}/runtimes`,'Not inferred from format/opset. Confirm against the actual deployment and runtime SBOM before vulnerability assessment.');
   }
  }
- const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.0',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
- return {...body,record_sha256:digest(body)};
+ const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.1',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
+ return sealRecord(body);
 }
 
 export function attachReviewerFileChecks(record,checks){
@@ -162,5 +165,5 @@ export function attachReviewerFileChecks(record,checks){
   return {filename:c.filename,bytes:c.bytes,sha256:c.sha256,status:!identities.has(c.sha256)?'not_bound_by_this_record':identities.get(c.sha256).byte_length_decimal!=null&&identities.get(c.sha256).byte_length_decimal!==String(c.bytes)?'recorded_size_mismatch':'matches_recorded_artifact',information_type:'observed',method:'Streaming SHA-256 over all bytes of the locally selected file',boundary:'Byte identity only; no parser rerun, source authentication or approval.'};
  });
  const {record_sha256,...body}=record;
- const updated={...body,file_checks:checked};return {...updated,record_sha256:digest(updated)};
+ return sealRecord({...body,file_checks:checked});
 }

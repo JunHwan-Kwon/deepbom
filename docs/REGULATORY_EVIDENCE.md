@@ -13,7 +13,8 @@ The commands below describe the source checkout on this branch. Web projection u
 3. In the v2 annotations, add `artifact_contexts` for each selected full SHA-256. Record product, module, declared medical purpose/MDAI status and the declaration source. Runtime products/versions require their own source reference; a format/opset does not identify the installed runtime.
 4. Build the review and optionally hash original files. A saved source contract is not authenticated merely because its digest is valid. Missing model bytes remain unchecked.
 5. Review the intake/SOUP, risk-input, evidence-gap and SoA worksheets. Choose any named table for CSV, or download all tables in Excel/Word. BOM provenance stays bound to its original component and document digest; competing claims are retained separately. Unbound supplier/license/source notes never populate each artifact.
-6. Download the evidence bundle. Review the full local sources before sharing: the disclosure table withholds matched strings, but source JSON retains them.
+6. Large on-screen tables show at most 40 rows each; downloads retain all rows. Changing evidence or annotations cancels pending example loads and downloads for the previous selection.
+7. Download the evidence bundle. Review the full local sources before sharing: the disclosure table withholds matched strings, but source JSON retains them.
 
 ```json
 {
@@ -85,3 +86,11 @@ For supplier review, retain the release's self-SBOM, build provenance, package i
 The starter kit includes `field-oracles.py` and a recorded example: seven authored ONNX/SafeTensors files, 40 comparisons and zero mismatches in the disclosed environment. It compares full file hashes/lengths, tensor names/shapes/dtypes, ONNX operator order and fixed interfaces, and SafeTensors payload hashes using independent libraries. Every row retains expected/observed values, an IR pointer and the artifact identity. This is not a 134-model corpus result. TFLite, GGUF, Core ML, ExecuTorch and the listed untested fields remain explicitly unassessed by this runner.
 
 The review renderer records `projection_version` independently of the original analyzer version. Projection 1.1.0 fixes provenance aggregation and graph-count display; existing Artifact IR and numerical receipts remain unchanged. The web source commit identifies the deployed projection. A package release continues to refer to its immutable published tag.
+
+## Model identity in supplied BOMs
+
+Conflicting SHA-256 declarations inside one model component are rejected instead of choosing the first claim. CycloneDX and SPDX 3 retain their explicit model typing. SPDX 2.3 has no `MODEL` package purpose: a DEEPBOM artifact export is recognized through its existing artifact annotation, whose envelope and package identity must agree. A generic `FILE` package or a model-like filename alone does not establish AI-model identity. All imported BOM identities remain declarations until the original bytes are separately checked.
+
+Projection 1.1.1 returns detached review objects. Editing a review or its attachments cannot mutate the supplied IR, source receipts, another review, or the shared crosswalk.
+
+Word and Excel display XML-disallowed characters as literal `\uXXXX` escapes and preserve complete Unicode characters when abbreviating long cells. Their text-representation note explains this projection; the bundled review/source JSON remains the complete original-value reference.

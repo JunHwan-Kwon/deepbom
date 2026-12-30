@@ -4,11 +4,14 @@ import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {initializeNumericalWasm} from '../web/lib/numerical-wasm.js';
-import {buildReviewerRecord,reviewDeclarationsTemplate} from '../web/lib/reviewer-evidence.js';
-import {reviewCsv,reviewTables,reviewerHtml,reviewXlsx,reviewDocx,reviewBundle} from '../web/lib/reviewer-exports.js';
+import {buildReviewerRecord,reviewDeclarationsTemplate,attachReviewerFileChecks} from '../web/lib/reviewer-evidence.js';
+import {reviewCsv,reviewTables,reviewerMarkup,reviewerHtml,reviewXlsx,reviewDocx,reviewBundle} from '../web/lib/reviewer-exports.js';
 import {linkReceipts,validateReceiptChain} from '../web/lib/receipt-chain.js';
 import {canonicalJson} from '../web/lib/report-utils.js';
 import {sha256TextHex} from '../web/lib/sha256-sync.js';
+import {buildSpdxArtifactDocument} from '../web/lib/spdx-artifact-export.js';
+import {reviewerDeliverables} from '../web/lib/reviewer-deliverables.js';
+import {validateStandardBom} from '../web/lib/bom-input.js';
 import {isPrivateSourcePath} from './public-source-policy.mjs';
 await initializeNumericalWasm();
 const read=async p=>JSON.parse(await readFile(p,'utf8'));
@@ -19,7 +22,7 @@ const expected=await read('web/evaluate/quality/validation-kit/expected.json');f
 const artifactIr=await read('reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_ir.json');
 const irReview=buildReviewerRecord([artifactIr]);const graphFact=irReview.facts.find(f=>f.label==='Serialized graph scope');
 assert.equal(graphFact.value.operators,artifactIr.graph.operators.length);assert.equal(graphFact.value.scopes,artifactIr.graph.scopes.length);
-assert.equal(irReview.renderer.projection_version,'1.1.0');
+assert.equal(irReview.renderer.projection_version,'1.1.1');
 const original=canonicalJson(session),record=buildReviewerRecord([{name:'comparison.json',document:session},{name:'artifact.json',document:envelope}]);
 assert.equal(canonicalJson(session),original,'source remains untouched');
 const ajv=new Ajv2020({strict:false});const validate=ajv.compile(await read('docs/schemas/deepbom-reviewer-record-v1.schema.json'));assert(validate(record),JSON.stringify(validate.errors));
@@ -84,3 +87,74 @@ for(const args of [['--format','json','--table','intake'],['--format','csv','--t
  const r=spawnSync(process.execPath,['bin/deepbom.mjs','review','web/guides/compare-model-artifacts/examples/fine-tuned/evidence.json',...args],{encoding:'utf8',timeout:30000});assert.equal(r.status,1);assert(!r.stdout.trim());
 }
 console.log('Reviewer worksheets: provenance conflicts, graph counts, named CSV exports, oracle-report bindings and negative CLI selection passed.');
+
+// Projections own their objects: editing an attachment must not alter source IR,
+// another record, or the shared standards crosswalk.
+const sourceSnapshot=canonicalJson(artifactIr),detached=buildReviewerRecord([artifactIr]);
+const pristine=buildReviewerRecord([artifactIr]),pristineBytes=canonicalJson(pristine);
+detached.facts.find(f=>f.label==='Artifact members').value.members[0].path='edited-review';
+detached.crosswalk[0].supplies='edited-crosswalk';
+assert.equal(canonicalJson(artifactIr),sourceSnapshot);
+assert.equal(canonicalJson(buildReviewerRecord([artifactIr])),pristineBytes);
+const checkedCopy=attachReviewerFileChecks(pristine,[]);
+checkedCopy.facts.find(f=>f.label==='Artifact members').value.members[0].path='edited-check';
+assert.equal(canonicalJson(pristine),pristineBytes);
+const detachedExports=reviewerDeliverables(pristine);
+detachedExports['release-identities.json'].artifacts[0].source_documents.push('edited-source');
+detachedExports['predetermined-change.json'].declarations.values.product='edited-plan';
+assert.equal(canonicalJson(pristine),pristineBytes);
+
+// All three BOM formats reject contradictory identities within one component.
+const spdx2=buildSpdxArtifactDocument(envelope,{version:'2.3',generatedAt:'2026-12-30T00:00:00Z'});
+assert.equal(buildReviewerRecord([spdx2]).artifacts[0].sha256,envelope.identity.sha256,'SPDX 2.3 model annotation round trip');
+const genericSpdx=structuredClone(spdx2);delete genericSpdx.annotations;assert.equal(buildReviewerRecord([genericSpdx]).artifacts.length,0,'generic FILE package is not inferred to be an AI model');
+const mismatchedSpdx=structuredClone(spdx2);mismatchedSpdx.packages[0].checksums[0].checksumValue='e'.repeat(64);assert.throws(()=>buildReviewerRecord([mismatchedSpdx]),/does not bind/);
+const modifiedAnnotation=structuredClone(spdx2),annotation=JSON.parse(modifiedAnnotation.annotations[0].comment);annotation.identity.sha256='e'.repeat(64);modifiedAnnotation.annotations[0].comment=JSON.stringify(annotation);assert.throws(()=>buildReviewerRecord([modifiedAnnotation]),/does not match/);
+const spdx3=buildSpdxArtifactDocument(envelope,{version:'3.0.1',generatedAt:'2026-12-30T00:00:00Z'});
+for(const [document,standard,checks,valueField]of [
+ [structuredClone(cdx),'cyclonedx-1.7',d=>(d.metadata?.component??d.components[0]).hashes,'content'],
+ [spdx2,'spdx-2.3',d=>d.packages[0].checksums,'checksumValue'],
+ [spdx3,'spdx-3.0.1',d=>d['@graph'].find(e=>e.software_primaryPurpose==='model').verifiedUsing,'hashValue']
+]){
+ const list=checks(document),sha=list.find(h=>h.alg==='SHA-256'||h.algorithm==='SHA256'||h.algorithm==='sha256');
+ assert(sha);list.push({...sha,[valueField]:'f'.repeat(64)});validateStandardBom(document,standard);
+ assert.throws(()=>buildReviewerRecord([document]),/conflicting SHA-256/);
+ list.at(-1)[valueField]=sha[valueField].toUpperCase();
+ assert.equal(buildReviewerRecord([document]).artifacts[0].sha256,sha[valueField].toLowerCase());
+}
+// Browser row caps cover every table; full HTML and workbook data keep all rows.
+const many=structuredClone(pristine);many.facts=Array.from({length:85},(_,i)=>({...pristine.facts[0],id:'large-'+i,group:'H',label:'large-fact-'+i}));
+const bounded=reviewerMarkup(many,{limit:40});
+for(const body of bounded.matchAll(/<tbody>(.*?)<\/tbody>/gs))assert((body[1].match(/<tr>/g)||[]).length<=40);
+assert(bounded.includes('Showing 40 of 85 rows'));assert(!bounded.includes('large-fact-84'));
+assert(reviewerHtml(many).includes('large-fact-84'));assert.equal(reviewTables(many).facts.length,86);
+console.log('Reviewer ownership, conflicting identity rejection across three BOM formats, and bounded screen/full export parity passed.');
+
+const cliSpdx='/tmp/deepbom-review-spdx23-roundtrip.json';
+await writeFile(cliSpdx,JSON.stringify(buildSpdxArtifactDocument(envelope,{version:'2.3',generatedAt:'2026-12-30T00:00:00Z'})));
+const cliRoundTrip=spawnSync(process.execPath,['bin/deepbom.mjs','review',cliSpdx],{encoding:'utf8',timeout:30000,maxBuffer:16*1024*1024});
+assert.equal(cliRoundTrip.status,0,cliRoundTrip.stderr);assert.equal(JSON.parse(cliRoundTrip.stdout).artifacts[0].sha256,envelope.identity.sha256);
+
+// Parse real OOXML using an independent XML parser, including XML noncharacters
+// and Unicode pairs crossing the Word/Excel display abbreviation boundaries.
+const officeRecord=structuredClone(pristine);
+officeRecord.declarations.values.product='Before\ufffeafter\u0001';
+officeRecord.facts[0].value='x'.repeat(31999)+'😀 tail';
+officeRecord.facts[1].value='y'.repeat(3999)+'😀 tail';
+officeRecord.facts[2].value='\ufffe'.repeat(6000);
+for(const [ext,render] of [['docx',reviewDocx],['xlsx',reviewXlsx]])await writeFile('/tmp/deepbom-review-unicode.'+ext,new Uint8Array(await render(officeRecord).arrayBuffer()));
+const xmlCheck=spawnSync('python3',['-c',`from zipfile import ZipFile
+import xml.etree.ElementTree as ET
+for ext in ('docx','xlsx'):
+ with ZipFile('/tmp/deepbom-review-unicode.'+ext) as z:
+  parts=[z.read(name) for name in z.namelist() if name.endswith(('.xml','.rels'))]
+  for part in parts:
+   tree=ET.fromstring(part)
+   if ext=='xlsx':
+    for cell in tree.iter('{http://schemas.openxmlformats.org/spreadsheetml/2006/main}t'):
+     assert len((cell.text or '').encode('utf-16-le'))//2 <= 32767, 'Excel cell limit after escape expansion'
+  text=b''.join(parts).decode('utf-8')
+  assert 'Before'+chr(92)+'uFFFEafter'+chr(92)+'u0001' in text
+  assert chr(0xFFFD) not in text
+print('Office XML and Unicode preservation checks passed.')`],{encoding:'utf8',timeout:30000});
+assert.equal(xmlCheck.status,0,xmlCheck.stderr);console.log(xmlCheck.stdout.trim());

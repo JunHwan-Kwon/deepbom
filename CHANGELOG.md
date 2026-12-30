@@ -1,3 +1,7 @@
+## Web review projection 1.1.1 — 31 December 2026
+
+Validation impact: partial revalidation of review/import/export. Detach projection objects from source IR and shared crosswalks, cancel stale example/download work when selections change, and reject contradictory SHA-256 identities within one BOM component. Import SPDX 2.3 model identities through the existing explicit, validated artifact annotation; the standard has no MODEL package purpose. Bound all on-screen worksheet rows while retaining full exported tables. Escape XML-disallowed characters in Office documents, enforce cell limits after escape expansion, and preserve Unicode pairs when abbreviating cells. IR and numerical receipt schemas and algorithms remain unchanged; immutable installation-channel tags are not changed.
+
 ## Web review projection 1.1.0 — 31 December 2026
 
 Validation impact: partial revalidation of review/import/export. Preserve conflicting BOM declarations with source pointers, keep unbound organization notes out of artifact provenance, restore serialized IR graph counts, and expose intake, risk, gap and SoA tables in HTML/PDF and individually as CSV. IR and numerical receipt schemas and calculations are unchanged. This follow-up does not alter the immutable 2.10.1 package tag; CLI table selection is prepared for the next package publication.

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {buildSpdxArtifactDocument} from '../web/lib/spdx-artifact-export.js';
 import {chromium} from 'playwright';
 import {resolve} from 'node:path';
 import {readFile} from 'node:fs/promises';
@@ -11,7 +12,19 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const page=await browser.newPage({viewport:{width:1440,height:1000},serviceWorkers:'block'}),errors=[],writes=[];
 page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack);});page.on('request',r=>{if(r.method()!=='GET'&&r.method()!=='HEAD')writes.push(r.url());});
 try{
- await page.goto(base+'/receipts/');await page.locator('#try-review').click();
+ await page.goto(base+'/receipts/');
+ // A slow sample fetch must never replace a later explicit file selection.
+ let releaseExample,exampleDone,exampleStarted;const heldExample=new Promise(r=>releaseExample=r),finishedExample=new Promise(r=>exampleDone=r),startedExample=new Promise(r=>exampleStarted=r);
+ const examplePath='**/guides/compare-model-artifacts/examples/fine-tuned/evidence.json';
+ const exampleBytes=await readFile('web/guides/compare-model-artifacts/examples/fine-tuned/evidence.json');
+ await page.route(examplePath,async route=>{exampleStarted();await heldExample;try{await route.fulfill({contentType:'application/json',body:exampleBytes});}catch{}finally{exampleDone();}});
+ await page.locator('#try-review').click();await startedExample;
+ await page.locator('#evidence-input').setInputFiles({name:'selected-after-example.json',mimeType:'application/json',buffer:exampleBytes});
+ releaseExample();await finishedExample;await page.waitForTimeout(150);
+ assert.match(await page.locator('#file-order').innerText(),/selected-after-example.json/);
+ assert.match(await page.locator('#review-status').innerText(),/1 evidence file/);
+ await page.unroute(examplePath);
+ await page.locator('#try-review').click();
  await page.waitForFunction(()=>document.querySelector('#review-status').textContent.startsWith('Source contracts checked'),{},{timeout:90000});
  await page.locator('#model-input').setInputFiles(['web/samples/model-changes/reference.onnx','web/samples/model-changes/extra-layer.onnx']);await page.locator('#build-review').click();await page.waitForFunction(()=>document.querySelector('#review-status').textContent.startsWith('Source contracts checked'),{},{timeout:90000});
  assert.match(await page.locator('#review-output').innerText(),/matches_recorded_artifact/);assert.match(await page.locator('#review-output').innerText(),/not_bound_by_this_record/);
@@ -43,7 +56,27 @@ try{
  await page.locator('#comparisonWorkspace').getByRole('button',{name:'Back to workspace'}).click();
  await page.locator('#standard-filter').selectOption('ai-act');assert.match(await page.locator('#review-output').innerText(),/continue to learn/);
  for(const theme of ['light','dark']){await page.evaluate(t=>document.documentElement.dataset.theme=t,theme);await page.setViewportSize({width:343,height:800});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'mobile overflow');}
+ // Hold a ZIP conversion after work has started, then select new input.
+ const staleDownloads=[];const trackDownload=d=>staleDownloads.push(d.suggestedFilename());page.on('download',trackDownload);
+ await page.evaluate(()=>{
+  const original=Blob.prototype.arrayBuffer;window.reviewArrayBuffer=original;window.reviewZipStarted=false;
+  Blob.prototype.arrayBuffer=function(){if(!window.reviewZipStarted){window.reviewZipStarted=true;return new Promise(resolve=>{window.releaseReviewZip=()=>original.call(this).then(resolve);});}return original.call(this);};
+ });
+ await page.locator('#download-bundle').click();await page.waitForFunction(()=>window.reviewZipStarted);
+ await page.locator('#evidence-input').setInputFiles({name:'next-selection.json',mimeType:'application/json',buffer:Buffer.from('{}')});
+ await page.evaluate(()=>window.releaseReviewZip());await page.waitForFunction(()=>!document.querySelector('#download-bundle').disabled);
+ await page.evaluate(()=>{Blob.prototype.arrayBuffer=window.reviewArrayBuffer;});page.off('download',trackDownload);
+ assert.deepEqual(staleDownloads,[],'an invalidated review still downloaded');
+ assert.match(await page.locator('#review-status').innerText(),/1 evidence file/);
  await page.locator('#evidence-input').setInputFiles({name:'invalid.json',mimeType:'application/json',buffer:Buffer.from('{}')});await page.locator('#build-review').click();await page.waitForFunction(()=>document.querySelector('#review-status').textContent.startsWith('Select a DEEPBOM'));
- assert(await page.locator('#review-actions').isHidden(),'stale export remained');assert.equal(errors.length,0,errors.join('\n'));assert.deepEqual(writes,[],'unexpected outbound write');
- console.log('Reviewer browser: example, worker, standard lineage exports, local card, continuation identity and Swap, standards filter, mobile themes, malformed input, stale state and no upload passed.');
+ assert(await page.locator('#review-actions').isHidden(),'stale export remained');
+ const envelope=JSON.parse(await readFile('reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_evidence_envelope.json','utf8'));
+ const bom=buildSpdxArtifactDocument(envelope,{version:'2.3',generatedAt:'2026-12-30T00:00:00Z'});
+ await page.locator('#evidence-input').setInputFiles({name:'model.spdx.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(bom))});
+ await page.locator('#build-review').click();await page.waitForFunction(()=>document.querySelector('#review-status').textContent.startsWith('Source contracts checked'),{},{timeout:90000});
+ const pendingSpdx=page.waitForEvent('download');await page.locator('#download-json').click();
+ const importedSpdx=JSON.parse(await readFile(await(await pendingSpdx).path(),'utf8'));
+ assert.equal(importedSpdx.artifacts.length,1);assert.equal(importedSpdx.artifacts[0].sha256,envelope.identity.sha256);
+ assert.equal(errors.length,0,errors.join('\n'));assert.deepEqual(writes,[],'unexpected outbound write');
+ console.log('Reviewer browser: example, worker, standard lineage exports, local card, continuation identity and Swap, standards filter, mobile themes, malformed input, delayed-selection/download cancellation, SPDX 2.3 round trip and no upload passed.');
 }finally{await browser.close();await new Promise(r=>server.close(r));}
