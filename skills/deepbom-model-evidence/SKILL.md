@@ -1,6 +1,6 @@
 ---
 name: deepbom-model-evidence
-description: Compare these FP32 and INT8 ONNX files; make a CycloneDX AI BOM for a TFLite model; explain what changed between two model files; check whether this BOM matches this model file. Use for .onnx, .tflite, .gguf and .safetensors identity, quantization evidence and BOM requests, including “양자화 후 바뀐 게 있나”. Static artifact evidence does not establish accuracy or historical ancestry.
+description: Compare model versions after retraining, fine-tuning, export, conversion or quantization; record interface, structure and weight changes; check whether a BOM matches a model file; prepare source-bound review attachments. Use supported ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch inputs, including “양자화 후 바뀐 게 있나”. Static artifact evidence does not establish accuracy or historical ancestry.
 ---
 
 # Review model artifact evidence
@@ -58,11 +58,11 @@ python -m pip install --require-hashes --only-binary=:all: -r requirements.txt -
 python -m deepbom self-test --compact
 ```
 
-The fallback is pinned to deepbom==2.9.8. pip automatically installs its
+The fallback is pinned to deepbom==2.9.9. pip automatically installs its
 `nodejs-wheel-binaries` dependency, whose wheel hashes are also in the lock.
 No separate Node installation is needed. If PyPI is unavailable and GitHub
 access is allowed, repeat the install with
-`--find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/channels-v2.9.8`.
+`--find-links https://github.com/JunHwan-Kwon/deepbom/releases/expanded_assets/channels-v2.9.9`.
 Keep the same hash lock. The GitHub fallback still needs the runtime wheel from
 PyPI or a preloaded wheel directory. Never assume package-manager access includes
 GitHub releases.
@@ -158,3 +158,31 @@ On “try an example”, use `examples/fp32.onnx` and `examples/int8.onnx` from 
 bundle. They are a tiny synthetic MatMul pair, NOT a trained MNIST model. Read
 `examples/SOURCES.md`. Run the same inspection and three INT8 hypotheses above;
 report the actual results, including the unassessed reference-range hypothesis and its reason. No model download is needed.
+
+## Keep a source-bound technical attachment
+
+With the bundled engine, reuse the saved Evidence IR and receipts to prepare
+an organization review draft. Do not rerun an analysis merely to format it.
+
+```bash
+python scripts/deepbom.py review "RESULTS/model.evidence.json" --artifact "model.onnx" --format bundle --output "RESULTS/technical-attachment.zip"
+```
+
+For a pair, supply the two saved evidence files and the applicable receipt files
+as positional inputs. Repeat `--artifact` for original files that are available.
+The bundle retains source JSON, file checks, Word, Excel, HTML and CSV drafts.
+Use the HTML's print action for PDF. Evidence type, source location and gaps stay
+visible; organizational applicability, risk, UDI and approval fields stay blank.
+The source JSON can contain sensitive metadata: offer the bundle to the user,
+without automatically publishing it or sending it to another service.
+
+To inspect an explicitly ordered sequence of numerical receipts:
+
+```bash
+python scripts/deepbom.py receipts "RESULTS/v1-v2.receipt.json" "RESULTS/v2-v3.receipt.json" --output "RESULTS/lineage.json"
+```
+
+This checks full-hash continuity and receipt integrity. It does not establish the
+historical producer, chronology or regulatory acceptance. A broken chain exits
+2; retain its explanation and do not describe it as a successful lineage.
+
