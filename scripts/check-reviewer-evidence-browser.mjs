@@ -87,13 +87,22 @@ try{
  const explicit=linkReceipts([receipt,next]);
  await page.locator('#model-input').setInputFiles([]);
  await page.locator('#evidence-input').setInputFiles([
-  {name:'x'.repeat(255)+'😀.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(explicit))},
-  {name:'duplicate-receipt.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(receipt))}
+  {name:'duplicate-next-receipt.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(next))},
+  {name:'x'.repeat(255)+'😀.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(explicit))}
  ]);
  await page.locator('#build-review').click();await page.waitForFunction(()=>document.querySelector('#review-status').textContent.startsWith('Source contracts checked'),{},{timeout:90000});
  assert.equal(await page.locator('.receipt-timeline li').count(),2);
  const pendingChain=page.waitForEvent('download');await page.locator('#download-chain').click();
  assert.deepEqual(JSON.parse(await readFile(await(await pendingChain).path(),'utf8')),explicit);
+ await page.locator('#evidence-input').setInputFiles([
+  {name:'forward.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(explicit))},
+  {name:'reverse.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(linkReceipts([next,receipt])))}
+ ]);
+ await page.locator('#build-review').click();await page.waitForFunction(()=>document.querySelector('#review-status').textContent.startsWith('Source contracts checked'),{},{timeout:90000});
+ assert.equal(await page.locator('.receipt-timeline li').count(),0);
+ assert(await page.locator('#download-chain').isHidden(),'conflicting chain still offered a synthetic timeline');
+ assert(!await page.locator('#review-actions').isHidden(),'timeline conflict discarded otherwise valid review evidence');
+ assert.match(await page.locator('#chain-output').innerText(),/Overlapping chains/);
  const malformed=JSON.parse(exampleBytes);malformed.changes.semantic_diff.weight_lineage={...receipt,receipt_sha256:'0'.repeat(64)};
  delete malformed.changes.semantic_diff.semantic_diff_sha256;malformed.changes.semantic_diff.semantic_diff_sha256=sha256TextHex(canonicalJson(malformed.changes.semantic_diff));
  await page.locator('#evidence-input').setInputFiles({name:'nested-invalid.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(malformed))});

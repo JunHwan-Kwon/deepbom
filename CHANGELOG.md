@@ -1,3 +1,7 @@
+## Web review projection 1.1.3 — 31 December 2026
+
+Validation impact: partial revalidation of review/import/export. Preserve explicit receipt adjacency when duplicate files arrive first; retain conflicting or independent chains as separate evidence instead of inventing a combined history. Snapshot and check the review digest before asynchronous bundle export or attaching original-file checks, and validate source closure before generating Office files. Compute each chain container digest once instead of once per step. Artifact IR, Model IR and numerical receipt calculations remain unchanged. Immutable package tags are not changed.
+
 ## Web review projection 1.1.2 — 31 December 2026
 
 Validation impact: partial revalidation of review/import/export. Apply the same receipt and gate validation to nested semantic differences and standalone inputs, retaining all source containers in the review bundle. Preserve valid Unicode at bounded filename, disclosure-scan and document-display boundaries. Keep explicitly supplied receipt timelines when artifact identities repeat, deduplicate identical receipt uploads, and keep alternative reports for one pair separate from inferred chronology. Original Artifact IR, Model IR and numerical receipt calculations remain unchanged. Immutable package tags are not changed.

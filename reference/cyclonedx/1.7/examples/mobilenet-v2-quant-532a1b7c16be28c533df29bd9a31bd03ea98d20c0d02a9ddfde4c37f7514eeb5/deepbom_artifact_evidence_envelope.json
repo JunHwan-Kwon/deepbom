@@ -4049,9 +4049,9 @@
     "analyzer": "deepbom",
     "analyzer_semantic_version": "2.10.1",
     "analyzer_build_version": "2026-08-03",
-    "analyzer_build_commit": "a4400c181ce86c69b5b94cf828251fcc2b9ce82d",
+    "analyzer_build_commit": "d52c1b89f800323131564d7574e45c48c2c8e73f",
     "analyzer_build_source_state": "clean",
-    "analyzer_bundle_content_sha256": "e33f1000e99f0cb7163b9a7696c280712f50ce2b69118ebeafad15ca5364dd4a",
+    "analyzer_bundle_content_sha256": "43c04009296c05f29e72c96f48e467310f949efb4b9bd15983c97cfe60e22293",
     "analyzer_bundle_content_hash_method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
     "rulepack_version": "deepbom.rulepack.2026-07-24.63",
     "rulepack_sha256": "6a4a0ecf930a939bed1a216fc6a07ece014ae1405345690929c0745fb25257a9",
@@ -4272,5 +4272,5 @@
     ]
   },
   "evidence_boundary": "Serialized artifact facts and deterministic static derivations. Declarations and runtime measurements are accepted only through separately identified inputs.",
-  "envelope_sha256": "f9658f2774f37a5c9912b8a349d8f3ccb533a13a03ef576b43095209eb78378b"
+  "envelope_sha256": "ae5b8dce088105ce81a1de324d5939258704c56b884c1bd63c1ac27071c121b9"
 }

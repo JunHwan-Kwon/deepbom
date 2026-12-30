@@ -1,3 +1,4 @@
+import {copyCheckedReviewerRecord} from './reviewer-record.js';
 import {artifactContext} from './reviewer-context.js';
 import {reviewerDeliverables,reviewThreatInputs} from './reviewer-deliverables.js';
 import {createZipBlob} from './zip.js';
@@ -69,12 +70,9 @@ export function reviewDocx(record){
  ]);
 }
 export async function reviewBundle(record,documents){
- const files=[['review.json',JSON.stringify(record,null,2)+'\n'],['review.html',reviewerHtml(record)],...Object.entries(reviewTables(record)).map(([n,t])=>[n+'.csv',reviewCsv(t)]),['review.xlsx',new Uint8Array(await reviewXlsx(record).arrayBuffer())],['review.docx',new Uint8Array(await reviewDocx(record).arrayBuffer())]];
- for(const [name,document]of Object.entries(reviewerDeliverables(record)))files.push([name,JSON.stringify(document,null,2)+'\n']);
- const annotation=JSON.stringify(record.declarations.values,null,2)+'\n';
- files.push(['declarations.json',annotation]);
- if(record.declarations.values.artifact_contexts?.length)files.push(['sources/'+sha256TextHex(canonicalJson(record.declarations.values))+'.json',annotation]);
- const sourceDocuments=new Map(documents.map(entry=>{const d=entry.document??entry;return [sha256TextHex(canonicalJson(d)),d];}));
+ // Snapshot and validate before the first asynchronous Office conversion.
+ record=copyCheckedReviewerRecord(record);
+ const sourceDocuments=new Map(documents.map(entry=>{const bytes=canonicalJson(entry.document??entry);return [sha256TextHex(bytes),JSON.parse(bytes)];}));
  sourceDocuments.set(sha256TextHex(canonicalJson(record.declarations.values)),record.declarations.values);
  for(const source of record.sources){
   if(sourceDocuments.has(source.sha256))continue;
@@ -83,6 +81,11 @@ export async function reviewBundle(record,documents){
   if(value===undefined||sha256TextHex(canonicalJson(value))!==source.sha256)throw Error('A review source is missing or changed. Rebuild the record from the selected documents.');
   sourceDocuments.set(source.sha256,value);
  }
+ const files=[['review.json',JSON.stringify(record,null,2)+'\n'],['review.html',reviewerHtml(record)],...Object.entries(reviewTables(record)).map(([n,t])=>[n+'.csv',reviewCsv(t)]),['review.xlsx',new Uint8Array(await reviewXlsx(record).arrayBuffer())],['review.docx',new Uint8Array(await reviewDocx(record).arrayBuffer())]];
+ for(const [name,document]of Object.entries(reviewerDeliverables(record)))files.push([name,JSON.stringify(document,null,2)+'\n']);
+ const annotation=JSON.stringify(record.declarations.values,null,2)+'\n';
+ files.push(['declarations.json',annotation]);
+ if(record.declarations.values.artifact_contexts?.length)files.push(['sources/'+sha256TextHex(canonicalJson(record.declarations.values))+'.json',annotation]);
  for(const [hash,d]of sourceDocuments){const name='sources/'+hash+'.json';if(!files.some(([n])=>n===name))files.push([name,JSON.stringify(d,null,2)+'\n']);}
  for(const policy of record.policies||[]){const name='policies/'+policy.policy_sha256+'.json';if(!files.some(([n])=>n===name))files.push([name,JSON.stringify(policy.policy,null,2)+'\n']);}
  const manifest={schema:'deepbom.review_bundle_manifest.v1',record_sha256:record.record_sha256,signature:'not_signed',files:files.map(([name,data])=>({name,sha256:typeof data==='string'?sha256TextHex(data):sha256BytesHex(data),hash_scope:'file_bytes'}))};

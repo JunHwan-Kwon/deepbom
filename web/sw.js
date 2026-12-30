@@ -17,6 +17,7 @@ const APP_ASSETS = [
   "./lib/reviewer-download.js",
   "./lib/reviewer-exports.js",
   "./lib/reviewer-context.js",
+  "./lib/reviewer-record.js",
   "./lib/reviewer-deliverables.js",
   "./lib/release-disclosure.js",
   "./lib/reviewer-worker.js",

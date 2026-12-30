@@ -22,7 +22,7 @@ const expected=await read('web/evaluate/quality/validation-kit/expected.json');f
 const artifactIr=await read('reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_ir.json');
 const irReview=buildReviewerRecord([artifactIr]);const graphFact=irReview.facts.find(f=>f.label==='Serialized graph scope');
 assert.equal(graphFact.value.operators,artifactIr.graph.operators.length);assert.equal(graphFact.value.scopes,artifactIr.graph.scopes.length);
-assert.equal(irReview.renderer.projection_version,'1.1.2');
+assert.equal(irReview.renderer.projection_version,'1.1.3');
 const original=canonicalJson(session),record=buildReviewerRecord([{name:'comparison.json',document:session},{name:'artifact.json',document:envelope}]);
 assert.equal(canonicalJson(session),original,'source remains untouched');
 const ajv=new Ajv2020({strict:false});const validate=ajv.compile(await read('docs/schemas/deepbom-reviewer-record-v1.schema.json'));assert(validate(record),JSON.stringify(validate.errors));
@@ -213,3 +213,52 @@ console.log('Unicode projection, nested evidence parity/source closure, repeated
 
 const manyReceipts=Array.from({length:129},(_,i)=>{const r=structuredClone(receipt);r.candidate.sha256=(i+1).toString(16).padStart(64,'0');delete r.receipt_sha256;r.receipt_sha256=sha256TextHex(canonicalJson(r));return r;});
 assert.equal(reviewerReceiptChain([linkReceipts(manyReceipts.slice(0,128)),manyReceipts[128]]),null,'the timeline step limit must not prevent reviewing multiple valid source documents');
+
+// Duplicate selections cannot override an explicit chain, in either position.
+assert.deepEqual(reviewerReceiptChain([repeat,repeatedChain]),repeatedChain);
+assert.deepEqual(reviewerReceiptChain([repeat,receipt,repeatedChain,repeat]),repeatedChain);
+assert.equal(reviewerReceiptChain([linkReceipts([receipt]),linkReceipts([alternate])]),null,'separate chains do not establish ordering for alternative reports');
+assert.equal(reviewerReceiptChain([repeatedChain,linkReceipts([repeat,receipt])]),null,'conflicting explicit order must not be silently discarded');
+const third=structuredClone(repeat);third.candidate.sha256='d'.repeat(64);delete third.receipt_sha256;third.receipt_sha256=sha256TextHex(canonicalJson(third));
+assert.deepEqual(reviewerReceiptChain([repeatedChain,linkReceipts([repeat,third])]),linkReceipts([receipt,repeat,third]));
+assert.equal(reviewerReceiptChain([linkReceipts([repeat,third]),repeatedChain]),null,'reversed fragments need explicit caller ordering');
+assert.equal(reviewerReceiptChain([linkReceipts([receipt,third]),repeatedChain]),null,'branching parent links cannot become a linear history');
+
+// Async bundles own one validated snapshot for all files, including sources.
+const exportSource=structuredClone(session),exportRecord=buildReviewerRecord([exportSource]);
+await writeFile('/tmp/deepbom-review-snapshot-expected.json',JSON.stringify(exportRecord));
+const pendingBundle=reviewBundle(exportRecord,[exportSource]);
+exportRecord.declarations.values.product='MUTATED_AFTER_EXPORT_STARTED';exportRecord.record_sha256='f'.repeat(64);
+exportSource.entries.length=0;
+await writeFile('/tmp/deepbom-review-snapshot.zip',new Uint8Array(await(await pendingBundle).arrayBuffer()));
+assert.throws(()=>attachReviewerFileChecks(exportRecord,[]),/digest mismatch/,'file checks must not reseal modified review evidence');
+await assert.rejects(()=>reviewBundle(exportRecord,[session]),/digest mismatch/);
+let conversions=0;const originalArrayBuffer=Blob.prototype.arrayBuffer;
+try{
+ Blob.prototype.arrayBuffer=function(){conversions++;return originalArrayBuffer.call(this);};
+ await assert.rejects(()=>reviewBundle(record,[]),/source is missing or changed/);
+ assert.equal(conversions,0,'missing source must fail before Office files are generated');
+}finally{Blob.prototype.arrayBuffer=originalArrayBuffer;}
+const snapshotCheck=spawnSync('python3',['-c',`import json,hashlib
+from zipfile import ZipFile
+expected=json.load(open('/tmp/deepbom-review-snapshot-expected.json'))
+with ZipFile('/tmp/deepbom-review-snapshot.zip') as z:
+ r=json.loads(z.read('review.json'));m=json.loads(z.read('manifest.json'))
+ assert r==expected
+ assert r['record_sha256']==m['record_sha256']
+ assert json.loads(z.read('declarations.json'))==r['declarations']['values']
+ for name in ['release-identities.json','predetermined-change.json','log-identities.json','threat-inputs.json']:
+  assert json.loads(z.read(name))['review_record_sha256']==r['record_sha256']
+ for item in m['files']:
+  assert hashlib.sha256(z.read(item['name'])).hexdigest()==item['sha256']
+  assert b'MUTATED_AFTER_EXPORT_STARTED' not in z.read(item['name'])
+ for source in r['sources']:
+  document=json.loads(z.read('sources/'+source['sha256']+'.json'))
+  if source['container_sha256']:
+   parent=json.loads(z.read('sources/'+source['container_sha256']+'.json'))
+   for token in source['container_pointer'][1:].split('/'):
+    key=token.replace('~1','/').replace('~0','~')
+    parent=parent[int(key)] if isinstance(parent,list) else parent[key]
+   assert parent==document
+print('Atomic ZIP snapshot, manifest hashes and original source closure passed.')`],{encoding:'utf8',timeout:30000});
+assert.equal(snapshotCheck.status,0,snapshotCheck.stderr);console.log(snapshotCheck.stdout.trim());
