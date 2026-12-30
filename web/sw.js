@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v693";
+const CACHE_NAME = "tflite-wasm-static-audit-v694";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/motion.js",
