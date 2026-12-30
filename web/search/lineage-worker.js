@@ -1,3 +1,4 @@
+import {comparisonChanges} from '/web/lib/comparison-changes.js';
 import {inputDriftRuntimeContract} from '/web/lib/input-drift.js';
 import {buildConversionReview} from '/web/lib/conversion-review.js';
 import {comparisonProcedurePlan,comparisonPreflight,procedureOutcome,procedureWarning} from '/web/lib/comparison-procedures.js';
@@ -57,11 +58,14 @@ self.onmessage=async({data})=>{
    const policy=policyId?assessLineagePolicy(receipt,policyId):null;
    entries.push({receipt,policy,review:buildConversionReview({receipt,policy,baselineAnalysis:ba,candidateAnalysis:ca})});
   }
-  const context={schema:'deepbom.comparison_session.v1',created_at:new Date().toISOString(),analyzer_version:ANALYZER_SEMANTIC_VERSION,
+  self.postMessage({id:data.id,progress:'Summarizing interfaces, graph differences and allowed-change evidence…'});
+  ba.model_sha256=entries[0].receipt.baseline.sha256;ca.model_sha256=entries[0].receipt.candidate.sha256;
+  const changes=comparisonChanges({baselineAnalysis:ba,candidateAnalysis:ca,baselineBytes:a instanceof Uint8Array?a:null,candidateBytes:b instanceof Uint8Array?b:null,receipt:entries[0].receipt});
+  const context={changes,example:data.example||null,allowed_change:data.changeScope||'any',schema:'deepbom.comparison_session.v1',created_at:new Date().toISOString(),analyzer_version:ANALYZER_SEMANTIC_VERSION,
    build_commit:ANALYZER_BUILD_COMMIT,source_state:ANALYZER_BUILD_SOURCE_STATE,bundle_sha256:ANALYZER_BUNDLE_CONTENT_SHA256,rulepack_sha256:RULEPACK_SHA256,mode:method==='auto'?'storage_planned':'manual',
    plan,warning:[...(plan.preflight?.warnings||[]),procedureWarning(plan,method)].filter(Boolean).join(' '),outcomes:entries.map(e=>procedureOutcome(e.receipt,e.policy)),
    interpretation:'Procedures are hypotheses, not identified producer history. Each policy applies to its own receipt; a matching procedure is not automatic release approval.'};
-  ca.model_sha256=entries[0].receipt.candidate.sha256;current={entries,analysis:ca,bytes};
+  current={entries,analysis:ca,bytes};
   self.postMessage({id:data.id,result:{entries,context,runtime:{reference:inputDriftRuntimeContract(ba),deployment:inputDriftRuntimeContract(ca)}}});
  }catch(e){self.postMessage({id:data.id,error:e.message||'Lineage verification failed.',fileRole:e.fileRole||null});}
  finally{busy=false;}

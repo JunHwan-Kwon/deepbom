@@ -7,8 +7,8 @@
     <meta id="themeColor" name="theme-color" content="#fffefa" />
 
     <!-- Primary SEO -->
-    <title>DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF</title>
-    <meta name="description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
+    <title>DEEPBOM | See what changed between two AI model files</title>
+    <meta name="description" content="Compare a validated model with the file you ship: interfaces, graph structure, weights and metadata. Local analysis for ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch, with CycloneDX and SPDX export." />
     <meta name="author" content="Jun-Hwan Kwon, Ph.D., Yonsei University College of Medicine" />
     <meta name="citation_title" content="DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts" />
     <meta name="citation_author" content="Kwon, Jun-Hwan" />
@@ -69,7 +69,7 @@
       "datePublished": "2026-08-07",
       "screenshot": "https://deepbom.org/web/og-image.png",
       "citation": "Kwon, J. (2026). DEEPBOM: Browser-Native Static Analysis of On-Device Neural Network Deployment Artifacts [Computer software]. Zenodo concept DOI. https://doi.org/10.5281/zenodo.21834508",
-      "description": "Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM.",
+      "description": "DEEPBOM compares two model files and records what changed in interfaces, serialized structure, tensor storage and supported weights. Local analysis and CycloneDX or SPDX export preserve scope and evidence gaps.",
       "featureList": [
         "TFLite FlatBuffer static analysis",
         "ONNX model analysis",
@@ -161,19 +161,32 @@
   <link rel="stylesheet" href="/web/service-workspace.css">
   <link rel="stylesheet" href="/search/atlas.css">
 <link rel="stylesheet" href="/web/operator-family.css">
-<meta property="og:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
-<meta property="og:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
+
+
+
+
+
+
+
+
+
+
+
+
+
+<meta property="og:title" content="DEEPBOM | See what changed between two AI model files" />
+<meta property="og:description" content="Compare a validated model with the file you ship: interfaces, graph structure, weights and metadata. Local analysis for ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch, with CycloneDX and SPDX export." />
 <meta property="og:url" content="https://deepbom.org/" />
 <meta property="og:site_name" content="DEEPBOM" />
 <meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta property="og:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF" />
-<meta name="twitter:description" content="Inspect ONNX, TFLite, GGUF and SafeTensors files locally. Compare FP32 and INT8 model evidence, review quantization and export a CycloneDX AI BOM." />
+<meta name="twitter:title" content="DEEPBOM | See what changed between two AI model files" />
+<meta name="twitter:description" content="Compare a validated model with the file you ship: interfaces, graph structure, weights and metadata. Local analysis for ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch, with CycloneDX and SPDX export." />
 <meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
-<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 </head>
   <!-- The application module is interaction-loaded, so the first paint has to
        declare the same idle state it will re-affirm once it runs. Without this
@@ -384,7 +397,7 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Search models. Drop one file to inspect, or two to compare.</p><p id="entrySearchHelp" class="visually-hidden">Search a name, properties, SHA-256 or Hugging Face link. Drop one file for analysis, or two for analysis and comparison.</p></div>
+            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Drop two model files to see exactly what changed. Drop one to inspect it.</p><p id="entrySearchHelp" class="visually-hidden">Search a name, properties, SHA-256 or Hugging Face link. Drop one file for analysis, or two for analysis and comparison.</p></div>
             <form id="modelSearchForm" role="search" aria-label="Search models or inspect a local file">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
@@ -413,7 +426,7 @@
               </div>
             </form>
 
-            <p class="start-boundary">Identity, differences and a BOM. Your files stay on this device.</p><div class="entry-examples" aria-label="Try a public example"><span>Try:</span><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">MobileNet INT8</button><button type="button" data-entry-sample="tflite-efficientnet-lite0-int8">EfficientNet-Lite</button><button type="button" data-entry-sample="gguf-tinymqa-q4">GGUF Q4</button><button type="button" data-entry-sample="safetensors-nanofable-fp16">SafeTensors</button></div>
+            <p class="start-boundary">Identity, differences and a BOM. Your files stay on this device.</p><div class="entry-examples" aria-label="Try a comparison example"><span>Try:</span><button type="button" data-comparison-example="fine-tuned">Compare: fine-tuned update</button><button type="button" data-comparison-example="framework-export">Compare: PyTorch → ONNX</button><button type="button" data-comparison-example="fp32-int8">Compare: FP32 → INT8</button><button type="button" data-entry-sample="tflite-mobilenet-v2-int8">Inspect one file</button></div><p class="note entry-example-note">Small, reproducible teaching pairs. <a href="/guides/compare-model-artifacts/#change-examples">All change examples and review documents →</a></p>
             <h3 id="artifactContextTitle">Choose a local artifact</h3>
             <p id="artifactContextCopy">Drop a supported file into this panel, or select it below.</p>
 

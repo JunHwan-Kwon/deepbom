@@ -144,6 +144,7 @@ const CHECKS = [
   "scripts/check-lineage-search-evidence.mjs",
   "scripts/build-pages.mjs",
   "scripts/check-weight-lineage-browser.mjs",
+  "scripts/check-model-change-examples.mjs",
   "scripts/check-lineage-mcp-browser.mjs",
   "scripts/check-model-search.mjs",
   "scripts/check-model-relationships.mjs",

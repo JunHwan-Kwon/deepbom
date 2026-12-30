@@ -2,6 +2,11 @@
 
 ## 2.9.9
 
+- Lead comparisons with interface, structure, decoded weight and metadata changes. Reuse canonical Artifact IR and the CLI allowed-change policy in the browser; keep unknown or cross-format scope pending and numeric procedure outcomes separate.
+- Add six small, generated comparison teaching pairs with actual training/export records, hash-checked workspace entry, and HTML/PDF reviews. Keep the real public MobileNet reference example available.
+- Align the home page, share image, About, reviewer pages, documentation and Cargo description around general model changes. Register every new review in documentation search and the sitemap.
+- Bind file identity before caching a comparison projection and pass the explicit hash to evidence-envelope export, preserving all three BOM output paths.
+
 - Register the browser worker for the canonical workspace, keep other applications’ caches, and guard navigation while analysis results or work are present.
 - Share empty-file and format-header admission between the browser and CLI; distinguish truncated GGUF headers from inspection limits. Include the analyzer version in SARIF.
 - Explain automatic optimization rule eligibility and skipped transformations without relaxing execution or fusion preconditions. Preserve these observations in existing report validation records.

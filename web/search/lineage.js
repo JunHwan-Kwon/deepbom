@@ -1,3 +1,4 @@
+import {changeSummaryMarkup} from '/web/lib/comparison-changes.js';
 import {mountFilePickers} from '/web/lib/file-picker.js';
 import {mountWebMcp} from '/web/lib/webmcp.js';
 import {publishBrowserWorkspace} from '/web/lib/browser-workspace.js';
@@ -16,6 +17,7 @@ for(const method of LINEAGE_METHODS)if(![...$('lineageMethod').options].some(o=>
 const el = (tag, value) => {const node = document.createElement(tag); if (value != null) node.textContent = String(value); return node;};
 const inputs = ['lineageBaseline','lineageCandidate','lineageMethod','lineagePolicy','lineageBiasMethod','lineageFold','lineageDeclaration','lineageMapping','lineageControls','lineageImportance'];
 mountFilePickers({onError:text=>status(text,true)});
+let example=null;
 let review = null, failedInput = null, session = null, plan = null, preparation = 0, prepareTimer = null, inspecting = false;
 let worker = null, workerUrl=null, receipt = null, policy = null, offset = 0, pending = null, sequence = 0, canExport = false;
 
@@ -33,6 +35,7 @@ function inputError() {
 }
 const usesImportance=()=> $('lineageMethod').value==='gguf_scalar_production'||($('lineageMethod').value==='auto'&&plan?.methods.includes('gguf_scalar_production'));
 function available(busy = false) {
+  $('lineageChangeScope').disabled=busy||inspecting;
   $('lineage').setAttribute('aria-busy', String(busy||inspecting));
   $('lineageRun').textContent=failedInput?'Choose another '+(failedInput==='lineageBaseline'?'reference':'deployment')+' file':plan?.preflight?.warnings.length?'Compare despite these differences':'Compare model files';
   $('lineageRun').disabled = busy || inspecting || procedureBlocked(plan,$('lineageMethod').value) || !!inputError() || !$('lineageBaseline').files.length || !$('lineageCandidate').files.length;
@@ -170,6 +173,7 @@ function graph() {
 function present() {
   const c = receipt.coverage, summary = summarizeWeightLineage(receipt);
   $('lineageResult').hidden = false;
+  $('lineageChanges').innerHTML=changeSummaryMarkup(session?.context.changes,session?.context.allowed_change);
   $('lineageReview').innerHTML=review?conversionReviewMarkup(review):'';
   $('lineageProcedures').innerHTML=session?procedureResultsMarkup(session.context):'';
   $('lineageDetailLabel').hidden=!session||session.entries.length<2;
@@ -193,7 +197,7 @@ function present() {
   $('lineageRegions').textContent = (receipt.weight_regions?.regions || []).map(r => `Rows ${r.start+1}–${r.end+1}: ${r.observed.replaceAll('_',' ')} (${r.tensor_count} tensors)`).join('\n');
   $('lineageFilter').value = ''; $('lineageTensorSearch').value = ''; offset = 0; render(); graph();
   $('lineageProcedures').querySelector('h3')?.setAttribute('tabindex','-1');
-  ($('lineageProcedures').querySelector('h3')||$('lineageConclusion')).focus({preventScroll:true});
+  ($('lineageChanges').querySelector('h3')||$('lineageConclusion')).focus({preventScroll:true});
   $('lineageResult').scrollIntoView({block:'start'});
 }
 $('lineageRun').onclick = async () => {
@@ -206,7 +210,7 @@ $('lineageRun').onclick = async () => {
   receipt = null; policy = null; review = null; session = null; $('lineageErrorDetails').hidden=true; canExport = false; $('lineageResult').hidden = true; available(true); status('Preparing local comparison…');
   try {
     const result = await request({operation:'verify', baseline:$('lineageBaseline').files[0], candidate:$('lineageCandidate').files[0],
-      method:$('lineageMethod').value, policyId:$('lineagePolicy').value, biasMethod:$('lineageBiasMethod').value || null, foldBatchNorm:$('lineageFold').checked,
+      method:$('lineageMethod').value, changeScope:$('lineageChangeScope').value, example, policyId:$('lineagePolicy').value, biasMethod:$('lineageBiasMethod').value || null, foldBatchNorm:$('lineageFold').checked,
       declarationFile:$('lineageDeclaration').files[0], mappingFile:$('lineageMapping').files[0], importanceFile:usesImportance()?$('lineageImportance').files[0]:null, controlsFile:$('lineageControls').files[0]});
     if(ticket!==preparation)return;session=result;$('lineageDetail').replaceChildren(...result.entries.map((e,i)=>{const option=el('option',procedureLabel(e.receipt.hypothesis.method));option.value=String(i);return option;}));
     const selected=preferredProcedureIndex(result.context.outcomes);
@@ -219,7 +223,8 @@ $('lineageCancel').onclick = () => {
   stopWorker();
   if (pending) {clearTimeout(pending.timer); pending.reject(Error(receipt ? 'Export cancelled. The receipt is available; rerun the comparison to export a BOM.' : 'Comparison cancelled. You can change the files or run it again.')); pending = null;}
 };
-for (const id of inputs) $(id).onchange = ['lineageBaseline','lineageCandidate'].includes(id)?prepareFiles:clear;
+for (const id of inputs) $(id).onchange = ['lineageBaseline','lineageCandidate'].includes(id)?()=>{example=null;prepareFiles();}:clear;
+$('lineageChangeScope').onchange=()=>{if(session&&!pending){session.context.allowed_change=$('lineageChangeScope').value;$('lineageChanges').innerHTML=changeSummaryMarkup(session.context.changes,session.context.allowed_change);}};
 $('lineageDetail').onchange=()=>{if(!session||pending)return;({receipt,policy,review}=session.entries[Number($('lineageDetail').value)]);present();available();};
 for (const [id,event] of [['lineageFilter','onchange'],['lineageTensorSearch','oninput']]) $(id)[event] = () => {offset = 0; render();};
 $('lineagePrevious').onclick = () => {offset = Math.max(0, offset - 100); render();};
@@ -249,11 +254,12 @@ $('lineageReviewPrint').onclick=()=>{
  tab.focus();setTimeout(()=>{if(!tab.closed)tab.print();},300);
 };
 
-export function compareTransferredFiles(reference,candidate,{run=true}={}){
+export function compareTransferredFiles(reference,candidate,{run=true,method='auto',changeScope='any',example:exampleRecord=null}={}){
+ example=exampleRecord;
  for(const [id,file]of [['lineageBaseline',reference],['lineageCandidate',candidate]]){const data=new DataTransfer();data.items.add(file);$(id).files=data.files;$(id).closest('.comparison-file-picker').querySelector('[data-file-name]').textContent=file.name;}
- $('lineageMethod').value='auto';prepareFiles({run});
+ $('lineageMethod').value=LINEAGE_METHODS.includes(method)?method:'auto';$('lineageChangeScope').value=['weights_only','preserve_interface_and_structure'].includes(changeScope)?changeScope:'any';prepareFiles({run});
 }
-$('lineageSwap').onclick=()=>{const a=$('lineageBaseline'),b=$('lineageCandidate'),first=a.files;a.files=b.files;b.files=first;for(const input of [a,b])input.closest('.comparison-file-picker').querySelector('[data-file-name]').textContent=input.files[0]?.name||'Drop a file here or choose a file';prepareFiles();};
+$('lineageSwap').onclick=()=>{example=null;const a=$('lineageBaseline'),b=$('lineageCandidate'),first=a.files;a.files=b.files;b.files=first;for(const input of [a,b])input.closest('.comparison-file-picker').querySelector('[data-file-name]').textContent=input.files[0]?.name||'Drop a file here or choose a file';prepareFiles();};
 
 function comparisonOutcomes() {
   return (session?.context.outcomes || []).map((outcome, i) => ({ ...outcome, tensor_reasons: lineageReasons(session.entries[i].receipt) }));

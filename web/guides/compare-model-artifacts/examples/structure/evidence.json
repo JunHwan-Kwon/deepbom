@@ -1,0 +1,1490 @@
+{
+  "schema": "deepbom.comparison_session.v1",
+  "created_at": "2026-12-30T07:19:12.838Z",
+  "analyzer_version": "2.9.9",
+  "build_commit": "8b9750bf7eb690272fc0bc71e9a7b398f2f55ab5",
+  "source_state": "clean",
+  "bundle_sha256": "51deb3cc6bc722b90c4ba7d3844d4b0caaaa3b1aec6c2c7b824e94d85a4d4fdf",
+  "rulepack_sha256": "99a9c2e34fb2b522e0b0e49e991f222385ca98635e64589bfadc41e612fe5f88",
+  "mode": "manual",
+  "outcomes": [
+    {
+      "method": "unspecified",
+      "label": "Unspecified conversion procedure",
+      "receipt_sha256": "ac80165d6accec4ec560934a3468435305efd618f0c28453b14399c9659accff",
+      "outcome": "incomplete",
+      "matched": 2,
+      "different": 0,
+      "unassessed": 4,
+      "reference_gaps": 0,
+      "other_scopes": 0,
+      "compared_values": "16",
+      "numerical": "no_recorded_exception",
+      "policy": null
+    }
+  ],
+  "changes": {
+    "baseline_sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+    "candidate_sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+    "interfaces": "unchanged",
+    "structure": {
+      "status": "assessed",
+      "paired": 3,
+      "query": 3,
+      "candidate": 5,
+      "changed": 0,
+      "query_only": 0,
+      "candidate_only": 2,
+      "paired_tensors": 7,
+      "query_tensors": 8,
+      "candidate_tensors": 12,
+      "categories": {
+        "same": 3,
+        "precision": 0,
+        "activation": 0,
+        "structure": 0,
+        "unpaired": 2
+      },
+      "boundary": "Proposed one-to-one locations use operator family and serialized order, with output shapes and adjacent operators as tie-breakers. Repeated blocks can have alternative alignments. Edges and field differences are recorded for review. Normalized adapters remain in the ledger. This is not a numeric weight mapping or a proof of equal computation; no inferred activation is asserted."
+    },
+    "weights": {
+      "total": 6,
+      "changed": 0,
+      "equal": 2,
+      "unassessed": 4
+    },
+    "badges": [
+      "Structural differences"
+    ],
+    "policies": {
+      "weights_only": {
+        "schema": "deepbom.change_policy_result.v1",
+        "policy": {
+          "schema": "deepbom.change_policy.v1",
+          "profile": "weights_only",
+          "mode": "enforce",
+          "require_lineage_consistency": false
+        },
+        "policy_sha256": "ff7a258614226625833322af51ebd47f6c7288851236525fccfb8d0a453111b0",
+        "baseline_sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+        "candidate_sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+        "decision": "block",
+        "status": "block",
+        "checks": [
+          {
+            "name": "interfaces",
+            "status": "pass",
+            "reason": "Exact serialized input/output contract comparison."
+          },
+          {
+            "name": "graph",
+            "status": "block",
+            "reason": "Operator topology, attributes, domains and versions."
+          },
+          {
+            "name": "tensor_contracts",
+            "status": "block",
+            "reason": "All named tensor shapes and dtypes, including internal tensors."
+          },
+          {
+            "name": "non_weight_fields",
+            "status": "block",
+            "reason": "Only numeric payload fields of the same recognized floating parameter initializers may change; all other protobuf fields remain bound, including unknown fields and metadata."
+          }
+        ],
+        "interpretation_boundary": "A static allowed-change check, not PCCP approval or evidence of task accuracy, safety or clinical validity.",
+        "result_sha256": "22b41ffee07f14f41b20ab28ddbe9f52a6c19ceeea0735ba551085f955021687"
+      },
+      "preserve_interface_and_structure": {
+        "schema": "deepbom.change_policy_result.v1",
+        "policy": {
+          "schema": "deepbom.change_policy.v1",
+          "profile": "preserve_interface_and_structure",
+          "mode": "enforce",
+          "require_lineage_consistency": false
+        },
+        "policy_sha256": "d83b9fc1b1bd6b36a1b95857d02bb3f0ac43123211797779954e091e97658ac4",
+        "baseline_sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+        "candidate_sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+        "decision": "block",
+        "status": "block",
+        "checks": [
+          {
+            "name": "interfaces",
+            "status": "pass",
+            "reason": "Exact serialized input/output contract comparison."
+          },
+          {
+            "name": "graph",
+            "status": "block",
+            "reason": "Operator topology, attributes, domains and versions."
+          },
+          {
+            "name": "tensor_contracts",
+            "status": "block",
+            "reason": "All named tensor shapes and dtypes, including internal tensors."
+          }
+        ],
+        "interpretation_boundary": "A static allowed-change check, not PCCP approval or evidence of task accuracy, safety or clinical validity.",
+        "result_sha256": "d766601eb909f691cb658215e3bf594c0aceeeb7b82f8c8645fb6bd3582a084e"
+      }
+    },
+    "metadata": [],
+    "name_hints": {
+      "fake_quant": 0,
+      "fold": 0
+    },
+    "semantic_diff": {
+      "schema": "deepbom.semantic_artifact_diff.v1",
+      "format": "onnx",
+      "baseline": {
+        "filename": "reference.onnx",
+        "format": "onnx",
+        "sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+        "byte_length": {
+          "decimal": "548",
+          "number": 548
+        },
+        "artifact_ir_sha256": "17c8296e99c7b63454112b28cb3dbd0e434f784e1d1847e1d587012a0d70cbe9"
+      },
+      "candidate": {
+        "filename": "extra-layer.onnx",
+        "format": "onnx",
+        "sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+        "byte_length": {
+          "decimal": "836",
+          "number": 836
+        },
+        "artifact_ir_sha256": "1988e7a95c375f7be05a8eb5da781b58d22af0fa5d37e76e4b0ad9eb54cc65db"
+      },
+      "graph_delta": {
+        "executable_graph_status": {
+          "baseline": "serialized_artifact_graph",
+          "candidate": "serialized_artifact_graph",
+          "changed": false
+        },
+        "input_contract_changed": false,
+        "output_contract_changed": false,
+        "interface_comparison_status": "assessed_serialized_contracts",
+        "baseline_inputs": [
+          {
+            "name": "features",
+            "value_kind": "tensor",
+            "type_contract": {
+              "kind": "tensor",
+              "dtype": "FLOAT32",
+              "rank_status": "ranked",
+              "dimensions": [
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "1",
+                    "number": 1
+                  }
+                },
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "3",
+                    "number": 3
+                  }
+                }
+              ]
+            },
+            "dtype": "FLOAT32",
+            "shape": [
+              1,
+              3
+            ],
+            "shape_signature": [
+              1,
+              3
+            ],
+            "shape_contract_status": "assessed"
+          }
+        ],
+        "candidate_inputs": [
+          {
+            "name": "features",
+            "value_kind": "tensor",
+            "type_contract": {
+              "kind": "tensor",
+              "dtype": "FLOAT32",
+              "rank_status": "ranked",
+              "dimensions": [
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "1",
+                    "number": 1
+                  }
+                },
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "3",
+                    "number": 3
+                  }
+                }
+              ]
+            },
+            "dtype": "FLOAT32",
+            "shape": [
+              1,
+              3
+            ],
+            "shape_signature": [
+              1,
+              3
+            ],
+            "shape_contract_status": "assessed"
+          }
+        ],
+        "baseline_outputs": [
+          {
+            "name": "prediction",
+            "value_kind": "tensor",
+            "type_contract": {
+              "kind": "tensor",
+              "dtype": "FLOAT32",
+              "rank_status": "ranked",
+              "dimensions": [
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "1",
+                    "number": 1
+                  }
+                },
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "2",
+                    "number": 2
+                  }
+                }
+              ]
+            },
+            "dtype": "FLOAT32",
+            "shape": [
+              1,
+              2
+            ],
+            "shape_signature": [
+              1,
+              2
+            ],
+            "shape_contract_status": "assessed"
+          }
+        ],
+        "candidate_outputs": [
+          {
+            "name": "prediction",
+            "value_kind": "tensor",
+            "type_contract": {
+              "kind": "tensor",
+              "dtype": "FLOAT32",
+              "rank_status": "ranked",
+              "dimensions": [
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "1",
+                    "number": 1
+                  }
+                },
+                {
+                  "kind": "constant",
+                  "value": {
+                    "decimal": "2",
+                    "number": 2
+                  }
+                }
+              ]
+            },
+            "dtype": "FLOAT32",
+            "shape": [
+              1,
+              2
+            ],
+            "shape_signature": [
+              1,
+              2
+            ],
+            "shape_contract_status": "assessed"
+          }
+        ],
+        "operator_alignment": [
+          {
+            "subject_key": "operator:scope:onnx:main_graph:0",
+            "status": "changed",
+            "baseline": {
+              "op_type": "Gemm",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:0",
+                "value:scope:onnx:main_graph:2",
+                "value:scope:onnx:main_graph:3"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:6"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [
+                  {
+                    "name": "alpha",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "beta",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "transB",
+                    "type": 2,
+                    "int_value": 1,
+                    "int_value_exact_decimal": "1",
+                    "float_value": null,
+                    "float_value_text": "",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  }
+                ],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "12",
+              "mac_assessment_status": "assessed"
+            },
+            "candidate": {
+              "op_type": "Gemm",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:0",
+                "value:scope:onnx:main_graph:2",
+                "value:scope:onnx:main_graph:3"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:8"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [
+                  {
+                    "name": "alpha",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "beta",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "transB",
+                    "type": 2,
+                    "int_value": 1,
+                    "int_value_exact_decimal": "1",
+                    "float_value": null,
+                    "float_value_text": "",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  }
+                ],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "12",
+              "mac_assessment_status": "assessed"
+            },
+            "changed_fields": [
+              "outputs"
+            ]
+          },
+          {
+            "subject_key": "operator:scope:onnx:main_graph:1",
+            "status": "changed",
+            "baseline": {
+              "op_type": "Relu",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:6"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:7"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "0",
+              "mac_assessment_status": "not_applicable"
+            },
+            "candidate": {
+              "op_type": "Relu",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:8"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:9"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "0",
+              "mac_assessment_status": "not_applicable"
+            },
+            "changed_fields": [
+              "inputs",
+              "outputs"
+            ]
+          },
+          {
+            "subject_key": "operator:scope:onnx:main_graph:2",
+            "status": "changed",
+            "baseline": {
+              "op_type": "Gemm",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:7",
+                "value:scope:onnx:main_graph:4",
+                "value:scope:onnx:main_graph:5"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:1"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [
+                  {
+                    "name": "alpha",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "beta",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "transB",
+                    "type": 2,
+                    "int_value": 1,
+                    "int_value_exact_decimal": "1",
+                    "float_value": null,
+                    "float_value_text": "",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  }
+                ],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "8",
+              "mac_assessment_status": "assessed"
+            },
+            "candidate": {
+              "op_type": "Gemm",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:9",
+                "value:scope:onnx:main_graph:4",
+                "value:scope:onnx:main_graph:5"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:10"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [
+                  {
+                    "name": "alpha",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "beta",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "transB",
+                    "type": 2,
+                    "int_value": 1,
+                    "int_value_exact_decimal": "1",
+                    "float_value": null,
+                    "float_value_text": "",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  }
+                ],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "16",
+              "mac_assessment_status": "assessed"
+            },
+            "changed_fields": [
+              "inputs",
+              "outputs",
+              "macs_decimal"
+            ]
+          },
+          {
+            "subject_key": "operator:scope:onnx:main_graph:3",
+            "status": "added",
+            "baseline": null,
+            "candidate": {
+              "op_type": "Relu",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:10"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:11"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "0",
+              "mac_assessment_status": "not_applicable"
+            },
+            "changed_fields": []
+          },
+          {
+            "subject_key": "operator:scope:onnx:main_graph:4",
+            "status": "added",
+            "baseline": null,
+            "candidate": {
+              "op_type": "Gemm",
+              "domain": "ai.onnx",
+              "version": null,
+              "inputs": [
+                "value:scope:onnx:main_graph:11",
+                "value:scope:onnx:main_graph:6",
+                "value:scope:onnx:main_graph:7"
+              ],
+              "outputs": [
+                "value:scope:onnx:main_graph:1"
+              ],
+              "attributes": {
+                "status": "adapter_attribute_projection",
+                "format": "onnx",
+                "entries": [
+                  {
+                    "name": "alpha",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "beta",
+                    "type": 1,
+                    "int_value": null,
+                    "int_value_exact_decimal": "",
+                    "float_value": 1,
+                    "float_value_text": "1",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  },
+                  {
+                    "name": "transB",
+                    "type": 2,
+                    "int_value": 1,
+                    "int_value_exact_decimal": "1",
+                    "float_value": null,
+                    "float_value_text": "",
+                    "string_value": null,
+                    "int_values": [],
+                    "int_values_exact_decimal": [],
+                    "float_values": [],
+                    "float_values_text": [],
+                    "string_values": [],
+                    "tensor_value": null,
+                    "has_graph": false,
+                    "graph_count": 0
+                  }
+                ],
+                "completeness": "native_payloads_and_schema_defaults_require_original_artifact"
+              },
+              "macs_decimal": "8",
+              "mac_assessment_status": "assessed"
+            },
+            "changed_fields": []
+          }
+        ],
+        "matched_operator_count": 3,
+        "changed_operator_count": 3,
+        "added_operator_count": 2,
+        "removed_operator_count": 0,
+        "total_macs": {
+          "baseline_decimal": "20",
+          "candidate_decimal": "36",
+          "changed": true
+        },
+        "topology_changed": true,
+        "operator_attributes_changed": false
+      },
+      "storage_delta": {
+        "object_alignment": [
+          {
+            "subject_key": "storage:tensor:2",
+            "status": "unchanged",
+            "baseline": {
+              "name": "0.weight",
+              "dtype": "FLOAT32",
+              "shape": [
+                4,
+                3
+              ],
+              "serialized_byte_length_decimal": "48",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "candidate": {
+              "name": "0.weight",
+              "dtype": "FLOAT32",
+              "shape": [
+                4,
+                3
+              ],
+              "serialized_byte_length_decimal": "48",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "changed_fields": []
+          },
+          {
+            "subject_key": "storage:tensor:3",
+            "status": "unchanged",
+            "baseline": {
+              "name": "0.bias",
+              "dtype": "FLOAT32",
+              "shape": [
+                4
+              ],
+              "serialized_byte_length_decimal": "16",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "candidate": {
+              "name": "0.bias",
+              "dtype": "FLOAT32",
+              "shape": [
+                4
+              ],
+              "serialized_byte_length_decimal": "16",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "changed_fields": []
+          },
+          {
+            "subject_key": "storage:tensor:4",
+            "status": "changed",
+            "baseline": {
+              "name": "2.weight",
+              "dtype": "FLOAT32",
+              "shape": [
+                2,
+                4
+              ],
+              "serialized_byte_length_decimal": "32",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "candidate": {
+              "name": "2.weight",
+              "dtype": "FLOAT32",
+              "shape": [
+                4,
+                4
+              ],
+              "serialized_byte_length_decimal": "64",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "changed_fields": [
+              "shape",
+              "serialized_byte_length_decimal"
+            ]
+          },
+          {
+            "subject_key": "storage:tensor:5",
+            "status": "changed",
+            "baseline": {
+              "name": "2.bias",
+              "dtype": "FLOAT32",
+              "shape": [
+                2
+              ],
+              "serialized_byte_length_decimal": "8",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "candidate": {
+              "name": "2.bias",
+              "dtype": "FLOAT32",
+              "shape": [
+                4
+              ],
+              "serialized_byte_length_decimal": "16",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "changed_fields": [
+              "shape",
+              "serialized_byte_length_decimal"
+            ]
+          },
+          {
+            "subject_key": "storage:tensor:6",
+            "status": "added",
+            "baseline": null,
+            "candidate": {
+              "name": "4.weight",
+              "dtype": "FLOAT32",
+              "shape": [
+                2,
+                4
+              ],
+              "serialized_byte_length_decimal": "32",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "changed_fields": []
+          },
+          {
+            "subject_key": "storage:tensor:7",
+            "status": "added",
+            "baseline": null,
+            "candidate": {
+              "name": "4.bias",
+              "dtype": "FLOAT32",
+              "shape": [
+                2
+              ],
+              "serialized_byte_length_decimal": "8",
+              "encoding": {
+                "family": "scalar_or_declared_tensor_encoding",
+                "name": "FLOAT32",
+                "block_elements": null,
+                "block_bytes": null
+              },
+              "payload_sha256": null
+            },
+            "changed_fields": []
+          }
+        ],
+        "matched_object_count": 4,
+        "changed_object_count": 2,
+        "added_object_count": 2,
+        "removed_object_count": 0,
+        "payload_digest_change_count": 0,
+        "payload_digest_evidence_change_count": 0,
+        "payload_comparison": {
+          "status": "not_assessable",
+          "matched_object_count": 4,
+          "compared_object_count": 0,
+          "unassessed_object_count": 4,
+          "equal_object_count": 0,
+          "different_object_count": 0,
+          "boundary": "Equality is established only for paired payload digests. Unchanged storage projections without two digests do not establish equal weights. Added and removed objects are outside the matched-object denominator."
+        },
+        "layout_change_count": 4,
+        "serialized_bytes": {
+          "baseline_decimal": "104",
+          "candidate_decimal": "184",
+          "changed": true
+        }
+      },
+      "quantization_delta": {
+        "status": {
+          "baseline": "not_applicable_no_serialized_quantization_contract",
+          "candidate": "not_applicable_no_serialized_quantization_contract",
+          "changed": false
+        },
+        "record_alignment": [],
+        "matched_record_count": 0,
+        "changed_record_count": 0,
+        "added_record_count": 0,
+        "removed_record_count": 0,
+        "contract_changed": false
+      },
+      "change_impact": {
+        "schema": "deepbom.change_impact.v1",
+        "categories": [
+          {
+            "id": "integration_revalidation",
+            "required": true,
+            "reasons": [
+              "serialized_operator_topology_changed"
+            ]
+          },
+          {
+            "id": "deployment_reassessment",
+            "required": true,
+            "reasons": [
+              "nominal_compute_changed",
+              "serialized_storage_layout_changed"
+            ]
+          },
+          {
+            "id": "task_performance_reassessment",
+            "required": true,
+            "reasons": [
+              "serialized_parameter_payload_comparison_incomplete"
+            ]
+          }
+        ],
+        "highest_action": "integration_revalidation",
+        "interpretation_boundary": "These categories identify evidence that should be revisited. They do not decide release authorization, clinical significance, regulatory submission scope, or runtime impact."
+      },
+      "interpretation_boundary": "This document compares canonical serialized-artifact evidence. Matching coordinates do not prove training lineage or semantic layer identity. Static MAC, storage, and target-cost changes are not runtime measurements; task and regulatory significance require separately bound evidence.",
+      "semantic_diff_sha256": "58c09ef5b7176a8c25d411de51c318e405bb2875cab859eedbaafe01cbb17a3b"
+    },
+    "scope": "Weight counts refer to fully observed paired decoded values (dequantized where supported), not conversion verdicts. Graph alignment proposes locations, not execution equivalence. Unknown evidence never establishes unchanged behavior."
+  },
+  "allowed_change": "preserve_interface_and_structure",
+  "example": {
+    "title": "An additional layer",
+    "description": "An identity-initialized hidden linear layer and ReLU are inserted. Serialized structure changes; mathematical equivalence is not certified.",
+    "origin": "DEEPBOM-authored synthetic teaching models, not a clinical or pretrained benchmark"
+  },
+  "entries": [
+    {
+      "receipt": {
+        "schema": "deepbom.weight_lineage.v1",
+        "method_version": "1.6.0",
+        "baseline": {
+          "filename": "reference.onnx",
+          "sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+        },
+        "candidate": {
+          "filename": "extra-layer.onnx",
+          "sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9"
+        },
+        "hypothesis": {
+          "method": "unspecified",
+          "fold_batchnorm": false,
+          "mapping": []
+        },
+        "status": "incomplete",
+        "coverage": {
+          "candidate_tensors": 6,
+          "matched": 2,
+          "out_of_bound": 0,
+          "unmatched": 4,
+          "not_assessed": 0,
+          "compared_values": "16",
+          "unmatched_baseline": [],
+          "excluded_quantization_parameters": {
+            "baseline": [],
+            "candidate": []
+          },
+          "folded_baseline_parameters": [],
+          "other_tensor_scopes": []
+        },
+        "parameter_coverage": {
+          "weight": {
+            "total": 3,
+            "matched": 1,
+            "out_of_bound": 0,
+            "unmatched": 2,
+            "not_assessed": 0
+          },
+          "bias": {
+            "total": 3,
+            "matched": 1,
+            "out_of_bound": 0,
+            "unmatched": 2,
+            "not_assessed": 0
+          },
+          "other_initializer": {
+            "total": 0,
+            "matched": 0,
+            "out_of_bound": 0,
+            "unmatched": 0,
+            "not_assessed": 0
+          }
+        },
+        "tensors": [
+          {
+            "candidate": "0.weight",
+            "baseline": "0.weight",
+            "shape": [
+              4,
+              3
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "weight",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "serialized_sources": {
+              "baseline": "main_graph_initializer",
+              "candidate": "main_graph_initializer"
+            },
+            "decoding": {
+              "baseline": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              },
+              "candidate": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              }
+            },
+            "status": "match",
+            "reason": null,
+            "compared_value_count": "12",
+            "half_step_exceeded_count": null,
+            "different_value_count": "0",
+            "rounding_mismatch_count": null,
+            "saturated_reference_count": null,
+            "nonfinite_count": "0",
+            "maximum_absolute_error": 0,
+            "maximum_error_steps": null,
+            "numerical_similarity": {
+              "method": "deepbom.full_tensor_similarity.v1",
+              "scope": "all paired decoded values",
+              "value_count": "12",
+              "finite_pair_count": "12",
+              "nonfinite_pair_count": "0",
+              "equal_value_count": "12",
+              "signed_zero_difference_count": "0",
+              "observed": "equal_values",
+              "cosine": 1,
+              "cosine_unavailable_reason": null,
+              "relative_l2": 0,
+              "relative_l2_unavailable_reason": null,
+              "rmse": 0,
+              "maximum_absolute_error": 0,
+              "boundary": "Numerical distance is not a training-history decision. Low cosine does not disprove fine-tuning; permutations can change coordinate-wise distance. Zero buffers carry no cosine evidence."
+            },
+            "affine_arithmetic": null,
+            "floating_conversion": null,
+            "arithmetic": "Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions",
+            "examples": [],
+            "quantization": null,
+            "fp16_risk": {
+              "value_count": 12,
+              "finite_count": 12,
+              "nonfinite_count": 0,
+              "exceeds_max_finite_count": 0,
+              "overflow_to_infinity_count": 0,
+              "underflow_to_zero_count": 0,
+              "rounded_subnormal_count": 0,
+              "examples": [],
+              "method": "IEEE binary16 round-to-nearest ties-to-even; subnormals retained. A backend that flushes subnormals has an additional, separately reported risk."
+            }
+          },
+          {
+            "candidate": "0.bias",
+            "baseline": "0.bias",
+            "shape": [
+              4
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "bias",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "serialized_sources": {
+              "baseline": "main_graph_initializer",
+              "candidate": "main_graph_initializer"
+            },
+            "decoding": {
+              "baseline": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              },
+              "candidate": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              }
+            },
+            "status": "match",
+            "reason": null,
+            "compared_value_count": "4",
+            "half_step_exceeded_count": null,
+            "different_value_count": "0",
+            "rounding_mismatch_count": null,
+            "saturated_reference_count": null,
+            "nonfinite_count": "0",
+            "maximum_absolute_error": 0,
+            "maximum_error_steps": null,
+            "numerical_similarity": {
+              "method": "deepbom.full_tensor_similarity.v1",
+              "scope": "all paired decoded values",
+              "value_count": "4",
+              "finite_pair_count": "4",
+              "nonfinite_pair_count": "0",
+              "equal_value_count": "4",
+              "signed_zero_difference_count": "0",
+              "observed": "equal_values",
+              "cosine": 1,
+              "cosine_unavailable_reason": null,
+              "relative_l2": 0,
+              "relative_l2_unavailable_reason": null,
+              "rmse": 0,
+              "maximum_absolute_error": 0,
+              "boundary": "Numerical distance is not a training-history decision. Low cosine does not disprove fine-tuning; permutations can change coordinate-wise distance. Zero buffers carry no cosine evidence."
+            },
+            "affine_arithmetic": null,
+            "floating_conversion": null,
+            "arithmetic": "Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions",
+            "examples": [],
+            "quantization": null,
+            "fp16_risk": {
+              "value_count": 4,
+              "finite_count": 4,
+              "nonfinite_count": 0,
+              "exceeds_max_finite_count": 0,
+              "overflow_to_infinity_count": 0,
+              "underflow_to_zero_count": 0,
+              "rounded_subnormal_count": 0,
+              "examples": [],
+              "method": "IEEE binary16 round-to-nearest ties-to-even; subnormals retained. A backend that flushes subnormals has an additional, separately reported risk."
+            }
+          },
+          {
+            "candidate": "2.weight",
+            "baseline": "2.weight",
+            "shape": [
+              4,
+              4
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "weight",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "tensor_shape_mismatch"
+          },
+          {
+            "candidate": "2.bias",
+            "baseline": "2.bias",
+            "shape": [
+              4
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "bias",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "tensor_shape_mismatch"
+          },
+          {
+            "candidate": "4.weight",
+            "baseline": "2.weight",
+            "shape": [
+              2,
+              4
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "weight",
+            "matching_basis": "unique_graph_neighborhood_and_parameter_port",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "no_unambiguous_one_to_one_pair"
+          },
+          {
+            "candidate": "4.bias",
+            "baseline": "2.bias",
+            "shape": [
+              2
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "bias",
+            "matching_basis": "unique_graph_neighborhood_and_parameter_port",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "no_unambiguous_one_to_one_pair"
+          }
+        ],
+        "structural_comparison": {
+          "method": "deepbom.graph_search.v1",
+          "status": "assessed",
+          "view": "compute_skeleton",
+          "similarity": {
+            "status": "assessed",
+            "method": "deepbom.graph_search.v1",
+            "matched_nodes": 0,
+            "query_nodes": 3,
+            "candidate_nodes": 5,
+            "similarity": 0,
+            "query_coverage": 0,
+            "candidate_coverage": 0,
+            "rarity_weighted_similarity": 0,
+            "width_independent": {
+              "matched_nodes": 4,
+              "query_nodes": 6,
+              "candidate_nodes": 9,
+              "similarity": 53.333333333333336,
+              "query_coverage": 66.66666666666667,
+              "candidate_coverage": 44.44444444444444,
+              "rarity_weighted_similarity": 53.333333333333336,
+              "method": "deepbom.compute_neighborhoods.v5",
+              "feature_unit": "compute neighborhoods at radii 0, 1 and 2; counts are features, not unique operators"
+            },
+            "operator_inventory": {
+              "matched_nodes": 3,
+              "query_nodes": 3,
+              "candidate_nodes": 5,
+              "similarity": 75,
+              "query_coverage": 100,
+              "candidate_coverage": 60,
+              "rarity_weighted_similarity": 75
+            },
+            "operator_family_graph": {
+              "matched_nodes": 4,
+              "query_nodes": 6,
+              "candidate_nodes": 9,
+              "similarity": 53.333333333333336,
+              "query_coverage": 66.66666666666667,
+              "candidate_coverage": 44.44444444444444,
+              "rarity_weighted_similarity": 53.333333333333336,
+              "method": "deepbom.operator_family_neighborhoods.v4",
+              "feature_unit": "operator neighborhoods at radii 0, 1 and 2; counts describe features, not unique nodes"
+            },
+            "corpus": null,
+            "boundary": "Two-hop port-labelled graph neighborhood overlap; not a graph-isomorphism or ancestry proof."
+          },
+          "correspondence": {
+            "paired_nodes": 3,
+            "query_coverage": 100,
+            "candidate_coverage": 60,
+            "matched_edges": 1,
+            "query_edges": 2,
+            "candidate_edges": 4,
+            "normalized_descriptor_graph_match": false,
+            "exact_serialized_main_graph": false
+          },
+          "changes": {
+            "dimensions": 0,
+            "unpaired_query_nodes": [],
+            "unpaired_candidate_nodes": [
+              {
+                "id": 2,
+                "name": "/2/Gemm",
+                "op": "Gemm"
+              },
+              {
+                "id": 3,
+                "name": "/3/Relu",
+                "op": "Relu"
+              }
+            ],
+            "unmatched_query_edges": 1,
+            "unmatched_candidate_edges": 3
+          },
+          "pairs": [
+            {
+              "query": 0,
+              "candidate": 0,
+              "basis": "unique_width_independent_neighborhood",
+              "query_name": "/0/Gemm",
+              "candidate_name": "/0/Gemm",
+              "operator": "Gemm",
+              "shape_equal": true,
+              "serialized_descriptor_equal": true,
+              "relation": "same_serialized_operator"
+            },
+            {
+              "query": 2,
+              "candidate": 4,
+              "basis": "unique_width_independent_neighborhood",
+              "query_name": "/2/Gemm",
+              "candidate_name": "/4/Gemm",
+              "operator": "Gemm",
+              "shape_equal": true,
+              "serialized_descriptor_equal": true,
+              "relation": "same_serialized_operator"
+            },
+            {
+              "query": 1,
+              "candidate": 1,
+              "basis": "anchored_port_and_operator_descriptor",
+              "query_name": "/1/Relu",
+              "candidate_name": "/1/Relu",
+              "operator": "Relu",
+              "shape_equal": true,
+              "serialized_descriptor_equal": true,
+              "relation": "same_serialized_operator"
+            }
+          ],
+          "regions": [
+            {
+              "query_start": 0,
+              "query_end": 1,
+              "candidate_start": 0,
+              "candidate_end": 1,
+              "nodes": 2,
+              "relation": "same_serialized_operator"
+            },
+            {
+              "query_start": 2,
+              "query_end": 2,
+              "candidate_start": 4,
+              "candidate_end": 4,
+              "nodes": 1,
+              "relation": "same_serialized_operator"
+            }
+          ],
+          "normalization": {
+            "query": [],
+            "candidate": []
+          },
+          "boundary": "Unique structural correspondences only. Repeated or changed neighborhoods may remain ambiguous. Node regions use serialized positions, not inferred backbone/head labels. Unpaired nodes are not automatically additions or retraining. Lossy compute skeleton for candidate retrieval only; quantization adapters are retained in the raw graph and transformation ledger. Reshape and Transpose are retained. Inference Conv-BN collapses are retrieval hypotheses, not verified numeric folds."
+        },
+        "weight_regions": {
+          "order": "candidate serialized initializer order; not inferred execution order",
+          "regions": [
+            {
+              "start": 0,
+              "end": 1,
+              "tensor_count": 2,
+              "observed": "equal_values",
+              "candidate_tensors": [
+                "0.weight",
+                "0.bias"
+              ]
+            },
+            {
+              "start": 2,
+              "end": 5,
+              "tensor_count": 4,
+              "observed": "not_assessed",
+              "candidate_tensors": [
+                "2.weight",
+                "2.bias",
+                "4.weight",
+                "4.bias"
+              ]
+            }
+          ]
+        },
+        "historical_derivation": "not_established",
+        "model_execution": false,
+        "interpretation_boundary": "Exhaustive comparison of the reported paired tensor values under an explicit conversion hypothesis. Numerical consistency does not authenticate publisher identity, prove historical derivation, or establish graph equivalence, accuracy, calibration quality or regulatory approval. Unpaired and unassessed tensors remain outside the conclusion.",
+        "receipt_sha256": "ac80165d6accec4ec560934a3468435305efd618f0c28453b14399c9659accff"
+      },
+      "policy": null
+    }
+  ]
+}

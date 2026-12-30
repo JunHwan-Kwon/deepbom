@@ -296,7 +296,7 @@ if(transferNonce){
    const lineage=await import('./lineage.js');
    if(event.data.referenceFile instanceof File){
     $('transferTitle').textContent='Both model files received';detail.textContent='Inspecting each file and comparing their structure, quantization and supported weights. Review the procedure results below.';
-    progress.dataset.state='ready';progress.setAttribute('aria-busy','false');lineage.compareTransferredFiles(event.data.referenceFile,file);return;
+    progress.dataset.state='ready';progress.setAttribute('aria-busy','false');lineage.compareTransferredFiles(event.data.referenceFile,file,event.data.comparisonOptions||{});return;
    }
    $('lineageCandidate').dispatchEvent(new Event('change',{bubbles:true}));
    // Background frames must not take focus from Workspace.

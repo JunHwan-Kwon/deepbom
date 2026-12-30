@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Regulatory Evaluation | DEEPBOM</title>
-  <meta name="description" content="Map model identity, conversion records and AI BOM evidence to technical review topics, with explicit limits and separate responsibilities for validation." />
+  <meta name="description" content="How DEEPBOM records what changed between a validated model and its deployed file, and where that evidence stops in a controlled change process." />
   <link rel="canonical" href="https://deepbom.org/evaluate/regulatory/" />
   <meta name="theme-color" content="#fffefa" />
   <meta property="og:type" content="article" />
@@ -73,8 +73,21 @@
 }
   </script>
   <link rel="stylesheet" href="../evaluation.css" />
-<script src="/web/lib/theme-ui.js"></script><meta property="og:title" content="Regulatory Evaluation | DEEPBOM" />
-<meta property="og:description" content="Map model identity, conversion records and AI BOM evidence to technical review topics, with explicit limits and separate responsibilities for validation." />
+<script src="/web/lib/theme-ui.js"></script>
+
+
+
+
+
+
+
+
+
+
+
+
+<meta property="og:title" content="Regulatory Evaluation | DEEPBOM" />
+<meta property="og:description" content="How DEEPBOM records what changed between a validated model and its deployed file, and where that evidence stops in a controlled change process." />
 <meta property="og:url" content="https://deepbom.org/evaluate/regulatory/" />
 <meta property="og:site_name" content="DEEPBOM" />
 <meta property="og:image" content="https://deepbom.org/web/share-regulatory.png" />
@@ -83,7 +96,7 @@
 <meta property="og:image:alt" content="DEEPBOM — Technical evidence for regulatory review" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Regulatory Evaluation | DEEPBOM" />
-<meta name="twitter:description" content="Map model identity, conversion records and AI BOM evidence to technical review topics, with explicit limits and separate responsibilities for validation." />
+<meta name="twitter:description" content="How DEEPBOM records what changed between a validated model and its deployed file, and where that evidence stops in a controlled change process." />
 <meta name="twitter:image" content="https://deepbom.org/web/share-regulatory.png" />
 <meta name="twitter:image:alt" content="DEEPBOM — Technical evidence for regulatory review" />
 </head>
@@ -102,7 +115,7 @@
 
     <section class="brief-section" id="samd-deployment">
       <h2>Use case: SaMD / MDSW deployment</h2>
-      <p>For teams developing Software as a Medical Device (SaMD), including Medical Device Software (MDSW) in the EU, an export, quantization change or model update creates a candidate that needs review. DEEPBOM supplies technical evidence for that review through the same model analysis and comparison workflow used for other AI deployments.</p>
+      <p>For teams developing Software as a Medical Device (SaMD), including Medical Device Software (MDSW) in the EU, retraining, fine-tuning, export, quantization or another model update creates a candidate that needs review. DEEPBOM supplies technical evidence for that review through the same model analysis and comparison workflow used for other AI deployments.</p>
       <ol class="plain-list">
         <li><strong>Identify the versions.</strong> Preserve the baseline and candidate model hashes, analyzer version, and available conversion records.</li>
         <li><strong>Review the changes.</strong> Compare serialized structure, input and output contracts, tensor storage and findings. Record unassessed properties explicitly.</li>
@@ -139,7 +152,7 @@
       <p>This is an engineering cross-reference, not a conformity checklist. Determine applicability, editions and transition dates for your device and jurisdiction. DEEPBOM is not endorsed by a regulator or notified body.</p>
       <div class="review-table-wrap"><table class="fact-table"><thead><tr><th>Review topic / source</th><th>DEEPBOM supplies</th><th>Still required from your process</th></tr></thead><tbody>
         <tr><th data-label="Review topic / source"><a href="https://eur-lex.europa.eu/eli/reg/2017/745/oj/eng">MDR Annex II §6.1(b)</a><br>Software verification and validation</th><td data-label="DEEPBOM supplies">Exact file hashes, serialized input/output contracts, comparison receipts and explicit gaps.</td><td data-label="Still required from your process">Device-level V&amp;V, representative inputs, clinical evaluation and approval of the controlled record.</td></tr>
-        <tr><th data-label="Review topic / source"><a href="https://webstore.iec.ch/en/publication/22794">IEC 62304:2006+A1:2015</a><br>§6 maintenance; §8 configuration management</th><td data-label="DEEPBOM supplies">Baseline/candidate identification, recorded changes and versioned analyzer evidence.</td><td data-label="Still required from your process">Lifecycle procedures, impact analysis, configuration status and authorized change control.</td></tr>
+        <tr><th data-label="Review topic / source"><a href="https://webstore.iec.ch/en/publication/22794">IEC 62304:2006+A1:2015</a><br>§6 maintenance; §8 configuration management</th><td data-label="DEEPBOM supplies">Change records for any model update, not only quantization: baseline/candidate identification, interface and structure differences, and versioned analyzer evidence.</td><td data-label="Still required from your process">Lifecycle procedures, impact analysis, configuration status and authorized change control.</td></tr>
         <tr><th data-label="Review topic / source"><a href="https://webstore.iec.ch/en/publication/63293">IEC 81001-5-1:2021</a> and <a href="https://health.ec.europa.eu/system/files/2022-01/md_cybersecurity_en.pdf">MDCG 2019-16 rev.1</a><br>Security lifecycle</th><td data-label="DEEPBOM supplies">Model inventory, observed metadata, provenance boundaries and CycloneDX/SPDX exports.</td><td data-label="Still required from your process">Complete product SBOM, threat analysis, vulnerability management and security testing.</td></tr>
         <tr><th data-label="Review topic / source"><a href="https://www.fda.gov/medical-devices/medical-device-cybersecurity/cybersecurity-resources-medical-device-manufacturers-guidance-resources-and-faqs">FD&amp;C Act §524B(b)(3)</a><br>SBOM for cyber devices</th><td data-label="DEEPBOM supplies">A model component record that can be integrated into a product SBOM.</td><td data-label="Still required from your process">All commercial, open-source and off-the-shelf device software components; model inventory alone is incomplete.</td></tr>
         <tr><th data-label="Review topic / source"><a href="https://eur-lex.europa.eu/eli/reg/2024/1689/oj/eng">EU AI Act Annex IV</a><br>Technical documentation</th><td data-label="DEEPBOM supplies">Versioned model identity, calculation methods, comparison scope and limitations.</td><td data-label="Still required from your process">System design, data governance, validation, risk management and other applicable documentation.</td></tr>

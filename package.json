@@ -22,6 +22,7 @@
   "scripts": {
     "generate:standard-fields": "node scripts/generate-standard-field-support.mjs",
     "check:docs": "node scripts/check-documentation.mjs",
+    "check:comparison-examples": "node scripts/check-model-change-examples.mjs",
     "check:docs-browser": "node scripts/check-documentation-browser.mjs",
     "check:standard-fields": "node scripts/check-standard-field-support.mjs",
     "generate:evidence-ir": "node scripts/generate-evidence-ir-catalog.mjs",

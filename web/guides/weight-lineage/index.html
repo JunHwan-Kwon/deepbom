@@ -3,6 +3,19 @@
 <title>How to verify an INT8 model against its FP32 original | DEEPBOM</title>
 <meta name="description" content="Compare complete supported model weights, inspect quantization and BatchNorm folding, enforce allowed changes, and export hash-bound CycloneDX and SPDX evidence.">
 <link rel="canonical" href="https://deepbom.org/guides/weight-lineage/"><link rel="stylesheet" href="/evaluate/evaluation.css"><script src="/web/lib/theme-ui.js"></script><meta property="og:type" content="website" />
+
+
+
+
+
+
+
+
+
+
+
+
+
 <meta property="og:title" content="How to verify an INT8 model against its FP32 original | DEEPBOM" />
 <meta property="og:description" content="Compare complete supported model weights, inspect quantization and BatchNorm folding, enforce allowed changes, and export hash-bound CycloneDX and SPDX evidence." />
 <meta property="og:url" content="https://deepbom.org/guides/weight-lineage/" />
@@ -10,15 +23,15 @@
 <meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta property="og:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="How to verify an INT8 model against its FP32 original | DEEPBOM" />
 <meta name="twitter:description" content="Compare complete supported model weights, inspect quantization and BatchNorm folding, enforce allowed changes, and export hash-bound CycloneDX and SPDX evidence." />
 <meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
-<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 </head>
 <body><header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav></header>
-<main class="brief-main"><p class="eyebrow">Guide / Weight lineage evidence</p><h1>How do I verify an INT8 model against its FP32 original?</h1>
+<main class="brief-main"><p class="eyebrow">Guide / Weight lineage evidence</p><h1>How do I verify an INT8 model against its FP32 original?</h1><p>This guide covers one change type. For retraining, fine-tuning, export and interface comparisons, see <a href="/guides/compare-model-artifacts/">Compare model artifacts</a>.</p>
 <p class="lede">Compare the original FP32 file with the INT8 deployment file using the applicable quantization procedures. DEEPBOM checks supported stored weights without running the model, reports matches and differences for each procedure, and retains unresolved tensors and numerical conditions. Agreement is not proof of historical derivation or task accuracy.</p>
 <section class="brief-section"><h2>Start in Search or the CLI</h2><p><a href="/search/?mode=compare#lineage">Compare a reference and deployment file</a>, select the reference and candidate ONNX files, and use Automatic to test the applicable conversion hypotheses. The detailed receipt defaults to a matching procedure when available; the review document retains every tested procedure. Both files remain in browser memory. The browser supports files up to 512 MiB each; unavailable external payloads remain unassessed.</p>
 <pre><code>deepbom lineage reference.fp32.onnx candidate.int8.onnx --json -o lineage.json
@@ -70,4 +83,4 @@ deepbom audit reference.fp32.onnx --fp16-risk --json</code></pre>
 <p>Every supported paired value contributes to cosine, relative L2, RMSE and equality counts. Zero norms, nonfinite values, unmatched tensors and unsupported encodings remain explicit. Choose <code>fine_tune</code> or <code>distillation</code> for observations without an ordinary conversion verdict. Equal values do not prove freezing; low cosine does not disprove ancestry.</p>
 <p>Optional <code>--lineage-declaration declaration.json</code> binds retained source JSON and SHA-256, a relation, exact parent/child revisions, artifact paths and both file hashes. The source must actually name the parent; supplied source relations and revisions must agree. A digest does not authenticate a publisher. <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/WEIGHT_LINEAGE.md#declaration-input">Declaration and mapping input contracts</a>.</p>
 <p>Use local MCP <code>deepbom_lineage</code> for the same comparison. Download a full receipt or a standards-valid Extended BOM from <a href="/search/?mode=compare#lineage">Search</a>. <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/MODEL_SEARCH.md">Graph method, corpus denominators and incremental indexing</a>.</p></section>
-<section><h2>Arithmetic and control comparisons</h2><p>The default nearest_even contract retains the strict half-step bound. Explicit nearest_even_fp32 instead checks binary32 quotient rounding and reports half-step residuals separately. The explicit <code>symmetric_int8_range</code> recipe reconstructs each ONNX weight channel’s scale from the reference maximum absolute value divided by 127 before FP32 serialization. The reconstructed scale must round exactly to the stored scale. Non-weight parameters use the FP32 contract. Use <code>--lineage-bias-method nearest_even</code> when the converter uses exact quotients for bias; Search and MCP expose the same explicit choice. Alternative full-tensor results appear in receipts without changing the selected hypothesis. Search also accepts labelled control receipts for descriptive per-tensor ranks against the same reference; these are not ancestry probabilities.</p><p><a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/WEIGHT_LINEAGE.md#labelled-control-receipts">Control JSON and exact arithmetic contracts</a> · <a href="/search/">Public graph and paired-weight receipts</a></p></section></main><footer class="brief-footer">Serialized evidence. Explicit hypotheses. Complete coverage counts.</footer></body></html>
+<section><h2>Arithmetic and control comparisons</h2><p>The default nearest_even contract retains the strict half-step bound. Explicit nearest_even_fp32 instead checks binary32 quotient rounding and reports half-step residuals separately. The explicit <code>symmetric_int8_range</code> recipe reconstructs each ONNX weight channel’s scale from the reference maximum absolute value divided by 127 before FP32 serialization. The reconstructed scale must round exactly to the stored scale. Non-weight parameters use the FP32 contract. Use <code>--lineage-bias-method nearest_even</code> when the converter uses exact quotients for bias; Search and MCP expose the same explicit choice. Alternative full-tensor results appear in receipts without changing the selected hypothesis. Search also accepts labelled control receipts for descriptive per-tensor ranks against the same reference; these are not ancestry probabilities.</p><p><a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/docs/WEIGHT_LINEAGE.md#labelled-control-receipts">Control JSON and exact arithmetic contracts</a> · <a href="/search/">Public graph and paired-weight receipts</a></p></section><section><h2>Choose the question before the procedure</h2><table class="fact-table"><thead><tr><th>Change or storage</th><th>Procedure</th><th>Evidence boundary</th></tr></thead><tbody><tr><td>Retraining / fine-tuning</td><td><code>fine_tune</code></td><td>Full paired-value observations; no conversion or accuracy verdict.</td></tr><tr><td>Distillation / QAT</td><td><code>distillation</code>, <code>qat</code></td><td>Observations only; the producer must supply training history.</td></tr><tr><td>FP16 / affine INT8</td><td><code>nearest_even</code>, <code>nearest_even_fp32</code>, signed <code>symmetric_int8_range</code></td><td>Each tests its stated arithmetic; unsupported scales stay unassessed.</td></tr><tr><td>FP8 E4M3FN</td><td><code>fp8_e4m3fn_*</code></td><td>Supported BF16 source and scale layouts only.</td></tr><tr><td>GGUF blocks</td><td><code>gguf_scalar_reference</code>, <code>gguf_scalar_production</code></td><td>A GGUF reference and supported encoder contract are required.</td></tr><tr><td>Unknown conversion / export</td><td><code>unspecified</code></td><td>Retain paired-value observations and explicit mapping gaps.</td></tr></tbody></table></section></main><footer class="brief-footer">Serialized evidence. Explicit hypotheses. Complete coverage counts.</footer></body></html>

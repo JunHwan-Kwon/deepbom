@@ -1,11 +1,12 @@
 // One ordered catalog for static navigation, section search and sitemap coverage.
 export const DOCUMENTATION_GROUPS = [
   ['start', 'Start here'], ['contracts', 'Evidence & contracts'], ['standards', 'BOM standards'],
-  ['interfaces', 'CLI & integrations'], ['workflows', 'Practical guides'], ['validation', 'Validation & versions'], ['project', 'Project'],
+  ['interfaces', 'CLI & integrations'], ['workflows', 'Practical guides'], ['examples', 'Change examples'], ['validation', 'Validation & versions'], ['project', 'Project'],
 ];
 const page = (path, title, group, description, keywords = '') => ({ path: `/guides/${path}`, title, group, description, keywords });
 export const DOCUMENTATION_PAGES = [
   page('', 'Documentation', 'start', 'Choose a reading path, inspect evidence, or look up a contract.', '문서 가이드 시작 독스'),
+  page('compare-model-artifacts/', 'Compare two artifacts', 'start', 'Review baseline/candidate differences with explicit comparison coverage.', '비교 변경 배포'),
   page('quickstart/', 'Quickstart', 'start', 'Inspect one artifact, read the result and export a BOM.', 'install first sample perturbation drift sensitivity local runtime 로그인 섭동 설치 시작'),
   page('inspectors/', 'Inspection reference', 'start', 'Generated format maturity, implementation sources and reproducible checks.', 'scanner 검사 지원 형식'),
   page('receipts/', 'Receipts & downloads', 'start', 'Interpret coverage and reuse Standard or Extended model BOMs.', 'receipt 영수증 에비던스 다운로드 가중치'),
@@ -28,9 +29,14 @@ export const DOCUMENTATION_PAGES = [
   page('inspect-gguf-tensor-encodings/', 'Inspect GGUF tensor encodings', 'workflows', 'Inspect mixed tensor encodings and serialized storage.', 'GGUF 정밀도 저장'),
   page('weight-lineage/', 'Verify an INT8 model against its FP32 original', 'workflows', 'Compare every paired ONNX weight, inspect conversion bounds and download a standard-compliant BOM receipt.', 'lineage quantization FP32 INT8 BatchNorm FP16 weights 계보 가중치'),
   page('model-search/', 'Model Search & structural spread', 'workflows', 'Compare public or local tensor structures, inspect declared lineage and reproduce catalog-scoped spread scores.', 'search architecture similarity weights lineage rank impact 구조 검색 유사도 계보'),
-  page('compare-model-artifacts/', 'Compare two artifacts', 'workflows', 'Review baseline/candidate differences with explicit comparison coverage.', '비교 변경 배포'),
   page('omop-metadata/', 'Connect OMOP metadata', 'workflows', 'Connect data, cohorts and model lineage without inferring clinical validity.', '의료 출처 데이터'),
   page('jetson-orin-optimization/', 'Jetson & external evaluations', 'workflows', 'Connect CUDA/Jetson candidates with external MLflow evaluation evidence.', '최적화 측정'),
+  page('compare-model-artifacts/examples/fine-tuned/', 'Fine-tuned update', 'examples', 'Same graph; observed parameter changes.', 'comparison review diff example'),
+  page('compare-model-artifacts/examples/framework-export/', 'PyTorch → ONNX', 'examples', 'Equal recorded weights; graph scope remains explicit.', 'comparison review diff example'),
+  page('compare-model-artifacts/examples/cross-format/', 'ONNX / TFLite', 'examples', 'Cross-format comparison with unsupported mappings disclosed.', 'comparison review diff example'),
+  page('compare-model-artifacts/examples/structure/', 'Additional layer', 'examples', 'Changed graph structure under an allowed-change gate.', 'comparison review diff example'),
+  page('compare-model-artifacts/examples/interface/', 'Interface change', 'examples', 'Same weights; changed input and output batch contracts.', 'comparison review diff example'),
+  page('compare-model-artifacts/examples/fp32-int8/', 'FP32 → INT8', 'examples', 'Matrix weight quantization under explicit FP32 arithmetic.', 'comparison review diff example'),
   page('reference/conformance/', 'Validation & reproducibility', 'validation', 'Separate structural, semantic and evidence checks; retain reproducible identities.', '검증 오류 버그 재현'),
   page('reference/versions/', 'Versions & document scope', 'validation', 'Distinguish the web build, package, IR method, compatibility catalog and standard versions.', '버전 변경 이력'),
   page('project/', 'Project maintenance', 'project', 'Report errors, review code and methods, verify changes and follow releases.', '운영 관리 기여 버그 코드 릴리스'),

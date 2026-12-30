@@ -1,0 +1,108 @@
+{
+  "schema": "deepbom.comparison_examples.v1",
+  "license": "Apache-2.0",
+  "origin": "DEEPBOM-authored synthetic teaching models, not a clinical or pretrained benchmark",
+  "seed": 142,
+  "generator_sha256": "61a4b9323b71945b674229f98b1e3c3ffd68b80927f2691894f4f0eb7ba4b7d4",
+  "frameworks": {
+    "torch": "2.8.0+cpu",
+    "onnx": "1.17.0",
+    "tensorflow": "2.20.0"
+  },
+  "training": {
+    "baseline_steps": 80,
+    "fine_tune_steps": 20,
+    "optimizer": "SGD",
+    "learning_rate": 0.05,
+    "baseline_final_loss": 0.07214716076850891,
+    "updated_final_loss": 0.02779231406748295,
+    "input": "linspace(-1,1,48).reshape(16,3)",
+    "targets": "[x0 + 0.2*x1, 0.4*x2]; fine-tune target offset [0.1,-0.05]"
+  },
+  "files": {
+    "batch-two.onnx": {
+      "sha256": "abeb737227d08adc383eae74e935923e1b50f87045e8894519d20f240d93f7b3",
+      "bytes": 548
+    },
+    "extra-layer.onnx": {
+      "sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+      "bytes": 836
+    },
+    "fine-tuned.onnx": {
+      "sha256": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "bytes": 548
+    },
+    "int8.onnx": {
+      "sha256": "20ff9d4813d0d23a009018db5106530be5f89a54f5bfd0a50537db9a58001056",
+      "bytes": 792
+    },
+    "reference.onnx": {
+      "sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "bytes": 548
+    },
+    "reference.safetensors": {
+      "sha256": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "bytes": 456
+    },
+    "reference.tflite": {
+      "sha256": "8197a9c5bb9b76a46f0ce3cd1da122cafb44aceb949851b1595c564ab467e28b",
+      "bytes": 1380
+    }
+  },
+  "examples": [
+    {
+      "id": "fine-tuned",
+      "title": "Fine-tuned update",
+      "reference": "reference.onnx",
+      "candidate": "fine-tuned.onnx",
+      "method": "fine_tune",
+      "allowed_change": "weights_only",
+      "description": "Twenty additional SGD steps on shifted synthetic regression targets. Same graph and interfaces; changed weight values. No task-quality verdict."
+    },
+    {
+      "id": "framework-export",
+      "title": "PyTorch \u2192 ONNX export",
+      "reference": "reference.safetensors",
+      "candidate": "reference.onnx",
+      "method": "unspecified",
+      "allowed_change": "preserve_interface_and_structure",
+      "description": "The same PyTorch state is saved as SafeTensors and exported to ONNX. SafeTensors has no serialized execution graph or interface; these comparisons remain pending."
+    },
+    {
+      "id": "cross-format",
+      "title": "ONNX / TFLite serialization",
+      "reference": "reference.onnx",
+      "candidate": "reference.tflite",
+      "method": "unspecified",
+      "allowed_change": "preserve_interface_and_structure",
+      "description": "Two independent framework exports using the same trained parameters. This is not evidence of an ONNX-to-TFLite converter history. Layout-dependent tensor matches remain explicitly unassessed."
+    },
+    {
+      "id": "structure",
+      "title": "An additional layer",
+      "reference": "reference.onnx",
+      "candidate": "extra-layer.onnx",
+      "method": "unspecified",
+      "allowed_change": "preserve_interface_and_structure",
+      "description": "An identity-initialized hidden linear layer and ReLU are inserted. Serialized structure changes; mathematical equivalence is not certified."
+    },
+    {
+      "id": "interface",
+      "title": "Input / output batch change",
+      "reference": "reference.onnx",
+      "candidate": "batch-two.onnx",
+      "method": "unspecified",
+      "allowed_change": "preserve_interface_and_structure",
+      "description": "The same parameters are exported with batch 2 instead of batch 1. Input and output contracts change."
+    },
+    {
+      "id": "fp32-int8",
+      "title": "FP32 \u2192 INT8",
+      "reference": "reference.onnx",
+      "candidate": "int8.onnx",
+      "method": "nearest_even_fp32",
+      "allowed_change": "any",
+      "description": "Matrix parameters use symmetric INT8 Q/DQ, FP32 division and nearest-even rounding. Biases remain FP32; this example is not full activation quantization."
+    }
+  ]
+}

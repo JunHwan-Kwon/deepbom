@@ -233,7 +233,7 @@ await writeFile(path.join(dist, "robots.txt"), [
 await writeFile(path.join(dist, "llms.txt"), [
   "# DEEPBOM",
   "",
-  "> Model analysis and evidence for AI deployment. DEEPBOM identifies a model",
+  "> DEEPBOM compares two model files and records what changed. It identifies each model",
   "> artifact by hash, records what its serialized contracts actually state, and",
   "> keeps static derivations, target assumptions, and imported runtime",
   "> observations separate so each claim carries its own evidence class.",

@@ -1,0 +1,436 @@
+{
+  "schema": "deepbom.comparison_session.v1",
+  "created_at": "2026-12-30T07:19:05.884Z",
+  "analyzer_version": "2.9.9",
+  "build_commit": "8b9750bf7eb690272fc0bc71e9a7b398f2f55ab5",
+  "source_state": "clean",
+  "bundle_sha256": "51deb3cc6bc722b90c4ba7d3844d4b0caaaa3b1aec6c2c7b824e94d85a4d4fdf",
+  "rulepack_sha256": "99a9c2e34fb2b522e0b0e49e991f222385ca98635e64589bfadc41e612fe5f88",
+  "mode": "manual",
+  "outcomes": [
+    {
+      "method": "unspecified",
+      "label": "Unspecified conversion procedure",
+      "receipt_sha256": "da12c5e0fab57e90abada74dc0e9a64c523201312db78668f425ed40c1eb7168",
+      "outcome": "agreement",
+      "matched": 4,
+      "different": 0,
+      "unassessed": 0,
+      "reference_gaps": 0,
+      "other_scopes": 0,
+      "compared_values": "26",
+      "numerical": "no_recorded_exception",
+      "policy": null
+    }
+  ],
+  "changes": {
+    "baseline_sha256": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+    "candidate_sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+    "interfaces": "not_assessed",
+    "structure": {
+      "status": "not_assessed",
+      "reason": "Two recorded main graphs are required."
+    },
+    "weights": {
+      "total": 4,
+      "changed": 0,
+      "equal": 4,
+      "unassessed": 0
+    },
+    "badges": [
+      "Format change",
+      "Precision change"
+    ],
+    "policies": {
+      "weights_only": null,
+      "preserve_interface_and_structure": null
+    },
+    "metadata": null,
+    "name_hints": {
+      "fake_quant": 0,
+      "fold": 0
+    },
+    "semantic_diff": null,
+    "scope": "Weight counts refer to fully observed paired decoded values (dequantized where supported), not conversion verdicts. Graph alignment proposes locations, not execution equivalence. Unknown evidence never establishes unchanged behavior."
+  },
+  "allowed_change": "preserve_interface_and_structure",
+  "example": {
+    "title": "PyTorch → ONNX export",
+    "description": "The same PyTorch state is saved as SafeTensors and exported to ONNX. SafeTensors has no serialized execution graph or interface; these comparisons remain pending.",
+    "origin": "DEEPBOM-authored synthetic teaching models, not a clinical or pretrained benchmark"
+  },
+  "entries": [
+    {
+      "receipt": {
+        "schema": "deepbom.weight_lineage.v1",
+        "method_version": "1.6.0",
+        "baseline": {
+          "filename": "reference.safetensors",
+          "sha256": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df"
+        },
+        "candidate": {
+          "filename": "reference.onnx",
+          "sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+        },
+        "hypothesis": {
+          "method": "unspecified",
+          "fold_batchnorm": false,
+          "mapping": []
+        },
+        "status": "consistent",
+        "coverage": {
+          "candidate_tensors": 4,
+          "matched": 4,
+          "out_of_bound": 0,
+          "unmatched": 0,
+          "not_assessed": 0,
+          "compared_values": "26",
+          "unmatched_baseline": [],
+          "excluded_quantization_parameters": {
+            "baseline": [],
+            "candidate": []
+          },
+          "folded_baseline_parameters": [],
+          "other_tensor_scopes": []
+        },
+        "parameter_coverage": {
+          "weight": {
+            "total": 2,
+            "matched": 2,
+            "out_of_bound": 0,
+            "unmatched": 0,
+            "not_assessed": 0
+          },
+          "bias": {
+            "total": 2,
+            "matched": 2,
+            "out_of_bound": 0,
+            "unmatched": 0,
+            "not_assessed": 0
+          },
+          "other_initializer": {
+            "total": 0,
+            "matched": 0,
+            "out_of_bound": 0,
+            "unmatched": 0,
+            "not_assessed": 0
+          }
+        },
+        "tensors": [
+          {
+            "candidate": "0.weight",
+            "baseline": "0.weight",
+            "shape": [
+              4,
+              3
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "weight",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "serialized_sources": {
+              "baseline": "main_graph_initializer",
+              "candidate": "main_graph_initializer"
+            },
+            "decoding": {
+              "baseline": {
+                "representation": "stored_scalar",
+                "payload_sha256": "61760afcd3e969d9d7ce38ec5c2f2cb107687082d7958dfcbd5a27a76b453701",
+                "invalid_encoding_count": 0
+              },
+              "candidate": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              }
+            },
+            "status": "match",
+            "reason": null,
+            "compared_value_count": "12",
+            "half_step_exceeded_count": null,
+            "different_value_count": "0",
+            "rounding_mismatch_count": null,
+            "saturated_reference_count": null,
+            "nonfinite_count": "0",
+            "maximum_absolute_error": 0,
+            "maximum_error_steps": null,
+            "numerical_similarity": {
+              "method": "deepbom.full_tensor_similarity.v1",
+              "scope": "all paired decoded values",
+              "value_count": "12",
+              "finite_pair_count": "12",
+              "nonfinite_pair_count": "0",
+              "equal_value_count": "12",
+              "signed_zero_difference_count": "0",
+              "observed": "equal_values",
+              "cosine": 1,
+              "cosine_unavailable_reason": null,
+              "relative_l2": 0,
+              "relative_l2_unavailable_reason": null,
+              "rmse": 0,
+              "maximum_absolute_error": 0,
+              "boundary": "Numerical distance is not a training-history decision. Low cosine does not disprove fine-tuning; permutations can change coordinate-wise distance. Zero buffers carry no cosine evidence."
+            },
+            "affine_arithmetic": null,
+            "floating_conversion": null,
+            "arithmetic": "Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions",
+            "examples": [],
+            "quantization": null,
+            "fp16_risk": {
+              "value_count": 12,
+              "finite_count": 12,
+              "nonfinite_count": 0,
+              "exceeds_max_finite_count": 0,
+              "overflow_to_infinity_count": 0,
+              "underflow_to_zero_count": 0,
+              "rounded_subnormal_count": 0,
+              "examples": [],
+              "method": "IEEE binary16 round-to-nearest ties-to-even; subnormals retained. A backend that flushes subnormals has an additional, separately reported risk."
+            }
+          },
+          {
+            "candidate": "0.bias",
+            "baseline": "0.bias",
+            "shape": [
+              4
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "bias",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "serialized_sources": {
+              "baseline": "main_graph_initializer",
+              "candidate": "main_graph_initializer"
+            },
+            "decoding": {
+              "baseline": {
+                "representation": "stored_scalar",
+                "payload_sha256": "49ba31f348c895f8c7ccfe27a0e6c790ba99719f7835c9a99b4e430587ffd8f7",
+                "invalid_encoding_count": 0
+              },
+              "candidate": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              }
+            },
+            "status": "match",
+            "reason": null,
+            "compared_value_count": "4",
+            "half_step_exceeded_count": null,
+            "different_value_count": "0",
+            "rounding_mismatch_count": null,
+            "saturated_reference_count": null,
+            "nonfinite_count": "0",
+            "maximum_absolute_error": 0,
+            "maximum_error_steps": null,
+            "numerical_similarity": {
+              "method": "deepbom.full_tensor_similarity.v1",
+              "scope": "all paired decoded values",
+              "value_count": "4",
+              "finite_pair_count": "4",
+              "nonfinite_pair_count": "0",
+              "equal_value_count": "4",
+              "signed_zero_difference_count": "0",
+              "observed": "equal_values",
+              "cosine": 1,
+              "cosine_unavailable_reason": null,
+              "relative_l2": 0,
+              "relative_l2_unavailable_reason": null,
+              "rmse": 0,
+              "maximum_absolute_error": 0,
+              "boundary": "Numerical distance is not a training-history decision. Low cosine does not disprove fine-tuning; permutations can change coordinate-wise distance. Zero buffers carry no cosine evidence."
+            },
+            "affine_arithmetic": null,
+            "floating_conversion": null,
+            "arithmetic": "Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions",
+            "examples": [],
+            "quantization": null,
+            "fp16_risk": {
+              "value_count": 4,
+              "finite_count": 4,
+              "nonfinite_count": 0,
+              "exceeds_max_finite_count": 0,
+              "overflow_to_infinity_count": 0,
+              "underflow_to_zero_count": 0,
+              "rounded_subnormal_count": 0,
+              "examples": [],
+              "method": "IEEE binary16 round-to-nearest ties-to-even; subnormals retained. A backend that flushes subnormals has an additional, separately reported risk."
+            }
+          },
+          {
+            "candidate": "2.weight",
+            "baseline": "2.weight",
+            "shape": [
+              2,
+              4
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "weight",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "serialized_sources": {
+              "baseline": "main_graph_initializer",
+              "candidate": "main_graph_initializer"
+            },
+            "decoding": {
+              "baseline": {
+                "representation": "stored_scalar",
+                "payload_sha256": "523da06c9f37dcc6adbf571be806fe0cfc2682d62f8e7d8010806baba34fee32",
+                "invalid_encoding_count": 0
+              },
+              "candidate": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              }
+            },
+            "status": "match",
+            "reason": null,
+            "compared_value_count": "8",
+            "half_step_exceeded_count": null,
+            "different_value_count": "0",
+            "rounding_mismatch_count": null,
+            "saturated_reference_count": null,
+            "nonfinite_count": "0",
+            "maximum_absolute_error": 0,
+            "maximum_error_steps": null,
+            "numerical_similarity": {
+              "method": "deepbom.full_tensor_similarity.v1",
+              "scope": "all paired decoded values",
+              "value_count": "8",
+              "finite_pair_count": "8",
+              "nonfinite_pair_count": "0",
+              "equal_value_count": "8",
+              "signed_zero_difference_count": "0",
+              "observed": "equal_values",
+              "cosine": 1,
+              "cosine_unavailable_reason": null,
+              "relative_l2": 0,
+              "relative_l2_unavailable_reason": null,
+              "rmse": 0,
+              "maximum_absolute_error": 0,
+              "boundary": "Numerical distance is not a training-history decision. Low cosine does not disprove fine-tuning; permutations can change coordinate-wise distance. Zero buffers carry no cosine evidence."
+            },
+            "affine_arithmetic": null,
+            "floating_conversion": null,
+            "arithmetic": "Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions",
+            "examples": [],
+            "quantization": null,
+            "fp16_risk": {
+              "value_count": 8,
+              "finite_count": 8,
+              "nonfinite_count": 0,
+              "exceeds_max_finite_count": 0,
+              "overflow_to_infinity_count": 0,
+              "underflow_to_zero_count": 0,
+              "rounded_subnormal_count": 0,
+              "examples": [],
+              "method": "IEEE binary16 round-to-nearest ties-to-even; subnormals retained. A backend that flushes subnormals has an additional, separately reported risk."
+            }
+          },
+          {
+            "candidate": "2.bias",
+            "baseline": "2.bias",
+            "shape": [
+              2
+            ],
+            "baseline_dtype": "FLOAT32",
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "bias",
+            "matching_basis": "unique_exact_tensor_name",
+            "transformation": null,
+            "serialized_sources": {
+              "baseline": "main_graph_initializer",
+              "candidate": "main_graph_initializer"
+            },
+            "decoding": {
+              "baseline": {
+                "representation": "stored_scalar",
+                "payload_sha256": "4ef752c1d6bc4de9662c752666e87e45f0e17b044da67c2050a3cc75c6b78d60",
+                "invalid_encoding_count": 0
+              },
+              "candidate": {
+                "representation": "stored_scalar",
+                "payload_sha256": null,
+                "invalid_encoding_count": 0
+              }
+            },
+            "status": "match",
+            "reason": null,
+            "compared_value_count": "2",
+            "half_step_exceeded_count": null,
+            "different_value_count": "0",
+            "rounding_mismatch_count": null,
+            "saturated_reference_count": null,
+            "nonfinite_count": "0",
+            "maximum_absolute_error": 0,
+            "maximum_error_steps": null,
+            "numerical_similarity": {
+              "method": "deepbom.full_tensor_similarity.v1",
+              "scope": "all paired decoded values",
+              "value_count": "2",
+              "finite_pair_count": "2",
+              "nonfinite_pair_count": "0",
+              "equal_value_count": "2",
+              "signed_zero_difference_count": "0",
+              "observed": "equal_values",
+              "cosine": 1,
+              "cosine_unavailable_reason": null,
+              "relative_l2": 0,
+              "relative_l2_unavailable_reason": null,
+              "rmse": 0,
+              "maximum_absolute_error": 0,
+              "boundary": "Numerical distance is not a training-history decision. Low cosine does not disprove fine-tuning; permutations can change coordinate-wise distance. Zero buffers carry no cosine evidence."
+            },
+            "affine_arithmetic": null,
+            "floating_conversion": null,
+            "arithmetic": "Serialized numeric values; exact binary-rational half-step and ties-to-even boundary decisions",
+            "examples": [],
+            "quantization": null,
+            "fp16_risk": {
+              "value_count": 2,
+              "finite_count": 2,
+              "nonfinite_count": 0,
+              "exceeds_max_finite_count": 0,
+              "overflow_to_infinity_count": 0,
+              "underflow_to_zero_count": 0,
+              "rounded_subnormal_count": 0,
+              "examples": [],
+              "method": "IEEE binary16 round-to-nearest ties-to-even; subnormals retained. A backend that flushes subnormals has an additional, separately reported risk."
+            }
+          }
+        ],
+        "structural_comparison": {
+          "status": "not_assessed",
+          "reason": "serialized_graph_missing"
+        },
+        "weight_regions": {
+          "order": "candidate serialized initializer order; not inferred execution order",
+          "regions": [
+            {
+              "start": 0,
+              "end": 3,
+              "tensor_count": 4,
+              "observed": "equal_values",
+              "candidate_tensors": [
+                "0.weight",
+                "0.bias",
+                "2.weight",
+                "2.bias"
+              ]
+            }
+          ]
+        },
+        "historical_derivation": "not_established",
+        "model_execution": false,
+        "interpretation_boundary": "Exhaustive comparison of the reported paired tensor values under an explicit conversion hypothesis. Numerical consistency does not authenticate publisher identity, prove historical derivation, or establish graph equivalence, accuracy, calibration quality or regulatory approval. Unpaired and unassessed tensors remain outside the conclusion.",
+        "receipt_sha256": "da12c5e0fab57e90abada74dc0e9a64c523201312db78668f425ed40c1eb7168"
+      },
+      "policy": null
+    }
+  ]
+}

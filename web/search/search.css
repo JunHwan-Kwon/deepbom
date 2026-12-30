@@ -89,3 +89,5 @@ button.primary:hover:not(:disabled){background:#164f42;color:#fff}#lineage .cont
 .ordered-diff .controls input[type=checkbox]{width:18px;min-height:18px;height:18px;margin-right:.5rem}.ordered-diff .controls label{display:flex;align-items:center;min-width:0}
 
 #status{min-block-size:3em}.catalog-context{min-block-size:2.5em}
+
+.change-summary{border:1px solid var(--line,#cad7d1);border-radius:16px;padding:clamp(16px,3vw,28px);margin-block:20px;background:var(--surface,var(--card-bg,transparent))}.change-summary h3{margin-top:0}.change-summary dl{display:grid;grid-template-columns:90px 1fr;gap:10px}.change-summary dt{font-weight:600}.change-summary dd{margin:0}.change-badges{display:flex;gap:8px;flex-wrap:wrap}.change-badges span{border:1px solid currentColor;border-radius:20px;padding:4px 10px;font-size:.85rem}.change-scope-result{border-top:1px solid var(--line,#cad7d1);padding-top:16px}.change-scope-result ul{font-size:.9rem;padding-left:20px}@media(max-width:480px){.change-summary dl{display:block}.change-summary dd{margin:4px 0 12px}}

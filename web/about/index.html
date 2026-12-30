@@ -36,7 +36,7 @@
           "name": "What is DEEPBOM?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format."
+            "text": "DEEPBOM compares two model files and records what changed, with evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format."
           }
         },
         {
@@ -67,6 +67,19 @@
     }
   ]
 }</script>
+
+
+
+
+
+
+
+
+
+
+
+
+
 <meta property="og:title" content="About DEEPBOM | Model evidence for deployment decisions" />
 <meta property="og:description" content="Learn how DEEPBOM inspects model artifacts, compares releases and exports evidence. Explore deployment use cases, capabilities, privacy and evidence limits." />
 <meta property="og:url" content="https://deepbom.org/about/" />
@@ -74,12 +87,12 @@
 <meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta property="og:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="About DEEPBOM | Model evidence for deployment decisions" />
 <meta name="twitter:description" content="Learn how DEEPBOM inspects model artifacts, compares releases and exports evidence. Explore deployment use cases, capabilities, privacy and evidence limits." />
 <meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
-<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 </head><body>
 <a class="about-skip" href="#about-title">Skip to About DEEPBOM</a>
 <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/" aria-current="page">About</a><a href="/get-started/">Get started</a><a href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav><button id="themeToggle" class="theme-toggle" type="button"><span id="themeToggleLabel">Theme</span></button></header>
@@ -87,7 +100,7 @@
       <div class="product-about-intro">
         <p class="product-about-kicker">About DEEPBOM</p>
         <h1 id="about-title">Model evidence for deployment decisions.</h1>
-        <p>Inspect the model artifact, review changes, and preserve the evidence behind deployment decisions. Work across server, edge and on-device environments with the browser analyzer, desktop app, CLI, or AI connection.</p>
+        <p>Compare versions of a model after retraining, fine-tuning, export, conversion or quantization, and record what changed in interfaces, structure and supported weights. Inspect the model artifact, review changes, and preserve the evidence behind deployment decisions. Work across server, edge and on-device environments with the browser analyzer, desktop app, CLI, or AI connection.</p>
         <nav class="product-about-links" aria-label="Learn model inspection">
           <a href="/get-started/">Install or connect DEEPBOM</a>
           <a href="/guides/">Documentation: concepts, contracts and guides</a>
@@ -99,7 +112,7 @@
         </nav>
       </div>
       <section id="faq" class="product-about-faq" aria-label="Frequently asked questions">
-        <details class="product-about-question"><summary>What is DEEPBOM?</summary><p>DEEPBOM provides model analysis and evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format.</p></details>
+        <details class="product-about-question"><summary>What is DEEPBOM?</summary><p>DEEPBOM compares two model files and records what changed, with evidence for AI deployment. It inspects ONNX, TFLite, GGUF, SafeTensors, Core ML and ExecuTorch artifacts locally, reporting SHA-256 identity, serialized structure, tensor encodings, quantization evidence, defects, cautions and evidence gaps. Supported analysis depth depends on the format.</p></details>
         <details class="product-about-question"><summary>Does static analysis execute model code?</summary><p>The static audit reads serialized model artifacts without executing model code. Optional browser runtime benchmarks are separate, explicit actions, and their measurements are reported separately from static evidence.</p></details>
         <details class="product-about-question"><summary>Does the web analyzer upload my model?</summary><p>Static analysis in the web workspace runs on your device. The selected model bytes are not uploaded to DEEPBOM. Optional telemetry requires consent. AI assistant connections have separate data paths; an attachment shared with ChatGPT has already been shared with that host.</p></details>
         <details class="product-about-question"><summary>What can I export, and what does the evidence establish?</summary><p>The web workspace provides evidence JSON, CycloneDX and SPDX exports, plus supported SVG, PNG and model-view bundles. The available views depend on the artifact. Static evidence does not establish measured runtime performance, model accuracy, clinical validity or regulatory compliance.</p></details>
@@ -131,7 +144,7 @@
         </div>
       </section>
       <section class="brief-section" id="research">      <h2>Research context</h2>
-      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, and Yonsei Institute for Digital Health, Yonsei University, Seoul, Republic of Korea. It addresses an evidence gap between the model described during development and the exact artifact deployed after export or quantization. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p></section>
+      <p>DEEPBOM is developed by Jun-Hwan Kwon, Ph.D., Research Assistant Professor at the Anesthesia and Pain Research Institute, Yonsei University College of Medicine, and Yonsei Institute for Digital Health, Yonsei University, Seoul, Republic of Korea. It addresses an evidence gap between the validated model and the artifact actually deployed after retraining, fine-tuning, export, conversion or quantization. It supports structured characterization of deployment-relevant artifact properties, runtime assumptions, and target-specific engineering signals for medical and general AI deployment.</p></section>
       <section class="product-about-scope" id="capabilities" aria-labelledby="capabilities-title">
         <h2 id="capabilities-title">Analysis capabilities, implementation and evidence limits</h2>
       <h3>Key capabilities</h3>

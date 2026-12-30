@@ -18,7 +18,7 @@ export async function stageModelSelection(files,{model,bundle,data}){
 export function mountPairedFileEntry(openComparison,doc=document,prepare=()=>{}){
  const input=doc.getElementById('fileInput'),entry=doc.getElementById('artifactEntry'),run=doc.getElementById('runAudit');
  if(!input||input.dataset.pairEntry)return;input.dataset.pairEntry='true';input.multiple=true;
- let pair=null,selected=[];
+ let pair=null,selected=[],comparisonOptions={};
  const card=doc.createElement('section');card.className='entry-pair';card.hidden=true;card.setAttribute('aria-label','Selected comparison files');
  const files=doc.createElement('dl'),swap=doc.createElement('button');swap.type='button';swap.textContent='Swap reference and deployment';card.append(files,swap);entry.prepend(card);
  const clear=()=>{pair=null;card.hidden=true;delete entry.dataset.pair;};
@@ -36,7 +36,7 @@ export function mountPairedFileEntry(openComparison,doc=document,prepare=()=>{})
   let incoming=[...(event.type==='drop'?event.dataTransfer?.files||[]:input.files||[])];if(!incoming.length)return;
   if(entry.dataset.phase==='running'){event.preventDefault();event.stopImmediatePropagation();return;}
   if(input.dataset.append==='true'||event.type==='drop'&&event.target.closest('#artifactEntry'))incoming=[...selected,...incoming];
-  delete input.dataset.append;selected=incoming;clear();
+  delete input.dataset.append;selected=incoming;comparisonOptions={};clear();
   if(event.type==='change'){const data=new DataTransfer();selected.forEach(f=>data.items.add(f));input.files=data.files;}
   const roots=selected.filter(f=>/\.(onnx|tflite|gguf|safetensors|mlmodel|pte|pb|h5|hdf5|keras|pt2|pt|pth|ckpt)$/i.test(f.name));
   if(roots.length<2||isPackage(selected))return;
@@ -47,7 +47,8 @@ export function mountPairedFileEntry(openComparison,doc=document,prepare=()=>{})
   pair=roots;show();run.focus({preventScroll:true});
  };
  input.addEventListener('change',receive,{capture:true});doc.getElementById('dropzone').addEventListener('drop',receive,{capture:true});
- run.addEventListener('click',event=>{if(!pair)return;event.preventDefault();event.stopImmediatePropagation();openComparison(pair[1],{referenceFile:pair[0]});},{capture:true});
+ entry.addEventListener('comparison-example',event=>{if(entry.dataset.phase==='running')return;event.preventDefault();stage(event.detail.files);comparisonOptions={method:event.detail.method,changeScope:event.detail.changeScope,example:event.detail.example};});
+ run.addEventListener('click',event=>{if(!pair)return;event.preventDefault();event.stopImmediatePropagation();openComparison(pair[1],{referenceFile:pair[0],comparisonOptions});},{capture:true});
  new MutationObserver(()=>{if(pair&&['empty','preparing','unavailable'].includes(entry.dataset.phase))clear();}).observe(entry,{attributes:true,attributeFilter:['data-phase']});
  return ()=>pair?.[1]||null;
 }

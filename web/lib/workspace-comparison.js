@@ -13,9 +13,9 @@ export function openLocalWeightComparison(file,options={}){
  if(file instanceof File)openComparison(file,options);
  else{const input=document.getElementById('artifactInputDisclosure');if(input)input.open=true;document.getElementById('fileInput')?.focus();}
 }
-function openComparison(file,{id,peer,metric,publicModelId=null,referenceFile=null}={}){
+function openComparison(file,{id,peer,metric,publicModelId=null,referenceFile=null,comparisonOptions={}}={}){
  const entry=document.getElementById('artifactEntry');if(entry?.dataset.phase==='running'){document.getElementById('homeSearchStatus').textContent='Wait for the current analysis to finish before opening another comparison.';return;}
- const key=JSON.stringify([id,peer,metric,publicModelId]);
+ const key=JSON.stringify([id,peer,metric,publicModelId,comparisonOptions]);
  if(active?.key===key&&active.file===file&&active.referenceFile===referenceFile){reveal(active.root);return;}
  active?.cleanup();
  const returnToOrigin=rememberViewport(),root=document.createElement('section'),header=document.createElement('header'),back=document.createElement('button'),label=document.createElement('span'),message=document.createElement('p'),frame=document.createElement('iframe'),nonce=crypto.randomUUID();
@@ -29,7 +29,7 @@ function openComparison(file,{id,peer,metric,publicModelId=null,referenceFile=nu
  const cleanup=()=>{clearTimeout(timer);cancelAnimationFrame(sizeFrame);window.removeEventListener('message',receive);entry?.removeEventListener('artifact-file',onArtifact);sizeObserver?.disconnect();themeObserver?.disconnect();busyObserver?.disconnect();root.remove();active=null;};
  const receive=event=>{
   if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.nonce!==nonce)return;
-  if(event.data.type==='deepbom-comparison-ready')frame.contentWindow.postMessage({type:'deepbom-comparison-file',nonce,file,...(referenceFile instanceof File?{referenceFile}:{})},location.origin);
+  if(event.data.type==='deepbom-comparison-ready')frame.contentWindow.postMessage({type:'deepbom-comparison-file',nonce,file,comparisonOptions,...(referenceFile instanceof File?{referenceFile}:{})},location.origin);
   if(event.data.type==='deepbom-comparison-received'){clearTimeout(timer);message.hidden=true;}
  };
  const failed=()=>{message.hidden=false;message.textContent='Comparison could not load. Return to the workspace and try again.';active?.cleanup===cleanup&&(active.key=null);};

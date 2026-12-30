@@ -167,6 +167,11 @@ const entryMap=()=>import('./lib/entry-discovery.js').then(m=>m.mountEntryDiscov
 if(atlasSection){const observer=new IntersectionObserver(rows=>{if(rows.some(r=>r.isIntersecting)){observer.disconnect();entryMap();}});observer.observe(atlasSection);}
 if(new URLSearchParams(location.hash.slice(1)).has('atlas'))entryMap();
 
+async function comparisonExample(id){
+ try{await (await import('./lib/comparison-examples.js')).loadComparisonExample(id,loadApp);}catch(error){document.getElementById('homeSearchStatus').textContent=error.message;}
+}
+document.addEventListener('click',event=>{const button=event.target.closest?.('[data-comparison-example]');if(button)comparisonExample(button.dataset.comparisonExample);});
+const requestedExample=new URLSearchParams(location.search).get('example');if(requestedExample)comparisonExample(requestedExample);
 // Reuse the same staging and sample verification paths for the unified entry.
 document.addEventListener('click',async event=>{
  const sample=event.target.closest?.('[data-entry-sample]');if(!sample)return;

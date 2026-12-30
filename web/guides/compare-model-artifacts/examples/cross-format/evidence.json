@@ -1,0 +1,325 @@
+{
+  "schema": "deepbom.comparison_session.v1",
+  "created_at": "2026-12-30T07:19:09.423Z",
+  "analyzer_version": "2.9.9",
+  "build_commit": "8b9750bf7eb690272fc0bc71e9a7b398f2f55ab5",
+  "source_state": "clean",
+  "bundle_sha256": "51deb3cc6bc722b90c4ba7d3844d4b0caaaa3b1aec6c2c7b824e94d85a4d4fdf",
+  "rulepack_sha256": "99a9c2e34fb2b522e0b0e49e991f222385ca98635e64589bfadc41e612fe5f88",
+  "mode": "manual",
+  "outcomes": [
+    {
+      "method": "unspecified",
+      "label": "Unspecified conversion procedure",
+      "receipt_sha256": "1a057d2c95b5ad07496fac7b285aa21c43731a2ab516ff09844c0632ba4aab73",
+      "outcome": "incomplete",
+      "matched": 0,
+      "different": 0,
+      "unassessed": 4,
+      "reference_gaps": 4,
+      "other_scopes": 0,
+      "compared_values": "0",
+      "numerical": "not_assessed",
+      "policy": null
+    }
+  ],
+  "changes": {
+    "baseline_sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+    "candidate_sha256": "8197a9c5bb9b76a46f0ce3cd1da122cafb44aceb949851b1595c564ab467e28b",
+    "interfaces": "not_assessed",
+    "structure": {
+      "status": "assessed",
+      "paired": 2,
+      "query": 3,
+      "candidate": 2,
+      "changed": 2,
+      "query_only": 1,
+      "candidate_only": 0,
+      "paired_tensors": 6,
+      "query_tensors": 8,
+      "candidate_tensors": 7,
+      "categories": {
+        "same": 0,
+        "precision": 0,
+        "activation": 0,
+        "structure": 2,
+        "unpaired": 1
+      },
+      "boundary": "Proposed one-to-one locations use operator family and serialized order, with output shapes and adjacent operators as tie-breakers. Repeated blocks can have alternative alignments. Edges and field differences are recorded for review. Normalized adapters remain in the ledger. This is not a numeric weight mapping or a proof of equal computation; no inferred activation is asserted."
+    },
+    "weights": {
+      "total": 4,
+      "changed": 0,
+      "equal": 0,
+      "unassessed": 4
+    },
+    "badges": [
+      "Format change",
+      "Structural differences"
+    ],
+    "policies": {
+      "weights_only": null,
+      "preserve_interface_and_structure": null
+    },
+    "metadata": null,
+    "name_hints": {
+      "fake_quant": 0,
+      "fold": 0
+    },
+    "semantic_diff": null,
+    "scope": "Weight counts refer to fully observed paired decoded values (dequantized where supported), not conversion verdicts. Graph alignment proposes locations, not execution equivalence. Unknown evidence never establishes unchanged behavior."
+  },
+  "allowed_change": "preserve_interface_and_structure",
+  "example": {
+    "title": "ONNX / TFLite serialization",
+    "description": "Two independent framework exports using the same trained parameters. This is not evidence of an ONNX-to-TFLite converter history. Layout-dependent tensor matches remain explicitly unassessed.",
+    "origin": "DEEPBOM-authored synthetic teaching models, not a clinical or pretrained benchmark"
+  },
+  "entries": [
+    {
+      "receipt": {
+        "schema": "deepbom.weight_lineage.v1",
+        "method_version": "1.6.0",
+        "baseline": {
+          "filename": "reference.onnx",
+          "sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+        },
+        "candidate": {
+          "filename": "reference.tflite",
+          "sha256": "8197a9c5bb9b76a46f0ce3cd1da122cafb44aceb949851b1595c564ab467e28b"
+        },
+        "hypothesis": {
+          "method": "unspecified",
+          "fold_batchnorm": false,
+          "mapping": []
+        },
+        "status": "incomplete",
+        "coverage": {
+          "candidate_tensors": 4,
+          "matched": 0,
+          "out_of_bound": 0,
+          "unmatched": 4,
+          "not_assessed": 0,
+          "compared_values": "0",
+          "unmatched_baseline": [
+            "0.weight",
+            "0.bias",
+            "2.weight",
+            "2.bias"
+          ],
+          "excluded_quantization_parameters": {
+            "baseline": [],
+            "candidate": []
+          },
+          "folded_baseline_parameters": [],
+          "other_tensor_scopes": []
+        },
+        "parameter_coverage": {
+          "weight": {
+            "total": 2,
+            "matched": 0,
+            "out_of_bound": 0,
+            "unmatched": 2,
+            "not_assessed": 0
+          },
+          "bias": {
+            "total": 2,
+            "matched": 0,
+            "out_of_bound": 0,
+            "unmatched": 2,
+            "not_assessed": 0
+          },
+          "other_initializer": {
+            "total": 0,
+            "matched": 0,
+            "out_of_bound": 0,
+            "unmatched": 0,
+            "not_assessed": 0
+          }
+        },
+        "tensors": [
+          {
+            "candidate": "arith.constant",
+            "baseline": null,
+            "shape": [
+              2
+            ],
+            "baseline_dtype": null,
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "bias",
+            "matching_basis": "explicit_tensor_mapping",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "no_unambiguous_one_to_one_pair"
+          },
+          {
+            "candidate": "Const",
+            "baseline": null,
+            "shape": [
+              4,
+              3
+            ],
+            "baseline_dtype": null,
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "weight",
+            "matching_basis": "explicit_tensor_mapping",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "no_unambiguous_one_to_one_pair"
+          },
+          {
+            "candidate": "Const_2",
+            "baseline": null,
+            "shape": [
+              2,
+              4
+            ],
+            "baseline_dtype": null,
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "weight",
+            "matching_basis": "explicit_tensor_mapping",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "no_unambiguous_one_to_one_pair"
+          },
+          {
+            "candidate": "Relu;add",
+            "baseline": null,
+            "shape": [
+              4
+            ],
+            "baseline_dtype": null,
+            "candidate_dtype": "FLOAT32",
+            "parameter_role": "bias",
+            "matching_basis": "explicit_tensor_mapping",
+            "transformation": null,
+            "status": "unmatched",
+            "reason": "no_unambiguous_one_to_one_pair"
+          }
+        ],
+        "structural_comparison": {
+          "method": "deepbom.graph_search.v1",
+          "status": "assessed",
+          "view": "compute_skeleton",
+          "similarity": {
+            "status": "assessed",
+            "method": "deepbom.graph_search.v1",
+            "matched_nodes": 0,
+            "query_nodes": 3,
+            "candidate_nodes": 2,
+            "similarity": 0,
+            "query_coverage": 0,
+            "candidate_coverage": 0,
+            "rarity_weighted_similarity": 0,
+            "width_independent": {
+              "matched_nodes": 0,
+              "query_nodes": 6,
+              "candidate_nodes": 6,
+              "similarity": 0,
+              "query_coverage": 0,
+              "candidate_coverage": 0,
+              "rarity_weighted_similarity": 0,
+              "method": "deepbom.compute_neighborhoods.v5",
+              "feature_unit": "compute neighborhoods at radii 0, 1 and 2; counts are features, not unique operators"
+            },
+            "operator_inventory": {
+              "matched_nodes": 0,
+              "query_nodes": 3,
+              "candidate_nodes": 2,
+              "similarity": 0,
+              "query_coverage": 0,
+              "candidate_coverage": 0,
+              "rarity_weighted_similarity": 0
+            },
+            "operator_family_graph": {
+              "matched_nodes": 0,
+              "query_nodes": 6,
+              "candidate_nodes": 6,
+              "similarity": 0,
+              "query_coverage": 0,
+              "candidate_coverage": 0,
+              "rarity_weighted_similarity": 0,
+              "method": "deepbom.operator_family_neighborhoods.v4",
+              "feature_unit": "operator neighborhoods at radii 0, 1 and 2; counts describe features, not unique nodes"
+            },
+            "corpus": null,
+            "boundary": "Two-hop port-labelled graph neighborhood overlap; not a graph-isomorphism or ancestry proof."
+          },
+          "correspondence": {
+            "paired_nodes": 0,
+            "query_coverage": 0,
+            "candidate_coverage": 0,
+            "matched_edges": 0,
+            "query_edges": 2,
+            "candidate_edges": 1,
+            "normalized_descriptor_graph_match": false,
+            "exact_serialized_main_graph": false
+          },
+          "changes": {
+            "dimensions": 0,
+            "unpaired_query_nodes": [
+              {
+                "id": 0,
+                "name": "/0/Gemm",
+                "op": "Gemm"
+              },
+              {
+                "id": 1,
+                "name": "/1/Relu",
+                "op": "Relu"
+              },
+              {
+                "id": 2,
+                "name": "/2/Gemm",
+                "op": "Gemm"
+              }
+            ],
+            "unpaired_candidate_nodes": [
+              {
+                "id": 0,
+                "name": "",
+                "op": "FULLY_CONNECTED"
+              },
+              {
+                "id": 1,
+                "name": "",
+                "op": "FULLY_CONNECTED"
+              }
+            ],
+            "unmatched_query_edges": 2,
+            "unmatched_candidate_edges": 1
+          },
+          "pairs": [],
+          "regions": [],
+          "normalization": {
+            "query": [],
+            "candidate": []
+          },
+          "boundary": "Unique structural correspondences only. Repeated or changed neighborhoods may remain ambiguous. Node regions use serialized positions, not inferred backbone/head labels. Unpaired nodes are not automatically additions or retraining. Lossy compute skeleton for candidate retrieval only; quantization adapters are retained in the raw graph and transformation ledger. Reshape and Transpose are retained. Inference Conv-BN collapses are retrieval hypotheses, not verified numeric folds."
+        },
+        "weight_regions": {
+          "order": "candidate serialized initializer order; not inferred execution order",
+          "regions": [
+            {
+              "start": 0,
+              "end": 3,
+              "tensor_count": 4,
+              "observed": "not_assessed",
+              "candidate_tensors": [
+                "arith.constant",
+                "Const",
+                "Const_2",
+                "Relu;add"
+              ]
+            }
+          ]
+        },
+        "historical_derivation": "not_established",
+        "model_execution": false,
+        "interpretation_boundary": "Exhaustive comparison of the reported paired tensor values under an explicit conversion hypothesis. Numerical consistency does not authenticate publisher identity, prove historical derivation, or establish graph equivalence, accuracy, calibration quality or regulatory approval. Unpaired and unassessed tensors remain outside the conclusion.",
+        "receipt_sha256": "1a057d2c95b5ad07496fac7b285aa21c43731a2ab516ff09844c0632ba4aab73"
+      },
+      "policy": null
+    }
+  ]
+}

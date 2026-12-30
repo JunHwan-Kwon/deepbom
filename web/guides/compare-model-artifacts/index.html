@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Compare AI Model Artifacts Before Deployment | DEEPBOM</title>
-  <meta name="description" content="Compare two same-format deployment artifacts by identity, external interface, tensor encoding changes, and bounded change-impact evidence." />
+  <meta name="description" content="Compare two model artifacts, including supported cross-format tensor comparisons, by identity, interface, graph structure, tensor encoding and weights." />
   <link rel="canonical" href="https://deepbom.org/guides/compare-model-artifacts/" />
 
 
@@ -14,19 +14,32 @@
   <link rel="stylesheet" href="../../evaluate/evaluation.css" />
   <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Guides","item":"https://deepbom.org/guides/"},{"@type":"ListItem","position":2,"name":"Compare model artifacts","item":"https://deepbom.org/guides/compare-model-artifacts/"}]}</script>
 <script src="/web/lib/theme-ui.js"></script><meta property="og:type" content="website" />
+
+
+
+
+
+
+
+
+
+
+
+
+
 <meta property="og:title" content="Compare AI Model Artifacts Before Deployment | DEEPBOM" />
-<meta property="og:description" content="Compare two same-format deployment artifacts by identity, external interface, tensor encoding changes, and bounded change-impact evidence." />
+<meta property="og:description" content="Compare two model artifacts, including supported cross-format tensor comparisons, by identity, interface, graph structure, tensor encoding and weights." />
 <meta property="og:url" content="https://deepbom.org/guides/compare-model-artifacts/" />
 <meta property="og:site_name" content="DEEPBOM" />
 <meta property="og:image" content="https://deepbom.org/web/share-model-evidence.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
-<meta property="og:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta property="og:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Compare AI Model Artifacts Before Deployment | DEEPBOM" />
-<meta name="twitter:description" content="Compare two same-format deployment artifacts by identity, external interface, tensor encoding changes, and bounded change-impact evidence." />
+<meta name="twitter:description" content="Compare two model artifacts, including supported cross-format tensor comparisons, by identity, interface, graph structure, tensor encoding and weights." />
 <meta name="twitter:image" content="https://deepbom.org/web/share-model-evidence.png" />
-<meta name="twitter:image:alt" content="DEEPBOM — Model evidence for deployment decisions" />
+<meta name="twitter:image:alt" content="DEEPBOM — What changed between the model you validated and the one you ship?" />
 </head>
 <body class="agent-guide">
   <header class="brief-header"><a class="brand" href="/">DEEPBOM</a><nav class="brief-nav" aria-label="Main navigation"><a href="/">Workspace</a><a href="/about/">About</a><a href="/get-started/">Get started</a><a href="/guides/" aria-current="location">Docs</a><a href="/evaluate/">For reviewers</a></nav></header>
@@ -36,8 +49,9 @@
     <h1>Compare AI model artifacts before release.</h1>
     <p class="lede">A deterministic diff can identify changed bytes, interfaces, graph structure, tensor encodings, or metadata. It cannot decide by itself whether performance, safety, or intended use remains acceptable.</p>
     <section class="brief-section"><h2>Two files, one review</h2>
-<p><a href="/search/?mode=compare#lineage">Open the local comparison</a>. Choose the reference and deployment files. Automatic mode reads their storage and tests the applicable procedures; you can instead name one procedure. Select a release policy if needed. The results table retains every tested procedure, its candidate agreement, inspection gaps and policy decision. Choose a detailed receipt without rerunning the calculation. The review combines file identities, recorded structure and ranges, weight correspondence, and the scope left unassessed.</p>
+<p><a href="/search/?mode=compare#lineage">Open the local comparison</a>. Choose the reference and deployment files. Automatic mode reads their storage and tests the applicable procedures; you can instead name one procedure. Select an allowed change scope: weights only, preserve interface and structure, or any. The browser reuses the CLI change policy; missing evidence stays pending. A separate numerical policy can test a specific receipt. The results table retains every tested procedure, its candidate agreement, inspection gaps and policy decision. Choose a detailed receipt without rerunning the calculation. The review combines file identities, recorded structure and ranges, weight correspondence, and the scope left unassessed.</p>
 <p>Download the review as HTML, then print or save it as PDF. Keep the full receipt or evidence-bearing BOM alongside this summary. This is technical change-review evidence; task performance and regulatory acceptance require separate assessment.</p></section>
+<section class="brief-section" id="change-examples"><h2>Six ways a model can change</h2><p>These DEEPBOM-authored synthetic teaching pairs are generated with actual training and framework exports. They are small enough to try instantly. Their receipts describe the files, not clinical validity or historical ancestry inferred from similarity.</p><div data-change-examples><table class="fact-table"><thead><tr><th>Change</th><th>Try</th><th>Review record</th></tr></thead><tbody><tr><th>Fine-tuned update</th><td><a href="/?example=fine-tuned">Open pair</a></td><td><a href="/guides/compare-model-artifacts/examples/fine-tuned/">HTML</a> · <a href="/guides/compare-model-artifacts/examples/fine-tuned/summary.pdf">PDF</a></td></tr><tr><th>PyTorch → ONNX export</th><td><a href="/?example=framework-export">Open pair</a></td><td><a href="/guides/compare-model-artifacts/examples/framework-export/">HTML</a> · <a href="/guides/compare-model-artifacts/examples/framework-export/summary.pdf">PDF</a></td></tr><tr><th>ONNX / TFLite serialization</th><td><a href="/?example=cross-format">Open pair</a></td><td><a href="/guides/compare-model-artifacts/examples/cross-format/">HTML</a> · <a href="/guides/compare-model-artifacts/examples/cross-format/summary.pdf">PDF</a></td></tr><tr><th>An additional layer</th><td><a href="/?example=structure">Open pair</a></td><td><a href="/guides/compare-model-artifacts/examples/structure/">HTML</a> · <a href="/guides/compare-model-artifacts/examples/structure/summary.pdf">PDF</a></td></tr><tr><th>Input / output batch change</th><td><a href="/?example=interface">Open pair</a></td><td><a href="/guides/compare-model-artifacts/examples/interface/">HTML</a> · <a href="/guides/compare-model-artifacts/examples/interface/summary.pdf">PDF</a></td></tr><tr><th>FP32 → INT8</th><td><a href="/?example=fp32-int8">Open pair</a></td><td><a href="/guides/compare-model-artifacts/examples/fp32-int8/">HTML</a> · <a href="/guides/compare-model-artifacts/examples/fp32-int8/summary.pdf">PDF</a></td></tr></tbody></table></div><p><a href="/web/samples/model-changes/manifest.json">Artifact hashes, framework versions and generation record</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/generate-model-change-examples.py">Reproduction script</a></p><p>Cross-format numerical correspondence covers ONNX, TFLite, SafeTensors and GGUF where layouts and encodings are supported. SafeTensors supplies weights, not an executable graph. Exact semantic diff and the scope gate require matching formats; missing graphs or layouts stay unassessed. Core ML and ExecuTorch support single-file inspection, not this paired-weight flow.</p></section>
 <section class="brief-section" id="mobilenet-example"><h2>Real example: matching weights, incomplete reference coverage</h2>
 <p>We compared the public ONNX Model Zoo MobileNetV2 FP32 file with its QDQ export using explicit FP32 arithmetic and nearest-even rounding. All 108 paired candidate records agree, covering 3,487,818 values. Seventy reference-side Clip constants remain unmatched.</p>
 <table class="fact-table"><thead><tr><th>Policy</th><th>Decision</th><th>Reason</th></tr></thead><tbody><tr><td>Candidate parameters</td><td>ACCEPT</td><td>The scoped candidate records agree under the stated procedure.</td></tr><tr><td>Complete reference coverage</td><td>HOLD</td><td>The same comparison leaves 70 reference constants unmatched.</td></tr></tbody></table>
@@ -56,7 +70,7 @@
 </tbody></table>
 <p>These are observations for one file, with the stated releases and options. They do not establish tool-wide support, correctness or performance rankings. Upstream development branches may differ from installed releases. Local environment paths in the downloads are replaced with neutral labels; the run record retains original and published output digests.</p>
 <p><a href="./tools/run.json">Input identity, options and output digests</a> · <a href="https://github.com/JunHwan-Kwon/deepbom/blob/main/scripts/compare-model-tools.mjs">Reproduction script</a> · <a href="https://github.com/CycloneDX/cdxgen">cdxgen source</a> · <a href="https://github.com/airomhq/airom">AIROM source</a></p></section>
-    <section class="brief-section"><h2>Compare matching formats</h2>
+    <section class="brief-section"><h2>Exact semantic diff for matching formats</h2>
       <pre><code>npx -y deepbom@2.9.8 diff "./baseline.gguf" "./candidate.gguf" \
   --tensors --render markdown
 

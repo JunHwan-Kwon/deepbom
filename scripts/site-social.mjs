@@ -7,7 +7,7 @@ export function standardizeSocialMetadata(html) {
  const description = html.match(/<meta\b[^>]*name="description"[^>]*content="([^"]*)"/i)?.[1] || '';
  const kind = canonical.includes('/evaluate/regulatory/') ? 'regulatory' : canonical.includes('/example/review') ? 'review' : 'model-evidence';
  const image = `https://deepbom.org/web/share-${kind}.png`;
- const alt = kind === 'regulatory' ? 'DEEPBOM — Technical evidence for regulatory review' : kind === 'review' ? 'DEEPBOM — A reviewable record of what changed' : 'DEEPBOM — Model evidence for deployment decisions';
+ const alt = kind === 'regulatory' ? 'DEEPBOM — Technical evidence for regulatory review' : kind === 'review' ? 'DEEPBOM — A reviewable record of what changed' : 'DEEPBOM — What changed between the model you validated and the one you ship?';
  const tags = {'og:type':'website','og:title':title,'og:description':description,'og:url':canonical,'og:site_name':'DEEPBOM','og:image':image,'og:image:width':'1200','og:image:height':'630','og:image:alt':alt,'twitter:card':'summary_large_image','twitter:title':title,'twitter:description':description,'twitter:image':image,'twitter:image:alt':alt};
  for (const [key,value] of Object.entries(tags)) {
   const pattern = new RegExp(`<meta\\b(?=[^>]*(?:property|name)="${key}")[^>]*>`, 'gi');

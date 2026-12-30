@@ -39,3 +39,7 @@ Source-file and schema SHA-256 pins identify the reviewed implementation, includ
 5. Build Pages; run the browser catalog check with `--dist` and public source export verification. Ship the same catalog alongside the actual compatible engine release.
 
 The first baseline does not promise conversion among every pair of formats. It makes the implemented path and its limits inspectable. TEA may later deliver evidence documents without changing these common IR rules; see the [pinned TEA review](TEA_REVIEW.md) and [official draft](https://ecma-tc54.github.io/ECMA-xxx-TEA/).
+
+## Comparison-first review (0.58.57)
+
+The browser change summary consumes the canonical Artifact IR and the existing semantic diff and allowed-change policy. Core IR schemas and numerical procedures are unchanged. Cross-format gates retain pending scope. The lineage BOM exporter now supplies the bound candidate hash and filename explicitly to the evidence envelope before SPDX serialization; the previous compatibility snapshots remain immutable.
