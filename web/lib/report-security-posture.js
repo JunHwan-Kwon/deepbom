@@ -69,7 +69,7 @@ export function buildSecurityPostureEvidence({
       summary: artifactIntegrity.summary,
     },
     execution_surface: {
-      format: onnx ? "onnx" : "tflite",
+      format,
       ...(onnx ? {
         domain_analysis: domainAnalysis,
         external_custom_domains: externalDomains,

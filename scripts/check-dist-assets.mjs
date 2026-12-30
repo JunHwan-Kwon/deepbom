@@ -233,7 +233,7 @@ const publishedFixturePins = new Map(["fp32", "int8"].map(name => {
   if (!kitPin || kitPin.sha256 !== pin.sha256 || kitPin.byte_length !== pin.byte_length) throw new Error(`Validation kit fixture differs from reviewed demo: ${name}`);
   return [[`dist/${source}`, pin], [`dist/evaluate/quality/validation-kit/${name}.onnx`, kitPin]];
 }).flat());
-for (const pin of fixturePins.filter(row => row.path.startsWith("web/evaluate/quality/validation-kit/"))) {
+for (const pin of fixturePins.filter(row => row.path.startsWith("web/evaluate/quality/validation-kit/") || row.path === "web/lineage/example/fine-tuned-int8.onnx")) {
   publishedFixturePins.set(`dist/${pin.path.slice(4)}`, pin);
 }
 const comparisonExamples = JSON.parse(readFileSync("web/samples/model-changes/manifest.json", "utf8"));

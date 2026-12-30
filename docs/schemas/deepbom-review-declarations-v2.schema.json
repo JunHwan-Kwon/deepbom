@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deepbom.org/schemas/deepbom-review-declarations-v2.schema.json",
+  "title": "Artifact-bound organization review declarations",
+  "type": "object",
+  "required": [
+    "schema"
+  ],
+  "properties": {
+    "schema": {
+      "const": "deepbom.review_declarations.v2"
+    },
+    "artifact_contexts": {
+      "type": "array",
+      "maxItems": 64,
+      "items": {
+        "type": "object",
+        "required": [
+          "artifact_sha256",
+          "source_reference"
+        ],
+        "properties": {
+          "artifact_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "product": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "module": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "module_purpose": {
+            "enum": [
+              "",
+              "medical",
+              "non_medical",
+              "not_declared"
+            ]
+          },
+          "mdai": {
+            "enum": [
+              "yes",
+              "no",
+              "not_declared"
+            ]
+          },
+          "source_reference": {
+            "type": "string",
+            "maxLength": 4096,
+            "minLength": 1
+          },
+          "runtimes": {
+            "type": "array",
+            "maxItems": 32,
+            "items": {
+              "type": "object",
+              "required": [
+                "name",
+                "source_reference"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "minLength": 1
+                },
+                "version": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "purl": {
+                  "type": "string",
+                  "maxLength": 4096
+                },
+                "source_reference": {
+                  "type": "string",
+                  "maxLength": 4096,
+                  "minLength": 1
+                }
+              },
+              "additionalProperties": false
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "trace_ids": {
+      "type": "object",
+      "properties": {
+        "change_request": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "problem_report": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "hazard": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "risk_control": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "verification": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "converter": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "version": {
+          "type": "string",
+          "maxLength": 4096
+        },
+        "command_reference": {
+          "type": "string",
+          "maxLength": 4096
+        }
+      },
+      "additionalProperties": false
+    },
+    "product": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "module": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "module_purpose": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "supplier": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "source_url": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "revision": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "license": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "reviewer": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "approval_reference": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "intended_use": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "impact_assessment": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "udi_decision": {
+      "type": "string",
+      "maxLength": 4096
+    },
+    "applicability_rationale": {
+      "type": "string",
+      "maxLength": 4096
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "At most 64 KiB UTF-8 JSON. Runtime validation additionally requires unique artifact hashes bound to supplied evidence, nonblank source references and no duplicate runtimes. Declarations do not establish medical-device qualification, installed software or approval."
+}

@@ -1,6 +1,6 @@
 # Evidence IR compatibility catalog
 
-Catalog **0.58.60** · draft. Generated from [one mapping definition](../../../config/evidence-compatibility.mjs); do not edit this table.
+Catalog **0.58.61** · draft. Generated from [one mapping definition](../../../config/evidence-compatibility.mjs); do not edit this table.
 
 Core input-to-IR crosswalk and principal evidence exports. Field groups are navigation aids, not an exhaustive native-format field inventory or a claim of round-trip equivalence. Auxiliary CLI commands and runtime-specific profile fields are outside this catalog.
 
@@ -12,7 +12,7 @@ Implementation and regression-check references are traceability links, not test 
 
 Mapping status describes an implementation path. It is not a per-artifact pass result. Source and destination paths are grouped selectors; this is not an executable transformation specification.
 
-Field selectors, interpretation boundaries, implementation paths and checks are retained in the [versioned JSON](0.58.60.json) and the interactive catalog above.
+Field selectors, interpretation boundaries, implementation paths and checks are retained in the [versioned JSON](0.58.61.json) and the interactive catalog above.
 
 | Mapping | From → to | Status |
 | --- | --- | --- |
@@ -141,6 +141,7 @@ Field selectors, interpretation boundaries, implementation paths and checks are 
 | output-spdx-review-record | SPDX 2.3 → Technical review record | conditional |
 | output-spdx-3.0.1-review-record | SPDX 3.0.1 → Technical review record | conditional |
 | weight-lineage-receipt-chain | Paired model weight conversion evidence → Ordered receipt continuity | conditional |
+| declared-review-context | Organization review context → Technical review record | conditional |
 
 ## Schema inventory
 
@@ -224,3 +225,4 @@ Field selectors, interpretation boundaries, implementation paths and checks are 
 | Product CycloneDX BOM | input | CycloneDX JSON 1.4 / 1.5 / 1.6 / 1.7 | Native contract / no standalone JSON Schema |
 | Technical review record | output | deepbom.reviewer_record.v1 | [JSON Schema](https://deepbom.org/schemas/deepbom-reviewer-record-v1.schema.json) |
 | Ordered receipt continuity | output | deepbom.receipt_chain.v1 | [JSON Schema](https://deepbom.org/schemas/deepbom-receipt-chain-v1.schema.json) |
+| Organization review context | input | deepbom.review_declarations.v2 | [JSON Schema](https://deepbom.org/schemas/deepbom-review-declarations-v2.schema.json) |

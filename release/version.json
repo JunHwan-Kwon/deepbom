@@ -1,5 +1,5 @@
 {
   "schema": "deepbom.release_version.v1",
-  "base_version": "2.10.0",
+  "base_version": "2.10.1",
   "channel": "release"
 }

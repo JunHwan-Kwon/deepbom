@@ -1,3 +1,4 @@
+import {reviewerDeliverables} from './reviewer-deliverables.js';
 import {openLocalWeightComparison} from './workspace-comparison.js';
 import {sha256FileHex} from './hash.js';
 import {downloadReceiptShare} from './library-share.js';
@@ -52,6 +53,7 @@ for(const format of ['json','html','csv','xlsx','docx','bundle','chain'])$('down
   if(result instanceof Blob)downloadBlob(filename(format==='bundle'?'zip':format),result);else downloadText(filename(format==='chain'?'chain.json':format),result,format==='html'?'text/html':'text/plain');status('Download prepared. Sources and limitations remain in the record.');
  }catch(error){status(error.message);}finally{b.disabled=false;b.textContent=old;}
 });
+$('download-attachment').addEventListener('click',()=>{if(!record)return;const name=$('attachment-kind').value;const value=reviewerDeliverables(record)[name];if(value)downloadText(name,JSON.stringify(value,null,2),'application/json');});
 $('print-review').addEventListener('click',()=>window.print());
 $('try-review').addEventListener('click',async()=>{status('Loading an authored fine-tuning example…');try{const response=await fetch('/guides/compare-model-artifacts/examples/fine-tuned/evidence.json');if(!response.ok)throw Error('Example could not load.');selection=[new File([await response.text()],'fine-tuned-comparison.json',{type:'application/json'})];selected();$('build-review').click();}catch(e){status(e.message);}});
 

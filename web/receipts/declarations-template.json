@@ -1,5 +1,6 @@
 {
-  "schema": "deepbom.review_declarations.v1",
+  "schema": "deepbom.review_declarations.v2",
+  "artifact_contexts": [],
   "trace_ids": {
     "change_request": "",
     "problem_report": "",

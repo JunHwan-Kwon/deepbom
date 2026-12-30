@@ -63,6 +63,13 @@ export async function identifyCliFile(input) {
   return { filename: input.filename, size: input.file.size, sha256 };
 }
 
+export async function verifyExpectedCliFile(input, expectedSha256) {
+  if (!expectedSha256 || input.kind !== 'file') return;
+  if (!/^[a-f0-9]{64}$/.test(expectedSha256)) throw Error('Expected artifact identity requires a complete SHA-256.');
+  const identity = await identifyCliFile(input);
+  if (identity.sha256 !== expectedSha256) throw Error(`Artifact SHA-256 mismatch: expected ${expectedSha256}, observed ${identity.sha256}.`);
+}
+
 export async function loadOnnxExternalData(modelPath, analysis, externalDataRoot = "") {
   const locations = [...new Set((analysis?.onnx_external_data?.tensors || [])
     .map((row) => String(row.normalized_location || ""))

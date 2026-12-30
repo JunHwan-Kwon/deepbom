@@ -4,12 +4,15 @@
 // 2.10.0 adds on-demand lineage examples, a versioned compatibility snapshot, and library routes.
 // Their measured increment is 0.56 MiB (202.34 to 202.90 MiB); allow 203 MiB total.
 // Startup transfer and individual-file ceilings stay unchanged.
+// 2.10.1 adds shared review attachments and a new compatibility snapshot.
+// Measured distribution size is 203.11 MiB (0.21 MiB above 2.10.0).
+// Allow 204 MiB aggregate; keep startup and 16 MiB per-file limits unchanged.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { collectFileSizes, formatBytes, mibToBytes } from "./size-utils.mjs";
 
 const dist = path.resolve("dist");
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 203);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 204);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

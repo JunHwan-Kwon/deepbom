@@ -1,3 +1,15 @@
+## 2.10.1 — Source-bound regulatory and security review attachments
+
+Validation impact: partial revalidation. Review/import/export and expected-hash CLI admission changed; Artifact IR and numerical receipt schemas and algorithms are unchanged. Rerun representative artifact-bound declarations, source closure, positive/negative identity checks and policy pending/block cases before using these outputs in a controlled process. Legal applicability, UDI and release decisions remain with the organization.
+
+- Add v2 artifact-bound module/MDAI and runtime declarations, preserving v1 notes as unbound context. Unknown runtimes are not inferred from model format or opset.
+- Export saved change-plan assessments, candidate release identities, complete log fingerprints, a model/runtime CycloneDX inventory and STRIDE inputs from the shared browser/CLI review record. Include Annex IV and IFU tables in HTML/PDF as well as Word and Excel.
+- Preserve every source referenced by exported facts, including extracted receipts and normalized annotations. Reject contradictory recorded sizes and flag file/record size conflicts.
+- Broaden bounded disclosure-pattern review to serialized interfaces, graph values and names; retain original values only in clearly identified source documents.
+- Correct non-TFLite security-posture format labels and check expected local file hashes before full parsing, with post-analysis identity checks retained.
+- Add opt-in upstream metadata snapshots, copy-only integrity acceptance fixtures and ten isolated empty/truncated parser rejection cases. These are bounded checks, not a hosted monitoring service or a completed coverage-guided fuzzing campaign.
+- Clarify the continuing-learning limit in Article 43(4), system-specific AI Act timelines, supplier materials, and the separation of technical scope from legal/clinical approval.
+
 ## 2.10.0 — Public model change evidence
 
 Validation impact: partial revalidation. New public-library source/consent boundaries, Range acquisition, declared lineage BOM relationships and three remote MCP discovery tools affect acquisition and export workflows. Existing artifact IR and numerical receipt schemas are unchanged. Revalidate new contribution paths and lineage declarations before using them in a controlled process; public stages are not release approval.

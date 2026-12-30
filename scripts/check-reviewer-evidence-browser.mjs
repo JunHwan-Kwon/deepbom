@@ -17,6 +17,9 @@ try{
  assert.match(await page.locator('#review-output').innerText(),/matches_recorded_artifact/);assert.match(await page.locator('#review-output').innerText(),/not_bound_by_this_record/);
  assert.match(await page.locator('#review-output').innerText(),/fine_tune/);assert(await page.locator('.receipt-timeline li').count());
  for(const format of ['json','html','csv','xlsx','docx','bundle','chain']){const downloaded=page.waitForEvent('download');await page.locator('#download-'+format).click();const d=await downloaded;assert.equal(await d.failure(),null);}
+ for(const kind of ['predetermined-change.json','release-identities.json','log-identities.json','model-inventory.cdx.json','threat-inputs.json']){
+  await page.waitForTimeout(250);await page.locator('#attachment-kind').selectOption(kind);const pending=page.waitForEvent('download');await page.locator('#download-attachment').click();const d=await pending;const value=JSON.parse(await readFile(await d.path(),'utf8'));assert(kind.endsWith('.cdx.json')?value.bomFormat==='CycloneDX':value.review_record_sha256?.length===64);
+ }
  await page.locator('details').filter({has:page.locator('#lineage-export')}).locator('summary').click();
  const declarations=Array.from({length:await page.locator('.receipt-timeline li').count()},()=>({relationship:'descendant',source:'Authored fixture build record',notes:'Declared example update'}));
  await page.locator('#lineage-relations').fill('[]');await page.locator('#lineage-export').click();await page.waitForFunction(()=>!document.querySelector('#lineage-export').disabled);

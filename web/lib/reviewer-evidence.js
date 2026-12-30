@@ -8,6 +8,8 @@ import {validateReceiptChain} from './receipt-chain.js';
 import {validateSemanticArtifactDiff} from './semantic-artifact-diff.js';
 import {ANALYZER_SEMANTIC_VERSION} from './app-config.js';
 import {reviewerBom} from './reviewer-bom.js';
+import {CONTEXT_SCHEMA,validateArtifactContexts} from './reviewer-context.js';
+import {createDisclosureReview} from './release-disclosure.js';
 import {REVIEW_CROSSWALK,REVIEW_BOUNDARY} from './reviewer-crosswalk.js';
 export const REVIEW_RECORD_SCHEMA='deepbom.reviewer_record.v1';
 const hash=/^[a-f0-9]{64}$/;
@@ -15,13 +17,15 @@ const digest=d=>sha256TextHex(canonicalJson(d));
 const clone=d=>JSON.parse(canonicalJson(d));
 const escapePointer=s=>String(s).replaceAll('~','~0').replaceAll('/','~1');
 const text=(v,max=4096)=>typeof v==='string'?v.slice(0,max):v;
-export function reviewDeclarationsTemplate(){return {schema:'deepbom.review_declarations.v1',trace_ids:{change_request:'',problem_report:'',hazard:'',risk_control:'',verification:''},product:'',module:'',module_purpose:'',supplier:'',source_url:'',revision:'',license:'',converter:{name:'',version:'',command_reference:''},reviewer:'',approval_reference:'',intended_use:'',impact_assessment:'',udi_decision:'',applicability_rationale:''};}
-function declarations(input){
+export function reviewDeclarationsTemplate(){return {schema:CONTEXT_SCHEMA,artifact_contexts:[],trace_ids:{change_request:'',problem_report:'',hazard:'',risk_control:'',verification:''},product:'',module:'',module_purpose:'',supplier:'',source_url:'',revision:'',license:'',converter:{name:'',version:'',command_reference:''},reviewer:'',approval_reference:'',intended_use:'',impact_assessment:'',udi_decision:'',applicability_rationale:''};}
+function declarations(input,identities){
  const base=reviewDeclarationsTemplate();if(input===undefined)return base;
- if(!input||input.schema!==base.schema||Object.keys(input).some(k=>!Object.hasOwn(base,k)))throw Error('Unsupported review declarations. Use the declarations template.');
- const out={...base,...clone(input)};
+ if(new TextEncoder().encode(canonicalJson(input)).length>65536)throw Error('Annotations exceed 64 KiB.');
+ if(!input||!['deepbom.review_declarations.v1',CONTEXT_SCHEMA].includes(input.schema)||Object.keys(input).some(k=>!Object.hasOwn(base,k))||(input.schema==='deepbom.review_declarations.v1'&&Object.hasOwn(input,'artifact_contexts')))throw Error('Unsupported review declarations. Use the declarations template.');
+ const out={...base,...clone(input),schema:CONTEXT_SCHEMA};
  for(const [k,v] of Object.entries(out)){
-  if(['trace_ids','converter'].includes(k)){
+  if(k==='artifact_contexts'){out[k]=validateArtifactContexts(v,identities);}
+  else if(['trace_ids','converter'].includes(k)){
    if(!v||typeof v!=='object'||Array.isArray(v)||Object.keys(v).some(n=>!Object.hasOwn(base[k],n)))throw Error('Unknown declaration field.');
    out[k]={...base[k],...v};for(const s of Object.values(out[k]))if(typeof s!=='string'||s.length>4096)throw Error('Declarations require bounded text.');
   }else if(typeof v!=='string'||v.length>4096)throw Error('Declarations require bounded text.');
@@ -31,7 +35,7 @@ function declarations(input){
 }
 export function expandReviewDocuments(documents){
  return documents.flatMap(entry=>{
-  const d=entry.document??entry;
+  const d=entry?.document??entry;
   if(d.schema==='deepbom.receipt_chain.v1'){
    validateReceiptChain(d);return d.steps.map((s,i)=>({name:(entry.name||'chain.json')+'#steps/'+i+'/receipt',document:s.receipt,container_sha256:digest(d),container_pointer:'/steps/'+i+'/receipt'}));
   }
@@ -45,6 +49,9 @@ export function expandReviewDocuments(documents){
   }
   if(d.schema!=='deepbom.comparison_session.v1')return [entry];
   if(!Array.isArray(d.entries)||!d.entries.length||d.entries.length>32)throw Error('Invalid comparison session.');
+  const baseline=d.entries[0]?.receipt?.baseline?.sha256,candidate=d.entries[0]?.receipt?.candidate?.sha256;
+  if(!hash.test(baseline||'')||!hash.test(candidate||'')||d.entries.some(e=>e.receipt?.baseline?.sha256!==baseline||e.receipt?.candidate?.sha256!==candidate))throw Error('A comparison session must bind one reference/candidate pair across all procedures.');
+  if(d.changes?.semantic_diff&&(d.changes.semantic_diff.baseline?.sha256!==baseline||d.changes.semantic_diff.candidate?.sha256!==candidate))throw Error('Semantic differences do not bind the comparison pair.');
   const source=digest(d),name=entry.name||'comparison.json';
   const extracted=d.entries.map((e,i)=>({name:name+'#entries/'+i+'/receipt',document:e.receipt,container_sha256:source,container_pointer:'/entries/'+i+'/receipt'}));
   if(d.changes?.semantic_diff)extracted.push({name:name+'#changes/semantic_diff',document:d.changes.semantic_diff,container_sha256:source,container_pointer:'/changes/semantic_diff'});
@@ -58,29 +65,22 @@ export function expandReviewDocuments(documents){
 }
 export function buildReviewerRecord(documents,{declaration}={}){
  if(!Array.isArray(documents)||!documents.length||documents.length>64)throw Error('Select 1–64 evidence documents.');
- const sources=[],artifacts=new Map(),facts=[],changes=[],policies=[],disclosures=[];let scanCount=0,scanLimited=false,totalBytes=0;
- for(const entry of documents){const bytes=new TextEncoder().encode(canonicalJson(entry.document??entry)).length;totalBytes+=bytes;if(bytes>16*1024*1024||totalBytes>64*1024*1024)throw Error('Evidence limit: 16 MiB per file, 64 MiB total.');}
+ const sources=[],artifacts=new Map(),facts=[],changes=[],policies=[];const disclosure=createDisclosureReview();let totalBytes=0;
+ for(const entry of documents){const document=entry?.document??entry;if(!document||typeof document!=='object'||Array.isArray(document))throw Error('Select a DEEPBOM evidence object, not an empty or scalar JSON value.');const bytes=new TextEncoder().encode(canonicalJson(entry?.document??entry)).length;totalBytes+=bytes;if(bytes>16*1024*1024||totalBytes>64*1024*1024)throw Error('Evidence limit: 16 MiB per file, 64 MiB total.');}
  const add=(s,group,label,value,kind,pointer,limitation='Artifact evidence only; no runtime or clinical conclusion.')=>facts.push({id:`fact-${facts.length+1}`,group,label,value:value??null,information_type:value==null?'gap':kind,method:'Projection of a validated source contract; embedded content digests checked when present',source:{document_sha256:s.sha256,json_pointer:pointer},limitation:value==null?'Not recorded in the supplied evidence.':limitation});
  const identify=(s,id,pointer,kind='observed')=>{
   if(!hash.test(id?.sha256||''))throw Error('A complete artifact SHA-256 is required for a review record.');
-  const old=artifacts.get(id.sha256);if(old?.format&&id.format&&old.format!==id.format)throw Error('Conflicting formats for the same artifact identity.');
-  artifacts.set(id.sha256,{...old,...Object.fromEntries(Object.entries(id).filter(([,v])=>v!=null)),evidence_sources:[...new Set([...(old?.evidence_sources||[]),s.sha256])]});
+  const size=id.byte_length&&typeof id.byte_length==='object'?id.byte_length.decimal:id.byte_length??id.size??null;
+  const byteLength=size==null?null:String(size);
+  if(byteLength!==null&&!/^(0|[1-9][0-9]*)$/.test(byteLength))throw Error('Invalid artifact byte length.');
+  const old=artifacts.get(id.sha256);
+  if(old?.byte_length_decimal!=null&&byteLength!=null&&old.byte_length_decimal!==byteLength)throw Error('Conflicting byte lengths for the same artifact identity.');
+  if(old?.format&&id.format&&old.format!==id.format)throw Error('Conflicting formats for the same artifact identity.');
+  artifacts.set(id.sha256,{...old,byte_length_decimal:byteLength??old?.byte_length_decimal??null,...Object.fromEntries(Object.entries(id).filter(([,v])=>v!=null)),evidence_sources:[...new Set([...(old?.evidence_sources||[]),s.sha256])]});
   add(s,'A','Artifact identity',id,kind,pointer,'Identity recorded by the analyzer. Artifact bytes have not been re-read by this reviewer.');
  };
- const scan=(s,value,pointer,depth=0)=>{
-  if(scanCount>=12000||depth>10){scanLimited=true;return;} scanCount++;
-  if(typeof value==='string'){
-   if(value.length>8192)scanLimited=true;
-   const v=value.slice(0,8192),categories=[];
-   if(/(?:\/(?:home|Users|mnt|workspace)\/[^\s]+|[A-Za-z]:\\(?:Users|work)[^\s]*)/.test(v))categories.push('Local path');
-   if(/[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}/.test(v))categories.push('Email-like string');
-   if(/\b(?:localhost|[\w-]+\.(?:internal|local|corp))\b/.test(v))categories.push('Internal-host-like string');
-   if(/https?:\/\//i.test(v))categories.push('URL');
-   for(const category of categories)disclosures.push({category,information_type:'derived',source:{document_sha256:s.sha256,json_pointer:pointer},value_sha256:sha256TextHex(v),hash_scope:value.length>8192?'scanned_prefix':'complete_string',display:'Value withheld; inspect this location in your local source.',limitation:'Pattern match is a review candidate, not a secret, vulnerability or policy failure.'});
-  }else if(value&&typeof value==='object')for(const [k,v] of Object.entries(value)){if(scanCount>=12000){scanLimited=true;break;}scan(s,v,`${pointer}/${escapePointer(k)}`,depth+1);}
- };
  for(const entry of expandReviewDocuments(documents)){
-  const d=entry.document??entry;
+  const d=entry?.document??entry;
   const s={name:text(entry.name||'evidence.json',256),schema:d.schema||d.bomFormat||d.spdxVersion||'SPDX-3.0.1',sha256:digest(d),digest_scope:'canonical_complete_document',source_authentication:'not_established',container_sha256:entry.container_sha256??null,container_pointer:entry.container_pointer??null};
   if(sources.some(x=>x.sha256===s.sha256))continue;
   if(d.schema==='deepbom.artifact_evidence_envelope.v1'){
@@ -94,7 +94,8 @@ export function buildReviewerRecord(documents,{declaration}={}){
    for(const [i,f] of (d.findings||[]).entries())add(s,f.finding_kind==='evidence_gap'?'H':'D',text(f.title),{id:f.id,summary:text(f.summary),severity:f.severity,status:f.status,source_evidence_class:f.evidence_class},'derived',`/findings/${i}`,'Analyzer finding for review, not a clinical hazard, probability or risk score.');
    add(s,'H','Assessment coverage',d.capabilities,'derived','/capabilities','Partial, unsupported and unassessed capabilities require separate evidence.');
    add(s,'G','Format-specific evidence',d.format_extensions,'derived','/format_extensions','Keep each nested evidence class and limitation; no installed runtime product/version is inferred.');
-   scan(s,d.metadata,'/metadata');
+   disclosure.scan(s,d.metadata,'/metadata');
+   disclosure.scan(s,d.interfaces,'/interfaces');
   }else if(d.schema==='deepbom.artifact_ir.v2'){
    validateArtifactEvidenceIr(d);identify(s,d.artifact,'/artifact');
    add(s,'C','Serialized graph scope',{status:d.graph.status,operators:d.graph.status==='serialized_artifact_graph'?d.graph.operators.length:null,scopes:d.graph.status==='serialized_artifact_graph'?d.graph.scopes.length:null},'observed','/graph','Not-serialized graphs are not reconstructed from names.');
@@ -102,8 +103,11 @@ export function buildReviewerRecord(documents,{declaration}={}){
    add(s,'D','Quantization assessment',d.quantization_contracts.status,'derived','/quantization_contracts/status');
    add(s,'E','Conversion evidence',d.lineage_evidence,'declared','/lineage_evidence','Conversion declarations and arithmetic consistency are not proof of historical ancestry.');
    add(s,'H','Completeness',d.completeness,'derived','/completeness');
-   for(const [i,o] of d.graph.operators.entries())scan(s,{name:o.name},`/graph/operators/${i}`);
-   for(const [i,o] of d.storage_topology.objects.entries())scan(s,{name:o.name},`/storage_topology/objects/${i}`);
+   for(const [i,o] of d.graph.operators.entries())disclosure.scan(s,o.name,`/graph/operators/${i}/name`);
+   for(const [i,o] of d.graph.values.entries())disclosure.scan(s,o.name,`/graph/values/${i}/name`);
+   add(s,'B','Serialized graph interfaces',{inputs:d.graph.inputs,outputs:d.graph.outputs},'observed','/graph','Value references identify serialized ports, not unused/debug status or clinical semantics.');
+   add(s,'G','Artifact members',d.artifact_members,'observed','/artifact_members','Use member identities only in their recorded verification scope. Unresolved external members remain gaps.');
+   for(const [i,o] of d.storage_topology.objects.entries())disclosure.scan(s,o.name,`/storage_topology/objects/${i}/name`);
   }else if(d.schema==='deepbom.weight_lineage.v1'){
    validateWeightLineage(d);identify(s,d.baseline,'/baseline');identify(s,d.candidate,'/candidate');
    changes.push({source_sha256:s.sha256,receipt_sha256:d.receipt_sha256,reference_sha256:d.baseline.sha256,candidate_sha256:d.candidate.sha256,status:d.status,method:d.hypothesis.method,coverage:clone(d.coverage),history:'not_established_by_comparison'});
@@ -128,17 +132,25 @@ export function buildReviewerRecord(documents,{declaration}={}){
   }else throw Error('Select a DEEPBOM evidence envelope, Artifact IR, semantic diff, comparison session, receipt chain, gate result, model BOM or numerical receipt. Other JSON is not accepted as verified evidence.');
   sources.push(s);
  }
- const declared=declarations(declaration);
- const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:{candidates:disclosures,scan_limited:scanLimited,scope:'Selected serialized metadata and IR names only; no payload or binary scan.',raw_values_included:false},declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
+ const declared=declarations(declaration,new Set(artifacts.keys()));
+ const declarationSource={name:'declarations.json',schema:declared.schema,sha256:digest(declared),digest_scope:'canonical_complete_document',source_authentication:'not_established',container_sha256:null,container_pointer:null};
+ if(declared.artifact_contexts.length){
+  sources.push(declarationSource);
+  for(const [i,context]of declared.artifact_contexts.entries()){
+   add(declarationSource,'E','Artifact-bound module declaration',context,'declared',`/artifact_contexts/${i}`,'Organization declaration, not medical-device qualification or an observed installed runtime.');
+   if(context.runtimes.length)add(declarationSource,'G','Declared runtime dependencies',context.runtimes,'declared',`/artifact_contexts/${i}/runtimes`,'Not inferred from format/opset. Confirm against the actual deployment and runtime SBOM before vulnerability assessment.');
+  }
+ }
+ const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
  return {...body,record_sha256:digest(body)};
 }
 
 export function attachReviewerFileChecks(record,checks){
  if(!Array.isArray(checks)||checks.length>64)throw Error('At most 64 original files can be checked.');
- const identities=new Set(record.artifacts.map(a=>a.sha256));
+ const identities=new Map(record.artifacts.map(a=>[a.sha256,a]));
  const checked=checks.map(c=>{
   if(!hash.test(c.sha256||'')||typeof c.filename!=='string'||!Number.isSafeInteger(c.bytes)||c.bytes<0)throw Error('Invalid original-file check.');
-  return {filename:c.filename,bytes:c.bytes,sha256:c.sha256,status:identities.has(c.sha256)?'matches_recorded_artifact':'not_bound_by_this_record',information_type:'observed',method:'Streaming SHA-256 over all bytes of the locally selected file',boundary:'Byte identity only; no parser rerun, source authentication or approval.'};
+  return {filename:c.filename,bytes:c.bytes,sha256:c.sha256,status:!identities.has(c.sha256)?'not_bound_by_this_record':identities.get(c.sha256).byte_length_decimal!=null&&identities.get(c.sha256).byte_length_decimal!==String(c.bytes)?'recorded_size_mismatch':'matches_recorded_artifact',information_type:'observed',method:'Streaming SHA-256 over all bytes of the locally selected file',boundary:'Byte identity only; no parser rerun, source authentication or approval.'};
  });
  const {record_sha256,...body}=record;
  const updated={...body,file_checks:checked};return {...updated,record_sha256:digest(updated)};

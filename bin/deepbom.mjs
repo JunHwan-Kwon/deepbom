@@ -54,7 +54,7 @@ import { buildTensorRtStaticPreflight } from "../web/lib/tensorrt-static-preflig
 import { buildOnDeviceLlmContract } from "../web/lib/on-device-llm-contract.js";
 import { buildLlmStaticMemoryPlacement } from "../web/lib/llm-static-memory-placement.js";
 import { readArtifactBundle, createArtifactPayloadSource } from "../web/lib/artifact-bundle.js";
-import { identifyCliFile, loadCliBundleMembers, loadCliInput, loadExecuTorchExternalData, loadOnnxExternalData, loadOnnxExternalDataMembers, readCliFileBytes, verifyBundleSnapshot } from "./deepbom-input.mjs";
+import { verifyExpectedCliFile, identifyCliFile, loadCliBundleMembers, loadCliInput, loadExecuTorchExternalData, loadOnnxExternalData, loadOnnxExternalDataMembers, readCliFileBytes, verifyBundleSnapshot } from "./deepbom-input.mjs";
 import { collectNvidiaAcceleratorProfile } from "./nvidia-accelerator-collector.mjs";
 import { resolveArtifactSource } from "./remote-artifact-resolver.mjs";
 import { resolveHuggingFaceOnnxExternalDataClosure, resolveHuggingFaceSafeTensorsClosure } from "./remote-artifact-closure.mjs";
@@ -131,7 +131,7 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.10.0";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.10.1";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
@@ -254,6 +254,7 @@ async function main(argv) {
   const input = resolvedSource.virtual_bundle_members
     ? await loadCliBundleMembers(resolvedSource.virtual_bundle_members, "remote-model")
     : await loadCliInput(inputPath);
+  if (!resolvedSource.acquisition) await verifyExpectedCliFile(input, parsed.expectedSha256);
   const filename = input.filename;
   const detectedFormat = input.kind === "file" ? detectModelFormat(filename, input.prefix) : "package";
   if (parsed.tensorTable && detectedFormat !== "gguf") {
@@ -1152,6 +1153,7 @@ async function analyzeDiffArtifact(spec, parsed, targetBinding, { expectedSha256
   const input = source.virtual_bundle_members
     ? await loadCliBundleMembers(source.virtual_bundle_members, "remote-model")
     : await loadCliInput(source.path);
+  if (!source.acquisition) await verifyExpectedCliFile(input, expectedSha256);
   const detectedFormat = input.kind === "file" ? detectModelFormat(input.filename, input.prefix) : "package";
   if (input.kind === "file" && ["unsupported", "pytorch_pickle"].includes(detectedFormat)) {
     throw new Error(`Unsupported artifact format: ${detectedFormat}`);

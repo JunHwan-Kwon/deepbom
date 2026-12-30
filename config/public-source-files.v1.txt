@@ -284,6 +284,7 @@ docs/PROVENANCE_IR.md
 docs/PUBLIC_MULTIFORMAT_CORPUS.md
 docs/PUBLIC_PRIVATE_BOUNDARY.md
 docs/PUBLIC_README.md
+docs/REGULATORY_EVIDENCE.md
 docs/REPRESENTATIVE_DATASET_CAPTURE.md
 docs/REPRODUCIBILITY.md
 docs/SDK_CONTRACT.md
@@ -457,6 +458,7 @@ docs/evidence-ir/compatibility/0.58.58.json
 docs/evidence-ir/compatibility/0.58.59.json
 docs/evidence-ir/compatibility/0.58.6.json
 docs/evidence-ir/compatibility/0.58.60.json
+docs/evidence-ir/compatibility/0.58.61.json
 docs/evidence-ir/compatibility/0.58.7.json
 docs/evidence-ir/compatibility/0.58.8.json
 docs/evidence-ir/compatibility/0.58.9.json
@@ -500,6 +502,7 @@ docs/schemas/deepbom-optimization-report-access-v1.schema.json
 docs/schemas/deepbom-optimization-report-v1.schema.json
 docs/schemas/deepbom-provenance-ir-v1.schema.json
 docs/schemas/deepbom-receipt-chain-v1.schema.json
+docs/schemas/deepbom-review-declarations-v2.schema.json
 docs/schemas/deepbom-reviewer-record-v1.schema.json
 docs/schemas/deepbom-weight-analysis-v1.schema.json
 docs/schemas/deepbom-weight-lineage-v1.schema.json
@@ -3891,6 +3894,10 @@ examples/model-bom-reuse/product-reference.spdx.json
 integrations/README.md
 integrations/bom-authoring/deepbom-evidence-adapter.mjs
 integrations/bom-authoring/evidence-reference-template.json
+integrations/huggingface/README.md
+integrations/huggingface/watch-model.mjs
+integrations/integrity/README.md
+integrations/integrity/make-tamper-fixtures.py
 integrations/model-store/audit-manifest.mjs
 integrations/oci/README.md
 integrations/oci/build-attestation-predicate.mjs
@@ -3951,15 +3958,15 @@ reference/cyclonedx/1.7/examples/README.md
 reference/cyclonedx/1.7/examples/archived-sets.json
 reference/cyclonedx/1.7/examples/current-reference.json
 reference/cyclonedx/1.7/examples/historical-reference.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_artifact_evidence_envelope.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_artifact_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_cyclonedx_evidence.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_interface_contracts.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_missing_provenance_fields.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_model_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_observed_formulation.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/deepbom_runtime_requirements.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-3ddd87131120f5191fcd6cc7685b3b7ada83d753455bd6373a46170408641ed9/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-c1acd46e907bb9f377f418fec79e6d984c77d503e4d704f8b0b3fc3294bfbe7a/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_cyclonedx_evidence.cdx.json
@@ -4354,6 +4361,7 @@ scripts/check-ort-reduced-operator-config.mjs
 scripts/check-ort-rulepack-generated.mjs
 scripts/check-package-verifier.mjs
 scripts/check-paired-input-drift-browser.mjs
+scripts/check-parser-mutations.mjs
 scripts/check-parser-robustness-isolated.mjs
 scripts/check-parser-robustness.mjs
 scripts/check-payload-numerics.py
@@ -4416,9 +4424,11 @@ scripts/check-residual-coverage-ledger.mjs
 scripts/check-residual-step-response-viewer.mjs
 scripts/check-residual-step-response.mjs
 scripts/check-review-policy.mjs
+scripts/check-reviewer-deliverables.mjs
 scripts/check-reviewer-entrypoints.mjs
 scripts/check-reviewer-evidence-browser.mjs
 scripts/check-reviewer-evidence.mjs
+scripts/check-reviewer-integrations.mjs
 scripts/check-reviewer-site-browser.mjs
 scripts/check-rounding-equivalence-viewer.mjs
 scripts/check-rounding-equivalence.mjs
@@ -5494,6 +5504,7 @@ web/lib/quantization-research-suite.js
 web/lib/reason-codes.js
 web/lib/receipt-chain.js
 web/lib/redesign-codegen.js
+web/lib/release-disclosure.js
 web/lib/report-bundle.js
 web/lib/report-change-analysis.js
 web/lib/report-conformance-common.js
@@ -5553,7 +5564,9 @@ web/lib/review-policy.js
 web/lib/review-summary-view.js
 web/lib/review-summary.js
 web/lib/reviewer-bom.js
+web/lib/reviewer-context.js
 web/lib/reviewer-crosswalk.js
+web/lib/reviewer-deliverables.js
 web/lib/reviewer-download.js
 web/lib/reviewer-evidence.js
 web/lib/reviewer-exports.js
