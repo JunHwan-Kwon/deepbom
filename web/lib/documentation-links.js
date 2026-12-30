@@ -1,5 +1,6 @@
 // Stable public help destinations. No artifact, prompt or session data is encoded.
 export const WORKFLOW_DOCUMENTATION = Object.freeze({
+  'review-record':'/receipts/',
   audit:'/guides/cli/#audit', layers:'/guides/reference/model-ir/', findings:'/guides/reference/conformance/',
   quantization:'/guides/reference/calculations/#terms', placement:'/guides/cli/#targets',
   fusion:'/guides/reference/model-ir/#order', visualization:'/guides/cli/#visualize',

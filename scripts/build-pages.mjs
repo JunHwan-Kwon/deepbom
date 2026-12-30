@@ -80,6 +80,13 @@ await copyDir(path.join(root, "web", "for-agents"), path.join(dist, "for-agents"
 await copyDir(path.join(root, "web", "get-started"), path.join(dist, "get-started"));
 await copyDir(path.join(root, "web", "guides"), path.join(dist, "guides"));
 await copyDir(path.join(root, "web", "reports"), path.join(dist, "reports"));
+await copyDir(path.join(root, "web", "receipts"), path.join(dist, "receipts"));
+await rm(path.join(dist, "web", "receipts"), {recursive:true, force:true});
+// The history page is canonical at /lineage/, while the existing MCP source
+// modules retain their /web/lineage/ URLs and relative imports.
+await mkdir(path.join(dist, "lineage"), {recursive:true});
+await copyFile(path.join(root, "web", "lineage", "index.html"), path.join(dist, "lineage", "index.html"));
+await rm(path.join(dist, "web", "lineage", "index.html"), {force:true});
 await rm(path.join(dist, "web", "evaluate"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "for-agents"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "get-started"), { recursive: true, force: true });
@@ -159,7 +166,7 @@ await copyFile(
 await mkdir(path.join(dist, "schemas"), { recursive: true });
 await copyFile(path.join(root, "docs", "schemas", "deepbom-model-hierarchy-v1.schema.json"), path.join(dist, "schemas", "deepbom-model-hierarchy-v1.schema.json"));
 await copyFile(path.join(root, "docs", "schemas", "deepbom-development-analysis-v1.schema.json"), path.join(dist, "schemas", "deepbom-development-analysis-v1.schema.json"));
-for (const name of ["deepbom-weight-lineage-v1.schema.json", "deepbom-bom-input-v1.schema.json", "deepbom-evidence-workflow-v1.schema.json", "deepbom-evidence-ir-v3.schema.json", "deepbom-model-ir-v1.schema.json", "deepbom-numerical-ir-v1.schema.json", "deepbom-weight-analysis-v1.schema.json", "deepbom-provenance-ir-v1.schema.json", "deepbom-evidence-ir-v1.schema.json", "deepbom-numerical-details-v1.schema.json", "deepbom-native-evidence-v1.schema.json", "deepbom-evidence-ir-v2.schema.json", "deepbom-optimization-report-v1.schema.json", "deepbom-optimization-diff-v1.schema.json", "deepbom-optimization-report-access-v1.schema.json"]) await copyFile(path.join(root, "docs", "schemas", name), path.join(dist, "schemas", name));
+for (const name of ["deepbom-reviewer-record-v1.schema.json", "deepbom-receipt-chain-v1.schema.json", "deepbom-weight-lineage-v1.schema.json", "deepbom-bom-input-v1.schema.json", "deepbom-evidence-workflow-v1.schema.json", "deepbom-evidence-ir-v3.schema.json", "deepbom-model-ir-v1.schema.json", "deepbom-numerical-ir-v1.schema.json", "deepbom-weight-analysis-v1.schema.json", "deepbom-provenance-ir-v1.schema.json", "deepbom-evidence-ir-v1.schema.json", "deepbom-numerical-details-v1.schema.json", "deepbom-native-evidence-v1.schema.json", "deepbom-evidence-ir-v2.schema.json", "deepbom-optimization-report-v1.schema.json", "deepbom-optimization-diff-v1.schema.json", "deepbom-optimization-report-access-v1.schema.json"]) await copyFile(path.join(root, "docs", "schemas", name), path.join(dist, "schemas", name));
 await copyFile(path.join(root, "docs", "evidence-ir", "catalog.json"), path.join(dist, "schemas", "evidence-ir-catalog.json"));
 await copyFile(path.join(root, "docs", "evidence-ir", "native-catalog.json"), path.join(dist, "schemas", "native-evidence-catalog.json"));
 await copyFile(path.join(root, "docs", "schemas", "deepbom-evidence-compatibility-v1.schema.json"), path.join(dist, "schemas", "deepbom-evidence-compatibility-v1.schema.json"));
@@ -345,6 +352,7 @@ await writeFile(path.join(dist, "llms.txt"), [
   "- [Regulatory brief](https://deepbom.org/evaluate/regulatory/): what the records can support in a controlled process, and where they stop",
   "- [Quality brief](https://deepbom.org/evaluate/quality/): validating an installed analyzer before relying on it",
   "- [Engineering brief](https://deepbom.org/evaluate/engineering/): architecture, CI entry point, and what it will not infer",
+  "- [Receipt and evidence reviewer](https://deepbom.org/receipts/): local inventories, technical attachments and ordered receipt continuity; supplied declarations and organizational decisions remain separate",
   "- [Report verifier](https://deepbom.org/verify): check a generated report against its artifact",
   "",
   "- Public model evidence: https://deepbom.org/models/",
@@ -405,7 +413,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "    <loc>https://deepbom.org/evaluate/</loc>",
   ...sitemapLastmod("web/evaluate/index.html", { cwd: root }),
   "  </url>",
-  ...["/guides/compare-model-artifacts/example/review", "/reports/evidence/", "/reports/optimization/"].flatMap(url=>["  <url>",`    <loc>https://deepbom.org${url}</loc>`,...sitemapLastmod(`web${url.endsWith('/')?url+'index.html':url+'.html'}`,{cwd:root}),"  </url>"]),
+  ...["/guides/compare-model-artifacts/example/review", "/reports/evidence/", "/reports/optimization/", "/receipts/", "/receipts/spec/", "/lineage/"].flatMap(url=>["  <url>",`    <loc>https://deepbom.org${url}</loc>`,...sitemapLastmod(`web${url.endsWith('/')?url+'index.html':url+'.html'}`,{cwd:root}),"  </url>"]),
   ...["regulatory", "quality", "engineering"].flatMap((brief) => [
     "  <url>",
     `    <loc>https://deepbom.org/evaluate/${brief}/</loc>`,
@@ -559,7 +567,8 @@ async function bundleLineagePanel() {
   const plugin={name:'web-root-imports',setup(b){b.onResolve({filter:/^\/web\//},a=>({path:path.join(root,a.path)}));}};
   for(const [entry,name,define] of [
     ['web/lineage/mcp-panel.js','panel.js',{'__DEEPBOM_LINEAGE_PANEL_HTML__':JSON.stringify(html.slice(start,end))}],
-    ['web/search/lineage-worker.js','worker.js',{'import.meta.url':'globalThis.__deepbomWorkerModuleUrl'}]
+    ['web/search/lineage-worker.js','worker.js',{'import.meta.url':'globalThis.__deepbomWorkerModuleUrl'}],
+    ['web/lib/reviewer-worker.js','reviewer-worker.js',{}]
   ]){
     const result=await build({absWorkingDir:root,entryPoints:[entry],outfile:path.join(dist,'mcp-lineage',name),bundle:true,format:'esm',platform:'browser',target:'es2022',minify:true,metafile:true,plugins:[plugin],define,legalComments:'none'});
     if(Object.values(result.metafile.outputs).some(o=>o.imports.length))throw Error('Lineage MCP bundle must contain its script dependencies.');
@@ -768,6 +777,7 @@ async function writeCloudflareStaticAssetHeaders() {
   const publicCrossOriginAssets = [
     "/mcp-lineage/panel.js",
     "/mcp-lineage/worker.js",
+    "/mcp-lineage/reviewer-worker.js",
     "/search/search.css",
     "/pkg/gguf_lineage.wasm",
     "/chatgpt/deepbom-widget.js",

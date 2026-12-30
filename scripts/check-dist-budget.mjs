@@ -1,11 +1,12 @@
 // Distribution limits; historical budget decisions are retained in Git.
-// 2.9.8 includes the regenerated, font-embedded review PDF and published Skill engine. Per-file and startup ceilings are unchanged.
+// 2.9.9 adds a 2.07 MiB, on-demand MCP reviewer Worker so embedded hosts can export the same records.
+// The 2 MiB aggregate allowance increase covers this reviewed bundle; startup and per-file ceilings are unchanged.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { collectFileSizes, formatBytes, mibToBytes } from "./size-utils.mjs";
 
 const dist = path.resolve("dist");
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 200.5);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 202.5);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

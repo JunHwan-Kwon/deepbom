@@ -1,0 +1,177 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deepbom.org/schemas/deepbom-reviewer-record-v1.schema.json",
+  "title": "DEEPBOM reviewer record v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "renderer",
+    "sources",
+    "artifacts",
+    "facts",
+    "changes",
+    "policies",
+    "disclosure_review",
+    "declarations",
+    "crosswalk",
+    "organization_decisions",
+    "boundary",
+    "record_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "deepbom.reviewer_record.v1"
+    },
+    "renderer": {
+      "type": "object"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "schema",
+          "sha256",
+          "digest_scope",
+          "source_authentication"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "digest_scope": {
+            "const": "canonical_complete_document"
+          },
+          "source_authentication": {
+            "const": "not_established"
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "sha256",
+          "evidence_sources"
+        ],
+        "properties": {
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "evidence_sources": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$"
+            }
+          }
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "group",
+          "label",
+          "value",
+          "information_type",
+          "method",
+          "source",
+          "limitation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "A",
+              "B",
+              "C",
+              "D",
+              "E",
+              "F",
+              "G",
+              "H"
+            ]
+          },
+          "label": {
+            "type": "string"
+          },
+          "value": {},
+          "information_type": {
+            "enum": [
+              "observed",
+              "declared",
+              "derived",
+              "gap"
+            ]
+          },
+          "method": {
+            "type": "string"
+          },
+          "source": {
+            "type": "object",
+            "required": [
+              "document_sha256",
+              "json_pointer"
+            ],
+            "properties": {
+              "document_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              "json_pointer": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "limitation": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "changes": {
+      "type": "array"
+    },
+    "policies": {
+      "type": "array"
+    },
+    "disclosure_review": {
+      "type": "object"
+    },
+    "declarations": {
+      "type": "object"
+    },
+    "crosswalk": {
+      "type": "array"
+    },
+    "organization_decisions": {
+      "type": "object"
+    },
+    "boundary": {
+      "type": "string"
+    },
+    "record_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "file_checks": {
+      "type": "array",
+      "maxItems": 64
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "Structural validation only. Recompute the documented canonical digest and validate original sources with their semantic validators. A digest is not authentication."
+}

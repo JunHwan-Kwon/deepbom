@@ -13,7 +13,8 @@ export function buildSecurityPostureEvidence({
   preprocessingConsequenceResult = null,
 } = {}) {
   const artifactIntegrity = collectArtifactIntegrity(analysis, model, fileSizeBytes);
-  const onnx = String(analysis?.format || "tflite").toLowerCase() === "onnx";
+  const format = String(analysis?.format || "tflite").toLowerCase();
+  const onnx = format === "onnx";
   const customOps = artifactIntegrity.custom_like_ops;
   const dynamicInputs = (analysis?.inputs || []).filter((tensor) =>
     [tensor.shape, tensor.shape_signature].some((shape) => Array.isArray(shape) && shape.some((dim) => dim < 0)),
@@ -84,7 +85,7 @@ export function buildSecurityPostureEvidence({
           : `No external custom registry domain was observed; ${domainAnalysis?.model_local_function_call_count || 0} model-local function call(s) and ${domainAnalysis?.ort_contrib_node_count || 0} ORT contrib node(s) were classified separately.`,
       } : {
         custom_like_ops: customOps,
-        summary: customOps.length ? customOps.map((item) => `${item.name}:${item.count}`).join(" / ") : "No custom, Flex, or Select TF op family was detected in the TFLite operator histogram.",
+        summary: customOps.length ? customOps.map((item) => `${item.name}:${item.count}`).join(" / ") : format === "tflite" ? "No custom, Flex, or Select TF op family was detected in the TFLite operator histogram." : "No unified custom-operation absence assessment is available for this format; inspect its format-specific evidence.",
       }),
     },
     resource_exhaustion: {

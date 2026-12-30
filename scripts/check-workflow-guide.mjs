@@ -12,6 +12,7 @@ import { buildCliCapabilities } from "../bin/deepbom-automation.mjs";
 const html = await readFile("web/index.html", "utf8");
 const help = await readFile("docs/CLI_REFERENCE.md", "utf8");
 const capabilities = buildCliCapabilities("2.0.0", {});
+assert.equal(workflowUrl("review-record"),"https://deepbom.org/receipts/");
 assert.equal(new Set(DEEPBOM_WORKFLOWS.map(row => row.id)).size, DEEPBOM_WORKFLOWS.length);
 for (const row of DEEPBOM_WORKFLOWS) {
   const guide = guideWorkflows({ workflow: row.id });

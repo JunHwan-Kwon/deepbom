@@ -125,6 +125,7 @@ for (const requiredHeaderContract of [
   "/chatgpt/deepbom-widget.js",
   "/chatgpt/static-audit-worker.js",
   "/claude/deepbom-widget.js",
+  "/mcp-lineage/reviewer-worker.js",
   "/pkg/tflite_wasm_audit_bg.wasm",
   "Access-Control-Allow-Origin: *",
   "Cross-Origin-Resource-Policy: cross-origin",
@@ -168,6 +169,12 @@ if (existsSync(deploymentExcludedFloatSample)) {
   throw new Error("dist must exclude the internal FLOAT32 MobileNet fixture.");
 }
 if (existsSync(deploymentExcludedSyntheticOnnx)) throw new Error("dist must exclude the synthetic ONNX regression fixture.");
+for (const relative of ["receipts/index.html", "receipts/spec/index.html", "lineage/index.html", "web/lineage/mcp-panel.js", "web/lineage/resource.js"]) {
+  if (!existsSync(path.join(distRoot, relative))) throw new Error(`Missing reviewer or legacy MCP route asset: ${relative}`);
+}
+if (existsSync(path.join(distRoot, "lineage/mcp-panel.js"))) {
+  throw new Error("The history route must not relocate legacy MCP modules and break their relative imports.");
+}
 const missingChatGptDeploymentFiles = chatGptDeploymentFiles.filter((filePath) => !existsSync(filePath));
 if (missingChatGptDeploymentFiles.length) {
   throw new Error(`dist is missing ChatGPT discovery/runtime assets: ${missingChatGptDeploymentFiles.join(", ")}`);
@@ -217,7 +224,7 @@ if (medicalShell.includes("Regulatory Bundle ZIP")) {
 
 // Exact reviewed demo bytes may be served in the Skill and validation kit.
 const fixturePins = JSON.parse(readFileSync("config/public-synthetic-fixtures.v1.json", "utf8")).files;
-const skillDemoPins = new Map(["fp32", "int8"].map(name => {
+const publishedFixturePins = new Map(["fp32", "int8"].map(name => {
   const source = `skills/deepbom-model-evidence/examples/${name}.onnx`;
   const pin = fixturePins.find(row => row.path === source);
   if (!pin) throw new Error(`Missing reviewed Skill demo pin: ${source}`);
@@ -226,6 +233,16 @@ const skillDemoPins = new Map(["fp32", "int8"].map(name => {
   if (!kitPin || kitPin.sha256 !== pin.sha256 || kitPin.byte_length !== pin.byte_length) throw new Error(`Validation kit fixture differs from reviewed demo: ${name}`);
   return [[`dist/${source}`, pin], [`dist/evaluate/quality/validation-kit/${name}.onnx`, kitPin]];
 }).flat());
+for (const pin of fixturePins.filter(row => row.path.startsWith("web/evaluate/quality/validation-kit/"))) {
+  publishedFixturePins.set(`dist/${pin.path.slice(4)}`, pin);
+}
+const comparisonExamples = JSON.parse(readFileSync("web/samples/model-changes/manifest.json", "utf8"));
+for (const [name, pin] of Object.entries(comparisonExamples.files)) {
+  if (path.basename(name) !== name || !/^[a-f0-9]{64}$/.test(pin.sha256) || !Number.isSafeInteger(pin.bytes) || pin.bytes <= 0) {
+    throw new Error(`Invalid reviewed comparison fixture pin: ${name}`);
+  }
+  publishedFixturePins.set(`dist/web/samples/model-changes/${name}`, {sha256:pin.sha256, byte_length:pin.bytes});
+}
 const blockedDistPaths = collectDistPaths(distRoot).filter(isBlockedDistPath);
 if (blockedDistPaths.length) {
   throw new Error(`dist contains private/generated local artifacts:\n${blockedDistPaths.map((file) => `  - ${file}`).join("\n")}`);
@@ -390,7 +407,7 @@ function collectDistPaths(root) {
 function isBlockedDistPath(filePath) {
   const normalized = filePath.replaceAll(path.sep, "/");
   if (normalized.toLowerCase().endsWith(".map")) return true;
-  const pin = skillDemoPins.get(normalized);
+  const pin = publishedFixturePins.get(normalized);
   if (pin) {
     const bytes = readFileSync(filePath);
     return bytes.length !== pin.byte_length || createHash("sha256").update(bytes).digest("hex") !== pin.sha256;

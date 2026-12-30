@@ -10,3 +10,5 @@ ONNX opset 13. Generated with scripts/onnx-proto-fixture.mjs.
 
 fp32.onnx SHA-256: ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789
 int8.onnx SHA-256: 2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161
+
+Additional change fixtures are copied without modification from web/samples/model-changes. Their generation, seed, framework versions and synthetic training procedure are recorded in that directory’s manifest.json. They are not pretrained or clinical models.

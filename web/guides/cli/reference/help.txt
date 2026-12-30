@@ -13,6 +13,8 @@ Usage:
   deepbom graph <artifact> [options]
   deepbom visualize <artifact> [options]
   deepbom accelerator collect nvidia [options]
+  deepbom review <evidence.json> [more.json] [--artifact FILE] --format bundle --output review.zip
+  deepbom receipts <receipt.json> [more.json] --output chain.json
   deepbom capabilities [--json|--compact]
 
 Supported inputs:

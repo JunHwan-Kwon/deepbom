@@ -1,3 +1,4 @@
+import {attachReviewerDownload} from "/web/lib/reviewer-download.js";
 import {changeSummaryMarkup} from '/web/lib/comparison-changes.js';
 import {mountFilePickers} from '/web/lib/file-picker.js';
 import {mountWebMcp} from '/web/lib/webmcp.js';
@@ -44,7 +45,7 @@ function available(busy = false) {
   $('lineageProgress').hidden = !busy&&!inspecting;
   for (const id of ['lineageReceipt','lineageSearch','lineageBomFormat']) $(id).disabled = busy || !receipt;
   $('lineagePolicyDownload').disabled=busy||!policy;
-  for(const id of ['lineageReviewDownload','lineageReviewPrint','lineageSuiteDownload','lineageDetail'])$(id).disabled=busy||!review;
+  for(const id of ['lineageReviewDownload','lineageReviewPrint','lineageSuiteDownload','lineageDetail','lineageTechnicalAttachment'])$(id).disabled=busy||!review;
   $('lineageImportance').disabled=busy||!usesImportance();
   $('lineageBom').disabled = busy || !receipt || !canExport;
   $('lineageBom').textContent = busy && receipt ? 'Building BOM…' : 'Download BOM';
@@ -279,3 +280,5 @@ const browserComparison = {
 };
 publishBrowserWorkspace(browserComparison);
 mountWebMcp(async () => browserComparison);
+
+attachReviewerDownload($('lineageTechnicalAttachment'),()=>session&&!pending?[{...session.context,entries:session.entries.map(({receipt,policy})=>({receipt,policy}))}]:[],message=>{$('lineageNextAction').textContent=message;});

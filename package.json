@@ -375,6 +375,8 @@
     "check:public": "node scripts/check-public.mjs",
     "build:web": "node scripts/build-pages.mjs",
     "check:development-tools": "node scripts/check-development-tools.mjs",
+    "check:reviewer-evidence": "node scripts/check-reviewer-evidence.mjs",
+    "check:reviewer-browser": "node scripts/check-reviewer-evidence-browser.mjs",
     "check:public-source": "node scripts/check-public-development.mjs"
   },
   "keywords": [],

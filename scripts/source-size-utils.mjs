@@ -12,6 +12,7 @@ export { formatBytes, kibToBytes } from "./size-utils.mjs";
 export const DEFAULT_IGNORED_DIRS = new Set([
   ".git",
   ".local-validation",
+  ".private-standards",
   ".astro",
   ".wrangler",
   "dist",

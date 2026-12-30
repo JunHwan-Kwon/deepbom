@@ -273,3 +273,5 @@ code { font-family: var(--mono); font-size: 0.9em; }
 .review-table-wrap{overflow-x:auto}.review-table-wrap table{min-width:620px}.brief-section code{overflow-wrap:anywhere}.brief-footer a{white-space:nowrap}
 .model-skip{position:absolute;left:12px;top:-100px;z-index:100;background:var(--surface);padding:12px}.model-skip:focus{top:12px}
 @media(max-width:620px){.review-table-wrap table{min-width:0}.review-table-wrap thead{display:none}.review-table-wrap tr{padding:16px 0;border-top:1px solid var(--line)}.review-table-wrap td::before,.review-table-wrap th[data-label]::before{content:attr(data-label);display:block;font-weight:600;color:var(--ink);margin:4px 0}.review-table-wrap td{border:0;padding:8px 0}.brief-section a{overflow-wrap:anywhere}}
+
+@media(max-width:700px){.review-crosswalk .fact-table,.review-crosswalk tbody,.review-crosswalk tr,.review-crosswalk td{display:block;min-width:0;width:auto;max-width:none}.review-crosswalk thead{display:none}.review-crosswalk td:before{content:attr(data-label);display:block;font-weight:600}.review-crosswalk tr{margin-bottom:1rem}}

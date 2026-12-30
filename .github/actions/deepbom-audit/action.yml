@@ -20,6 +20,18 @@ inputs:
     description: Evidence-envelope output path.
     required: false
     default: .deepbom/evidence.json
+  reference:
+    description: Optional prior artifact for a change-scope comparison.
+    required: false
+    default: ""
+  change-policy:
+    description: Required machine-readable scope policy when reference is supplied.
+    required: false
+    default: ""
+  comparison-directory:
+    description: New local directory for comparison.json and review.zip.
+    required: false
+    default: .deepbom/change
 outputs:
   evidence-path:
     description: Path of the generated evidence envelope.
@@ -30,6 +42,15 @@ outputs:
   evidence-sha256:
     description: Deterministic evidence-envelope SHA-256.
     value: ${{ steps.audit.outputs.evidence_sha256 }}
+  change-decision:
+    description: Technical scope decision (pass, block or pending), not release approval.
+    value: ${{ steps.compare.outputs.decision }}
+  comparison-path:
+    description: Path to comparison.json, including its scope result.
+    value: ${{ steps.compare.outputs.comparison_path }}
+  review-path:
+    description: Path to the technical review ZIP.
+    value: ${{ steps.compare.outputs.review_path }}
 runs:
   using: composite
   steps:
@@ -54,6 +75,35 @@ runs:
         node - "$DEEPBOM_OUTPUT" "$GITHUB_OUTPUT" <<'NODE'
         const fs = require("node:fs");
         const [file, output] = process.argv.slice(2);
+        if (/[\r\n]/.test(file)) throw Error("Invalid output path");
         const document = JSON.parse(fs.readFileSync(file, "utf8"));
         fs.appendFileSync(output, `evidence_path=${file}\nartifact_sha256=${document.identity.sha256}\nevidence_sha256=${document.envelope_sha256}\n`);
         NODE
+    - id: compare
+      name: Compare with the reference and retain scope evidence
+      if: ${{ inputs.reference != '' }}
+      shell: bash
+      env:
+        DEEPBOM_ACTION_ROOT: ${{ github.action_path }}/../../..
+        DEEPBOM_REFERENCE: ${{ inputs.reference }}
+        DEEPBOM_CANDIDATE: ${{ inputs.artifact }}
+        DEEPBOM_CHANGE_POLICY: ${{ inputs.change-policy }}
+        DEEPBOM_COMPARISON_DIRECTORY: ${{ inputs.comparison-directory }}
+      run: |
+        set -euo pipefail
+        result="$(mktemp)"
+        trap 'rm -f "$result"' EXIT
+        code=0
+        node "$DEEPBOM_ACTION_ROOT/integrations/pipeline/compare-release.mjs" --reference "$DEEPBOM_REFERENCE" --candidate "$DEEPBOM_CANDIDATE" --policy "$DEEPBOM_CHANGE_POLICY" --output-dir "$DEEPBOM_COMPARISON_DIRECTORY" > "$result" || code=$?
+        if [[ -s "$result" ]]; then
+          node - "$result" "$GITHUB_OUTPUT" <<'NODE'
+        const fs = require("node:fs");
+        const [file, output] = process.argv.slice(2);
+        const record = JSON.parse(fs.readFileSync(file, "utf8"));
+        for (const key of ["decision", "comparison_path", "review_path"]) {
+          if (typeof record[key] !== "string" || /[\r\n]/.test(record[key])) throw Error("Invalid action output");
+          fs.appendFileSync(output, `${key}=${record[key]}\n`);
+        }
+        NODE
+        fi
+        exit "$code"

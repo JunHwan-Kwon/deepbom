@@ -1,0 +1,28 @@
+{
+  "schema": "deepbom.review_declarations.v1",
+  "trace_ids": {
+    "change_request": "",
+    "problem_report": "",
+    "hazard": "",
+    "risk_control": "",
+    "verification": ""
+  },
+  "product": "",
+  "module": "",
+  "module_purpose": "",
+  "supplier": "",
+  "source_url": "",
+  "revision": "",
+  "license": "",
+  "converter": {
+    "name": "",
+    "version": "",
+    "command_reference": ""
+  },
+  "reviewer": "",
+  "approval_reference": "",
+  "intended_use": "",
+  "impact_assessment": "",
+  "udi_decision": "",
+  "applicability_rationale": ""
+}

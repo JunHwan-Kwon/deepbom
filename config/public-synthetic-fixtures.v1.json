@@ -59,20 +59,6 @@
       "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
     },
     {
-      "path": "web/guides/evidence-ir/standards/examples/observable.onnx",
-      "byte_length": 444,
-      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
-      "validation": "scripts/check-artifact-metadata-preservation.mjs",
-      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
-    },
-    {
-      "path": "web/guides/reference/aibom-authoring/example/observable.onnx",
-      "byte_length": 444,
-      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
-      "validation": "scripts/check-artifact-metadata-preservation.mjs",
-      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
-    },
-    {
       "path": "skills/deepbom-model-evidence/examples/fp32.onnx",
       "byte_length": 156,
       "sha256": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
@@ -87,6 +73,27 @@
       "purpose": "Synthetic 2x2 MatMul comparison demo, no trained or downloaded weights."
     },
     {
+      "path": "web/evaluate/quality/validation-kit/batch-two.onnx",
+      "byte_length": 548,
+      "sha256": "abeb737227d08adc383eae74e935923e1b50f87045e8894519d20f240d93f7b3",
+      "validation": "scripts/check-reviewer-evidence.mjs",
+      "purpose": "DEEPBOM-authored synthetic teaching model for scope-gate validation; not a pretrained or clinical model."
+    },
+    {
+      "path": "web/evaluate/quality/validation-kit/extra-layer.onnx",
+      "byte_length": 836,
+      "sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+      "validation": "scripts/check-reviewer-evidence.mjs",
+      "purpose": "DEEPBOM-authored synthetic teaching model for scope-gate validation; not a pretrained or clinical model."
+    },
+    {
+      "path": "web/evaluate/quality/validation-kit/fine-tuned.onnx",
+      "byte_length": 548,
+      "sha256": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "validation": "scripts/check-reviewer-evidence.mjs",
+      "purpose": "DEEPBOM-authored synthetic teaching model for scope-gate validation; not a pretrained or clinical model."
+    },
+    {
       "path": "web/evaluate/quality/validation-kit/fp32.onnx",
       "byte_length": 156,
       "sha256": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
@@ -99,6 +106,34 @@
       "sha256": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
       "validation": "web/evaluate/quality/validation-kit/run.mjs",
       "purpose": "Synthetic 2x2 MatMul validation kit fixture; identical to the reviewed Skill demo; no trained or downloaded weights."
+    },
+    {
+      "path": "web/evaluate/quality/validation-kit/reference.onnx",
+      "byte_length": 548,
+      "sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "validation": "scripts/check-reviewer-evidence.mjs",
+      "purpose": "DEEPBOM-authored synthetic teaching model for scope-gate validation; not a pretrained or clinical model."
+    },
+    {
+      "path": "web/evaluate/quality/validation-kit/reference.safetensors",
+      "byte_length": 456,
+      "sha256": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "validation": "scripts/check-reviewer-evidence.mjs",
+      "purpose": "DEEPBOM-authored synthetic teaching model for scope-gate validation; not a pretrained or clinical model."
+    },
+    {
+      "path": "web/guides/evidence-ir/standards/examples/observable.onnx",
+      "byte_length": 444,
+      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
+    },
+    {
+      "path": "web/guides/reference/aibom-authoring/example/observable.onnx",
+      "byte_length": 444,
+      "sha256": "8ce06154387986eca0983e7d9fa69501b7cc5b8bfa72c4ee33e33038a2994140",
+      "validation": "scripts/check-artifact-metadata-preservation.mjs",
+      "purpose": "Synthetic declaration-preservation fixture; no downloaded or trained model weights."
     }
   ]
 }

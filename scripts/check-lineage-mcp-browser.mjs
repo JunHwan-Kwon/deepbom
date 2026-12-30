@@ -17,6 +17,8 @@ try{
  for(const [id,name] of [['lineageBaseline','fp32'],['lineageCandidate','int8']])await page.locator('#'+id).setInputFiles({name:'PRIVATE-'+name+'.onnx',mimeType:'application/octet-stream',buffer:await readFile('.local-validation/weight-lineage/'+name+'.onnx')});
  await page.locator('#lineageRun').click();await page.waitForFunction(()=>!document.getElementById('lineagePolicyDownload').disabled,null,{timeout:90000});
  assert((await page.locator('#lineagePolicyResult').textContent()).includes('ACCEPT'));assert.deepEqual(await page.evaluate(()=>window.shared),[]);
+ const attachment=page.waitForEvent('download',{timeout:60000});await page.locator('#lineageTechnicalAttachment').click();
+ assert.equal(await(await attachment).failure(),null,'Embedded host can download the shared technical attachment');
  await page.getByText('Calculation and tensor evidence',{exact:true}).click();
  const [downloaded]=await Promise.all([page.waitForEvent('download'),page.locator('#lineagePolicyDownload').click()]);const a=JSON.parse(await readFile(await downloaded.path()));validateLineagePolicyResult(a.receipt,a.policy);
  await page.getByRole('button',{name:'Share result in chat'}).click();const shared=await page.evaluate(()=>window.shared);assert.equal(shared.length,1);assert(shared[0].prompt.includes(a.receipt.receipt_sha256));assert(!shared[0].prompt.includes('PRIVATE-'));

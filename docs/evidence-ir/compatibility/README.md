@@ -1,6 +1,6 @@
 # Evidence IR compatibility catalog
 
-Catalog **0.58.57** · draft. Generated from [one mapping definition](../../../config/evidence-compatibility.mjs); do not edit this table.
+Catalog **0.58.59** · draft. Generated from [one mapping definition](../../../config/evidence-compatibility.mjs); do not edit this table.
 
 Core input-to-IR crosswalk and principal evidence exports. Field groups are navigation aids, not an exhaustive native-format field inventory or a claim of round-trip equivalence. Auxiliary CLI commands and runtime-specific profile fields are outside this catalog.
 
@@ -12,7 +12,7 @@ Implementation and regression-check references are traceability links, not test 
 
 Mapping status describes an implementation path. It is not a per-artifact pass result. Source and destination paths are grouped selectors; this is not an executable transformation specification.
 
-Field selectors, interpretation boundaries, implementation paths and checks are retained in the [versioned JSON](0.58.57.json) and the interactive catalog above.
+Field selectors, interpretation boundaries, implementation paths and checks are retained in the [versioned JSON](0.58.59.json) and the interactive catalog above.
 
 | Mapping | From → to | Status |
 | --- | --- | --- |
@@ -134,6 +134,13 @@ Field selectors, interpretation boundaries, implementation paths and checks are 
 | analysis-bom-variants-output-spdx-3.0.1 | Analysis & finding ledgers → SPDX 3.0.1 | implemented |
 | safetensors-observed-structure | SafeTensors → Analysis & finding ledgers | implemented |
 | complete-payload-observations | Supporting files & BOM references → Analysis & finding ledgers | conditional |
+| artifact-review-record | Artifact IR → Technical review record | conditional |
+| output-envelope-review-record | Evidence envelope → Technical review record | conditional |
+| weight-lineage-review-record | Paired model weight conversion evidence → Technical review record | conditional |
+| output-cyclonedx-review-record | CycloneDX → Technical review record | conditional |
+| output-spdx-review-record | SPDX 2.3 → Technical review record | conditional |
+| output-spdx-3.0.1-review-record | SPDX 3.0.1 → Technical review record | conditional |
+| weight-lineage-receipt-chain | Paired model weight conversion evidence → Ordered receipt continuity | conditional |
 
 ## Schema inventory
 
@@ -215,3 +222,5 @@ Field selectors, interpretation boundaries, implementation paths and checks are 
 | Evidence review HTML / PDF | output | deepbom.evidence_report_view.v1 | Native contract / no standalone JSON Schema |
 | BOM declaration input | input | deepbom.bom_input.v1 | [JSON Schema](https://deepbom.org/schemas/deepbom-bom-input-v1.schema.json) |
 | Product CycloneDX BOM | input | CycloneDX JSON 1.4 / 1.5 / 1.6 / 1.7 | Native contract / no standalone JSON Schema |
+| Technical review record | output | deepbom.reviewer_record.v1 | [JSON Schema](https://deepbom.org/schemas/deepbom-reviewer-record-v1.schema.json) |
+| Ordered receipt continuity | output | deepbom.receipt_chain.v1 | [JSON Schema](https://deepbom.org/schemas/deepbom-receipt-chain-v1.schema.json) |

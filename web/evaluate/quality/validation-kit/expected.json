@@ -1,9 +1,16 @@
 {
   "schema": "deepbom.validation_starter.v1",
-  "engine_reference": "2.9.4",
+  "engine_reference": "2.9.9",
   "fixtures": {
     "fp32.onnx": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
-    "int8.onnx": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161"
+    "int8.onnx": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
+    "reference.onnx": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+    "fine-tuned.onnx": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+    "batch-two.onnx": "abeb737227d08adc383eae74e935923e1b50f87045e8894519d20f240d93f7b3",
+    "extra-layer.onnx": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+    "reference.safetensors": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+    "weights_only.json": "8e0200b6270a77fc488644a0533f6f14149eda2af560cff72694686188564564",
+    "preserve_interface_and_structure.json": "9b1671e902d4434ea5222a2abe2dae214378e02cec4aa6db8ba14802f0265ca9"
   },
   "cases": [
     {
@@ -42,6 +49,75 @@
       "exit": 3,
       "status": "incomplete",
       "reason": "reference_range_scale_does_not_round_to_serialized_scale"
+    },
+    {
+      "id": "scope-weights-pass",
+      "args": [
+        "diff",
+        "reference.onnx",
+        "fine-tuned.onnx",
+        "--change-policy",
+        "weights_only.json",
+        "--json"
+      ],
+      "exit": 0,
+      "decision": "pass",
+      "failure_mode": "false acceptance or missing evidence treated as pass"
+    },
+    {
+      "id": "scope-interface-block",
+      "args": [
+        "diff",
+        "reference.onnx",
+        "batch-two.onnx",
+        "--change-policy",
+        "preserve_interface_and_structure.json",
+        "--json"
+      ],
+      "exit": 2,
+      "decision": "block",
+      "failure_mode": "false acceptance or missing evidence treated as pass"
+    },
+    {
+      "id": "scope-structure-block",
+      "args": [
+        "diff",
+        "reference.onnx",
+        "extra-layer.onnx",
+        "--change-policy",
+        "preserve_interface_and_structure.json",
+        "--json"
+      ],
+      "exit": 2,
+      "decision": "block",
+      "failure_mode": "false acceptance or missing evidence treated as pass"
+    },
+    {
+      "id": "scope-missing-graph-pending",
+      "args": [
+        "diff",
+        "reference.safetensors",
+        "reference.safetensors",
+        "--change-policy",
+        "preserve_interface_and_structure.json",
+        "--json"
+      ],
+      "exit": 3,
+      "decision": "pending",
+      "failure_mode": "false acceptance or missing evidence treated as pass"
+    },
+    {
+      "id": "wrong-identity-rejected",
+      "args": [
+        "audit",
+        "reference.onnx",
+        "--expected-sha256",
+        "0000000000000000000000000000000000000000000000000000000000000000",
+        "--json"
+      ],
+      "exit": 4,
+      "error_contains": "SHA-256",
+      "failure_mode": "wrong artifact accepted"
     }
   ]
 }

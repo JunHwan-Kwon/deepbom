@@ -47,20 +47,20 @@
   },
   "surfaces": {
     "openai": {
-      "fingerprint": "03c5f581c0adfdeda123b5edd5429bbf6789639da9c95a62ada8cea9a32417b1",
+      "fingerprint": "2a9b52bce65218c628170fa24a228202ffa3bf7c73db59aacebfce700c9c1254",
       "sections": {
         "endpoint": "65d495bd038797ad035c1c8d302f1c3d8cdb925acc605134d7a4ad72e1b2c066",
         "plugin_package": "ace05f8620a544748a645416ce4f7ed2acbd2c8295f15c3317ac1c6e659aab12",
         "privacy_and_transfer": "8a0f9b21a746401664ad266a1c50094d79024f1cc8662533e2bce6be3797cfda",
-        "mcp_metadata": "10f5436a348a93b720cc829b2cb634a090fe6c5edd800ae65a21e797e993d73c"
+        "mcp_metadata": "74627c0984d85d7774335dc94e69f254e0d7c55191a251bb5a91ab310ffe18b6"
       }
     },
     "claude_remote": {
-      "fingerprint": "e7e422ec2cdfdad12189eb8e633f96b66a9a6f19dca88a9eb209a8c40032ecba",
+      "fingerprint": "7c54afb5a1daec1a62f1767441b07a49050385f2004075c021d4aa352ab7c9b1",
       "sections": {
         "endpoint": "1e6dba3d999068d978cdd39c1c2696c31f307985b8c9b1073177dea8a673754d",
         "listing_and_transfer": "479b8ea7d3a7746951034ece6d7ecea8de13c12005a51ae0716269a6788934ee",
-        "mcp_metadata": "17ae09f4f19ccd83bd69e014ca8d11242a9c0924aad8f04084b67679cfb2688b"
+        "mcp_metadata": "4ded4936cf8b89a2965d75cdbcaad19f92d11c23f73411b0b4df56213b11b9ab"
       }
     },
     "evidence": {

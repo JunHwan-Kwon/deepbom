@@ -2,6 +2,26 @@ import {canonicalJson} from './report-utils.js';
 import {sha256TextHex} from './sha256-sync.js';
 import {onnxNonWeightFields} from '../onnx.js';
 export const CHANGE_POLICY_SCHEMA='deepbom.change_policy.v1';
+// Checking a saved result does not rerun its original byte-level observations.
+export function validateChangePolicyResult(result) {
+  const {result_sha256,...body}=result||{};
+  const digest=v=>sha256TextHex(canonicalJson(v));
+  const hash=/^[a-f0-9]{64}$/;
+  if(Object.keys(body).some(k=>!['schema','policy','policy_sha256','baseline_sha256','candidate_sha256','decision','status','checks','interpretation_boundary'].includes(k))||body.schema!=='deepbom.change_policy_result.v1'||!hash.test(result_sha256||'')||digest(body)!==result_sha256
+    ||!hash.test(body.baseline_sha256||'')||!hash.test(body.candidate_sha256||''))throw Error('Invalid change-policy result identity or digest.');
+  const policy=validateChangePolicy(body.policy);
+  if(digest(policy)!==body.policy_sha256||canonicalJson(policy)!==canonicalJson(body.policy))throw Error('Invalid change-policy binding.');
+  if(!Array.isArray(body.checks)||!body.checks.length||body.checks.length>32)throw Error('Invalid change-policy checks.');
+  const seen=new Set();
+  for(const check of body.checks){
+    if(!check||Object.keys(check).some(k=>!['name','status','reason'].includes(k))||!['interfaces','graph','tensor_contracts','non_weight_fields','external_payloads','weight_lineage'].includes(check.name)||typeof check.name!=='string'||seen.has(check.name)||typeof check.reason!=='string'||!['pass','block','pending'].includes(check.status))throw Error('Invalid change-policy check.');
+    seen.add(check.name);
+  }
+  for(const required of ['interfaces','graph','tensor_contracts',...(policy.profile==='weights_only'?['non_weight_fields']:[]),...(policy.require_lineage_consistency?['weight_lineage']:[])])if(!seen.has(required))throw Error('Missing required change-policy check.');
+  const decision=body.checks.some(c=>c.status==='block')?'block':body.checks.some(c=>c.status==='pending')?'pending':'pass';
+  if(body.decision!==decision||body.status!==(policy.mode==='observe'?'observe':decision)||typeof body.interpretation_boundary!=='string')throw Error('Inconsistent change-policy decision.');
+  return result;
+}
 export function validateChangePolicy(policy) {
   if(!policy||policy.schema!==CHANGE_POLICY_SCHEMA||Object.keys(policy).some(k=>!['schema','profile','mode','require_lineage_consistency'].includes(k))
     ||!['weights_only','preserve_interface_and_structure'].includes(policy.profile)

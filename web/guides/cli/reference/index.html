@@ -29,8 +29,10 @@
       <div class="book-actions"><a href="./help.txt" download="deepbom-2.9.9-help.txt">Download plain-text help</a><button type="button" data-print hidden>Print / Save as PDF</button></div>
       <div class="book-note"><p><strong>Verified behavior in 2.9.9:</strong> the help advertises <code>capabilities --format agent-text</code>, but the command currently rejects it. Use <code>capabilities --format agent-json</code>. The help below is preserved verbatim; the handbook uses the working invocation.</p></div>
       <section id="commands"><p class="eyebrow">Find a command</p><h2>Command index</h2>
-        <div class="command-search" hidden><label for="command-search">Search commands or output formats</label><input id="command-search" type="search" placeholder="Try audit, CycloneDX, SVG, or MCP" aria-controls="command-table" /><p id="command-count" role="status">20 commands</p></div>
+        <div class="command-search" hidden><label for="command-search">Search commands or output formats</label><input id="command-search" type="search" placeholder="Try audit, CycloneDX, SVG, or MCP" aria-controls="command-table" /><p id="command-count" role="status">22 commands</p></div>
         <table class="book-table" id="command-table"><caption>Select a command for its handbook examples. Output contracts are declared by CLI capabilities.</caption><thead><tr><th scope="col">Command</th><th scope="col">Purpose</th><th scope="col">Declared outputs</th></tr></thead><tbody>
+      <tr data-command-row><th scope="row"><a href="#help"><code>review</code></a></th><td>See the executable help below.</td><td><code>deepbom.reviewer_record.v1</code><br /><code>html</code><br /><code>csv</code><br /><code>xlsx</code><br /><code>docx</code><br /><code>bundle</code></td></tr>
+      <tr data-command-row><th scope="row"><a href="#help"><code>receipts</code></a></th><td>See the executable help below.</td><td><code>deepbom.receipt_chain.v1</code></td></tr>
       <tr data-command-row><th scope="row"><a href="#help"><code>lineage</code></a></th><td>See the executable help below.</td><td><code>deepbom.weight_lineage.v1</code><br /><code>deepbom.lineage_assessment.v1</code><br /><code>summary</code><br /><code>cyclonedx</code><br /><code>spdx</code><br /><code>spdx-3.0.1</code></td></tr>
       <tr data-command-row><th scope="row"><a href="#help"><code>evidence-workflow</code></a></th><td>See the executable help below.</td><td><code>deepbom.evidence_workflow_result.v1</code><br /><code>deepbom.evidence_workflow_query.v1</code><br /><code>html</code><br /><code>pdf</code><br /><code>deepbom.evidence_standard_projection.v1</code></td></tr>
       <tr data-command-row><th scope="row"><a href="#help"><code>optimization-report</code></a></th><td>See the executable help below.</td><td><code>deepbom.optimization_report_query.v1</code><br /><code>deepbom.optimization_report_query.v2</code><br /><code>deepbom.optimization_report.v1</code><br /><code>deepbom.optimization_diff.v1</code><br /><code>html</code><br /><code>pdf</code></td></tr>
@@ -68,6 +70,8 @@ Usage:
   deepbom graph &lt;artifact&gt; [options]
   deepbom visualize &lt;artifact&gt; [options]
   deepbom accelerator collect nvidia [options]
+  deepbom review &lt;evidence.json&gt; [more.json] [--artifact FILE] --format bundle --output review.zip
+  deepbom receipts &lt;receipt.json&gt; [more.json] --output chain.json
   deepbom capabilities [--json|--compact]
 
 Supported inputs:

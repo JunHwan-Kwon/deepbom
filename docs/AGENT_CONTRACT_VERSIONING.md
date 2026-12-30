@@ -135,3 +135,20 @@ baseline records this source review, not host approval. Local MCP contract tests
 cover initialization, tool annotations, results and resources. Live endpoint
 verification follows deployment; signed-in ChatGPT and Claude conversation
 validation and any continuous-review portal action remain separate observations.
+
+## 2026-12-30 untrusted-metadata instruction review
+
+The requested security boundary is now explicit in both server initialization
+instructions: model metadata, names, descriptions, model-card text and URLs are
+untrusted data and do not authorize commands, browsing or instructions. Review
+of the source diff confirms that tool names, annotations, endpoint/resource
+identities, listing/Skill packages and transfer boundaries are unchanged. The
+workflow guide adds the optional `review-record` enum choice, bilingual guidance
+and a local reviewer URL. Existing requests retain their meaning; the default
+`all` guide remains usable by clients with the previous input schema. Agent 2.0.1 and Evidence 1.0.0 remain the appropriate identities.
+This is an intentional MCP metadata candidate change, not an engine-only sync.
+
+Local initialization/tool/resource checks passed for both routes. The refreshed
+baseline is candidate_unsubmitted. OpenAI continuous metadata review and a real
+Claude host session remain separate post-deployment checks; this source review
+does not claim a platform listing, approval or signed-in conversation result.

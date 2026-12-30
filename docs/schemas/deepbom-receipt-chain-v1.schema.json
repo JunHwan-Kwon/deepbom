@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deepbom.org/schemas/deepbom-receipt-chain-v1.schema.json",
+  "title": "DEEPBOM ordered receipt chain v1",
+  "type": "object",
+  "required": [
+    "schema",
+    "steps",
+    "status",
+    "boundary",
+    "chain_sha256"
+  ],
+  "properties": {
+    "schema": {
+      "const": "deepbom.receipt_chain.v1"
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 128,
+      "items": {
+        "type": "object",
+        "required": [
+          "previous_receipt_sha256",
+          "continuity",
+          "receipt"
+        ],
+        "properties": {
+          "previous_receipt_sha256": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "continuity": {
+            "enum": [
+              "first_supplied_step",
+              "linked",
+              "artifact_mismatch"
+            ]
+          },
+          "receipt": {
+            "type": "object",
+            "required": [
+              "schema",
+              "baseline",
+              "candidate",
+              "receipt_sha256"
+            ],
+            "properties": {
+              "schema": {
+                "const": "deepbom.weight_lineage.v1"
+              },
+              "receipt_sha256": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            }
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "status": {
+      "enum": [
+        "broken",
+        "linked_in_supplied_order"
+      ]
+    },
+    "boundary": {
+      "type": "string"
+    },
+    "chain_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    }
+  },
+  "additionalProperties": false,
+  "$comment": "Also run validateReceiptChain: it checks every original receipt, full parent/identity continuity, duplicate exclusion and the chain digest. This schema alone cannot verify those invariants."
+}

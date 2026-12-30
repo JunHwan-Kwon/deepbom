@@ -1,6 +1,15 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v694";
+const CACHE_NAME = "tflite-wasm-static-audit-v699";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/reviewer-download.js",
+  "./lib/reviewer-exports.js",
+  "./lib/reviewer-worker.js",
+  "./lib/reviewer-evidence.js",
+  "./lib/reviewer-bom.js",
+  "./lib/reviewer-crosswalk.js",
+  "./lib/reviewer-page.js",
+  "./lib/receipt-chain.js",
+
   "./lib/motion.js",
   "./lib/report-markdown-view.js",
   "./lib/witness-verification-client.js",

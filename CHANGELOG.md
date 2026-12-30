@@ -2,6 +2,15 @@
 
 ## 2.9.9
 
+- Local evidence reviewer and CLI `review` / `receipts`: preserve source IR and receipts, validate saved change-scope results, link full artifact identities, and optionally hash the selected original files. Standard BOM inventory fields remain declarations.
+- Reuse one review record for source-located Word, Excel, HTML, CSV, Annex IV/IFU drafting inputs, blank organization decision fields and a member-hashed source bundle. Sigstore preparation checks model bytes; signing still belongs to the organization's trusted environment.
+- Extend the validation starter kit to eight executed positive, negative and pending cases; add optional reference/scope comparison to the local GitHub Action. Static inspection does not assign a device class, SOUP status, UDI, legal change status or approval.
+
+Validation impact: targeted reassessment required for changed comparison, evidence-viewer, import, export and navigation paths. Existing IR schemas and numerical procedures remain unchanged. Users of release gates must rerun representative positive, negative and incomplete-evidence cases in their intended environment; this note does not decide their revalidation scope.
+
+- Add local evidence attachments (Word/Excel/CSV/HTML/JSON), inventory/intake templates and a detached receipt-continuity record; preserve original receipts and separate organizational declarations.
+- Map selected QMS, AI management, risk and regulatory topics to evidence with explicit gaps; correct non-TFLite report runtime wording and add the MCP untrusted-metadata boundary.
+
 - Lead comparisons with interface, structure, decoded weight and metadata changes. Reuse canonical Artifact IR and the CLI allowed-change policy in the browser; keep unknown or cross-format scope pending and numeric procedure outcomes separate.
 - Add six small, generated comparison teaching pairs with actual training/export records, hash-checked workspace entry, and HTML/PDF reviews. Keep the real public MobileNet reference example available.
 - Align the home page, share image, About, reviewer pages, documentation and Cargo description around general model changes. Register every new review in documentation search and the sitemap.

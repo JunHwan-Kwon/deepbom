@@ -7,7 +7,7 @@ const web = (workspace, audit_tab = null) => ({ workspace, audit_tab });
 const workflow = (id, title, description, formats, chat, destination, commands, limits) => ({
   id, title, description, formats, chat, web: destination, cli: commands, limits,
 });
-export const WORKFLOW_CATALOG_VERSION = "1.3.1";
+export const WORKFLOW_CATALOG_VERSION = "1.3.3";
 export const PUBLIC_MODEL_LIBRARY = Object.freeze({
  search: "https://deepbom.org/search/",
  evidence_pages: "https://deepbom.org/models/",
@@ -15,6 +15,7 @@ export const PUBLIC_MODEL_LIBRARY = Object.freeze({
  boundary: "Public records are matched by repository and revision. Comparison profiles, payload inspections and available BOMs have separate coverage. Structural similarity does not prove ancestry or license inheritance.",
 });
 export const DEEPBOM_WORKFLOWS = Object.freeze([
+  workflow("review-record", "Technical evidence attachment", "Organize local evidence and receipts into an inventory, intake and change attachment", ALL, {continuation:"local"}, null, [cli("review", "<evidence.json>", "<receipt.json>", "--format", "bundle", "--output", "<review.zip>"), cli("receipts", "<first.json>", "<second.json>", "--output", "<chain.json>")], "Open https://deepbom.org/receipts/ for the local browser reviewer. Content digests do not authenticate the author or repeat analysis. Trace IDs and annotations are declarations; organizational decisions remain blank."),
   workflow("audit", "Artifact audit", "Identity, structure, numerical contracts and findings", ALL, { tool: "deepbom_analyze_file" }, web("audit", "overview"), [cli("audit", "<artifact>", "--summary")], "Applicable checks depend on the format and scan depth."),
   workflow("layers", "Layers and tensor storage", "Search source-bound operations, tensor contracts and exact MACs", ALL, { section: "operators" }, web("graph"), [cli("model-summary", "<artifact>", "--format", "json")], "Storage-only artifacts do not establish an execution graph or trainable parameter counts."),
   workflow("findings", "Findings and investigation priorities", "Inspect defects, cautions, evidence gaps and improvement questions", ALL, { section: "improvements" }, web("findings"), [cli("audit", "<artifact>", "--section", "findings", "--json"), cli("explain-rule", "<rule-id>")], "Priorities are not measured quality loss or optimization gains."),
@@ -47,6 +48,7 @@ export const CONVERSATION_GUIDANCE = Object.freeze({
 });
 const conversation = (ko, en, queries = []) => ({ prompts: { ko, en }, query_examples: queries });
 const WORKFLOW_CONVERSATIONS = Object.freeze({
+  "review-record": conversation("모델 증거와 비교 영수증을 검토용 문서로 묶고 원본 파일 해시를 대조하려면?", "How can I organize evidence and receipts into a review attachment and check the original file hashes?"),
   audit: conversation("이 모델에서 확인된 결함과 아직 모르는 부분을 구분해줘.", "Separate confirmed artifact defects from cautions and missing evidence."),
   layers: conversation("decoder 이름이 들어간 레이어를 찾고 입력과 출력을 설명해줘.", "Find layers named decoder and explain their input and output contracts.", [{ section: "operators", search: "decoder" }]),
   findings: conversation("어디부터 개선을 검토하면 될까? 속도가 빨라진다는 뜻인지도 구분해줘.", "What should I investigate first, and which benefits have not been measured?", [{ section: "improvements" }, { section: "findings" }]),
@@ -72,7 +74,7 @@ export function workflowUrl(id) {
   if (!row) throw new Error("Unknown DEEPBOM workflow.");
   // Only a public workflow ID. No artifact identity, attachment URL, prompt,
   // filename, session or user data is placed in the URL.
-  return row.web ? `https://deepbom.org/#workflow=${row.id}` : "https://deepbom.org/guides/cli/";
+  return row.id === "review-record" ? "https://deepbom.org/receipts/" : row.web ? `https://deepbom.org/#workflow=${row.id}` : "https://deepbom.org/guides/cli/";
 }
 export const WORKFLOW_GUIDE_INPUT_SCHEMA = {
   type: "object", additionalProperties: false,

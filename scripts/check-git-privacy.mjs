@@ -11,6 +11,7 @@ import {
 
 const privatePrefixes = [
   "dist/",
+  ".private-standards/",
   "reports/",
   ".wrangler/",
   "docs/private/",

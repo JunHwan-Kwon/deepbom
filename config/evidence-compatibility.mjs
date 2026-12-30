@@ -3,7 +3,7 @@ import { EVIDENCE_IR_LAYERS, PROVENANCE_INPUT_SCHEMA } from "../web/lib/evidence
 import { PUBLIC_PRODUCT_CONTRACTS } from "../web/lib/public-product-contracts.js";
 import { AUDIT_OUTPUT_CONTRACTS } from "../web/lib/audit-output-contracts.js";
 
-export const CATALOG_VERSION = "0.58.57";
+export const CATALOG_VERSION = "0.58.59";
 const native = {
   tflite: ["TFLite", "Model / SubGraph / Tensor / Buffer", "src/lib.rs", "scripts/check-artifact-ir.mjs"],
   onnx: ["ONNX", "ModelProto.graph / NodeProto / ValueInfoProto / TensorProto", "web/onnx.js", "scripts/check-model-ir-source-contracts.mjs"],
@@ -283,3 +283,10 @@ map('complete-payload-observations','input-files','analysis','conditional',[fiel
 
 // Explicit conversion procedures preserve reproduction, numerical conditions and policy as separate results.
 for (const row of rows) if(row.to==='weight-lineage'){row.implementation.push('web/lib/lineage-profiles.js','web/lib/lineage-profile-validation.js','web/lib/lineage-policy.js','web/lib/onnx-producer-arithmetic.js','web/lib/fp8-lineage.js','web/lib/gguf-lineage.js','web/lib/gguf-lineage-build.generated.js','web/lib/lineage-payload.js');row.checks.push('scripts/check-lineage-profiles.mjs','scripts/check-lineage-policy-integration.mjs');row.boundary='Named ONNX affine/INC, FP8 E4M3FN channel/block and portable GGUF encoder profiles. Every receipt reports its actual coverage. Numerical acceptance and separately selected consumer policy do not follow from code agreement alone.';}
+
+
+// Reviewer projections do not change any source Evidence IR or receipt schema.
+nodes.push(node('review-record','output','Technical review record','deepbom.reviewer_record.v1','Source validation, declared context and organization decisions remain separate. No conformity or signature claim.','https://deepbom.org/schemas/deepbom-reviewer-record-v1.schema.json'));
+nodes.push(node('receipt-chain','output','Ordered receipt continuity','deepbom.receipt_chain.v1','Caller-supplied order and full artifact continuity, not historical ancestry or authentication.','https://deepbom.org/schemas/deepbom-receipt-chain-v1.schema.json'));
+for(const source of ['artifact','output-envelope','weight-lineage','output-cyclonedx','output-spdx','output-spdx-3.0.1'])map(`${source}-review-record`,source,'review-record','conditional',[field('(whole document)','located facts, supplied declarations, full file identity checks and explicit gaps')],['web/lib/reviewer-evidence.js','web/lib/reviewer-bom.js','web/lib/reviewer-exports.js','web/lib/change-policy.js'],['scripts/check-reviewer-evidence.mjs','scripts/check-reviewer-evidence-browser.mjs'],'Reuse existing IR and numerical validators; source BOMs remain declarations. Original-file checks are separate from source-document checks. Word/Excel/HTML/CSV are projections, not normative or approval records.');
+map('weight-lineage-receipt-chain','weight-lineage','receipt-chain','conditional',[field('(whole document)','parent receipt digests and candidate-to-reference identity continuity')],['web/lib/receipt-chain.js'],['scripts/check-reviewer-evidence.mjs'],'Broken continuity is explicit; a first supplied step is not a claim of complete history. No pedigree is inferred merely from arithmetic similarity.');

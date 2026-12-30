@@ -1,12 +1,12 @@
 {
   "schema": "deepbom.cli_self_test.v1",
-  "version": "2.9.4",
+  "version": "2.9.9",
   "status": "pass",
   "checks": [
     {
       "id": "tflite_wasm_asset",
       "status": "pass",
-      "sha256": "0fccce3838bdda95bfabbcf1170eae601bf5d80316ba8f49c94c192b08ff11ea"
+      "sha256": "4b258079cc3a9db2629f20ed913fa11a69852c719e67c710ea19e010e742adb3"
     },
     {
       "id": "onnx_probe_analysis",

@@ -22,6 +22,8 @@ asset verification, and equivalence checks are documented in
 
 | Command | Artifact inputs | Declared outputs |
 | --- | ---: | --- |
+| `review` | 1 | `deepbom.reviewer_record.v1`<br>`html`<br>`csv`<br>`xlsx`<br>`docx`<br>`bundle` |
+| `receipts` | 1 | `deepbom.receipt_chain.v1` |
 | `lineage` | 2 | `deepbom.weight_lineage.v1`<br>`deepbom.lineage_assessment.v1`<br>`summary`<br>`cyclonedx`<br>`spdx`<br>`spdx-3.0.1` |
 | `evidence-workflow` | 1 | `deepbom.evidence_workflow_result.v1`<br>`deepbom.evidence_workflow_query.v1`<br>`html`<br>`pdf`<br>`deepbom.evidence_standard_projection.v1` |
 | `optimization-report` | 1 | `deepbom.optimization_report_query.v1`<br>`deepbom.optimization_report_query.v2`<br>`deepbom.optimization_report.v1`<br>`deepbom.optimization_diff.v1`<br>`html`<br>`pdf` |
@@ -79,6 +81,8 @@ Usage:
   deepbom graph <artifact> [options]
   deepbom visualize <artifact> [options]
   deepbom accelerator collect nvidia [options]
+  deepbom review <evidence.json> [more.json] [--artifact FILE] --format bundle --output review.zip
+  deepbom receipts <receipt.json> [more.json] --output chain.json
   deepbom capabilities [--json|--compact]
 
 Supported inputs:

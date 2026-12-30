@@ -1,0 +1,19 @@
+import {validateStandardBom} from './bom-input.js';
+// A BOM is a supplied declaration, even when schema-valid and hash-bearing.
+export function reviewerBom(document){
+ const standard=document?.bomFormat==='CycloneDX'&&document.specVersion==='1.7'?'cyclonedx-1.7':document?.spdxVersion==='SPDX-2.3'?'spdx-2.3':Array.isArray(document?.['@graph'])?'spdx-3.0.1':null;
+ if(!standard)return null;
+ validateStandardBom(document,standard);
+ const rows=[];
+ const normalizeIdentity=identity=>({...identity,sha256:typeof identity.sha256==='string'?identity.sha256.toLowerCase():identity.sha256});
+ const push=(component,pointer,identity,supplier,license,revision)=>rows.push({pointer,identity:normalizeIdentity(identity),supplier,license,revision,purl:component.purl??null});
+ if(standard==='cyclonedx-1.7'){
+  const visit=(c,p)=>{if(!c)return;if(c.type==='machine-learning-model')push(c,p,{sha256:c.hashes?.find(h=>h.alg==='SHA-256')?.content,filename:c.name,format:null},c.supplier?.name??c.manufacturer?.name??null,c.licenses??null,c.version??null);for(const [i,child]of(c.components||[]).entries())visit(child,p+'/components/'+i);};
+  visit(document.metadata?.component,'/metadata/component');for(const [i,c]of(document.components||[]).entries())visit(c,'/components/'+i);
+ }else if(standard==='spdx-2.3'){
+  for(const [i,c]of(document.packages||[]).entries())if(c.primaryPackagePurpose==='MODEL')push(c,'/packages/'+i,{sha256:c.checksums?.find(h=>h.algorithm==='SHA256')?.checksumValue,filename:c.packageFileName||c.name,format:null},c.supplier??null,c.licenseDeclared??null,c.versionInfo??null);
+ }else{
+  for(const [i,c]of document['@graph'].entries())if(c.type==='ai_AIPackage'||c.software_primaryPurpose==='model')push(c,'/@graph/'+i,{sha256:c.verifiedUsing?.find(h=>h.algorithm==='sha256')?.hashValue,filename:c.name,format:null},c.software_suppliedBy??null,c.software_declaredLicense??null,c.software_packageVersion??null);
+ }
+ return {standard,rows};
+}

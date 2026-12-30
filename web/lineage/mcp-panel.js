@@ -10,6 +10,7 @@ try{
  const origin=new URL(import.meta.url).origin;
  if(typeof __DEEPBOM_LINEAGE_PANEL_HTML__!=='string')throw Error('Use the built MCP comparison panel.');
  globalThis.__deepbomLineageWorkerUrl=origin+'/mcp-lineage/worker.js';
+ globalThis.__deepbomReviewerWorkerUrl=origin+'/mcp-lineage/reviewer-worker.js';
  const doc=new DOMParser().parseFromString(__DEEPBOM_LINEAGE_PANEL_HTML__,'text/html'),panel=doc.getElementById('lineage');if(!panel)throw Error('Comparison panel is missing.');
  mount.replaceChildren(panel,share,note);panel.querySelector('#lineageSearch').hidden=true;
  await import('../search/lineage.js');

@@ -1,3 +1,4 @@
+import {attachReviewerDownload} from "./lib/reviewer-download.js";
 import {renderReportMarkdown} from './lib/report-markdown-view.js';
 import {scrollBehavior} from './lib/motion.js';
 import { createAnalyzerBrowserWorkspace } from './lib/analyzer-browser-workspace.js';
@@ -1687,19 +1688,24 @@ downloadReviewHtml?.addEventListener("click", async () => {
   }, updateExportLockState);
 });
 
-downloadEvidenceJson?.addEventListener("click", async () => {
-  const recordPrepared = webUsage.observeExport("evidence_json");
-  if (!current || !reportTargetBinding().canCopy) return;
-  await withBusyButton(downloadEvidenceJson, "Preparing", async () => {
-    try {
-      await ensureModelHash();
-      const envelope = buildArtifactEvidenceEnvelope(currentAnalysisView(), {
+function currentReviewerEnvelope() {
+return buildArtifactEvidenceEnvelope(currentAnalysisView(), {
         hash: current.model_sha256,
         fileSizeBytes: current.file_size_bytes ?? currentModelBytes?.length ?? 0,
         filename: current.filename || currentFilename || "model",
         generatedAt: current._reportGeneratedAt || (current._reportGeneratedAt = new Date().toISOString()),
         runtimeEvidence: runtimeAssignmentEvidence,
       });
+}
+const downloadTechnicalAttachment=document.getElementById('downloadTechnicalAttachment');
+attachReviewerDownload(downloadTechnicalAttachment,async()=>{if(!current)return [];await ensureModelHash();return [currentReviewerEnvelope()];},message=>setStatus(message));
+downloadEvidenceJson?.addEventListener("click", async () => {
+  const recordPrepared = webUsage.observeExport("evidence_json");
+  if (!current || !reportTargetBinding().canCopy) return;
+  await withBusyButton(downloadEvidenceJson, "Preparing", async () => {
+    try {
+      await ensureModelHash();
+      const envelope = currentReviewerEnvelope();
       downloadText(currentArtifactFilename("evidence.json"), jsonForDownload(envelope), "application/json");
       recordPrepared();
       setStatus("Evidence JSON downloaded", "ok");
@@ -3052,6 +3058,7 @@ async function ensureResearchModuleAllowed(feature, label) {
 }
 
 function updateExportLockState() {
+  if(downloadTechnicalAttachment)downloadTechnicalAttachment.disabled=!current || !reportTargetBinding().canCopy;
   const capabilities = currentCapabilities();
   const reportTargetReady = reportTargetBinding().canCopy;
   const rawExportAllowed = true;

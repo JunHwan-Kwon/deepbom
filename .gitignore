@@ -80,5 +80,10 @@ protected/target_inversion_wasm/
 
 !pkg/gguf_lineage.wasm
 
+# Licensed standards: local reference only; never publish.
+/.private-standards/
+
+/web/evaluate/quality/validation-kit/results/
+
 # The clean public export commits its generated, source-bound build identity.
 !web/lib/build-metadata.js

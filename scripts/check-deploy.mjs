@@ -31,6 +31,9 @@ const CHECKS = [
   "scripts/check-claude-delivery.mjs",
   "scripts/check-webmcp.mjs",
   "scripts/check-evaluation-briefs.mjs",
+  "scripts/check-reviewer-evidence.mjs",
+  "scripts/check-reviewer-evidence-browser.mjs",
+  "scripts/check-reviewer-entrypoints.mjs",
   "scripts/generate-browser-target-profiles.mjs --check",
   "scripts/check-browser-delivery-boundary.mjs",
   "scripts/check-product-guidance-contracts.mjs",
@@ -146,6 +149,7 @@ const selectedChecks = establishObservation
   : CHECKS;
 
 await runNodeChecks(selectedChecks, [
+  ["scripts/check-reviewer-evidence-browser.mjs", "scripts/check-reviewer-entrypoints.mjs"],
   ["scripts/check-theme-browser.mjs", "scripts/build-model-search.mjs --check"],
   ["scripts/check-artifact-entry-browser.mjs", "scripts/check-input-selection-browser.mjs"],
 ]);
