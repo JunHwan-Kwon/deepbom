@@ -1,6 +1,6 @@
 {
   "schema": "deepbom.public_source_export.v1",
-  "source_commit": "7ed33fe343d76ae9b10cfc6017fa84fae1160266",
+  "source_commit": "22ba876b28b29396c79cfb562be8b9c424e896cd",
   "source_state": "clean",
   "license": "Apache-2.0",
   "file_count": 6003,
@@ -861,7 +861,7 @@
       "path": "config/public-source-files.v1.txt",
       "executable": false,
       "byte_length": 513182,
-      "sha256": "aaa924d496ac00da75c0efcb39248a85c85fd3b08043ece72f86f1550c9a1c3c"
+      "sha256": "ba187515cae5c2bc94e68b8019807c0506707172d2a31fd212c6c82803746b12"
     },
     {
       "path": "config/public-synthetic-fixtures.v1.json",
@@ -2793,7 +2793,7 @@
       "path": "docs/reviews/common-calculation-inventory.json",
       "executable": false,
       "byte_length": 157207,
-      "sha256": "842a37dcdea1ee5aa066792d4a68d24fdc1645cf449167bb4a61fc43a48741c1"
+      "sha256": "7d81f5c8e438120839239640c3a266f267050b0717698365e18cda8fc4ad58a1"
     },
     {
       "path": "docs/reviews/python-runtime-dependency-2026-12-29.md",
@@ -23600,14 +23600,14 @@
     {
       "path": "reference/cyclonedx/1.7/examples/archived-sets.json",
       "executable": false,
-      "byte_length": 399302,
-      "sha256": "7e2415fef2619a2594bf0cbee81b629a4702608cd5a501a6697c1de05007e07e"
+      "byte_length": 400686,
+      "sha256": "cc44085f36bf97f5b6edcf13bf3224301fe306b014f3dbc68a0bf9162bae84f4"
     },
     {
       "path": "reference/cyclonedx/1.7/examples/current-reference.json",
       "executable": false,
       "byte_length": 36431,
-      "sha256": "50c0870d96ce0a2ea402d6b4c9f1973d5aacad8e43195f1dd91c115b7c647eed"
+      "sha256": "1990c657141bdc2d8b8a055fdf92585e1d5e51fa5b0f84cd77ba353d935ea91d"
     },
     {
       "path": "reference/cyclonedx/1.7/examples/historical-reference.json",
@@ -23616,58 +23616,58 @@
       "sha256": "8e91a88eced2e744067df30adf8f623e06d18cfc993e3ae25bf45201f8571040"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_artifact_evidence_envelope.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_artifact_evidence_envelope.json",
       "executable": false,
       "byte_length": 172550,
-      "sha256": "afd0b7615570c8d6aa7ddb01f3c9c8b01557a3cb3111aebc4d2352ffaf151a96"
+      "sha256": "1ac95155941d905d627036c93ee0454745dac036f43c48c7422369563f599c6d"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_artifact_ir.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_artifact_ir.json",
       "executable": false,
       "byte_length": 1217218,
       "sha256": "ead59dc5fa57dc1feb9c52ad3ec80e6b62e40d6bb993db03edb00d997ddfa4d0"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_cyclonedx_evidence.cdx.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_cyclonedx_evidence.cdx.json",
       "executable": false,
       "byte_length": 56067,
-      "sha256": "7c2246500b403f5e52eb506f18c68c08e74ff15b5380620b947e5a5eb23463cb"
+      "sha256": "35aa7d269c33b97aa08d5c55674911596db517f62d7c8761fb502ac1298f4a2f"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_interface_contracts.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_interface_contracts.json",
       "executable": false,
       "byte_length": 35401,
-      "sha256": "57b23545279a7847ab70bcc8eeefdcf0c8c17442554fdc72c67dc21eb1c00d7c"
+      "sha256": "30d8549bc7043c7b8405c7c4c5633188a7abca4e3ee9df10d1c37e4d00a233ee"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_missing_provenance_fields.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_missing_provenance_fields.json",
       "executable": false,
       "byte_length": 49101,
-      "sha256": "5bdc19ad625f7b6c47d4b2639f5c63836f660594319443bddca3d34c7d0990c7"
+      "sha256": "d9b6291238a837809407dc3415179c11dfa813acbb97ce4a108f2d38e5c5a3b1"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_model_ir.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_model_ir.json",
       "executable": false,
       "byte_length": 1772651,
       "sha256": "f4e21fc2ef3e1995452a8c7c157421e010dadf72bd6ea7bc083afca17c53c928"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_observed_formulation.cdx.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_observed_formulation.cdx.json",
       "executable": false,
       "byte_length": 20126,
-      "sha256": "aef9a98242a48098783b86e5a852f5826efd9b025113b5ad8c8b2c81066134b9"
+      "sha256": "4024115db7ab472f769561fc6d8b5175e372fcc655d33c7b17553ce1559bee1a"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/deepbom_runtime_requirements.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/deepbom_runtime_requirements.json",
       "executable": false,
       "byte_length": 79726,
-      "sha256": "7cc3c7ff90658c2151f477ad6d4f69a57e38a8edae08fc353dc05ae762aedcb5"
+      "sha256": "e02d3eccbcda2492595341174c102c98692cb6b14122da77f8a14df7a7c5fa15"
     },
     {
-      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-4a471e02515329a5ddd1680890bb0507a146cf2ad61a3f1992755bca2dc02cab/producer.json",
+      "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-37c3452ee34071ca0b7c584730ebfe58254f12a1029720b4f368dc8618b14f61/producer.json",
       "executable": false,
       "byte_length": 36342,
-      "sha256": "ba36bf4aef98f9f785ab98d115ea5d3acbb37ae1a14feb2a180e9e52a7efb619"
+      "sha256": "261ba219f4fa47dc4ca5fc23f591191cad12fcdaac9d1eb20adb4470e5f847bd"
     },
     {
       "path": "reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_evidence_envelope.json",
@@ -30477,7 +30477,7 @@
       "path": "web/lib/build-metadata.js",
       "executable": false,
       "byte_length": 257585,
-      "sha256": "60669eed553e1fa10c787b66ed140e5272cc1a6e34c208eafb2184ecda894f9b"
+      "sha256": "769f5dc1b2133cc5b9de137c558a92bdddaf84ed1632842fee75678f4ddd2288"
     },
     {
       "path": "web/lib/builtin-metrics.js",

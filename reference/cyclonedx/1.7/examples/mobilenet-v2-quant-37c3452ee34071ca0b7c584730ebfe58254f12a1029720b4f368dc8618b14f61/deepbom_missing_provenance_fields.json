@@ -716,7 +716,7 @@
     "analyzer": "deepbom",
     "analyzer_semantic_version": "2.9.9",
     "analyzer_build_version": "2026-08-03",
-    "analyzer_build_commit": "7ed33fe343d76ae9b10cfc6017fa84fae1160266",
+    "analyzer_build_commit": "22ba876b28b29396c79cfb562be8b9c424e896cd",
     "analyzer_build_source_state": "clean",
     "analyzer_bundle_content_sha256": "f950e56848579cb53d074706575a5534340b7e4a797e6654d23f568554d03ee9",
     "analyzer_bundle_content_hash_method": "SHA-256 over RFC8785-JCS canonical deepbom.analyzer_build_file_digest_set.v1",
