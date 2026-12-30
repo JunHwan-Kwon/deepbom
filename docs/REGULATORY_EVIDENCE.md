@@ -2,6 +2,10 @@
 
 DEEPBOM projects source evidence into review attachments. It does not assign a device class, determine legal substantial/significant change, recommend UDI-DI versus UDI-PI, authorize a release or certify conformity. Its intended purpose is engineering inspection and evidence preparation, not patient diagnosis or treatment. Assess qualification and validation obligations for the actual intended use.
 
+## Availability
+
+The commands below describe the source checkout on this branch. Web projection updates can precede installation-channel publication. Check `deepbom review --help` in the exact installed version before selecting an output or `--table`; the named CSV option is prepared for the next immutable package publication. Existing package tags are not changed by a web deployment.
+
 ## Prepare one reusable record
 
 1. Export an evidence envelope and Artifact IR for each artifact. Include numerical receipts, semantic differences and scope-policy results for comparisons.

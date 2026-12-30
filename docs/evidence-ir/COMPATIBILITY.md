@@ -14,7 +14,7 @@ The explorer sits above separate input-schema and output-schema inventories. Sea
 - GGUF and SafeTensors do not supply an executable operator DAG. HDF5 and PyTorch checkpoints expose a safe envelope. Preview declarative graphs do not establish framework execution.
 - Weight IR needs a supported payload decoder and original source bytes. Activation IR needs a separately obtained capture. Provenance IR keeps declarations distinct from observed supplied-file consistency.
 - Some exporters consume native analysis and finding ledgers alongside IR. Their paths are shown explicitly rather than implying an IR-only pipeline.
-- CycloneDX 1.7 has a bounded provenance projection. The current SPDX export is a 2.3 file inventory, **not** SPDX 3 AI semantics. TEA exchange remains proposed. OMOP clinical meaning and FAIR assessment are not replaced by the catalog.
+- CycloneDX 1.7 has a bounded provenance projection. SPDX 2.3 and SPDX 3.0.1 exports are separate projections; supported model artifacts use the SPDX 3 AI package type. The catalog records each route and its limits. TEA exchange remains proposed. OMOP clinical meaning and FAIR assessment are not replaced by the catalog.
 - A mapping's presence is not universal artifact support or a test receipt. Actual run coverage belongs in each resulting IR. Field groups are intentionally navigational, not exhaustive leaf-by-leaf transformation rules. Auxiliary command schemas are outside the first catalog.
 
 ## Four independent version axes
@@ -43,3 +43,7 @@ The first baseline does not promise conversion among every pair of formats. It m
 ## Comparison-first review (0.58.57)
 
 The browser change summary consumes the canonical Artifact IR and the existing semantic diff and allowed-change policy. Core IR schemas and numerical procedures are unchanged. Cross-format gates retain pending scope. The lineage BOM exporter now supplies the bound candidate hash and filename explicitly to the evidence envelope before SPDX serialization; the previous compatibility snapshots remain immutable.
+
+## Review projection 1.1.0 (catalog 0.58.62)
+
+This compatible snapshot pins the corrected reviewer projections: source-bound supplier and license claims, conflicting declaration preservation, Artifact IR graph counts, and explicit worksheet exports. Artifact IR and numerical receipt schemas remain unchanged. Prior catalog bytes and digests remain immutable.
