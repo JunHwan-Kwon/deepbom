@@ -19,6 +19,7 @@
     "web/lib/edgetpu-compiler-evidence.js",
     "web/lib/execution-placement-evidence.js",
     "web/lib/hdf5-source.js",
+    "web/lib/huggingface-inventory.js",
     "web/lib/input-counterexample.js",
     "web/lib/input-drift.js",
     "web/lib/kernel-witness.js",
@@ -212,6 +213,21 @@
         "validateWeightAnalysis(evidence.weight_analysis, evidence.weight_ir, model)"
       ],
       "forbidden_patterns": []
+    },
+    "web/lib/huggingface-inventory.js": {
+      "role": "Bounded header acquisition producer, not an Artifact IR consumer. A partial download has no observed whole-file hash and cannot manufacture a fully bound Artifact IR. Reuse the metadata parser and emit a distinct header_inventory contract with explicit unverified identity.",
+      "required_fragments": [
+        "readMetadataModelFile(file,format,{scanMode:'structure'})",
+        "schema:'deepbom.header_inventory.v1'",
+        "method:'http_range_header_only'",
+        "full_file_sha256_verified:false",
+        "publisher_sha256:row.sha256"
+      ],
+      "forbidden_patterns": [
+        "buildArtifactEvidenceIrUnchecked",
+        "artifact_ir_sha256:",
+        "full_file_sha256_verified:true"
+      ]
     }
   }
 }

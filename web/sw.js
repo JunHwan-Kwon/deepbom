@@ -1,6 +1,19 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v699";
+const CACHE_NAME = "tflite-wasm-static-audit-v701";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./comparison-workspace.css",
+  "./library.css",
+  "./lib/huggingface-inventory.js",
+  "./lib/library-contract.js",
+  "./lib/library-docs.js",
+  "./lib/library-families.js",
+  "./lib/library-inventory-worker.js",
+  "./lib/library-ledger-page.js",
+  "./lib/library-ledger.js",
+  "./lib/library-page.js",
+  "./lib/library-share.js",
+  "./lib/lineage-standard-export.js",
+  "./lib/public-diff-page.js",
   "./lib/reviewer-download.js",
   "./lib/reviewer-exports.js",
   "./lib/reviewer-worker.js",

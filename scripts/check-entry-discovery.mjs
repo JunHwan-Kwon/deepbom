@@ -101,7 +101,7 @@ try {
  await page.locator('#modelNameSearch').fill('');await page.locator('.advanced-artifact-inputs > summary').click();assert(await page.locator('#huggingFacePicker').isVisible());assert(await page.locator('#artifactBundleInput').count()===1);
  for(const route of ['/about/','/search/','/evaluate/models/','/for-agents/',...(built?['/guides/quickstart/']:[])]){
   await page.goto(origin+route);await page.locator('#themeToggle').waitFor();
-  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.map(e=>e.textContent.trim())),['Workspace',...(new URL(page.url()).pathname==='/search/'?['Compare']:[]),'About','Get started','Docs','For reviewers']);
+  assert.deepEqual(await page.locator('header nav[aria-label="Main navigation"] > a').evaluateAll(es=>es.map(e=>e.textContent.trim())),['Compare','Lineage','Receipts','Library','Docs','For reviewers']);
   const before=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);
   await page.locator('#themeToggle').click();const after=await page.evaluate(()=>getComputedStyle(document.body).backgroundColor);assert.notEqual(before,after,'Theme paints on '+route);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),route+' overflow at '+width);}
@@ -109,7 +109,7 @@ try {
  // About has readable content and working native disclosures without the analyzer.
  await page.goto(origin+'/about/');
  assert.equal(await page.locator('h1').textContent(),'Model evidence for deployment decisions.');
- assert.equal(await page.locator('nav[aria-label="Main navigation"] [aria-current="page"]').textContent(),'About');
+ assert.equal(await page.locator('nav[aria-label="Main navigation"] [aria-current]').count(),0,'About must not mark a different primary destination as current');
  for(const question of await page.locator('.product-about-question summary').all()){
   await question.focus();await page.keyboard.press('Enter');assert(await question.locator('..').locator('p').isVisible());
  }

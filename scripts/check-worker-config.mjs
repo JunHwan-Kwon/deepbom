@@ -132,11 +132,18 @@ expect(
   "The auth modal must remove password surfaces and focus Google when password auth is disabled.",
 );
 
+for (const path of ['/hf/test/repo','/hf/test/repo/blob/main/model.gguf']) {
+ const response=await worker.fetch(new Request('https://deepbom.test'+path),{});
+ const target=new URL(response.headers.get('location'),'https://deepbom.test');
+ expect(response.status>=300&&response.status<400&&target.origin==='https://deepbom.test'&&target.pathname==='/request/','HF shortcut must stay on the site review form.');
+ expect(target.searchParams.get('hf')==='https://huggingface.co/'+path.slice(4),'HF shortcut must preserve the public source path without fetching bytes.');
+}
 const runWorkerFirst = new Set(config.assets?.run_worker_first || []);
 const expectedWorkerFirst = new Set([
   "/", "/index.html", "/web/", "/web/index.html",
   "/get-started*", "/guides/*", "/evaluate/models*", "/search/",
   "/mcp*",
+  "/hf/*",
   "/api/*",
   "/.well-known/openai-apps-challenge",
   "/web/protected/*",

@@ -462,6 +462,8 @@ function checkPublicQualityWorkflow() {
     "npm audit --audit-level=high",
     "run: npm test",
     "run: npm run build:web",
+    "npx playwright install --with-deps chromium",
+    "node scripts/check-library-browser.mjs --dist",
   ]) expect(publicQualityWorkflow.includes(snippet), "Public quality must retain: " + snippet);
   expect(publicQualityWorkflow.includes("if: github.event_name == 'pull_request'")
     && publicQualityWorkflow.includes("if: github.event_name != 'pull_request'"),
@@ -470,7 +472,12 @@ function checkPublicQualityWorkflow() {
     < publicQualityWorkflow.indexOf("run: npm ci"), "Verify release bytes before postinstall.");
   expect(publicQualityWorkflow.indexOf("run: npm ci") < publicQualityWorkflow.indexOf("run: npm test"),
     "Install dependencies before executing the shared public test suite.");
-  for (const forbidden of ["actions/setup-python", "playwright install", "npm run build:channels",
+  expect(publicQualityWorkflow.indexOf("run: npm run build:web")
+    < publicQualityWorkflow.indexOf("npx playwright install --with-deps chromium")
+    && publicQualityWorkflow.indexOf("npx playwright install --with-deps chromium")
+    < publicQualityWorkflow.indexOf("node scripts/check-library-browser.mjs --dist"),
+    "Public browser regressions use the built workbench and an installed browser.");
+  for (const forbidden of ["actions/setup-python", "npm run build:channels",
     "npm run check:channels", "npm run check:public-package-boundary", "npm run check:rust"]) {
     expect(!publicQualityWorkflow.includes(forbidden), "Public PR checks defer release-only work: " + forbidden);
   }

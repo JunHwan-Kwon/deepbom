@@ -16,12 +16,12 @@
         {
           "type": "application",
           "name": "deepbom",
-          "version": "2.10.0+git.234752d4897b.bundle.250011946eac",
-          "bom-ref": "deepbom-analyzer-deepbom-2.10.0-234752d4897b18fb25a7541017a62059cc430460",
+          "version": "2.10.0+git.bacc2fcb46d2.bundle.95336f4bbb0b",
+          "bom-ref": "deepbom-analyzer-deepbom-2.10.0-bacc2fcb46d2e614c3731e2cadc2ce27b143ee5b",
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "250011946eac9b727b78f20f11c0ec5de6a84d2d118b070f73a881d01b0f914a"
+              "content": "95336f4bbb0b0707723595b02872f35b5a6e11438c8fe133777897bb8958684c"
             }
           ],
           "externalReferences": [
@@ -48,7 +48,7 @@
             },
             {
               "name": "deepbom:analyzer:buildCommit",
-              "value": "234752d4897b18fb25a7541017a62059cc430460"
+              "value": "bacc2fcb46d2e614c3731e2cadc2ce27b143ee5b"
             },
             {
               "name": "deepbom:analyzer:buildSourceState",
@@ -146,7 +146,7 @@
               }
             ],
             "tools": [
-              "deepbom-analyzer-deepbom-2.10.0-234752d4897b18fb25a7541017a62059cc430460"
+              "deepbom-analyzer-deepbom-2.10.0-bacc2fcb46d2e614c3731e2cadc2ce27b143ee5b"
             ]
           }
         ]
@@ -462,7 +462,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "00ddea290693e08d893c38d0540672d1417c500295ec2b73d56772a27c688d25"
+              "content": "84dc9a5c3a5efea1f68d1a672f94420abdf7e052012c842be642d45be2bec50b"
             }
           ]
         },
@@ -495,7 +495,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "657c6f78b37050e855ef35b1ae3aa7fc861293c6e99e372137ba77a4888f9774"
+              "content": "9c9aa92d4f7a9f32d2eda721683ba896e9211609a4d7c597a6e7b02b0237daa3"
             }
           ]
         },
@@ -511,7 +511,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "0a408aa70dee6262a80160956de727ce1c3cdf67b2e7e9293333b10bd8cfdc8d"
+              "content": "e7a2d1b3ab69929cf0e3c84ba2138c3f737727520867eff7eb05bdca7dbc2e27"
             }
           ]
         },
@@ -522,7 +522,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "52883695e56971425e4e35a53e6526002ffdf3ebd9828a9bbe51c3873e635418"
+              "content": "964a248809d41c17e4000c23c30a329d64545b1d3a486f027f273d8c6e2cc6ba"
             }
           ]
         }
@@ -783,7 +783,7 @@
         "/declarations"
       ],
       "timestamp": "2026-10-20T00:00:00.000Z",
-      "attributedTo": "deepbom-analyzer-deepbom-2.10.0-234752d4897b18fb25a7541017a62059cc430460",
+      "attributedTo": "deepbom-analyzer-deepbom-2.10.0-bacc2fcb46d2e614c3731e2cadc2ce27b143ee5b",
       "note": "Artifact identity, dependency edges, and static claims were projected by the referenced analyzer from the hash-bound evidence envelope."
     }
   ],
@@ -802,7 +802,7 @@
     },
     {
       "name": "deepbom:artifactEvidenceEnvelopeSha256",
-      "value": "37be8c74820c319dcca86cf678fc22ad229767f2e5371a04ba93fcb65468bd38"
+      "value": "cb9677b0b8c724fad41d20d42df65f7177bc47d9abbcc13c6043c428350087ae"
     },
     {
       "name": "deepbom:artifactIrSchema",
