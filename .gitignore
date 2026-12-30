@@ -69,6 +69,8 @@ protected/target_inversion_wasm/
 # Public reference sample models (Apache-2.0 upstream releases) are the one
 # deliberate exception — never place user or research models here.
 !web/samples/*.tflite
+# Authored tiny teaching fixture; identity is pinned in its comparison manifest.
+!web/samples/model-changes/reference.tflite
 !corpus/external-review/fixtures/*.tflite
 !web/samples/*.onnx
 
