@@ -7,6 +7,8 @@ const server=createStaticTestServer(resolve('dist'),{directoryIndexes:true});awa
 const base=process.env.DEEPBOM_LIVE_URL||'http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({args:['--no-sandbox']}),page=await browser.newPage({serviceWorkers:'block',reducedMotion:'reduce'}),errors=[],results=[];
 page.on('pageerror',e=>errors.push(e.message));
+// Each loop deliberately leaves the previous completed sample.
+page.on('dialog',async d=>{assert.equal(d.type(),'beforeunload');await d.accept();});
 try{
  for(const [route,samples]of [['/',PUBLIC_SAMPLE_MODELS],[process.env.DEEPBOM_LIVE_URL?'/medical':'/medical.html',PUBLIC_SAMPLE_MODELS.filter(s=>['tflite-mobilenet-v2-int8','gguf-tinymqa-q4','safetensors-nanofable-fp16'].includes(s.id))]]){
   for(const sample of samples.filter(s=>!process.env.SAMPLE_ID||s.id===process.env.SAMPLE_ID)){
