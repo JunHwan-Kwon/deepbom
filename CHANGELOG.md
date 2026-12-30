@@ -1,3 +1,7 @@
+## Web review projection 1.1.4 — 31 December 2026
+
+Validation impact: partial revalidation of export and CLI output handling. Preserve exact valid ZIP member names and reuse the package verifier path contract; reject ambiguous, malformed or ZIP32-overflowing exports before returning a download. Keep timestamps within the representable DOS range. Protect model, review, receipt and auxiliary evidence inputs from output aliases, including symlinked directories, and reject colliding primary/policy outputs. Publish `--no-clobber` files exclusively after the complete contents have been written. Artifact IR, Model IR and numerical receipt calculations remain unchanged. CLI fixes are prepared for the next immutable package release; package tags are not changed.
+
 ## Web review projection 1.1.3 — 31 December 2026
 
 Validation impact: partial revalidation of review/import/export. Preserve explicit receipt adjacency when duplicate files arrive first; retain conflicting or independent chains as separate evidence instead of inventing a combined history. Snapshot and check the review digest before asynchronous bundle export or attaching original-file checks, and validate source closure before generating Office files. Compute each chain container digest once instead of once per step. Artifact IR, Model IR and numerical receipt calculations remain unchanged. Immutable package tags are not changed.

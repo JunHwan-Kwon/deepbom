@@ -106,6 +106,7 @@ import {
   renderCliError,
   resolveGenerationTimestamp,
   writeOutputAtomically,
+  assertOutputPreservesInputs,
 } from "./deepbom-automation.mjs";
 import {
   analyze_tflite_for_target,
@@ -186,7 +187,7 @@ async function main(argv) {
     const capabilities = buildCliCapabilities(VERSION, { defaultTarget: DEFAULT_TARGET, deltaTargets: DEFAULT_DELTA_TARGETS });
     if (parsed.outputFormat === "agent-text") {
       const text = buildAgentCapabilitiesText(capabilities);
-      if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber });
+      if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
       else process.stdout.write(text);
       return;
     }
@@ -618,7 +619,7 @@ async function main(argv) {
   if (analysis.provenance_ir) process.exitCode = analysis.provenance_ir.verdict.status === "contradiction_observed" ? 2 : analysis.provenance_ir.verdict.status === "incomplete" ? 3 : 0;
   if(analysis.weight_lineage_policy){const d=analysis.weight_lineage_policy.decision;if(d==="REJECT")process.exitCode=2;else if(d==="HOLD"&&process.exitCode!==2)process.exitCode=3;}
   if (parsed.policyOutput) {
-    await writeOutputAtomically(parsed.policyOutput, `${JSON.stringify(policyResult, null, parsed.compact ? 0 : 2)}\n`, { noClobber: parsed.noClobber });
+    await writeOutputAtomically(parsed.policyOutput, `${JSON.stringify(policyResult, null, parsed.compact ? 0 : 2)}\n`, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
   }
   if (policyResult?.status === "block") {
     const blockingCount = policyResult.blocking_finding_count ?? policyResult.finding_policy?.blocking_finding_count ?? 0;
@@ -771,9 +772,23 @@ async function runPlacementCommand(parsed, analysis, artifact) {
   await emitDocument(parsed, document, () => buildPlacementSummary(document, artifact));
 }
 
+function outputProtectedInputs(parsed) {
+  return ["input", "candidate", "targetProfile", "contract", "bom", "request", "reviewPolicy",
+    "tensorrtProfile", "tensorrtParserEvidence", "tensorrtEngineInspector", "tensorrtLlmConfig",
+    "tensorrtLlmBinding", "llmMemoryProfile", "conversionReceipt", "acceleratorProfile",
+    "coreMlComputePlan", "edgeTpuCompilerEvidence", "liteRtQualcommEvidence", "executorchBuild",
+    "lineageImportance", "lineageBaseline", "lineageMapping", "lineageDeclaration", "lineageControls",
+    "changePolicy", "weightBaseline", "weightOptions", "weightMapping", "activationEvidence",
+    "activationBaseline", "metadata", "evidenceFiles", "bomInput", "mergeBom"]
+    .map(key => parsed[key]).filter(value => typeof value === "string" && value && !/^(?:https?|hf):\/\//i.test(value));
+}
+
 async function preflightOutputDestinations(parsed) {
-  if (!parsed.noClobber) return;
   const paths = [parsed.output === "-" ? "" : parsed.output, parsed.policyOutput].filter(Boolean);
+  for (const [index, outputPath] of paths.entries()) {
+    await assertOutputPreservesInputs(outputPath, [...outputProtectedInputs(parsed), ...paths.filter((_, i) => i !== index)]);
+  }
+  if (!parsed.noClobber) return;
   for (const outputPath of paths) {
     if (await outputExists(outputPath)) throw new Error(`Output already exists: ${path.resolve(outputPath)}`);
   }
@@ -1395,18 +1410,18 @@ async function runGraphCommand(parsed, artifactIrContext) {
       : parsed.outputFormat === "svg" ? renderModelHierarchySvg(view, { theme: "monochrome" })
         : parsed.outputFormat === "html" ? renderModelHierarchyHtml(view) : null;
     if (text === null) throw new Error("Source hierarchy graph supports svg, html and json. Use model-summary --level source for tables.");
-    if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber });
+    if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
     else process.stdout.write(text);
     return;
   }
   if (parsed.outputFormat === "png") {
     const exported = exportGraphPng(graph, { view: parsed.view, modelIr, hierarchy: artifactIrContext.model_hierarchy });
-    if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, exported.bytes, { noClobber: parsed.noClobber });
+    if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, exported.bytes, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
     else process.stdout.write(exported.bytes);
     return;
   }
   const exported = exportGraphVisualization(graph, { view: parsed.view, format: parsed.outputFormat, compact: parsed.compact, artifactIr, modelIr, hierarchy: artifactIrContext.model_hierarchy });
-  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, exported.text, { noClobber: parsed.noClobber });
+  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, exported.text, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
   else process.stdout.write(exported.text);
 }
 
@@ -1425,7 +1440,7 @@ async function emitDocument(parsed, document, humanBuilder) {
   const text = explicitHumanSummary || !machineReadable
     ? humanBuilder()
     : `${JSON.stringify(document, bigintReplacer, parsed.compact ? 0 : 2)}\n`;
-  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber });
+  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
   else process.stdout.write(text);
 }
 
@@ -1440,7 +1455,7 @@ async function runVisualizationCommand(parsed, artifactIrContext) {
   if (parsed.outputFormat === "json") {
     const bundle = buildModelIrVisualizationBundle(artifactIrContext.model_ir, { views, orientation: parsed.orientation, manifestVersion: parsed.manifestVersion, hierarchy: artifactIrContext.model_hierarchy });
     const text = `${JSON.stringify(bundle.manifest, null, parsed.compact ? 0 : 2)}\n`;
-    if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber });
+    if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
     else process.stdout.write(text);
     return;
   }
@@ -1457,7 +1472,7 @@ async function runVisualizationCommand(parsed, artifactIrContext) {
   };
   files.push(...pngFiles, { name: "model-views/png-derivation-manifest.json", data: `${JSON.stringify(pngManifest, null, 2)}\n` });
   const bytes = buildStoreZip(files);
-  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, bytes, { noClobber: parsed.noClobber });
+  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, bytes, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
   else process.stdout.write(bytes);
 }
 
@@ -1474,7 +1489,7 @@ async function runModelSummaryCommand(parsed, artifactIrContext) {
     : parsed.outputFormat === "markdown"
       ? renderModelSummaryMarkdown(document)
       : renderModelSummaryTable(document);
-  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber });
+  if (parsed.output && parsed.output !== "-") await writeOutputAtomically(parsed.output, text, { noClobber: parsed.noClobber, protectedInputs: outputProtectedInputs(parsed) });
   else process.stdout.write(text);
 }
 

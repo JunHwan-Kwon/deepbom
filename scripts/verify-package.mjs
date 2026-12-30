@@ -13,7 +13,7 @@ export function parseStoredZip(input) {
   if (eocd < 0) throw new Error("ZIP end-of-central-directory record not found.");
   const entryCount = view.getUint16(eocd + 10, true);
   let offset = view.getUint32(eocd + 16, true);
-  const decoder = new TextDecoder("utf-8", { fatal: true });
+  const decoder = new TextDecoder("utf-8", { fatal: true, ignoreBOM: true });
   const members = new Map();
   const seenNames = new Set();
   const seenCaseFolded = new Set();

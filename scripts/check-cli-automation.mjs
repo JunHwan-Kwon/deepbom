@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFile, rm, writeFile } from "node:fs/promises";
+import { readFile, rm, writeFile, mkdtemp, mkdir, symlink, readdir } from "node:fs/promises";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -17,6 +17,7 @@ import {
   renderCliError,
   resolveGenerationTimestamp,
   writeOutputAtomically,
+  assertOutputPreservesInputs,
 } from "../bin/deepbom-automation.mjs";
 import { EVIDENCE_CONTRACT } from "../bin/deepbom-public-contract-versions.mjs";
 
@@ -369,3 +370,32 @@ function safeTensorsFixture() {
   payload.writeInt32LE(7, 12);
   return Buffer.concat([prefix, header, payload]);
 }
+
+const aliasScratch=await mkdtemp('/tmp/deepbom-cli-output-');
+try {
+ const directory=path.join(aliasScratch,'real'),alias=path.join(aliasScratch,'alias');
+ await mkdir(directory);await symlink(directory,alias,'dir');
+ const original=await readFile('web/samples/model-changes/reference.onnx'),input=path.join(directory,'model.onnx');
+ await writeFile(input,original);
+ for(const output of [input,path.join(alias,'model.onnx')]){
+  const r=run(['audit',input,'--summary','--output',output],{expectSuccess:false});
+  assert.equal(r.status,1);assert.match(r.stderr,/overwrite input evidence/);
+ }
+ const policyAlias=run(['audit',input,'--summary','--fail-on','high','--policy-output',path.join(alias,'model.onnx')],{expectSuccess:false});
+ assert.equal(policyAlias.status,1);assert.match(policyAlias.stderr,/overwrite input evidence/);
+ const duplicatedOutputs=run(['audit',input,'--summary','--fail-on','high','--output',path.join(directory,'result.json'),'--policy-output',path.join(alias,'result.json')],{expectSuccess:false});
+ assert.equal(duplicatedOutputs.status,1);assert.match(duplicatedOutputs.stderr,/overwrite input evidence/);
+ assert.deepEqual(await readFile(input),original);
+ await assert.rejects(assertOutputPreservesInputs(path.join(alias,'new/member.json'),[directory]),/bundle members/);
+ const concurrent=path.join(directory,'concurrent.json'),values=['complete result A','complete result B'];
+ const results=await Promise.allSettled(values.map(value=>writeOutputAtomically(concurrent,value,{noClobber:true})));
+ assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+ assert.match(results.find(r=>r.status==='rejected').reason.message,/already exists/);
+ assert.equal(await readFile(concurrent,'utf8'),values[results.findIndex(r=>r.status==='fulfilled')]);
+ assert(!(await readdir(directory)).some(n=>n.endsWith('.tmp')));
+ await writeOutputAtomically(path.join(alias,'nested/result.json'),'separate',{protectedInputs:[input]});
+ assert.equal(await readFile(path.join(directory,'nested/result.json'),'utf8'),'separate');
+ await assert.rejects(writeOutputAtomically(path.join(alias,'model.onnx'),'must not write',{protectedInputs:[input]}),/overwrite input evidence/);
+ assert.deepEqual(await readFile(input),original);
+}finally{await rm(aliasScratch,{recursive:true,force:true});}
+console.log('CLI output safety: source/policy/directory aliases, bundle boundaries and concurrent exclusive publication passed.');

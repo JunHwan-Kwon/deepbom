@@ -180,7 +180,7 @@ export function buildReviewerRecord(documents,{declaration}={}){
    if(context.runtimes.length)add(declarationSource,'G','Declared runtime dependencies',context.runtimes,'declared',`/artifact_contexts/${i}/runtimes`,'Not inferred from format/opset. Confirm against the actual deployment and runtime SBOM before vulnerability assessment.');
   }
  }
- const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.3',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
+ const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.4',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
  return sealReviewerRecord(body);
 }
 

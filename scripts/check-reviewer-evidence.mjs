@@ -2,7 +2,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import {createHash} from 'node:crypto';
 import {spawnSync} from 'node:child_process';
 import assert from 'node:assert/strict';
-import {readFile,writeFile} from 'node:fs/promises';
+import {readFile,writeFile,mkdtemp,mkdir,symlink,rm} from 'node:fs/promises';
 import {initializeNumericalWasm} from '../web/lib/numerical-wasm.js';
 import {buildReviewerRecord,reviewDeclarationsTemplate,attachReviewerFileChecks,reviewerReceiptChain} from '../web/lib/reviewer-evidence.js';
 import {reviewCsv,reviewTables,reviewerMarkup,reviewerHtml,reviewXlsx,reviewDocx,reviewBundle} from '../web/lib/reviewer-exports.js';
@@ -22,7 +22,7 @@ const expected=await read('web/evaluate/quality/validation-kit/expected.json');f
 const artifactIr=await read('reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_ir.json');
 const irReview=buildReviewerRecord([artifactIr]);const graphFact=irReview.facts.find(f=>f.label==='Serialized graph scope');
 assert.equal(graphFact.value.operators,artifactIr.graph.operators.length);assert.equal(graphFact.value.scopes,artifactIr.graph.scopes.length);
-assert.equal(irReview.renderer.projection_version,'1.1.3');
+assert.equal(irReview.renderer.projection_version,'1.1.4');
 const original=canonicalJson(session),record=buildReviewerRecord([{name:'comparison.json',document:session},{name:'artifact.json',document:envelope}]);
 assert.equal(canonicalJson(session),original,'source remains untouched');
 const ajv=new Ajv2020({strict:false});const validate=ajv.compile(await read('docs/schemas/deepbom-reviewer-record-v1.schema.json'));assert(validate(record),JSON.stringify(validate.errors));
@@ -262,3 +262,27 @@ with ZipFile('/tmp/deepbom-review-snapshot.zip') as z:
    assert parent==document
 print('Atomic ZIP snapshot, manifest hashes and original source closure passed.')`],{encoding:'utf8',timeout:30000});
 assert.equal(snapshotCheck.status,0,snapshotCheck.stderr);console.log(snapshotCheck.stdout.trim());
+
+// Protect all source roles through directory aliases, before generating a result.
+const outputScratch=await mkdtemp('/tmp/deepbom-review-output-');
+try {
+ await mkdir(outputScratch+'/real');await symlink(outputScratch+'/real',outputScratch+'/alias','dir');
+ const originals={'evidence.json':JSON.stringify(session),'declarations.json':JSON.stringify(reviewDeclarationsTemplate()),'chain.json':JSON.stringify(linkReceipts([receipt])),'receipt.json':JSON.stringify(next),'artifact.bin':'original model bytes'};
+ for(const [name,bytes]of Object.entries(originals))await writeFile(outputScratch+'/real/'+name,bytes);
+ const commands=[
+  ['review','evidence.json',[], 'evidence.json'],
+  ['review','evidence.json',['--declarations','declarations.json'],'declarations.json'],
+  ['review','evidence.json',['--artifact','artifact.bin'],'artifact.bin'],
+  ['receipts','receipt.json',['--previous','chain.json'],'chain.json']
+ ];
+ for(const [command,input,options,destination]of commands){
+  const args=[command,outputScratch+'/real/'+input,...options.map(v=>v.startsWith('--')?v:outputScratch+'/real/'+v),'--output',outputScratch+'/alias/'+destination];
+  const r=spawnSync(process.execPath,['bin/deepbom.mjs',...args],{encoding:'utf8',timeout:30000});
+  assert.equal(r.status,1,r.stderr);assert.match(r.stderr,/overwrite input evidence/);assert.equal(r.stdout,'');
+ }
+ for(const [name,bytes]of Object.entries(originals))assert.equal(await readFile(outputScratch+'/real/'+name,'utf8'),bytes);
+ const output=outputScratch+'/alias/nested/result.json';
+ const valid=spawnSync(process.execPath,['bin/deepbom.mjs','review',outputScratch+'/real/evidence.json','--output',output],{encoding:'utf8',timeout:30000});
+ assert.equal(valid.status,0,valid.stderr);assert.equal(JSON.parse(await readFile(output,'utf8')).schema,'deepbom.reviewer_record.v1');
+}finally{await rm(outputScratch,{recursive:true,force:true});}
+console.log('Review and receipt CLI: original evidence, declarations, chain and artifact aliases rejected; separate nested output accepted.');

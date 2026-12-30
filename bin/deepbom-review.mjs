@@ -8,7 +8,7 @@ import {initializeNumericalWasm} from '../web/lib/numerical-wasm.js';
 import {buildReviewerRecord,reviewDeclarationsTemplate,attachReviewerFileChecks} from '../web/lib/reviewer-evidence.js';
 import {reviewerHtml,reviewTables,reviewCsv,reviewXlsx,reviewDocx,reviewBundle} from '../web/lib/reviewer-exports.js';
 import {linkReceipts,validateReceiptChain} from '../web/lib/receipt-chain.js';
-import {writeOutputAtomically} from './deepbom-automation.mjs';
+import {writeOutputAtomically,assertOutputPreservesInputs} from './deepbom-automation.mjs';
 export async function runReviewerCommand(argv){
  if(argv.includes('--help')||!argv.length){process.stdout.write('Usage: deepbom review evidence.json [more.json] --format json|html|csv|xlsx|docx|bundle|cyclonedx|release-manifest|scope-plan|log-fingerprints|threat-inputs --output FILE\n       deepbom review --declarations-template --output declarations.json\n       deepbom receipts receipt1.json receipt2.json --output chain.json\n       deepbom receipts --previous chain.json next-receipt.json --output continued.json\nUse --format csv --table inventory|intake|risk_inputs|soa|evidence_gaps (or another named workbook table).\nUse --artifact FILE (repeatable) to compare full local file hashes. Source digest checks do not authenticate a publisher or repeat an analysis. Inputs stay on this machine.\n');return;}
  const chain=argv[0]==='--chain';if(chain)argv=argv.slice(1);
@@ -27,7 +27,8 @@ export async function runReviewerCommand(argv){
  if(!chain&&opts.previous)throw Error('--previous applies to receipts only.');
  if(opts.template&&(inputs.length||artifacts.length||opts.declarations||opts.format!=='json'))throw Error('A declarations template requires JSON output and no evidence, artifact or annotation input.');
  if(inputs.length>64||artifacts.length>64)throw Error('At most 64 inputs per invocation.');
- if(opts.output&&[...inputs,...artifacts,opts.declarations,opts.previous].filter(Boolean).some(p=>path.resolve(p)===path.resolve(opts.output)))throw Error('Output must not overwrite input evidence.');
+ const protectedInputs=[...inputs,...artifacts,opts.declarations,opts.previous].filter(Boolean);
+ if(opts.output)await assertOutputPreservesInputs(opts.output,protectedInputs);
  let total=0;const read=async p=>{const size=(await stat(p)).size;total+=size;if(size>16*1024*1024||total>64*1024*1024)throw Error('Evidence limit: 16 MiB per file, 64 MiB total.');return parseStrictJson(await readFile(p,'utf8'));};
  await initializeNumericalWasm();let result,record,docs;
  if(opts.template)result=JSON.stringify(reviewDeclarationsTemplate(),null,2)+'\n';
@@ -43,6 +44,6 @@ export async function runReviewerCommand(argv){
   }
  }
  if(result instanceof Blob)result=new Uint8Array(await result.arrayBuffer());
- if(opts.output)await writeOutputAtomically(opts.output,result,{noClobber:opts.noClobber});
+ if(opts.output)await writeOutputAtomically(opts.output,result,{noClobber:opts.noClobber,protectedInputs});
  else if(typeof result==='string')process.stdout.write(result);else throw Error('Binary review output requires --output.');
 }

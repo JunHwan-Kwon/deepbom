@@ -2,7 +2,7 @@ import {LINEAGE_METHODS} from '../web/lib/lineage-profiles.js';
 import {LINEAGE_POLICIES} from '../web/lib/lineage-policy.js';
 import { EVIDENCE_IR_NAME, EVIDENCE_IR_LAYERS, PROVENANCE_IR, WEIGHT_IR_SCHEMA, ACTIVATION_IR_SCHEMA } from "../web/lib/evidence-ir.js";
 import { createHash, randomBytes } from "node:crypto";
-import { access, mkdir, open, rename, unlink } from "node:fs/promises";
+import { access, link, mkdir, open, realpath, rename, stat, unlink } from "node:fs/promises";
 import path from "node:path";
 
 import {
@@ -377,7 +377,32 @@ export function resolveGenerationTimestamp(explicit, environment = process.env) 
   return new Date(seconds * 1000).toISOString();
 }
 
-export async function writeOutputAtomically(outputPath, text, { noClobber = false } = {}) {
+// Resolve existing symlink ancestors even when the output does not exist yet.
+async function canonicalOutputPath(value) {
+  let current = path.resolve(value); const suffix = [];
+  for (;;) {
+    try { return path.join(await realpath(current), ...suffix.reverse()); }
+    catch (error) {
+      if (error?.code !== "ENOENT" || path.dirname(current) === current) throw error;
+      suffix.push(path.basename(current)); current = path.dirname(current);
+    }
+  }
+}
+
+export async function assertOutputPreservesInputs(outputPath, inputs = []) {
+  if (!inputs.length) return;
+  const destination = await canonicalOutputPath(outputPath);
+  for (const input of inputs) {
+    const source = await canonicalOutputPath(input);
+    const info = await stat(source).catch(error => { if (error?.code === "ENOENT") return null; throw error; });
+    if (destination === source || (info?.isDirectory() && destination.startsWith(source.endsWith(path.sep) ? source : source + path.sep))) {
+      throw new Error("Output must not overwrite input evidence (including path aliases or bundle members).");
+    }
+  }
+}
+
+export async function writeOutputAtomically(outputPath, text, { noClobber = false, protectedInputs = [] } = {}) {
+  await assertOutputPreservesInputs(outputPath, protectedInputs);
   const destination = path.resolve(outputPath);
   const directory = path.dirname(destination);
   await mkdir(directory, { recursive: true });
@@ -390,17 +415,10 @@ export async function writeOutputAtomically(outputPath, text, { noClobber = fals
     await handle.close();
     handle = null;
     if (noClobber) {
-      let reservation;
-      try {
-        reservation = await open(destination, "wx", 0o600);
-        await reservation.close();
-        reservation = null;
-        await rename(temporary, destination);
-      } catch (error) {
-        if (reservation) await reservation.close().catch(() => {});
-        if (error?.code !== "EEXIST") await unlink(destination).catch(() => {});
-        throw error;
-      }
+      // An exclusive link publishes the completed file in one operation. Never
+      // reserve an empty destination or remove an existing file on failure.
+      await link(temporary, destination);
+      await unlink(temporary);
     } else {
       await rename(temporary, destination);
     }
