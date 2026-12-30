@@ -10,6 +10,7 @@
 .github/actions/deepbom-audit/action.yml
 .github/workflows/crates-maintenance.yml
 .github/workflows/dependency-watch.yml
+.github/workflows/library-reproduction.yml
 .github/workflows/model-evidence.yml
 .github/workflows/project-docs.yml
 .github/workflows/public-quality.yml
@@ -34,6 +35,7 @@ bin/deepbom-agent-integration.mjs
 bin/deepbom-agent-skill.mjs
 bin/deepbom-automation.mjs
 bin/deepbom-input.mjs
+bin/deepbom-library.mjs
 bin/deepbom-mcp.mjs
 bin/deepbom-native-evidence.mjs
 bin/deepbom-provenance.mjs
@@ -51,6 +53,9 @@ bin/store-zip.mjs
 build.rs
 channels/LICENSE
 channels/README.md
+channels/browser-extension/README.md
+channels/browser-extension/content.js
+channels/browser-extension/manifest.json
 channels/cargo/Cargo.lock
 channels/cargo/Cargo.toml
 channels/cargo/README.md
@@ -64,6 +69,10 @@ channels/claude-code/skills/deepbom/SKILL.md
 channels/claude-code/skills/deepbom/references/procedures.md
 channels/container/Dockerfile
 channels/container/README.md
+channels/github-action/LICENSE
+channels/github-action/README.md
+channels/github-action/action.mjs
+channels/github-action/action.yml
 channels/huggingface/Dockerfile
 channels/huggingface/README.md
 channels/huggingface/nginx.conf
@@ -447,6 +456,7 @@ docs/evidence-ir/compatibility/0.58.57.json
 docs/evidence-ir/compatibility/0.58.58.json
 docs/evidence-ir/compatibility/0.58.59.json
 docs/evidence-ir/compatibility/0.58.6.json
+docs/evidence-ir/compatibility/0.58.60.json
 docs/evidence-ir/compatibility/0.58.7.json
 docs/evidence-ir/compatibility/0.58.8.json
 docs/evidence-ir/compatibility/0.58.9.json
@@ -3887,6 +3897,8 @@ integrations/oci/build-attestation-predicate.mjs
 integrations/pipeline/compare-release.mjs
 integrations/pipeline/evidence_hook.py
 integrations/pre-commit/audit-staged.mjs
+integrations/registry/README.md
+integrations/registry/attach-receipt.py
 mcp.json
 native/capture-run.schema.json
 native/instrumentation/CMakeLists.txt
@@ -3939,15 +3951,6 @@ reference/cyclonedx/1.7/examples/README.md
 reference/cyclonedx/1.7/examples/archived-sets.json
 reference/cyclonedx/1.7/examples/current-reference.json
 reference/cyclonedx/1.7/examples/historical-reference.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_artifact_evidence_envelope.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_artifact_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_cyclonedx_evidence.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_interface_contracts.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_missing_provenance_fields.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_model_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_observed_formulation.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/deepbom_runtime_requirements.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-710be7459fb06b04f066c8c42336d2641ef40ae4c4dabd2e7d7f014a2ac9f9e9/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_artifact_ir.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_cyclonedx_evidence.cdx.json
@@ -3957,6 +3960,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebb
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-f08bb67eca4189427d4502c683639831764eccb7ab32b7b630d0a7e19f737902/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant/README.md
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_ir.json
@@ -4242,6 +4254,8 @@ scripts/check-kernel-witness-viewer.mjs
 scripts/check-kernel-witness.mjs
 scripts/check-landscape-math.mjs
 scripts/check-library-boms.mjs
+scripts/check-library-browser.mjs
+scripts/check-library-contracts.mjs
 scripts/check-lineage-mcp-browser.mjs
 scripts/check-lineage-policy-integration.mjs
 scripts/check-lineage-product-contract.mjs
@@ -4548,6 +4562,7 @@ scripts/generate-finding-rule-catalog.mjs
 scripts/generate-gguf-backend-contract.mjs
 scripts/generate-gguf-codebooks.mjs
 scripts/generate-inspection-reference.mjs
+scripts/generate-lineage-demo.py
 scripts/generate-model-change-examples.py
 scripts/generate-model-hierarchy-schema.mjs
 scripts/generate-native-evidence-schema.mjs
@@ -4616,6 +4631,7 @@ scripts/regenerate-review-example.mjs
 scripts/release-generated-artifacts.mjs
 scripts/report-dist-size.mjs
 scripts/report-source-size.mjs
+scripts/reproduce-library-queue.mjs
 scripts/reproduce-xray-lineage.py
 scripts/run-curated-micro-corpus-sweep.mjs
 scripts/run-google-legacy-corpus-sweep.mjs
@@ -4857,10 +4873,12 @@ web/chatgpt/index.html
 web/claude/deepbom-widget.js
 web/claude/index.html
 web/claude/setup.css
+web/comparison-workspace.css
 web/conversion-review.css
 web/data/bom-sizes.json
 web/data/discovery.json
 web/device-workspace.css
+web/diff/index.html
 web/evaluate/engineering/index.html
 web/evaluate/evaluation.css
 web/evaluate/index.html
@@ -4895,6 +4913,7 @@ web/executorch.js
 web/explorer-evidence.css
 web/explorer-question.css
 web/explorer-redesign.css
+web/families/index.html
 web/file-picker.css
 web/fonts/inter-LICENSE.txt
 web/fonts/inter.woff2
@@ -5014,6 +5033,7 @@ web/guides/model-search/index.html
 web/guides/numerical-evidence/index.html
 web/guides/omop-metadata/index.html
 web/guides/project/index.html
+web/guides/public-library/index.html
 web/guides/quickstart/index.html
 web/guides/receipts/index.html
 web/guides/reference/aibom-authoring/example.zip
@@ -5043,6 +5063,7 @@ web/guides/reference/sdk/index.html
 web/guides/reference/versions/index.html
 web/guides/weight-lineage/index.html
 web/index.html
+web/ledger/index.html
 web/legal/privacy.html
 web/legal/support.html
 web/legal/terms.html
@@ -5248,6 +5269,7 @@ web/lib/hdf5-source.js
 web/lib/hf-safetensors-contract.js
 web/lib/home-model-atlas.js
 web/lib/huggingface-input.js
+web/lib/huggingface-inventory.js
 web/lib/huggingface-picker.js
 web/lib/influence.js
 web/lib/input-counterexample-viewer.js
@@ -5266,6 +5288,14 @@ web/lib/ir-value-type.js
 web/lib/kernel-inspector.js
 web/lib/kernel-witness-worker.js
 web/lib/kernel-witness.js
+web/lib/library-contract.js
+web/lib/library-docs.js
+web/lib/library-families.js
+web/lib/library-inventory-worker.js
+web/lib/library-ledger-page.js
+web/lib/library-ledger.js
+web/lib/library-page.js
+web/lib/library-share.js
 web/lib/lineage-chat-summary.js
 web/lib/lineage-declaration.js
 web/lib/lineage-payload.js
@@ -5273,6 +5303,7 @@ web/lib/lineage-policy.js
 web/lib/lineage-profile-validation.js
 web/lib/lineage-profiles.js
 web/lib/lineage-sources.js
+web/lib/lineage-standard-export.js
 web/lib/litert-qualcomm-evidence.js
 web/lib/llm-device-feasibility-view.js
 web/lib/llm-layer-storage.js
@@ -5445,6 +5476,7 @@ web/lib/provenance/files.js
 web/lib/provenance/omop.js
 web/lib/provenance/summary.js
 web/lib/public-cyclonedx-export.js
+web/lib/public-diff-page.js
 web/lib/public-evidence-package.js
 web/lib/public-export.js
 web/lib/public-key-signature.js
@@ -5633,6 +5665,20 @@ web/lib/workspace-navigation.js
 web/lib/xnnpack-rulepack-metadata.js
 web/lib/xnnpack-selector-evidence.js
 web/lib/zip.js
+web/library.css
+web/lineage/example/01-export.json
+web/lineage/example/02-update.json
+web/lineage/example/03-quantize.json
+web/lineage/example/chain.json
+web/lineage/example/example.zip
+web/lineage/example/fine-tuned-int8.onnx
+web/lineage/example/index.html
+web/lineage/example/lineage.cdx.json
+web/lineage/example/lineage.spdx.json
+web/lineage/example/lineage.spdx3.json
+web/lineage/example/relations.json
+web/lineage/example/review.html
+web/lineage/example/source.json
 web/lineage/index.html
 web/lineage/mcp-panel.js
 web/lineage/resource.js
@@ -5652,6 +5698,8 @@ web/reference/quant-policy-boundary-validation.v1.json
 web/report-workspace.css
 web/reports/evidence/index.html
 web/reports/optimization/index.html
+web/request/deepbom-hf-extension.zip
+web/request/index.html
 web/research-labs.css
 web/research-theme.css
 web/reviewer.css

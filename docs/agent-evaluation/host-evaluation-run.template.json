@@ -3,7 +3,7 @@
   "status": "not_run",
   "agent_contract": {
     "id": "deepbom.agent_contract.v2",
-    "version": "2.0.1",
+    "version": "2.1.0",
     "compatibility": "current_contract_only_v2"
   },
   "evidence_contract": {

@@ -2,7 +2,7 @@
 <html lang="en" data-analysis-depth="deep">
 <head>
   <meta charset="utf-8" />
-    <meta name="deepbom-release" content="2.9.9" />
+    <meta name="deepbom-release" content="2.10.0" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta id="themeColor" name="theme-color" content="#fffefa" />
 
@@ -53,7 +53,7 @@
       "applicationSubCategory": "Machine Learning Tool",
       "operatingSystem": "Web Browser",
       "url": "https://deepbom.org/",
-      "softwareVersion": "2.9.9",
+      "softwareVersion": "2.10.0",
       "identifier": "https://doi.org/10.5281/zenodo.21834508",
       "sameAs": [
         "https://github.com/JunHwan-Kwon/deepbom",
@@ -201,7 +201,7 @@
 
       </div>
       <div class="topbar-meta">
-        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Workspace</a><a href="/about/">About</a><a class="get-started-link" href="/get-started/">Get started</a><a class="guides-link" href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav>
+        <nav class="evaluation-nav" aria-label="Main navigation"><a href="/" aria-current="page">Compare</a><a href="/lineage/">Lineage</a><a href="/receipts/">Receipts</a><a href="/models/">Library</a><a href="/guides/">Docs</a><a href="/evaluate/">For reviewers</a></nav>
         <button class="theme-toggle" id="themeToggle" type="button" aria-label="Use dark theme" title="Use dark theme">
           <span class="theme-toggle-icon" aria-hidden="true"></span>
           <span id="themeToggleLabel">Dark</span>
@@ -397,8 +397,8 @@
       <section class="session-anchor" id="sessionAnchor" aria-label="Pinned model session">
         <section class="upload-panel" id="dropzone">
           <div class="artifact-intro">
-            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Drop two model files to see exactly what changed. Drop one to inspect it.</p><p id="entrySearchHelp" class="visually-hidden">Search a name, properties, SHA-256 or Hugging Face link. Drop one file for analysis, or two for analysis and comparison.</p></div>
-            <form id="modelSearchForm" role="search" aria-label="Search models or inspect a local file">
+            <div class="entry-heading"><h2>DEEPBOM</h2><p class="entry-positioning">Drop two model files to see what changed. Keep the comparison evidence and verify it later. Drop one to inspect it.</p><p id="entrySearchHelp" class="visually-hidden">Search a name, properties, SHA-256 or Hugging Face link. Drop one file for analysis, or two for analysis and comparison.</p></div>
+            <p><a href="/receipts/#chain">Continue a lineage from a previous receipt</a> · <a href="/request/">Inspect or request a public model</a></p><form id="modelSearchForm" role="search" aria-label="Search models or inspect a local file">
               <label for="modelNameSearch" class="visually-hidden">Model name, hash, link or properties</label>
               <div class="entry-input" id="artifactEntry" data-phase="empty">
                 <div class="entry-file" aria-label="Selected model">
@@ -1141,7 +1141,7 @@
                   <p>These local derivatives are available without sign-in. They are separate from the three primary review artifacts above.</p>
                 </div>
                 <div class="export-buttons">
-                  <button id="downloadTechnicalAttachment" type="button" disabled>Technical attachment (Word / Excel)</button>
+                  <button id="downloadTechnicalAttachment" type="button" disabled>Technical attachment (Word / Excel)</button> <a href="/request/" target="_blank" rel="noopener">Add to public library: preview first</a>
                   <button id="downloadMarkdown" type="button" disabled>Engineering Report HTML</button>
                   <button id="printPublicReport" class="secondary-action" type="button" disabled>Print Public Summary PDF</button>
                   <button id="downloadPublicVerificationManifest" class="secondary-action" type="button" disabled>Verification Manifest</button>

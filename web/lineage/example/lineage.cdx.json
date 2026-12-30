@@ -1,0 +1,119 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "version": 1,
+  "serialNumber": "urn:uuid:51782e54-3765-423b-ad18-1da2c748b84e",
+  "metadata": {
+    "timestamp": "2026-12-30T11:29:55.350Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "DEEPBOM",
+          "version": "2.10.0"
+        }
+      ]
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "urn:sha256:5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "type": "machine-learning-model",
+      "name": "reference.safetensors",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df"
+        }
+      ]
+    },
+    {
+      "bom-ref": "urn:sha256:283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "type": "machine-learning-model",
+      "name": "reference.onnx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+        }
+      ],
+      "pedigree": {
+        "variants": [
+          {
+            "type": "machine-learning-model",
+            "name": "reference.safetensors",
+            "hashes": [
+              {
+                "alg": "SHA-256",
+                "content": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df"
+              }
+            ]
+          }
+        ],
+        "notes": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df\",\"notes\":\"Authored model state exported as ONNX\",\"receipt_sha256\":\"4e6f0ae75e027e6be7d06135b56a5089bc501666a8355eda17b73ebad045817f\",\"relationship\":\"variant\",\"source\":\"scripts/generate-model-change-examples.py\",\"to\":\"283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4\"}"
+      }
+    },
+    {
+      "bom-ref": "urn:sha256:99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "type": "machine-learning-model",
+      "name": "fine-tuned.onnx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7"
+        }
+      ],
+      "pedigree": {
+        "ancestors": [
+          {
+            "type": "machine-learning-model",
+            "name": "reference.onnx",
+            "hashes": [
+              {
+                "alg": "SHA-256",
+                "content": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+              }
+            ]
+          }
+        ],
+        "notes": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4\",\"notes\":\"Twenty recorded synthetic SGD update steps\",\"receipt_sha256\":\"4038da95a19752faeeddd183212a8c06a2b632874f41b13dd9c098fc7fb93b3b\",\"relationship\":\"descendant\",\"source\":\"scripts/generate-model-change-examples.py\",\"to\":\"99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7\"}"
+      }
+    },
+    {
+      "bom-ref": "urn:sha256:a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439",
+      "type": "machine-learning-model",
+      "name": "fine-tuned-int8.onnx",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439"
+        }
+      ],
+      "pedigree": {
+        "ancestors": [
+          {
+            "type": "machine-learning-model",
+            "name": "fine-tuned.onnx",
+            "hashes": [
+              {
+                "alg": "SHA-256",
+                "content": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7"
+              }
+            ]
+          }
+        ],
+        "notes": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7\",\"notes\":\"Matrix-only symmetric INT8 Q/DQ; biases unchanged\",\"receipt_sha256\":\"16acea2c5423da9b9160d3299bbd7a1ea2d2d46a57de6cfa4e295cd64870aeb4\",\"relationship\":\"descendant\",\"source\":\"scripts/generate-lineage-demo.py\",\"to\":\"a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439\"}"
+      }
+    }
+  ],
+  "properties": [
+    {
+      "name": "deepbom:lineage:boundary",
+      "value": "Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion."
+    },
+    {
+      "name": "deepbom:lineage:chain_sha256",
+      "value": "3748e2b738be41ec518db70a7b4a443e9e0de6bba916a30ee5733068d43f730c"
+    }
+  ]
+}

@@ -36,7 +36,7 @@ const restoreBuildMetadata = () => {
   buildMetadataRestored = true;
 };
 process.on("exit", restoreBuildMetadata);
-writeBuildMetadata({ publicDistribution: true });
+writeBuildMetadata({ publicDistribution: true, bundleContentOverrides: withDist ? new Map([["pkg/tflite_wasm_audit_bg.wasm", readFileSync(wasmSource)]]) : new Map() });
 await assertChannelVersions(versionContract);
 assertLocalOutput(output);
 await rm(output, { recursive: true, force: true });

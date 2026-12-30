@@ -104,6 +104,42 @@
         "destructive_justification": "The comparison never modifies the selected model files."
       }
     },
+    "deepbom_library_lookup": {
+      "annotations": {
+        "readOnlyHint": true,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads public library evidence; request/contribution tools prepare an explicit human confirmation form and never commit a submission themselves.",
+        "open_world_justification": "Interacts with the public DEEPBOM library and returns public Hugging Face source review links. No private model attachment or conversation content is sent.",
+        "destructive_justification": "No automatic publication, file mutation or deletion. A signed-in person must review and explicitly confirm the exact public payload."
+      }
+    },
+    "deepbom_request_model": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads public library evidence; request/contribution tools prepare an explicit human confirmation form and never commit a submission themselves.",
+        "open_world_justification": "Interacts with the public DEEPBOM library and returns public Hugging Face source review links. No private model attachment or conversation content is sent.",
+        "destructive_justification": "No automatic publication, file mutation or deletion. A signed-in person must review and explicitly confirm the exact public payload."
+      }
+    },
+    "deepbom_contribute_result": {
+      "annotations": {
+        "readOnlyHint": false,
+        "openWorldHint": true,
+        "destructiveHint": false
+      },
+      "justifications": {
+        "read_only_justification": "Reads public library evidence; request/contribution tools prepare an explicit human confirmation form and never commit a submission themselves.",
+        "open_world_justification": "Interacts with the public DEEPBOM library and returns public Hugging Face source review links. No private model attachment or conversation content is sent.",
+        "destructive_justification": "No automatic publication, file mutation or deletion. A signed-in person must review and explicitly confirm the exact public payload."
+      }
+    },
     "deepbom_export_bom": {
       "annotations": {
         "readOnlyHint": true,

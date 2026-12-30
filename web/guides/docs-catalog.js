@@ -9,6 +9,7 @@ export const DOCUMENTATION_PAGES = [
   page('compare-model-artifacts/', 'Compare two artifacts', 'start', 'Review baseline/candidate differences with explicit comparison coverage.', '비교 변경 배포'),
   page('quickstart/', 'Quickstart', 'start', 'Inspect one artifact, read the result and export a BOM.', 'install first sample perturbation drift sensitivity local runtime 로그인 섭동 설치 시작'),
   page('inspectors/', 'Inspection reference', 'start', 'Generated format maturity, implementation sources and reproducible checks.', 'scanner 검사 지원 형식'),
+  page('public-library/', 'Public library & registry integrations', 'interfaces', 'Review public source identities, explicit contributions, inventory reproduction and signed event checkpoints.', 'Hugging Face MLflow W&B lineage receipts 기여 재현 계보'),
   page('receipts/', 'Receipts & downloads', 'start', 'Interpret coverage and reuse Standard or Extended model BOMs.', 'receipt 영수증 에비던스 다운로드 가중치'),
   page('reference/formats/', 'Formats & extraction', 'start', 'What each artifact exposes, package closure and explicit extraction limits.', '형식 지원 추출 모델 파일 metadata 메타데이터'),
   page('evidence-ir/', 'Evidence IR overview', 'contracts', 'The common evidence family, representations and source boundaries.', '에비던스 구조 아키텍처'),

@@ -403,7 +403,7 @@ const BUNDLE_CONTENT_DIR_EXCLUDES = new Set([
 const BUILD_FILE_DIGEST_SET_SCHEMA = "deepbom.analyzer_build_file_digest_set.v1";
 const BUILD_CONTENT_MANIFEST_SCHEMA = "deepbom.analyzer_build_content_manifest.v1";
 const BUILD_CONTENT_HASH_METHOD = `SHA-256 over RFC8785-JCS canonical ${BUILD_FILE_DIGEST_SET_SCHEMA}`;
-export function writeBuildMetadata({ log = true, publicDistribution = false } = {}) {
+export function writeBuildMetadata({ log = true, publicDistribution = false, bundleContentOverrides = new Map() } = {}) {
   const commit = git(["rev-parse", "HEAD"]).trim();
   const releaseBuild = releaseCleanTreeRequired();
   const dirty = isWorkingTreeDirty({ ignoreReleaseGenerated: releaseBuild });
@@ -411,7 +411,7 @@ export function writeBuildMetadata({ log = true, publicDistribution = false } = 
     throw new Error("Formal release builds require a clean git tree. Dirty development builds may proceed only without the release-clean-tree flag and will embed a bundle content SHA-256.");
   }
   const rulepack = computeRulepackDigest({ publicDistribution });
-  const bundle = computeBundleContentDigest({ publicDistribution });
+  const bundle = computeBundleContentDigest({ publicDistribution, bundleContentOverrides });
   const source = generatedModuleSource({
     commit,
     dirty,
@@ -472,13 +472,16 @@ export function publicRulepackHashBasis(basis) {
   ];
 }
 
-function computeBundleContentDigest({ publicDistribution = false } = {}) {
+function computeBundleContentDigest({ publicDistribution = false, bundleContentOverrides = new Map() } = {}) {
+  for (const [file, bytes] of bundleContentOverrides) {
+    if (file !== "pkg/tflite_wasm_audit_bg.wasm" || !(bytes instanceof Uint8Array)) throw Error("Unsupported build-content override");
+  }
   const files = collectBundleContentFiles({ publicDistribution });
   const selectedRoots = BUNDLE_CONTENT_ROOTS
     .map(normalizePath)
     .filter((entry) => existsSync(path.join(root, entry)));
   const fileDigests = files.map((relativePath) => {
-    const bytes = readStableFileSync(path.join(root, relativePath));
+    const bytes = bundleContentOverrides.get(relativePath) ?? readStableFileSync(path.join(root, relativePath));
     return {
       path: relativePath,
       size: bytes.byteLength,

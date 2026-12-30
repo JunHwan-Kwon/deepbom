@@ -131,13 +131,14 @@ const MAX_JSON_SIDECAR_BYTES = 16 * 1024 * 1024;
 const MAX_IN_MEMORY_EXECUTABLE_ARTIFACT_BYTES = 1024 * 1024 * 1024;
 const METADATA_STRUCTURE_DEFAULT_BYTES = 10 * 1024 * 1024 * 1024;
 const METADATA_INTEGRITY_DEFAULT_BYTES = 2 * 1024 * 1024 * 1024;
-const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.9.9";
+const VERSION = typeof __DEEPBOM_RELEASE_VERSION__ === "string" ? __DEEPBOM_RELEASE_VERSION__ : "2.10.0";
 const EXPECTED_TFLITE_WASM_SHA256 = typeof __DEEPBOM_TFLITE_WASM_SHA256__ === "string" ? __DEEPBOM_TFLITE_WASM_SHA256__ : "";
 const EXPECTED_SELF_TEST_SHA256 = typeof __DEEPBOM_SELF_TEST_SHA256__ === "string" ? __DEEPBOM_SELF_TEST_SHA256__ : "";
 
 import { initializeNumericalWasm } from "../web/lib/numerical-wasm.js";
 
 async function main(argv) {
+  if(argv[0]==="library"){const {runLibraryCommand}=await import("./deepbom-library.mjs");return runLibraryCommand(argv.slice(1));}
   if (["review", "receipts"].includes(argv[0])) { const {runReviewerCommand}=await import("./deepbom-review.mjs"); return runReviewerCommand(argv[0]==="receipts"?["--chain",...argv.slice(1)]:argv.slice(1)); }
   if (["evidence-workflow","optimization-report","evidence-native"].includes(argv[0])) await initializeNumericalWasm();
   if(argv[0]==="evidence-workflow") { const {runEvidenceCommand}=await import("./evidence-workflow.mjs");return runEvidenceCommand(argv.slice(1)); }

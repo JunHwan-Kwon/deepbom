@@ -73,3 +73,7 @@ jobs:
         run: npm test
       - name: Build standalone public workbench
         run: npm run build:web
+      - name: Check public-library browser consent and Range workflow
+        run: |
+          npx playwright install --with-deps chromium
+          node scripts/check-library-browser.mjs --dist

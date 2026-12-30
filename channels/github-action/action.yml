@@ -1,0 +1,50 @@
+name: DEEPBOM model change evidence
+description: Compare model artifacts and retain hash-bound scope evidence without executing model code.
+author: JunHwan Kwon
+branding:
+  icon: git-branch
+  color: green
+inputs:
+  artifact:
+    description: Candidate model file
+    required: true
+  reference:
+    description: Optional reference model file
+    default: ''
+  change-policy:
+    description: JSON change-scope policy, required with reference
+    default: ''
+  comment:
+    description: Post a bounded evidence summary on a same-repository pull request (opt in)
+    default: 'false'
+  token:
+    description: Token with pull-requests write permission only when comment is true
+    default: ''
+outputs:
+  decision:
+    description: pass, block, pending or not_assessed; never release approval
+    value: ${{ steps.evidence.outputs.decision }}
+  evidence-path:
+    description: Retained evidence directory
+    value: ${{ steps.evidence.outputs.evidence_path }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24'
+    - id: evidence
+      shell: bash
+      env:
+        DEEPBOM_CANDIDATE: ${{ inputs.artifact }}
+        DEEPBOM_REFERENCE: ${{ inputs.reference }}
+        DEEPBOM_POLICY: ${{ inputs.change-policy }}
+        DEEPBOM_COMMENT: ${{ inputs.comment }}
+        DEEPBOM_COMMENT_TOKEN: ${{ inputs.token }}
+      run: node "${{ github.action_path }}/action.mjs"
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: deepbom-model-change-evidence
+        path: ${{ steps.evidence.outputs.evidence_path }}
+        if-no-files-found: warn

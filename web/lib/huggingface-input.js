@@ -14,7 +14,8 @@ export function hfSafePath(value) {
   return value;
 }
 export function parseHuggingFaceInput(value) {
-  const input = String(value || '').trim();
+  const raw = String(value || '').trim();
+  const input = /^huggingface\.co\//i.test(raw) ? 'https://' + raw : raw;
   let repository, revision = 'main', file = null;
   if (/^https:\/\//i.test(input)) {
     const url = new URL(input);
@@ -96,7 +97,7 @@ export async function discoverHuggingFace(input, { fetchImpl = fetch, signal = A
   const models = files.filter(row => MODEL.test(row.path));
   if (requested.file && !models.some(row => row.path === requested.file)) throw new Error('The linked model file is missing or its format is unsupported.');
   if (!models.length) throw new Error('No supported model files were found. Select an ONNX, TFLite, GGUF, SafeTensors or other supported export.');
-  return { repository: requested.repository, requested_revision: requested.revision, revision: data.sha, selected: requested.file, files, models };
+  return { repository: requested.repository, requested_revision: requested.revision, revision: data.sha, selected: requested.file, files, models, gated: Boolean(data.gated), private: Boolean(data.private), license: typeof data.cardData?.license === 'string' ? data.cardData.license.slice(0,256) : null, base_model: typeof data.cardData?.base_model === 'string' ? data.cardData.base_model.slice(0,256) : null, base_model_relation: typeof data.cardData?.base_model_relation === 'string' ? data.cardData.base_model_relation.slice(0,64) : null };
 }
 export function hfCompanionPaths(catalog, primary) {
   const directory = primary.includes('/') ? primary.slice(0, primary.lastIndexOf('/') + 1) : '';

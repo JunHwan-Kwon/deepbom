@@ -2,8 +2,8 @@
   "schema": "deepbom.claude_desktop_submission.v1",
   "display_name": "DEEPBOM Artifact Evidence",
   "delivery": "local_mcpb",
-  "version": "2.9.9",
-  "release_asset": "https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.9.9/deepbom-2.9.9.mcpb",
+  "version": "2.10.0",
+  "release_asset": "https://github.com/JunHwan-Kwon/deepbom/releases/download/channels-v2.10.0/deepbom-2.10.0.mcpb",
   "description": "Local static analysis and hash-bound evidence for supported serialized AI deployment artifacts.",
   "publisher": "Jun-Hwan Kwon",
   "homepage": "https://deepbom.org/claude/#desktop",
@@ -17,7 +17,7 @@
   "listing_status": "not_submitted_or_approved_by_this_file",
   "agent_contract": {
     "id": "deepbom.agent_contract.v2",
-    "version": "2.0.1",
+    "version": "2.1.0",
     "compatibility": "current_contract_only_v2"
   },
   "evidence_contract": {

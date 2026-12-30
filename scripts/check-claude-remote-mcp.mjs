@@ -35,14 +35,17 @@ assert.deepEqual(tools.map((tool) => tool.name), [
   "deepbom_publish_browser_analysis",
   "deepbom_publish_browser_error",
   "deepbom_open_lineage",
+  "deepbom_library_lookup",
+  "deepbom_request_model",
+  "deepbom_contribute_result",
   "deepbom_export_bom",
 ]);
 for (const tool of tools) {
   assert.ok(tool.title, `${tool.name}: title is required.`);
-  assert.equal(tool.annotations.readOnlyHint, true, `${tool.name}: readOnlyHint`);
+  assert.equal(tool.annotations.readOnlyHint, !['deepbom_request_model','deepbom_contribute_result'].includes(tool.name), `${tool.name}: readOnlyHint`);
   assert.equal(tool.annotations.destructiveHint, false, `${tool.name}: destructiveHint`);
-  assert.equal(tool.annotations.openWorldHint, false, `${tool.name}: openWorldHint`);
-  assert.equal(tool.annotations.idempotentHint, true, `${tool.name}: idempotentHint`);
+  assert.equal(tool.annotations.openWorldHint, ['deepbom_library_lookup','deepbom_request_model','deepbom_contribute_result'].includes(tool.name), `${tool.name}: openWorldHint`);
+  assert.equal(tool.annotations.idempotentHint, !['deepbom_request_model','deepbom_contribute_result'].includes(tool.name), `${tool.name}: idempotentHint`);
   assert.equal(tool.inputSchema.type, "object");
 }
 assert.equal(tools[0]._meta.ui.resourceUri, CLAUDE_MCP_CONTRACT.widgetUri);

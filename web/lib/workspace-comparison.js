@@ -14,6 +14,7 @@ export function openLocalWeightComparison(file,options={}){
  else{const input=document.getElementById('artifactInputDisclosure');if(input)input.open=true;document.getElementById('fileInput')?.focus();}
 }
 function openComparison(file,{id,peer,metric,publicModelId=null,referenceFile=null,comparisonOptions={}}={}){
+ if(!document.getElementById('comparisonWorkspaceStyles')){const link=document.createElement('link');link.id='comparisonWorkspaceStyles';link.rel='stylesheet';link.href=new URL('../comparison-workspace.css',import.meta.url).href;document.head.append(link);}
  const entry=document.getElementById('artifactEntry');if(entry?.dataset.phase==='running'){document.getElementById('homeSearchStatus').textContent='Wait for the current analysis to finish before opening another comparison.';return;}
  const key=JSON.stringify([id,peer,metric,publicModelId,comparisonOptions]);
  if(active?.key===key&&active.file===file&&active.referenceFile===referenceFile){reveal(active.root);return;}
@@ -36,12 +37,12 @@ function openComparison(file,{id,peer,metric,publicModelId=null,referenceFile=nu
  frame.onload=()=>{
   const child=frame.contentDocument;if(!child?.getElementById('lineage')){failed();return;}
   child.addEventListener('click',event=>{const a=event.target.closest?.('a[href]');if(!a||a.hasAttribute('download')||event.defaultPrevented)return;const url=new URL(a.href);if(url.origin!==location.origin||url.pathname!==child.location.pathname){a.target='_blank';a.rel='noopener noreferrer';}});
-  child.documentElement.dataset.embedded='workspace';child.documentElement.dataset.paired=String(referenceFile instanceof File);
-  if(referenceFile)child.getElementById('lineageSwap').addEventListener('click',()=>{
+  child.documentElement.dataset.embedded='workspace';child.documentElement.dataset.paired=String(referenceFile instanceof File&&Boolean(entry));
+  if(referenceFile&&entry)child.getElementById('lineageSwap').addEventListener('click',()=>{
    syncingPair=true;try{if(!entry.dispatchEvent(new Event('comparison-pair-swap',{cancelable:true}))){[active.file,active.referenceFile]=[active.referenceFile,active.file];}}finally{syncingPair=false;}
   },{capture:true});
   if(!file){clearTimeout(timer);message.hidden=true;}
-  {const panel=child.getElementById('lineage'),status=child.getElementById('lineageStatus');let started=false;busyObserver=new MutationObserver(()=>{const busy=panel.getAttribute('aria-busy')==='true';message.hidden=!busy;message.textContent=status.textContent;if(busy)started=true;if(started&&referenceFile){const phase=busy?'running':status.dataset.error==='true'?'error':child.getElementById('lineageResult').hidden?'ready':'complete';setArtifactEntryPhase(phase,{message:status.textContent});const run=document.getElementById('runAudit');run.disabled=busy;if(!busy&&phase!=='complete')run.textContent='View comparison';}});busyObserver.observe(panel,{attributes:true,attributeFilter:['aria-busy']});busyObserver.observe(status,{childList:true,subtree:true});}
+  {const panel=child.getElementById('lineage'),status=child.getElementById('lineageStatus');let started=false;busyObserver=new MutationObserver(()=>{const busy=panel.getAttribute('aria-busy')==='true';message.hidden=!busy;message.textContent=status.textContent;if(busy)started=true;if(started&&referenceFile&&entry){const phase=busy?'running':status.dataset.error==='true'?'error':child.getElementById('lineageResult').hidden?'ready':'complete';setArtifactEntryPhase(phase,{message:status.textContent});const run=document.getElementById('runAudit');if(run){run.disabled=busy;if(!busy&&phase!=='complete')run.textContent='View comparison';}}});busyObserver.observe(panel,{attributes:true,attributeFilter:['aria-busy']});busyObserver.observe(status,{childList:true,subtree:true});}
   const sync=()=>{child.documentElement.dataset.theme=document.documentElement.dataset.theme||'';};sync();themeObserver=new MutationObserver(sync);themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
   const main=child.querySelector('main');sizeObserver=new ResizeObserver(()=>{cancelAnimationFrame(sizeFrame);sizeFrame=requestAnimationFrame(()=>{frame.style.height=Math.ceil(main.getBoundingClientRect().height)+32+'px';});});sizeObserver.observe(main);
  };

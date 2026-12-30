@@ -82,11 +82,15 @@ await copyDir(path.join(root, "web", "guides"), path.join(dist, "guides"));
 await copyDir(path.join(root, "web", "reports"), path.join(dist, "reports"));
 await copyDir(path.join(root, "web", "receipts"), path.join(dist, "receipts"));
 await rm(path.join(dist, "web", "receipts"), {recursive:true, force:true});
+for(const page of ["request","families","ledger","diff"]){await copyDir(path.join(root,"web",page),path.join(dist,page));await rm(path.join(dist,"web",page),{recursive:true,force:true});}
+
 // The history page is canonical at /lineage/, while the existing MCP source
 // modules retain their /web/lineage/ URLs and relative imports.
 await mkdir(path.join(dist, "lineage"), {recursive:true});
 await copyFile(path.join(root, "web", "lineage", "index.html"), path.join(dist, "lineage", "index.html"));
 await rm(path.join(dist, "web", "lineage", "index.html"), {force:true});
+await copyDir(path.join(root,"web","lineage","example"),path.join(dist,"lineage","example"));
+await rm(path.join(dist,"web","lineage","example"),{recursive:true,force:true});
 await rm(path.join(dist, "web", "evaluate"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "for-agents"), { recursive: true, force: true });
 await rm(path.join(dist, "web", "get-started"), { recursive: true, force: true });
@@ -413,7 +417,7 @@ await writeFile(path.join(dist, "sitemap.xml"), [
   "    <loc>https://deepbom.org/evaluate/</loc>",
   ...sitemapLastmod("web/evaluate/index.html", { cwd: root }),
   "  </url>",
-  ...["/guides/compare-model-artifacts/example/review", "/reports/evidence/", "/reports/optimization/", "/receipts/", "/receipts/spec/", "/lineage/"].flatMap(url=>["  <url>",`    <loc>https://deepbom.org${url}</loc>`,...sitemapLastmod(`web${url.endsWith('/')?url+'index.html':url+'.html'}`,{cwd:root}),"  </url>"]),
+  ...["/guides/compare-model-artifacts/example/review", "/reports/evidence/", "/reports/optimization/", "/receipts/", "/receipts/spec/", "/lineage/", "/request/", "/families/", "/ledger/", "/diff/", "/lineage/example/"].flatMap(url=>["  <url>",`    <loc>https://deepbom.org${url}</loc>`,...sitemapLastmod(`web${url.endsWith('/')?url+'index.html':url+'.html'}`,{cwd:root}),"  </url>"]),
   ...["regulatory", "quality", "engineering"].flatMap((brief) => [
     "  <url>",
     `    <loc>https://deepbom.org/evaluate/${brief}/</loc>`,
@@ -798,10 +802,12 @@ async function writeCloudflareStaticAssetHeaders() {
   const htmlFiles = (await collectFiles(dist))
     .filter((file) => path.extname(file).toLowerCase() === ".html")
     .map((file) => canonicalAssetUrlForHtml(path.relative(dist, file).replaceAll(path.sep, "/")))
-    .filter((url) => !url.startsWith("/models/"))
+    .filter((url) => !url.startsWith("/models/") && (url === "/guides/" || !url.startsWith("/guides/")))
     .sort();
   // One prefix rule covers the generated catalog, independent of model count.
-  htmlFiles.push("/models/*");
+  htmlFiles.push("/models/*", "/guides/*");
+  // Source-bound guide JSON and HTML share revalidation; one namespace rule
+  // prevents documentation growth from exhausting Cloudflare's 100 rules.
   const rules = [
     "/*",
     ...commonSecurityHeaders,

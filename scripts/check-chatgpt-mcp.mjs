@@ -43,6 +43,9 @@ assert.deepEqual(tools.map((tool) => tool.name), [
   "deepbom_publish_query",
   "deepbom_workflow_guide",
   "deepbom_open_lineage",
+  "deepbom_library_lookup",
+  "deepbom_request_model",
+  "deepbom_contribute_result",
   "deepbom_export_bom",
 ]);
 const analyze = tools[0];

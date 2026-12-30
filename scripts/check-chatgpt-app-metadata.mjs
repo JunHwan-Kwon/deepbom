@@ -76,7 +76,7 @@ assert.doesNotMatch(icon, /<script|javascript:|(?:href|xlink:href)=["']https?:/i
 assertPng(directoryIcon, 512, "directory icon");
 assertPng(composerIcon, 256, "composer icon", 10_000);
 
-const toolNames = ["deepbom_analyze_file", "deepbom_capabilities", "deepbom_publish_analysis", "deepbom_publish_error", "deepbom_query_file", "deepbom_publish_query", "deepbom_workflow_guide", "deepbom_open_lineage", "deepbom_export_bom"];
+const toolNames = ["deepbom_analyze_file", "deepbom_capabilities", "deepbom_publish_analysis", "deepbom_publish_error", "deepbom_query_file", "deepbom_publish_query", "deepbom_workflow_guide", "deepbom_open_lineage", "deepbom_library_lookup", "deepbom_request_model", "deepbom_contribute_result", "deepbom_export_bom"];
 if (CHATGPT_MCP_CONTRACT) assert.deepEqual(CHATGPT_MCP_CONTRACT.tools.map((tool) => tool.name), toolNames);
 for (const tool of (CHATGPT_MCP_CONTRACT?.tools || []).filter(tool => tool.name.startsWith("deepbom_publish_"))) {
   assert.deepEqual(tool._meta.ui.visibility, ["app"]);

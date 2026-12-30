@@ -1,0 +1,10 @@
+{
+  "schema": "deepbom.authored_lineage_example.v1",
+  "origin": "DEEPBOM-authored Apache-2.0 synthetic teaching models; not pretrained or clinical",
+  "generator": "scripts/generate-lineage-demo.py",
+  "source_manifest": "/web/samples/model-changes/manifest.json",
+  "file": "fine-tuned-int8.onnx",
+  "sha256": "a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439",
+  "onnx_version": "1.19.0",
+  "transformation": "Symmetric INT8 Q/DQ of matrix parameters with FP32 nearest-even division; biases remain FP32"
+}

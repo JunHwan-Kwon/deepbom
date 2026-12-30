@@ -1,3 +1,13 @@
+## 2.10.0 — Public model change evidence
+
+Validation impact: partial revalidation. New public-library source/consent boundaries, Range acquisition, declared lineage BOM relationships and three remote MCP discovery tools affect acquisition and export workflows. Existing artifact IR and numerical receipt schemas are unchanged. Revalidate new contribution paths and lineage declarations before using them in a controlled process; public stages are not release approval.
+
+- Added bounded HF header inventory using existing parsers, public two-file comparison links, explicit library previews, per-account/network quotas, repository families and read-only discovery.
+- Added append-only event records and separately signed ES256 library checkpoints; no signatures are added to user receipts.
+- Added declared CycloneDX/SPDX lineage, a four-file authored demonstration, local sharing cards and preview-first registry attachment examples.
+- Library reproduction confirms the disclosed inventory projection only; source metadata matches do not independently validate analysis.
+- Remote MCP contract 2.1.0 adds lookup and human-confirmed request/contribution handoffs. Host-directory review remains separate.
+
 # Changelog
 
 ## 2.9.9

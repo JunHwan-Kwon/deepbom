@@ -37,6 +37,8 @@ async function linkExists(href,from){
   const url=new URL(href.replaceAll('&amp;','&'),`https://deepbom.org${from}`);
   if(url.origin!=='https://deepbom.org')return;
   const pathname=decodeURIComponent(url.pathname);
+  // Dynamic Worker endpoints are checked by the library API contract suite.
+  if(new Set(["/api/library/feed.xml","/api/library/lookup"]).has(pathname)){checkedLinks++;return;}
   let html=documents.get(pathname);
   if(!html){
     const candidates=pathname.endsWith('/')?[`dist${pathname}index.html`]:[`dist${pathname}`,`dist${pathname}.html`,`dist${pathname}/index.html`];

@@ -23,7 +23,7 @@ try {
  await page.waitForFunction(()=>document.body.dataset.workflowState==='audited',null,{timeout:90000});
  const before=await page.locator('#reviewSummaryPanel').textContent();
  const cancelled=page.waitForEvent('dialog').then(async d=>{assert.equal(d.type(),'beforeunload');await d.dismiss();});
- await page.locator('header a[href="/about/"]').click({noWaitAfter:true});await cancelled;
+ await page.locator('header a[href="/guides/"]').click({noWaitAfter:true});await cancelled;
  assert.equal(await page.locator('#reviewSummaryPanel').textContent(),before,'Cancelling navigation retains the complete result');
  page.once('dialog',d=>d.accept());await page.goto(base+'/about/');await page.goBack();
  // Empty or mislabelled input is fatal, not a retryable execution failure.

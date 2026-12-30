@@ -1,5 +1,5 @@
 // Static first: crawlers and first paint receive the same links as the app.
-const links=[['/','Workspace'],['/about/','About'],['/get-started/','Get started'],['/guides/','Docs'],['/evaluate/','For reviewers']];
+const links=[['/','Compare'],['/lineage/','Lineage'],['/receipts/','Receipts'],['/models/','Library'],['/guides/','Docs'],['/evaluate/','For reviewers']];
 export function standardizeSiteHeader(html){
  const canonical=html.match(/<link\b[^>]*rel="canonical"[^>]*href="https:\/\/deepbom.org([^"?#]*)/i)?.[1]||'';
  return html.replace(/<header\b[^>]*>[\s\S]*?<\/header>/i,header=>{

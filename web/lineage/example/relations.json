@@ -1,0 +1,17 @@
+[
+  {
+    "relationship": "variant",
+    "source": "scripts/generate-model-change-examples.py",
+    "notes": "Authored model state exported as ONNX"
+  },
+  {
+    "relationship": "descendant",
+    "source": "scripts/generate-model-change-examples.py",
+    "notes": "Twenty recorded synthetic SGD update steps"
+  },
+  {
+    "relationship": "descendant",
+    "source": "scripts/generate-lineage-demo.py",
+    "notes": "Matrix-only symmetric INT8 Q/DQ; biases unchanged"
+  }
+]

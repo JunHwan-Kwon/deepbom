@@ -1,0 +1,31 @@
+name: Public library inventory reproduction
+env:
+  ONNXRUNTIME_NODE_INSTALL: skip
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '37 2 * * *'
+permissions:
+  contents: read
+jobs:
+  reproduce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - name: Install the pinned published engine
+        run: npm install --prefix .local-validation/reproduction-engine --ignore-scripts --no-audit --no-fund deepbom@2.10.0
+      - run: node scripts/reproduce-library-queue.mjs
+        env:
+          DEEPBOM_REPRODUCTION_ENTRY: .local-validation/reproduction-engine/node_modules/deepbom/bin/deepbom.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: inventory-reproduction-evidence
+          path: .local-validation/library-reproduction/*.json
+          if-no-files-found: warn
+          retention-days: 30

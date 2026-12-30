@@ -1,12 +1,15 @@
 // Distribution limits; historical budget decisions are retained in Git.
 // 2.9.9 adds a 2.07 MiB, on-demand MCP reviewer Worker so embedded hosts can export the same records.
 // The 2 MiB aggregate allowance increase covers this reviewed bundle; startup and per-file ceilings are unchanged.
+// 2.10.0 adds on-demand lineage examples, a versioned compatibility snapshot, and library routes.
+// Their measured increment is 0.56 MiB (202.34 to 202.90 MiB); allow 203 MiB total.
+// Startup transfer and individual-file ceilings stay unchanged.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { collectFileSizes, formatBytes, mibToBytes } from "./size-utils.mjs";
 
 const dist = path.resolve("dist");
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 202.5);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 203);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

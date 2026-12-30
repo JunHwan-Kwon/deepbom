@@ -31,6 +31,7 @@ export const PUBLIC_CHECKS = Object.freeze([
   ["scripts/check-external-review-defect-gate.mjs"],
   ["scripts/check-finding-rule-registry.mjs"],
   ["scripts/check-cyclonedx-consumer-compatibility.mjs"],
+  ["scripts/check-library-contracts.mjs"],
   ...formatChecks().map(command => command.split(/\s+/)),
 ].map(Object.freeze));
 

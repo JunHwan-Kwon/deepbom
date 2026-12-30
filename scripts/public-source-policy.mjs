@@ -17,6 +17,7 @@ export const PRIVATE_SOURCE_FILES = new Set([
   "docs/evidence-ir/SNAPSHOT_IR_CHANNEL_WORKFLOW_AUDIT_2026-10-10.md",
   "docs/evidence-ir/SNAPSHOT_NAMING_RESEARCH_2026-10-10.md",
   "LICENSE.private",
+  "scripts/check-library-workflow.mjs",
   ".github/workflows/pages.yml",
   ".github/workflows/quality.yml",
   "wrangler.jsonc",

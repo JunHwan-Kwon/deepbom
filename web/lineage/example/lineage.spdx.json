@@ -1,0 +1,124 @@
+{
+  "spdxVersion": "SPDX-2.3",
+  "dataLicense": "CC0-1.0",
+  "SPDXID": "SPDXRef-DOCUMENT",
+  "name": "DEEPBOM declared model lineage",
+  "documentNamespace": "https://deepbom.org/spdx/lineage/e9797c16a85e2ad727e2c45e62d3f003c147517ca492c441459c2cf97c9c5eed",
+  "creationInfo": {
+    "created": "2026-12-30T11:29:55Z",
+    "creators": [
+      "Tool: DEEPBOM-2.10.0"
+    ]
+  },
+  "packages": [
+    {
+      "SPDXID": "SPDXRef-5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "name": "reference.safetensors",
+      "packageFileName": "reference.safetensors",
+      "primaryPackagePurpose": "FILE",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "name": "reference.onnx",
+      "packageFileName": "reference.onnx",
+      "primaryPackagePurpose": "FILE",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "name": "fine-tuned.onnx",
+      "packageFileName": "fine-tuned.onnx",
+      "primaryPackagePurpose": "FILE",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "SPDXID": "SPDXRef-a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439",
+      "name": "fine-tuned-int8.onnx",
+      "packageFileName": "fine-tuned-int8.onnx",
+      "primaryPackagePurpose": "FILE",
+      "downloadLocation": "NOASSERTION",
+      "filesAnalyzed": false,
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "licenseDeclared": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    }
+  ],
+  "relationships": [
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7"
+    },
+    {
+      "spdxElementId": "SPDXRef-DOCUMENT",
+      "relationshipType": "DESCRIBES",
+      "relatedSpdxElement": "SPDXRef-a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439"
+    },
+    {
+      "spdxElementId": "SPDXRef-283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "relationshipType": "VARIANT_OF",
+      "relatedSpdxElement": "SPDXRef-5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "comment": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df\",\"notes\":\"Authored model state exported as ONNX\",\"receipt_sha256\":\"4e6f0ae75e027e6be7d06135b56a5089bc501666a8355eda17b73ebad045817f\",\"relationship\":\"variant\",\"source\":\"scripts/generate-model-change-examples.py\",\"to\":\"283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4\"}"
+    },
+    {
+      "spdxElementId": "SPDXRef-99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "relationshipType": "DESCENDANT_OF",
+      "relatedSpdxElement": "SPDXRef-283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "comment": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4\",\"notes\":\"Twenty recorded synthetic SGD update steps\",\"receipt_sha256\":\"4038da95a19752faeeddd183212a8c06a2b632874f41b13dd9c098fc7fb93b3b\",\"relationship\":\"descendant\",\"source\":\"scripts/generate-model-change-examples.py\",\"to\":\"99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7\"}"
+    },
+    {
+      "spdxElementId": "SPDXRef-a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439",
+      "relationshipType": "DESCENDANT_OF",
+      "relatedSpdxElement": "SPDXRef-99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "comment": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7\",\"notes\":\"Matrix-only symmetric INT8 Q/DQ; biases unchanged\",\"receipt_sha256\":\"16acea2c5423da9b9160d3299bbd7a1ea2d2d46a57de6cfa4e295cd64870aeb4\",\"relationship\":\"descendant\",\"source\":\"scripts/generate-lineage-demo.py\",\"to\":\"a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439\"}"
+    }
+  ],
+  "comment": "Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion."
+}

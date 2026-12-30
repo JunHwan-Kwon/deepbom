@@ -1,0 +1,152 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.1/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "CreationInfo",
+      "@id": "_:creation",
+      "specVersion": "3.0.1",
+      "created": "2026-12-30T11:29:55Z",
+      "createdBy": [
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/tool"
+      ]
+    },
+    {
+      "type": "SoftwareAgent",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/tool",
+      "creationInfo": "_:creation",
+      "name": "DEEPBOM-2.10.0"
+    },
+    {
+      "type": "simplelicensing_LicenseExpression",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/license",
+      "creationInfo": "_:creation",
+      "simplelicensing_licenseExpression": "CC0-1.0"
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "creationInfo": "_:creation",
+      "name": "reference.safetensors",
+      "software_primaryPurpose": "model",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df"
+        }
+      ],
+      "comment": "Model artifact; AI-profile mandatory supplier and release declarations are not invented."
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "creationInfo": "_:creation",
+      "name": "reference.onnx",
+      "software_primaryPurpose": "model",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+        }
+      ],
+      "comment": "Model artifact; AI-profile mandatory supplier and release declarations are not invented."
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "creationInfo": "_:creation",
+      "name": "fine-tuned.onnx",
+      "software_primaryPurpose": "model",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7"
+        }
+      ],
+      "comment": "Model artifact; AI-profile mandatory supplier and release declarations are not invented."
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439",
+      "creationInfo": "_:creation",
+      "name": "fine-tuned-int8.onnx",
+      "software_primaryPurpose": "model",
+      "verifiedUsing": [
+        {
+          "type": "Hash",
+          "algorithm": "sha256",
+          "hashValue": "a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439"
+        }
+      ],
+      "comment": "Model artifact; AI-profile mandatory supplier and release declarations are not invented."
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/edge-0",
+      "creationInfo": "_:creation",
+      "from": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "to": [
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+      ],
+      "relationshipType": "hasVariant",
+      "completeness": "noAssertion",
+      "comment": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df\",\"notes\":\"Authored model state exported as ONNX\",\"receipt_sha256\":\"4e6f0ae75e027e6be7d06135b56a5089bc501666a8355eda17b73ebad045817f\",\"relationship\":\"variant\",\"source\":\"scripts/generate-model-change-examples.py\",\"to\":\"283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4\"}"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/edge-1",
+      "creationInfo": "_:creation",
+      "from": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "to": [
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4"
+      ],
+      "relationshipType": "descendantOf",
+      "completeness": "noAssertion",
+      "comment": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4\",\"notes\":\"Twenty recorded synthetic SGD update steps\",\"receipt_sha256\":\"4038da95a19752faeeddd183212a8c06a2b632874f41b13dd9c098fc7fb93b3b\",\"relationship\":\"descendant\",\"source\":\"scripts/generate-model-change-examples.py\",\"to\":\"99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7\"}"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/edge-2",
+      "creationInfo": "_:creation",
+      "from": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439",
+      "to": [
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7"
+      ],
+      "relationshipType": "descendantOf",
+      "completeness": "noAssertion",
+      "comment": "{\"boundary\":\"Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion.\",\"evidence_class\":\"declared\",\"from\":\"99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7\",\"notes\":\"Matrix-only symmetric INT8 Q/DQ; biases unchanged\",\"receipt_sha256\":\"16acea2c5423da9b9160d3299bbd7a1ea2d2d46a57de6cfa4e295cd64870aeb4\",\"relationship\":\"descendant\",\"source\":\"scripts/generate-lineage-demo.py\",\"to\":\"a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439\"}"
+    },
+    {
+      "type": "SpdxDocument",
+      "spdxId": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/document",
+      "creationInfo": "_:creation",
+      "name": "DEEPBOM declared model lineage",
+      "dataLicense": "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/license",
+      "profileConformance": [
+        "core",
+        "software",
+        "simpleLicensing"
+      ],
+      "rootElement": [
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439"
+      ],
+      "element": [
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/tool",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/license",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/a464c09682d98ff27398202f92294891765bad2bbf741da734c5efa27a1a4439",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/edge-0",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/edge-1",
+        "https://deepbom.org/spdx/lineage/4cef4b8b66e3f510808bf3f8053e95120df39e7b15cb5c43df8c5bb4c3b69d0c/edge-2"
+      ],
+      "comment": "Relationships are caller declarations, bound to checked receipt contents and artifact identities. Hash continuity does not prove historical ancestry, chronology, training, publisher identity or successful conversion."
+    }
+  ]
+}

@@ -135,5 +135,7 @@ export function installHuggingFacePicker({ root, onArtifact, inspectOnnx = inspe
     const link = document.createElement('a'); link.href = url; link.download = 'huggingface-source-receipt.json'; link.click();
     setTimeout(() => URL.revokeObjectURL(url), 30000);
   });
+  const deepLink=typeof location!=='undefined'?new URLSearchParams(location.search).get('hf'):null;
+  if(deepLink){input.value=deepLink;root.open=true;lookup.click();}
   return { cancel: () => controller?.abort() };
 }
