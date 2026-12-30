@@ -1,0 +1,1250 @@
+{
+  "schema": "deepbom.field_oracle_execution.v1",
+  "generated_at": "2026-12-30T15:15:01.411038+00:00",
+  "engine": {
+    "schema": "deepbom.cli_self_test.v1",
+    "version": "2.10.1",
+    "status": "pass",
+    "checks": [
+      {
+        "id": "tflite_wasm_asset",
+        "status": "pass",
+        "sha256": "c0267784ee2f332a9e31803cdb4c2b9142e5b28e492e52c863435e9c81bf32ba"
+      },
+      {
+        "id": "onnx_probe_analysis",
+        "status": "pass",
+        "operator_count": 5
+      },
+      {
+        "id": "artifact_evidence_envelope",
+        "status": "pass",
+        "errors": []
+      },
+      {
+        "id": "cyclonedx_1_7_export",
+        "status": "pass",
+        "spec_version": "1.7"
+      }
+    ],
+    "interpretation_boundary": "This deterministic installation check verifies packaged assets and one bounded parser/export path. It is not a full hardware, runtime, or corpus validation."
+  },
+  "python": "3.13.13",
+  "platform": "linux",
+  "packages": {
+    "onnx": "1.24.0",
+    "safetensors": "0.8.0",
+    "numpy": "2.6.0",
+    "protobuf": "7.37.1",
+    "ml_dtypes": "0.7.0"
+  },
+  "runner_sha256": "307a8ae897c3af8f2f7790632e7bfa85050dd94d125d181c46b9721d6c8c8d70",
+  "fixture_manifest_sha256": "c9e562cfc39d65faf3c2dffe893212febc4399d0c3ce4f5588c9e4245c7da978",
+  "source_cli_sha256": "727db2ec8abe0ef7bd80a7ea05fba0e6c5e912478a5d319cc56633febe9d19ca",
+  "summary": {
+    "artifacts": 7,
+    "checks": 40,
+    "mismatches": 0
+  },
+  "records": [
+    {
+      "fixture": "fp32.onnx",
+      "sha256": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
+      "artifact_ir_sha256": "8f3fce135bb23f9190be480aef564da6ed81fdd229c4fe7438b426d6595669e7",
+      "oracle": {
+        "name": "onnx",
+        "version": "1.24.0"
+      },
+      "checks": [
+        {
+          "field": "file_sha256",
+          "source_pointer": "/artifact/sha256",
+          "expected": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
+          "observed": "ab659d796a1a0e7a4d8a32a100856b5aad18fe532040783f7b877905533a1789",
+          "status": "pass"
+        },
+        {
+          "field": "file_bytes",
+          "source_pointer": "/artifact/byte_length/decimal",
+          "expected": "156",
+          "observed": "156",
+          "status": "pass"
+        },
+        {
+          "field": "initializer_names_shapes_dtypes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "w",
+              "FLOAT32",
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "w",
+              "FLOAT32",
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "ordered_operators",
+          "source_pointer": "/graph/operators",
+          "expected": [
+            [
+              "ai.onnx",
+              "MatMul"
+            ]
+          ],
+          "observed": [
+            [
+              "ai.onnx",
+              "MatMul"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "input_contract",
+          "source_pointer": "/graph/inputs",
+          "expected": [
+            [
+              "x",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "x",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "output_contract",
+          "source_pointer": "/graph/outputs",
+          "expected": [
+            [
+              "y",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "y",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "not_assessed": [
+        "ONNX tensor payload hashes",
+        "quantization parameters",
+        "symbolic/non-tensor interfaces",
+        "nested graphs and external data"
+      ]
+    },
+    {
+      "fixture": "int8.onnx",
+      "sha256": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
+      "artifact_ir_sha256": "d26fefc4b62884d1faecc8cf93ee22b8395a9763781f85ba72a07b9fd0e1bfda",
+      "oracle": {
+        "name": "onnx",
+        "version": "1.24.0"
+      },
+      "checks": [
+        {
+          "field": "file_sha256",
+          "source_pointer": "/artifact/sha256",
+          "expected": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
+          "observed": "2cc364389dbdce48a5577677d946f3a06481299a97cbdadc9dc37cd821130161",
+          "status": "pass"
+        },
+        {
+          "field": "file_bytes",
+          "source_pointer": "/artifact/byte_length/decimal",
+          "expected": "286",
+          "observed": "286",
+          "status": "pass"
+        },
+        {
+          "field": "initializer_names_shapes_dtypes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "w_quantized",
+              "INT8",
+              [
+                2,
+                2
+              ]
+            ],
+            [
+              "w_scale",
+              "FLOAT32",
+              []
+            ],
+            [
+              "w_zero_point",
+              "INT8",
+              []
+            ]
+          ],
+          "observed": [
+            [
+              "w_quantized",
+              "INT8",
+              [
+                2,
+                2
+              ]
+            ],
+            [
+              "w_scale",
+              "FLOAT32",
+              []
+            ],
+            [
+              "w_zero_point",
+              "INT8",
+              []
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "ordered_operators",
+          "source_pointer": "/graph/operators",
+          "expected": [
+            [
+              "ai.onnx",
+              "DequantizeLinear"
+            ],
+            [
+              "ai.onnx",
+              "MatMul"
+            ]
+          ],
+          "observed": [
+            [
+              "ai.onnx",
+              "DequantizeLinear"
+            ],
+            [
+              "ai.onnx",
+              "MatMul"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "input_contract",
+          "source_pointer": "/graph/inputs",
+          "expected": [
+            [
+              "x",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "x",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "output_contract",
+          "source_pointer": "/graph/outputs",
+          "expected": [
+            [
+              "y",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "y",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "not_assessed": [
+        "ONNX tensor payload hashes",
+        "quantization parameters",
+        "symbolic/non-tensor interfaces",
+        "nested graphs and external data"
+      ]
+    },
+    {
+      "fixture": "reference.onnx",
+      "sha256": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+      "artifact_ir_sha256": "17c8296e99c7b63454112b28cb3dbd0e434f784e1d1847e1d587012a0d70cbe9",
+      "oracle": {
+        "name": "onnx",
+        "version": "1.24.0"
+      },
+      "checks": [
+        {
+          "field": "file_sha256",
+          "source_pointer": "/artifact/sha256",
+          "expected": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+          "observed": "283a53c6cf2bb712c42e04d98d641826a75a5d94d934a0f805f82690567daeb4",
+          "status": "pass"
+        },
+        {
+          "field": "file_bytes",
+          "source_pointer": "/artifact/byte_length/decimal",
+          "expected": "548",
+          "observed": "548",
+          "status": "pass"
+        },
+        {
+          "field": "initializer_names_shapes_dtypes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "ordered_operators",
+          "source_pointer": "/graph/operators",
+          "expected": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "observed": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "input_contract",
+          "source_pointer": "/graph/inputs",
+          "expected": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "output_contract",
+          "source_pointer": "/graph/outputs",
+          "expected": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "not_assessed": [
+        "ONNX tensor payload hashes",
+        "quantization parameters",
+        "symbolic/non-tensor interfaces",
+        "nested graphs and external data"
+      ]
+    },
+    {
+      "fixture": "fine-tuned.onnx",
+      "sha256": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+      "artifact_ir_sha256": "5c2186c2fe0b4ce09a00b052a54bf51d02226ae9d4da04975f3776f3b5b93ea6",
+      "oracle": {
+        "name": "onnx",
+        "version": "1.24.0"
+      },
+      "checks": [
+        {
+          "field": "file_sha256",
+          "source_pointer": "/artifact/sha256",
+          "expected": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+          "observed": "99d0188056f90e0b4e981f2741b83c4fcf1c7796935022af0796f36ed12ec9c7",
+          "status": "pass"
+        },
+        {
+          "field": "file_bytes",
+          "source_pointer": "/artifact/byte_length/decimal",
+          "expected": "548",
+          "observed": "548",
+          "status": "pass"
+        },
+        {
+          "field": "initializer_names_shapes_dtypes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "ordered_operators",
+          "source_pointer": "/graph/operators",
+          "expected": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "observed": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "input_contract",
+          "source_pointer": "/graph/inputs",
+          "expected": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "output_contract",
+          "source_pointer": "/graph/outputs",
+          "expected": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "not_assessed": [
+        "ONNX tensor payload hashes",
+        "quantization parameters",
+        "symbolic/non-tensor interfaces",
+        "nested graphs and external data"
+      ]
+    },
+    {
+      "fixture": "batch-two.onnx",
+      "sha256": "abeb737227d08adc383eae74e935923e1b50f87045e8894519d20f240d93f7b3",
+      "artifact_ir_sha256": "cffdccd7351bf87f2008175619313587117c26a2c19f2e37c812e5e3fb2fc835",
+      "oracle": {
+        "name": "onnx",
+        "version": "1.24.0"
+      },
+      "checks": [
+        {
+          "field": "file_sha256",
+          "source_pointer": "/artifact/sha256",
+          "expected": "abeb737227d08adc383eae74e935923e1b50f87045e8894519d20f240d93f7b3",
+          "observed": "abeb737227d08adc383eae74e935923e1b50f87045e8894519d20f240d93f7b3",
+          "status": "pass"
+        },
+        {
+          "field": "file_bytes",
+          "source_pointer": "/artifact/byte_length/decimal",
+          "expected": "548",
+          "observed": "548",
+          "status": "pass"
+        },
+        {
+          "field": "initializer_names_shapes_dtypes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "ordered_operators",
+          "source_pointer": "/graph/operators",
+          "expected": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "observed": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "input_contract",
+          "source_pointer": "/graph/inputs",
+          "expected": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                2,
+                3
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "output_contract",
+          "source_pointer": "/graph/outputs",
+          "expected": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                2,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "not_assessed": [
+        "ONNX tensor payload hashes",
+        "quantization parameters",
+        "symbolic/non-tensor interfaces",
+        "nested graphs and external data"
+      ]
+    },
+    {
+      "fixture": "extra-layer.onnx",
+      "sha256": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+      "artifact_ir_sha256": "1988e7a95c375f7be05a8eb5da781b58d22af0fa5d37e76e4b0ad9eb54cc65db",
+      "oracle": {
+        "name": "onnx",
+        "version": "1.24.0"
+      },
+      "checks": [
+        {
+          "field": "file_sha256",
+          "source_pointer": "/artifact/sha256",
+          "expected": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+          "observed": "5e29f15aab4323e9496c61e1f1927b7dde165dc0c9fb981d3caba1ce790f25d9",
+          "status": "pass"
+        },
+        {
+          "field": "file_bytes",
+          "source_pointer": "/artifact/byte_length/decimal",
+          "expected": "836",
+          "observed": "836",
+          "status": "pass"
+        },
+        {
+          "field": "initializer_names_shapes_dtypes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              "4.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "4.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "0.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "FLOAT32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "FLOAT32",
+              [
+                4
+              ]
+            ],
+            [
+              "2.weight",
+              "FLOAT32",
+              [
+                4,
+                4
+              ]
+            ],
+            [
+              "4.bias",
+              "FLOAT32",
+              [
+                2
+              ]
+            ],
+            [
+              "4.weight",
+              "FLOAT32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "ordered_operators",
+          "source_pointer": "/graph/operators",
+          "expected": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "observed": [
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ],
+            [
+              "ai.onnx",
+              "Relu"
+            ],
+            [
+              "ai.onnx",
+              "Gemm"
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "input_contract",
+          "source_pointer": "/graph/inputs",
+          "expected": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "features",
+              "FLOAT32",
+              [
+                1,
+                3
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "output_contract",
+          "source_pointer": "/graph/outputs",
+          "expected": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "prediction",
+              "FLOAT32",
+              [
+                1,
+                2
+              ]
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "not_assessed": [
+        "ONNX tensor payload hashes",
+        "quantization parameters",
+        "symbolic/non-tensor interfaces",
+        "nested graphs and external data"
+      ]
+    },
+    {
+      "fixture": "reference.safetensors",
+      "sha256": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+      "artifact_ir_sha256": "1e8ac7b112c50f7b051177c5a0f8e268c92fe31b3127e36b37783a45d8efdd70",
+      "oracle": {
+        "name": "safetensors",
+        "version": "0.8.0"
+      },
+      "checks": [
+        {
+          "field": "file_sha256",
+          "source_pointer": "/artifact/sha256",
+          "expected": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+          "observed": "5e7d3d54c53869007f0852baafa68dd1d06b2cc44500dcb6b08a3042c67770df",
+          "status": "pass"
+        },
+        {
+          "field": "file_bytes",
+          "source_pointer": "/artifact/byte_length/decimal",
+          "expected": "456",
+          "observed": "456",
+          "status": "pass"
+        },
+        {
+          "field": "tensor_names_shapes_dtypes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "0.bias",
+              "F32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "F32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "F32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "F32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "observed": [
+            [
+              "0.bias",
+              "F32",
+              [
+                4
+              ]
+            ],
+            [
+              "0.weight",
+              "F32",
+              [
+                4,
+                3
+              ]
+            ],
+            [
+              "2.bias",
+              "F32",
+              [
+                2
+              ]
+            ],
+            [
+              "2.weight",
+              "F32",
+              [
+                2,
+                4
+              ]
+            ]
+          ],
+          "status": "pass"
+        },
+        {
+          "field": "tensor_payload_hashes",
+          "source_pointer": "/storage_topology/objects",
+          "expected": [
+            [
+              "0.bias",
+              "49ba31f348c895f8c7ccfe27a0e6c790ba99719f7835c9a99b4e430587ffd8f7"
+            ],
+            [
+              "0.weight",
+              "61760afcd3e969d9d7ce38ec5c2f2cb107687082d7958dfcbd5a27a76b453701"
+            ],
+            [
+              "2.bias",
+              "4ef752c1d6bc4de9662c752666e87e45f0e17b044da67c2050a3cc75c6b78d60"
+            ],
+            [
+              "2.weight",
+              "523da06c9f37dcc6adbf571be806fe0cfc2682d62f8e7d8010806baba34fee32"
+            ]
+          ],
+          "observed": [
+            [
+              "0.bias",
+              "49ba31f348c895f8c7ccfe27a0e6c790ba99719f7835c9a99b4e430587ffd8f7"
+            ],
+            [
+              "0.weight",
+              "61760afcd3e969d9d7ce38ec5c2f2cb107687082d7958dfcbd5a27a76b453701"
+            ],
+            [
+              "2.bias",
+              "4ef752c1d6bc4de9662c752666e87e45f0e17b044da67c2050a3cc75c6b78d60"
+            ],
+            [
+              "2.weight",
+              "523da06c9f37dcc6adbf571be806fe0cfc2682d62f8e7d8010806baba34fee32"
+            ]
+          ],
+          "status": "pass"
+        }
+      ],
+      "not_assessed": [
+        "quantization parameters",
+        "shards",
+        "encodings absent from these fixtures"
+      ]
+    }
+  ],
+  "not_assessed_formats": [
+    "TFLite",
+    "GGUF",
+    "Core ML",
+    "ExecuTorch"
+  ],
+  "boundary": "Authored-fixture field comparisons in this recorded environment only. Not a full public-corpus sweep, parser validation certificate, inference test or organization approval."
+}

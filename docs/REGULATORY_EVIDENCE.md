@@ -8,7 +8,8 @@ DEEPBOM projects source evidence into review attachments. It does not assign a d
 2. Open `/receipts/` or run `deepbom review --declarations-template --output annotations.json`.
 3. In the v2 annotations, add `artifact_contexts` for each selected full SHA-256. Record product, module, declared medical purpose/MDAI status and the declaration source. Runtime products/versions require their own source reference; a format/opset does not identify the installed runtime.
 4. Build the review and optionally hash original files. A saved source contract is not authenticated merely because its digest is valid. Missing model bytes remain unchecked.
-5. Download the evidence bundle. Review the full local sources before sharing: the disclosure table withholds matched strings, but source JSON retains them.
+5. Review the intake/SOUP, risk-input, evidence-gap and SoA worksheets. Choose any named table for CSV, or download all tables in Excel/Word. BOM provenance stays bound to its original component and document digest; competing claims are retained separately. Unbound supplier/license/source notes never populate each artifact.
+6. Download the evidence bundle. Review the full local sources before sharing: the disclosure table withholds matched strings, but source JSON retains them.
 
 ```json
 {
@@ -34,6 +35,9 @@ The example is a declaration template, not an observed deployment or a runtime r
 
 ```sh
 deepbom review envelope.json receipt.json gate.json --declarations annotations.json --artifact model.onnx --format bundle --output review.zip
+deepbom review envelope.json --format csv --table risk_inputs --output risk-inputs.csv
+deepbom review model-bom.json --format csv --table intake --output intake.csv
+deepbom review envelope.json --format csv --table soa --output soa-worksheet.csv
 deepbom review gate.json --format scope-plan --output predetermined-change.json
 deepbom review envelope.json --format release-manifest --output release-identities.json
 deepbom review envelope.json --format log-fingerprints --output log-identities.json
@@ -71,3 +75,9 @@ Use the validation starter kit, positive/negative/pending cases and representati
 See [delivery integrity acceptance fixtures](../integrations/integrity/README.md), [bounded upstream metadata observations](../integrations/huggingface/README.md) and [OCI evidence signing](../integrations/oci/README.md). These are explicitly run workflows, not hosted monitoring subscriptions. Organization keys authenticate user attestations; DEEPBOM maintainer signing keys remain reserved for maintainer evidence.
 
 For supplier review, retain the release's self-SBOM, build provenance, package integrity manifest and exact engine/runtime packages from [GitHub Releases](https://github.com/JunHwan-Kwon/deepbom/releases). Review [security advisories](https://github.com/JunHwan-Kwon/deepbom/security/advisories), affected versions and CHANGELOG validation impact before updating. No LTS or support SLA is implied by source availability or version pinning.
+
+## Reproduce field acceptance checks
+
+The starter kit includes `field-oracles.py` and a recorded example: seven authored ONNX/SafeTensors files, 40 comparisons and zero mismatches in the disclosed environment. It compares full file hashes/lengths, tensor names/shapes/dtypes, ONNX operator order and fixed interfaces, and SafeTensors payload hashes using independent libraries. Every row retains expected/observed values, an IR pointer and the artifact identity. This is not a 134-model corpus result. TFLite, GGUF, Core ML, ExecuTorch and the listed untested fields remain explicitly unassessed by this runner.
+
+The review renderer records `projection_version` independently of the original analyzer version. Projection 1.1.0 fixes provenance aggregation and graph-count display; existing Artifact IR and numerical receipts remain unchanged. The web source commit identifies the deployed projection. A package release continues to refer to its immutable published tag.

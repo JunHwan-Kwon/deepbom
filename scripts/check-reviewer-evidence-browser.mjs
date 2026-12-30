@@ -17,6 +17,12 @@ try{
  assert.match(await page.locator('#review-output').innerText(),/matches_recorded_artifact/);assert.match(await page.locator('#review-output').innerText(),/not_bound_by_this_record/);
  assert.match(await page.locator('#review-output').innerText(),/fine_tune/);assert(await page.locator('.receipt-timeline li').count());
  for(const format of ['json','html','csv','xlsx','docx','bundle','chain']){const downloaded=page.waitForEvent('download');await page.locator('#download-'+format).click();const d=await downloaded;assert.equal(await d.failure(),null);}
+ for(const table of ['intake','risk_inputs','soa','evidence_gaps']){
+  await page.locator('#csv-table').selectOption(table);await page.waitForTimeout(250);
+  const pending=page.waitForEvent('download');await page.locator('#download-csv').click();const download=await pending;
+  const content=await readFile(await download.path(),'utf8');assert(content.startsWith('\ufeff"'));assert(download.suggestedFilename().endsWith(table+'.csv'));
+ }
+ for(const title of ['Supplier intake and SOUP worksheet','Risk-management inputs','Statement of Applicability worksheet','Evidence gaps and unassessed scope'])assert.match(await page.locator('#review-output').innerText(),new RegExp(title));
  for(const kind of ['predetermined-change.json','release-identities.json','log-identities.json','model-inventory.cdx.json','threat-inputs.json']){
   await page.waitForTimeout(250);await page.locator('#attachment-kind').selectOption(kind);const pending=page.waitForEvent('download');await page.locator('#download-attachment').click();const d=await pending;const value=JSON.parse(await readFile(await d.path(),'utf8'));assert(kind.endsWith('.cdx.json')?value.bomFormat==='CycloneDX':value.review_record_sha256?.length===64);
  }

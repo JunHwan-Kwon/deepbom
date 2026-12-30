@@ -157,6 +157,8 @@ await runNodeChecks(selectedChecks, [
   // These checks read the same immutable inputs; only BOM variants writes its own scratch directory.
   ["scripts/check-spdx-artifact-export.mjs", "scripts/check-bom-variants.mjs"],
   ["scripts/check-artifact-ir.mjs", "scripts/check-numerical-ir.mjs"],
+  // Both consume the completed lineage fixtures; integration policy/dynamic files and MCP controls are disjoint.
+  ["scripts/check-weight-lineage-integration.mjs", "scripts/check-weight-lineage-mcp.mjs"],
   ["scripts/check-reviewer-evidence-browser.mjs", "scripts/check-reviewer-entrypoints.mjs"],
   ["scripts/check-theme-browser.mjs", "scripts/build-model-search.mjs --check"],
   ["scripts/check-artifact-entry-browser.mjs", "scripts/check-input-selection-browser.mjs"],

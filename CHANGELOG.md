@@ -1,3 +1,9 @@
+## Web review projection 1.1.0 — 31 December 2026
+
+Validation impact: partial revalidation of review/import/export. Preserve conflicting BOM declarations with source pointers, keep unbound organization notes out of artifact provenance, restore serialized IR graph counts, and expose intake, risk, gap and SoA tables in HTML/PDF and individually as CSV. IR and numerical receipt schemas and calculations are unchanged. This follow-up does not alter the immutable 2.10.1 package tag; CLI table selection is prepared for the next package publication.
+
+The validation kit adds an executable independent ONNX/SafeTensors field oracle and a bounded example result (seven authored files, 40 comparisons). Unexamined formats/fields are disclosed; this is not a full-corpus validation claim.
+
 ## 2.10.1 — Source-bound regulatory and security review attachments
 
 Validation impact: partial revalidation. Review/import/export and expected-hash CLI admission changed; Artifact IR and numerical receipt schemas and algorithms are unchanged. Rerun representative artifact-bound declarations, source closure, positive/negative identity checks and policy pending/block cases before using these outputs in a controlled process. Legal applicability, UDI and release decisions remain with the organization.

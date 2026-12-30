@@ -7,7 +7,7 @@ const rendererVersion=JSON.parse(await readFile('package.json')).version;
 const check=process.argv.includes('--check');
 async function output(path,bytes){const data=Buffer.from(bytes);if(check){if(!data.equals(await readFile(path)))throw Error('Stale reviewer resource: '+path);}else await writeFile(path,data);}
 const kit='web/evaluate/quality/validation-kit/',example='web/guides/compare-model-artifacts/example/';
-const names=['README.md','intended-use.md','result-record.md','expected.json','run.mjs','SOURCES.md','fp32.onnx','int8.onnx','example-self-test.json','reference.onnx','fine-tuned.onnx','batch-two.onnx','extra-layer.onnx','reference.safetensors','weights_only.json','preserve_interface_and_structure.json','failure-modes.md','field-oracles.md','lifecycle.md'];
+const names=['README.md','intended-use.md','result-record.md','expected.json','run.mjs','SOURCES.md','fp32.onnx','int8.onnx','example-self-test.json','reference.onnx','fine-tuned.onnx','batch-two.onnx','extra-layer.onnx','reference.safetensors','weights_only.json','preserve_interface_and_structure.json','failure-modes.md','field-oracles.md','lifecycle.md','field-oracles.py','oracle-requirements.txt','example-field-oracles.json'];
 const files=await Promise.all(names.map(async name=>({name:'deepbom-validation-kit/'+name,data:await readFile(kit+name)})));
 files.push({name:'deepbom-validation-kit/manifest.json',data:JSON.stringify({schema:'deepbom.validation_kit_manifest.v1',files:Object.fromEntries(files.map(f=>[f.name.split('/').pop(),createHash('sha256').update(f.data).digest('hex')]))},null,2)+'\n'});
 // ZIP stores civil time without a zone; fix its local fields, not a UTC instant.

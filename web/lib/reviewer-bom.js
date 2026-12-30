@@ -6,7 +6,13 @@ export function reviewerBom(document){
  validateStandardBom(document,standard);
  const rows=[];
  const normalizeIdentity=identity=>({...identity,sha256:typeof identity.sha256==='string'?identity.sha256.toLowerCase():identity.sha256});
- const push=(component,pointer,identity,supplier,license,revision)=>rows.push({pointer,identity:normalizeIdentity(identity),supplier,license,revision,purl:component.purl??null});
+ const push=(component,pointer,identity,supplier,license,revision)=>{
+  const purl=component.purl??component.externalRefs?.find(r=>r.referenceType==='purl')?.referenceLocator??component.externalIdentifier?.find(r=>r.externalIdentifierType==='packageURL')?.identifier??null;
+  const source_urls=(component.externalReferences??[]).filter(r=>['website','distribution','distribution-intake','vcs'].includes(r.type)).map(r=>r.url);
+  if(component.downloadLocation&&!['NONE','NOASSERTION'].includes(component.downloadLocation))source_urls.push(component.downloadLocation);
+  if(component.software_downloadLocation)source_urls.push(component.software_downloadLocation);
+  rows.push({pointer,identity:normalizeIdentity(identity),supplier,license,revision,purl,source_urls:[...new Set(source_urls)]});
+ };
  if(standard==='cyclonedx-1.7'){
   const visit=(c,p)=>{if(!c)return;if(c.type==='machine-learning-model')push(c,p,{sha256:c.hashes?.find(h=>h.alg==='SHA-256')?.content,filename:c.name,format:null},c.supplier?.name??c.manufacturer?.name??null,c.licenses??null,c.version??null);for(const [i,child]of(c.components||[]).entries())visit(child,p+'/components/'+i);};
   visit(document.metadata?.component,'/metadata/component');for(const [i,c]of(document.components||[]).entries())visit(c,'/components/'+i);

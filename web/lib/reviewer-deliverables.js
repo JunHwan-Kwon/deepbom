@@ -48,7 +48,7 @@ export function reviewInventoryBom(record) {
   const property=(name,value)=>({name:'deepbom:review:'+name,value:typeof value==='string'?value:canonicalJson(value)});
   for(const a of record.artifacts){
     const ref='urn:sha256:'+a.sha256,context=artifactContext(record,a.sha256);
-    components.push({'bom-ref':ref,type:'machine-learning-model',name:a.filename||a.sha256,hashes:[{alg:'SHA-256',content:a.sha256}],properties:[property('identity_scope','Identity copied from source evidence; not a fresh file check.'),property('source_documents',a.evidence_sources),...(context?[property('context_declared',context)]:[])]});
+    components.push({'bom-ref':ref,type:'machine-learning-model',name:a.filename||a.sha256,hashes:[{alg:'SHA-256',content:a.sha256}],properties:[property('identity_scope','Identity copied from source evidence; not a fresh file check.'),property('source_documents',a.evidence_sources),...(a.declaration_sources?.length?[property('source_declarations',a.declaration_sources)]:[]),...(context?[property('context_declared',context)]:[])]});
     const dependsOn=[];
     for(const runtime of context?.runtimes??[]){
       const runtimeRef='urn:deepbom:declared-runtime:'+digest(runtime);dependsOn.push(runtimeRef);

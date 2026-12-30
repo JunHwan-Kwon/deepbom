@@ -10,11 +10,11 @@ import {reviewerHtml,reviewTables,reviewCsv,reviewXlsx,reviewDocx,reviewBundle} 
 import {linkReceipts,validateReceiptChain} from '../web/lib/receipt-chain.js';
 import {writeOutputAtomically} from './deepbom-automation.mjs';
 export async function runReviewerCommand(argv){
- if(argv.includes('--help')||!argv.length){process.stdout.write('Usage: deepbom review evidence.json [more.json] --format json|html|csv|xlsx|docx|bundle|cyclonedx|release-manifest|scope-plan|log-fingerprints|threat-inputs --output FILE\n       deepbom review --declarations-template --output declarations.json\n       deepbom receipts receipt1.json receipt2.json --output chain.json\n       deepbom receipts --previous chain.json next-receipt.json --output continued.json\nUse --artifact FILE (repeatable) to compare full local file hashes. Source digest checks do not authenticate a publisher or repeat an analysis. Inputs stay on this machine.\n');return;}
+ if(argv.includes('--help')||!argv.length){process.stdout.write('Usage: deepbom review evidence.json [more.json] --format json|html|csv|xlsx|docx|bundle|cyclonedx|release-manifest|scope-plan|log-fingerprints|threat-inputs --output FILE\n       deepbom review --declarations-template --output declarations.json\n       deepbom receipts receipt1.json receipt2.json --output chain.json\n       deepbom receipts --previous chain.json next-receipt.json --output continued.json\nUse --format csv --table inventory|intake|risk_inputs|soa|evidence_gaps (or another named workbook table).\nUse --artifact FILE (repeatable) to compare full local file hashes. Source digest checks do not authenticate a publisher or repeat an analysis. Inputs stay on this machine.\n');return;}
  const chain=argv[0]==='--chain';if(chain)argv=argv.slice(1);
  const opts={format:'json'},inputs=[],artifacts=[],seen=new Set();
  for(let i=0;i<argv.length;i++){
-  const arg=argv[i];if(['--format','--output','--declarations','--previous'].includes(arg)){
+  const arg=argv[i];if(['--format','--output','--declarations','--previous','--table'].includes(arg)){
    if(!argv[i+1]||argv[i+1].startsWith('--'))throw Error('Missing option value.');const key=arg.slice(2);if(seen.has(key))throw Error('Duplicate option.');seen.add(key);opts[key]=argv[++i];
   }else if(arg==='--artifact'){if(!argv[i+1]||argv[i+1].startsWith('--'))throw Error('Missing original file.');artifacts.push(argv[++i]);}
   else if(arg==='--declarations-template')opts.template=true;
@@ -22,6 +22,7 @@ export async function runReviewerCommand(argv){
   else if(arg.startsWith('-'))throw Error('Unknown review option.');else inputs.push(arg);
  }
  if(!['json','html','csv','xlsx','docx','bundle','cyclonedx','release-manifest','scope-plan','log-fingerprints','threat-inputs'].includes(opts.format))throw Error('Unsupported review output.');
+ if(opts.table&&(opts.format!=='csv'||chain||opts.template))throw Error('--table requires a CSV review output.');
  if(chain&&(opts.format!=='json'||opts.declarations||opts.template||artifacts.length))throw Error('Receipt chains emit JSON and preserve source receipts.');
  if(!chain&&opts.previous)throw Error('--previous applies to receipts only.');
  if(opts.template&&(inputs.length||artifacts.length||opts.declarations||opts.format!=='json'))throw Error('A declarations template requires JSON output and no evidence, artifact or annotation input.');
@@ -36,8 +37,9 @@ export async function runReviewerCommand(argv){
   else{
    record=buildReviewerRecord(docs,{declaration:opts.declarations?await read(opts.declarations):undefined});
    if(artifacts.length){const checks=[];for(const file of artifacts){if(!(await stat(file)).isFile())throw Error('Original artifact must be a regular file.');const h=createHash('sha256');let bytes=0;for await(const chunk of createReadStream(file)){h.update(chunk);bytes+=chunk.length;}checks.push({filename:path.basename(file),bytes,sha256:h.digest('hex')});}record=attachReviewerFileChecks(record,checks);}
+   if(opts.table&&!Object.hasOwn(reviewTables(record),opts.table))throw Error('Unknown review table. Choose a named table from the Excel workbook.');
    const projection={cyclonedx:reviewInventoryBom,'release-manifest':reviewReleaseManifest,'scope-plan':reviewScopePlan,'log-fingerprints':reviewLogFingerprints,'threat-inputs':reviewThreatInputs}[opts.format];
-   result=projection?JSON.stringify(projection(record),null,2)+'\n':opts.format==='json'?JSON.stringify(record,null,2)+'\n':opts.format==='html'?reviewerHtml(record):opts.format==='csv'?reviewCsv(reviewTables(record).inventory):opts.format==='xlsx'?reviewXlsx(record):opts.format==='docx'?reviewDocx(record):await reviewBundle(record,docs);
+   result=projection?JSON.stringify(projection(record),null,2)+'\n':opts.format==='json'?JSON.stringify(record,null,2)+'\n':opts.format==='html'?reviewerHtml(record):opts.format==='csv'?reviewCsv(reviewTables(record)[opts.table??'inventory']):opts.format==='xlsx'?reviewXlsx(record):opts.format==='docx'?reviewDocx(record):await reviewBundle(record,docs);
   }
  }
  if(result instanceof Blob)result=new Uint8Array(await result.arrayBuffer());

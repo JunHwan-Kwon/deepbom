@@ -36,6 +36,9 @@ $('build-review').addEventListener('click',async()=>{
  }catch(e){status(e.message);button.disabled=false;}
 });
 function render(){
+ const selectedTable=$('csv-table').value;
+ $('csv-table').replaceChildren(...Object.keys(reviewTables(record)).map(name=>{const option=document.createElement('option');option.value=name;option.textContent=name.replaceAll('_',' ');return option;}));
+ $('csv-table').value=Object.hasOwn(reviewTables(record),selectedTable)?selectedTable:'inventory';
  $('review-output').innerHTML=reviewerMarkup(record,{family:$('standard-filter').value,limit:40});
  $('chain-output').replaceChildren();if(!chain){$('download-chain').hidden=true;return;}$('download-chain').hidden=false;
  const p=document.createElement('p');p.textContent=chain.boundary;$('chain-output').append(p);
@@ -49,8 +52,8 @@ $('lineage-export').addEventListener('click',()=>{try{if(!chain)throw Error('Bui
 $('standard-filter').addEventListener('change',()=>{if(record)render();});
 for(const format of ['json','html','csv','xlsx','docx','bundle','chain'])$('download-'+format).addEventListener('click',async e=>{
  if(!record)return;const b=e.currentTarget,old=b.textContent;b.disabled=true;b.textContent='Preparing…';await new Promise(r=>setTimeout(r,0));
- try{const result=format==='json'?JSON.stringify(record,null,2):format==='html'?reviewerHtml(record):format==='csv'?reviewCsv(reviewTables(record).inventory):format==='chain'?JSON.stringify(chain,null,2):format==='xlsx'?reviewXlsx(record):format==='docx'?reviewDocx(record):await reviewBundle(record,documents);
-  if(result instanceof Blob)downloadBlob(filename(format==='bundle'?'zip':format),result);else downloadText(filename(format==='chain'?'chain.json':format),result,format==='html'?'text/html':'text/plain');status('Download prepared. Sources and limitations remain in the record.');
+ try{const result=format==='json'?JSON.stringify(record,null,2):format==='html'?reviewerHtml(record):format==='csv'?reviewCsv(reviewTables(record)[$('csv-table').value]):format==='chain'?JSON.stringify(chain,null,2):format==='xlsx'?reviewXlsx(record):format==='docx'?reviewDocx(record):await reviewBundle(record,documents);
+  if(result instanceof Blob)downloadBlob(filename(format==='bundle'?'zip':format),result);else downloadText(filename(format==='chain'?'chain.json':format==='csv'?$('csv-table').value+'.csv':format),result,format==='html'?'text/html':'text/plain');status('Download prepared. Sources and limitations remain in the record.');
  }catch(error){status(error.message);}finally{b.disabled=false;b.textContent=old;}
 });
 $('download-attachment').addEventListener('click',()=>{if(!record)return;const name=$('attachment-kind').value;const value=reviewerDeliverables(record)[name];if(value)downloadText(name,JSON.stringify(value,null,2),'application/json');});

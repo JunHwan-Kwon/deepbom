@@ -98,7 +98,7 @@ export function buildReviewerRecord(documents,{declaration}={}){
    disclosure.scan(s,d.interfaces,'/interfaces');
   }else if(d.schema==='deepbom.artifact_ir.v2'){
    validateArtifactEvidenceIr(d);identify(s,d.artifact,'/artifact');
-   add(s,'C','Serialized graph scope',{status:d.graph.status,operators:d.graph.status==='serialized_artifact_graph'?d.graph.operators.length:null,scopes:d.graph.status==='serialized_artifact_graph'?d.graph.scopes.length:null},'observed','/graph','Not-serialized graphs are not reconstructed from names.');
+   add(s,'C','Serialized graph scope',{status:d.graph.status,operators:d.graph.executable_graph_status==='serialized_artifact_graph'?d.graph.operators.length:null,scopes:d.graph.executable_graph_status==='serialized_artifact_graph'?d.graph.scopes.length:null},'observed','/graph','Not-serialized graphs are not reconstructed from names.');
    add(s,'D','Storage encodings',[...new Set(d.storage_topology.objects.map(x=>x.dtype).filter(Boolean))],'observed','/storage_topology/objects');
    add(s,'D','Quantization assessment',d.quantization_contracts.status,'derived','/quantization_contracts/status');
    add(s,'E','Conversion evidence',d.lineage_evidence,'declared','/lineage_evidence','Conversion declarations and arithmetic consistency are not proof of historical ancestry.');
@@ -125,8 +125,17 @@ export function buildReviewerRecord(documents,{declaration}={}){
    const bom=reviewerBom(d);if(!bom)throw Error('Supported inventory inputs are CycloneDX 1.7, SPDX 2.3 and SPDX 3.0.1.');
    for(const row of bom.rows){
     if(!hash.test(row.identity.sha256||'')){add(s,'H','Model BOM identity lacks a complete SHA-256',null,'gap',row.pointer);continue;}
-    identify(s,{...row.identity,supplier_declared:row.supplier,license_declared:row.license,revision_declared:row.revision,purl_declared:row.purl},row.pointer,'declared');
-    add(s,'E','BOM model declaration',{supplier:row.supplier,license:row.license,revision:row.revision,purl:row.purl},'declared',row.pointer,'Schema validation is not supplier authentication, license verification or a model-byte comparison.');
+    identify(s,row.identity,row.pointer,'declared');
+    const claim={supplier:row.supplier,license:row.license,revision:row.revision,purl:row.purl,source_urls:row.source_urls};
+    const artifact=artifacts.get(row.identity.sha256);
+    artifact.declaration_sources??=[];
+    artifact.declaration_sources.push({...claim,source:{document_sha256:s.sha256,json_pointer:row.pointer}});
+    // Preserve conflicting source declarations rather than making input order an authority decision.
+    for(const field of ['supplier','license','revision','purl']){
+     const values=new Map(artifact.declaration_sources.filter(c=>c[field]!=null).map(c=>[canonicalJson(c[field]),c[field]]));
+     if(values.size===1)artifact[field+'_declared']=[...values.values()][0];else delete artifact[field+'_declared'];
+    }
+    add(s,'E','BOM model declaration',claim,'declared',row.pointer,'Schema validation is not supplier authentication, license verification or a model-byte comparison.');
    }
    if(!bom.rows.length)add(s,'H','No explicitly identified AI/model package in this BOM',null,'gap','');
   }else throw Error('Select a DEEPBOM evidence envelope, Artifact IR, semantic diff, comparison session, receipt chain, gate result, model BOM or numerical receipt. Other JSON is not accepted as verified evidence.');
@@ -141,7 +150,7 @@ export function buildReviewerRecord(documents,{declaration}={}){
    if(context.runtimes.length)add(declarationSource,'G','Declared runtime dependencies',context.runtimes,'declared',`/artifact_contexts/${i}/runtimes`,'Not inferred from format/opset. Confirm against the actual deployment and runtime SBOM before vulnerability assessment.');
   }
  }
- const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
+ const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.0',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
  return {...body,record_sha256:digest(body)};
 }
 
