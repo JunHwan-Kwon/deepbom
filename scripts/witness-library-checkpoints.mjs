@@ -22,7 +22,7 @@ export async function witnessCheckpoints({directory,fetchImpl=fetch,origin='http
    if(existing.includes(name)){if(await readFile(join(directory,name),'utf8')!==bytes)throw Error('Previously witnessed checkpoint was rewritten.');}
    else{
     let sequence=cursor;const leaves=[];
-    while(sequence<checkpoint.last_sequence){const data=await get('/ledger?after='+sequence);if(!data.events?.length)throw Error('Missing checkpoint events.');for(const row of data.events){if(row.sequence>checkpoint.last_sequence)break;if(row.sequence!==sequence+1||ledgerLeaf(row.event)!==row.event_sha256)throw Error('Event continuity or digest mismatch.');leaves.push(row.event_sha256);sequence=row.sequence;}}
+    while(sequence<checkpoint.last_sequence){const data=await get('/ledger?after='+sequence);if(!data.events?.length)throw Error('Missing checkpoint events.');for(const row of data.events){if(sequence===checkpoint.last_sequence)break;if(row.sequence!==sequence+1||ledgerLeaf(row.event)!==row.event_sha256)throw Error('Event continuity or digest mismatch.');leaves.push(row.event_sha256);sequence=row.sequence;}}
     if(ledgerRoot(leaves)!==checkpoint.merkle_root)throw Error('Checkpoint event-root mismatch.');
     await writeFile(join(directory,name),bytes,{flag:'wx'});added++;
    }

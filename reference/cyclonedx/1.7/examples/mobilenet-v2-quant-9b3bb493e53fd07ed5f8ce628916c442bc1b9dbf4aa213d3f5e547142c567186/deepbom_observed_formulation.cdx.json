@@ -16,8 +16,8 @@
         {
           "type": "application",
           "name": "deepbom",
-          "version": "2.10.3+git.3a87f0bcf9a5.bundle.9b8beca6365d",
-          "bom-ref": "deepbom-analyzer-deepbom-2.10.3-3a87f0bcf9a507506018af468c7cefb49405ece7",
+          "version": "2.10.3+git.3cad08d97012.bundle.9b8beca6365d",
+          "bom-ref": "deepbom-analyzer-deepbom-2.10.3-3cad08d9701274753d25aa60f3a700647e3d7aba",
           "hashes": [
             {
               "alg": "SHA-256",
@@ -48,7 +48,7 @@
             },
             {
               "name": "deepbom:analyzer:buildCommit",
-              "value": "3a87f0bcf9a507506018af468c7cefb49405ece7"
+              "value": "3cad08d9701274753d25aa60f3a700647e3d7aba"
             },
             {
               "name": "deepbom:analyzer:buildSourceState",
@@ -146,7 +146,7 @@
               }
             ],
             "tools": [
-              "deepbom-analyzer-deepbom-2.10.3-3a87f0bcf9a507506018af468c7cefb49405ece7"
+              "deepbom-analyzer-deepbom-2.10.3-3cad08d9701274753d25aa60f3a700647e3d7aba"
             ]
           }
         ]
@@ -450,7 +450,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "58a174fbb2f5800317e8d08421db994c46118e09c93f084844b2af188e218378"
+              "content": "13c01a032f66094005d6c858615e616011a138bd7bd169e6e99acb23ca53ffab"
             }
           ]
         },
@@ -461,7 +461,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "54ca218bc8418e86b77dc456d6e1fb09564cf5cc61a2a2dca8a5d69a8c8e6bd4"
+              "content": "81dc288da0b6c3c0075b0bd19f3315b555a4fa8c01147a495bbb954a17048008"
             }
           ]
         },
@@ -472,7 +472,7 @@
           "hashes": [
             {
               "alg": "SHA-256",
-              "content": "8323849ee2878e9befd88859b985c91db8f09a0d9533b5342aefb888ea35b0c9"
+              "content": "e310f006fcd39fd115e3a221549527723ece94cb8afd017f0594f436bf0a7d20"
             }
           ]
         }

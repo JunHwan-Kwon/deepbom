@@ -31,5 +31,16 @@ try{
  rollback=true;await assert.rejects(witnessCheckpoints({directory,registry:testRegistry,registrySha256:pin,fetchImpl}),/absent/);rollback=false;
  await writeFile(join(directory,'1.json'),'changed\n');await assert.rejects(witnessCheckpoints({directory,registry:testRegistry,registrySha256:pin,fetchImpl}),/rewritten/);
  await rm(join(directory,'1.json'));rewrite=true;await assert.rejects(witnessCheckpoints({directory,registry:testRegistry,registrySha256:pin,fetchImpl}),/digest mismatch/);
+
+ rewrite=false;let gapRequests=0;
+ const gapFetch=async url=>{
+  if(!url.includes('/ledger?'))return fetchImpl(url);
+  if(++gapRequests>1)throw Error('Unexpected repeated ledger request');
+  return new Response(JSON.stringify({events:[{sequence:2,event,event_sha256:ledgerLeaf(event)}]}));
+ };
+ await assert.rejects(witnessCheckpoints({directory,registry:testRegistry,registrySha256:pin,fetchImpl:gapFetch}),/continuity or digest mismatch/);
+ assert.equal(gapRequests,1,'A missing sequence must stop at the first response.');
+ const extraFetch=async url=>url.includes('/ledger?')?new Response(JSON.stringify({events:[1,2].map(sequence=>({sequence,event,event_sha256:ledgerLeaf(event)}))})):fetchImpl(url);
+ assert.deepEqual(await witnessCheckpoints({directory,registry:testRegistry,registrySha256:pin,fetchImpl:extraFetch}),{added:1,last_sequence:1},'Later events in a valid page do not belong to this checkpoint.');
 }finally{await rm(directory,{recursive:true,force:true});}
-console.log('Library trust: registered-key match, API/registry substitution, altered checkpoint, revocation, independent witness, idempotence, rollback and rewrite rejection passed.');
+console.log('Library trust: registered-key match, API/registry substitution, altered checkpoint, revocation, independent witness, idempotence, rollback, rewrite and missing-sequence rejection, and later-event boundaries passed.');

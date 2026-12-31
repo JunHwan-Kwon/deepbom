@@ -6,6 +6,7 @@ Validation impact: partial revalidation of disclosure candidates, human document
 - Add Word headings, a table of contents, source aliases, repeated shaded table headers and compact landscape tables. Full values and blank organization decision fields remain available in CSV/JSON.
 - Preserve comparison results across workspace Back/Forward navigation, protect unsaved comparison results, unify navigation and mobile controls, and progressively draw the model map inside its loading frame.
 - Pin a separately classified library checkpoint key in the versioned public key registry, reject substituted API keys, and add an independently retained GitHub checkpoint witness workflow. A valid signature alone does not prove global append-only behavior.
+- Stop checkpoint witnessing immediately when an event sequence is missing; accept later events only after the current checkpoint is complete.
 - Enforce social preview metadata on public pages. Serve administrator code only after Worker authorization and exclude administrator/test code from public static assets and source distribution.
 - Extend the permission-free Hugging Face helper with declared base-model comparison links and supported file/package paths; repository comparisons require explicit selection of the exact files.
 - Gate installation-channel releases on independent static field comparisons for the pinned ONNX, TFLite, GGUF, SafeTensors and Core ML public corpus. Publish per-format counts and explicit field/format gaps; ExecuTorch is not independently assessed by this runner.
