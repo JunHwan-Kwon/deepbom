@@ -1,6 +1,6 @@
 [package]
 name = "deepbom"
-version = "2.10.1"
+version = "2.10.2"
 edition = "2021"
 rust-version = "1.85"
 description = "Check what changed between a reference model and its deployment file, with evidence you can review and export."

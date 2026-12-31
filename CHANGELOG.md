@@ -1,3 +1,12 @@
+## 2.10.2 — Review integrity and safe output publication
+
+Validation impact: partial revalidation of review, import, bundle/Office export and CLI output paths. Run representative source-closure, contradictory identity, Unicode archive, input/output alias and exclusive-output cases. Artifact IR, Model IR and numerical receipt schemas and calculations are unchanged.
+
+- Include review projection 1.1.4 in all installation channels: preserve source declarations and receipt continuity, validate nested evidence and snapshot exports, and keep policy judgments separate.
+- Preserve exact valid ZIP names and reject ambiguous paths or unrepresentable archives. Publish complete CLI outputs atomically and protect input artifacts and auxiliary evidence from output aliases.
+- Add independent ONNX/SafeTensors field-oracle examples and explicit coverage limits to the validation starter kit.
+- Retain the existing 2.10.1 tag as an immutable earlier candidate; the changes below are included in this new package release.
+
 ## Web review projection 1.1.4 — 31 December 2026
 
 Validation impact: partial revalidation of export and CLI output handling. Preserve exact valid ZIP member names and reuse the package verifier path contract; reject ambiguous, malformed or ZIP32-overflowing exports before returning a download. Keep timestamps within the representable DOS range. Protect model, review, receipt and auxiliary evidence inputs from output aliases, including symlinked directories, and reject colliding primary/policy outputs. Publish `--no-clobber` files exclusively after the complete contents have been written. Artifact IR, Model IR and numerical receipt calculations remain unchanged. CLI fixes are prepared for the next immutable package release; package tags are not changed.
