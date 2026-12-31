@@ -78,7 +78,9 @@ try {
  // Real TFLite graphs exercise the worker and range disclosure at phone width.
  const mobile=entries.find(e=>e.title==='google/tflite-mobilenet-v2-int8'),efficient=entries.find(e=>e.title==='google/tflite-efficientnet-lite0-int8');
  await page.setViewportSize({width:390,height:844});
+ let departureGuard=false;page.once('dialog',async dialog=>{departureGuard=dialog.type()==='beforeunload';await dialog.accept();});
  await page.goto(origin+'/search/#model='+encodeURIComponent(mobile.id)+'&compare='+encodeURIComponent(efficient.id));
+ assert(departureGuard,'Public structure comparison must warn before leaving its retained result');
  await page.locator('.feature-quantization-ranges > summary').waitFor({timeout:90000});
  await page.locator('.feature-quantization-ranges > summary').click();
  assert.match(await page.locator('.feature-quantization-ranges').textContent(),/zero lower bound 18 · signed \(crosses zero\) 18/);
