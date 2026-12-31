@@ -13,6 +13,29 @@ import { PUBLIC_SAMPLE_MODELS } from "../web/lib/sample-models.js";
 import { AGENT_PLUGIN_VERSION } from "../bin/deepbom-public-contract-versions.mjs";
 
 const distRoot = "dist";
+// Check the deployed shell, not just the source: production rewriting once
+// replaced the current comparison title with a retired format-specific title.
+const homeSource = readFileSync("web/index.html", "utf8");
+const homeBuilt = readFileSync(path.join(distRoot, "index.html"), "utf8");
+const sourceTitle = homeSource.match(/<title>([^<]+)<\/title>/)?.[1];
+if (!sourceTitle || homeBuilt.match(/<title>([^<]+)<\/title>/)?.[1] !== sourceTitle) {
+  throw new Error("Built home title differs from the canonical source title.");
+}
+for (const selector of ['property="og:title"', 'name="twitter:title"']) {
+  if (!homeBuilt.includes(`${selector} content="${sourceTitle}"`)) {
+    throw new Error(`Built home ${selector} differs from the canonical source title.`);
+  }
+}
+const sourceDescription = homeSource.match(/name="description" content="([^"]+)"/)?.[1];
+for (const selector of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
+  if (!sourceDescription || !homeBuilt.includes(`${selector} content="${sourceDescription}"`)) {
+    throw new Error(`Built home ${selector} differs from the canonical source description.`);
+  }
+}
+const builtSitemap = readFileSync(path.join(distRoot, "sitemap.xml"), "utf8");
+if (/<loc>https:\/\/deepbom\.org\/verify\/?<\/loc>/.test(builtSitemap)) {
+  throw new Error("The noindex report verifier must not be listed in the built sitemap.");
+}
 const packageDocument = JSON.parse(readFileSync("package.json", "utf8"));
 const distSwPath = path.join(distRoot, "web", "sw.js");
 const distBuildMetadataPath = path.join(distRoot, "web", "lib", "build-metadata.js");

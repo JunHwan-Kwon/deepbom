@@ -1,4 +1,4 @@
-# Procedure selection (published engine 2.10.0)
+# Procedure selection (published engine 2.10.2)
 
 Confirm the installed `lineage --help`. The CLI default is `nearest_even`, not
 Automatic. These are hypotheses chosen from parsed storage and supplied conversion

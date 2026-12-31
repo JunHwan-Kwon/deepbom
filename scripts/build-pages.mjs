@@ -861,9 +861,9 @@ async function stampServiceWorkerBuild(file, buildContentSha256) {
   await writeFile(file, rewritten);
 }
 
-function shellHtml(indexHtml, title = "DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF") {
+function shellHtml(indexHtml, title) {
   const withAssets = indexHtml.replace(/(src|href)="\.\//g, '$1="/web/');
-  return withAssets.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
+  return title === undefined ? withAssets : withAssets.replace(/<title>[^<]*<\/title>/, `<title>${title}</title>`);
 }
 
 function runtimeFileFromNodeModulesSuffix(suffix) {

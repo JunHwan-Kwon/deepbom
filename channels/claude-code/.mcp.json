@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "deepbom@2.10.0",
+        "deepbom@2.10.2",
         "mcp"
       ]
     }

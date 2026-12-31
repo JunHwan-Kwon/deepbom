@@ -1,5 +1,5 @@
 {
-  "version": "2.10.0",
+  "version": "2.10.2",
   "distribution": "universal",
   "verified_platforms": [
     "darwin-arm64",
@@ -134,9 +134,9 @@
   },
   "wheels": [
     {
-      "filename": "deepbom-2.10.0-py3-none-any.whl",
-      "size": 4034034,
-      "sha256": "c9fdaff51b7243c596c1eab9319d8ffc027715eb39f5d13c84b2a2b2bd4bbf5a"
+      "filename": "deepbom-2.10.2-py3-none-any.whl",
+      "size": 4042124,
+      "sha256": "9a4a696f77c4a6a348d84f593461b6009fd49c24e346e0088032d6673fc38c67"
     }
   ]
 }

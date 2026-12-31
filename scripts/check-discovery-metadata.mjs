@@ -53,11 +53,10 @@ const briefNodes = Object.fromEntries(
 );
 
 for (const [condition, message] of [
-  [html.includes("<title>DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF</title>"), "canonical page title is current"],
+  [html.includes("<title>DEEPBOM | See what changed between two AI model files</title>"), "canonical page title is current"],
   [html.includes('rel="canonical" href="https://deepbom.org/"'), "canonical URL is absolute"],
-  [html.includes('property="og:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF"'), "Open Graph title matches the page title"],
-  [html.includes('name="twitter:title" content="DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF"'), "Twitter title matches the page title"],
-  [buildPages.includes('title = "DEEPBOM | AI Model File Evidence — ONNX, TFLite, GGUF"'), "root production shell preserves the canonical page title"],
+  [html.includes('property="og:title" content="DEEPBOM | See what changed between two AI model files"'), "Open Graph title matches the page title"],
+  [html.includes('name="twitter:title" content="DEEPBOM | See what changed between two AI model files"'), "Twitter title matches the page title"],
   [!html.includes("TFLite &amp; ONNX Model Static Analyzer") && !html.includes("TFLite & ONNX Model Static Analyzer"), "retired search title is absent"],
   [manifest.name.includes("Deployment Artifact Evidence Analyzer"), "PWA name uses the artifact-evidence identity"],
   [!html.includes('"@type": "Offer"') && !html.includes('"price"') && !html.includes('"priceCurrency"'), "public metadata contains no commercial offer or price"],
@@ -67,7 +66,8 @@ for (const [condition, message] of [
   [aboutHtml.includes("Optional browser-observed runtime benchmark") && aboutHtml.includes("reported separately from CLI and artifact-only static evidence"),
     "browser-observed benchmark metadata is separated from static agent and CLI evidence"],
   [buildPages.includes('"Sitemap: https://deepbom.org/sitemap.xml"'), "generated robots file advertises the canonical sitemap"],
-  [buildPages.includes('"    <loc>https://deepbom.org/</loc>"') && buildPages.includes('"    <loc>https://deepbom.org/verify</loc>"'), "generated sitemap lists the canonical app and report verifier"],
+  [buildPages.includes('"    <loc>https://deepbom.org/</loc>"') && !buildPages.includes('"    <loc>https://deepbom.org/verify</loc>"')
+    && readFileSync("web/verify.html", "utf8").includes('name="robots" content="noindex, follow"'), "generated sitemap lists the canonical app and excludes the noindex report verifier"],
   [buildPages.includes('"    <loc>https://deepbom.org/for-agents/</loc>"'), "generated sitemap lists the local agent guide"],
   [buildPages.includes("https://deepbom.org${guide.path}")
     && guidePaths.every(file => DOCUMENTATION_PAGES.some(page => page.path === file.slice(3,-10))),
