@@ -1,4 +1,4 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v702";
+const CACHE_NAME = "tflite-wasm-static-audit-v703";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
   "./lib/navigation-protection.js",

@@ -31,13 +31,13 @@ const browser=await chromium.launch({headless:true});
 try{
  const page=await browser.newPage({viewport:{width:1400,height:950}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.goto(`http://127.0.0.1:${server.address().port}/reports/evidence/`);
- await page.locator('#request-file').setInputFiles(path.join(dir,'request.json'));await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#verdict').textContent==='incomplete');
- await page.locator('#evidence-files').setInputFiles(fileOptions.map(f=>f.path));await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#verdict').textContent==='criteria_not_met');
+ await page.locator('#request-file').setInputFiles(path.join(dir,'request.json'));await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#verdict').textContent==='Incomplete');
+ await page.locator('#evidence-files').setInputFiles(fileOptions.map(f=>f.path));assert(await page.locator('#result').isHidden(),'changing originals must invalidate the previous result');await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#verdict').textContent==='Criteria not met');
  await page.locator('#rows button').first().click();assert.match(await page.locator('#detail').textContent(),/evaluation_sha256/);
  const download=page.waitForEvent('download');await page.locator('#save-json').click();const handle=await download;const bytes=await readFile(await handle.path(),'utf8');assert.deepEqual(JSON.parse(bytes),expected);
  await page.locator('#search').fill('original');assert.equal(await page.locator('#rows button').count(),1);
  await mkdir(receiptDir,{recursive:true});await page.screenshot({path:path.join(receiptDir,'evidence-browser.png'),fullPage:true});
- await page.locator('#evidence-files').setInputFiles([]);await page.locator('#request-file').setInputFiles(path.join(dir,'result.json'));await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#verdict').textContent==='criteria_not_met');
+ await page.locator('#request-file').setInputFiles(path.join(dir,'result.json'));assert(await page.locator('#result').isHidden(),'changing the request must invalidate the previous result');await page.locator('#evidence-files').setInputFiles([]);await page.locator('#run').click();await page.waitForFunction(()=>document.querySelector('#verdict').textContent==='Criteria not met');
  assert.deepEqual(errors,[]);
 }finally{await browser.close();await new Promise(r=>server.close(r));}
 await writeFile(path.join(receiptDir,'channel-scenario.json'),JSON.stringify({directory:dir,result_sha256:expected.result_sha256,counts:expected.document.counts,checks:['common core','Node SDK/subprocess CLI','live local MCP','browser Worker','missing files','saved result','JSON download','source detail','search']},null,2));

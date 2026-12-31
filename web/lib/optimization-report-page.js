@@ -1,5 +1,5 @@
 import {reportImportFailure,reportExample} from './report-import-ui.js';
-import {mountFilePickers} from './file-picker.js';
+import {mountFilePickers,setFilePickerFiles} from './file-picker.js';
 import { initializeNumericalWasm } from "./numerical-wasm.js";
 import {queryOptimizationReport,REPORT_MAX_BYTES} from './optimization-report-access.js';
 import {optimizationFacts} from './analysis-facts.js';
@@ -8,7 +8,7 @@ export function initializeOptimizationReportPage() {
 mountFilePickers({onError:text=>document.getElementById('report-status').textContent=text});
 const $=id=>document.getElementById(id),node=(tag,text)=>{const el=document.createElement(tag);if(text!==undefined)el.textContent=String(text);return el;};
 const json=x=>JSON.stringify(x,null,2);
-let data=null,offset=0,treePage=0,selected=null,worker=null,loadId=0,currentQuery=null,previousOffsets=[];
+let data=null,offset=0,treePage=0,selected=null,worker=null,cancelValidation=null,loadId=0,currentQuery=null,previousOffsets=[];
 function table(heads,rows){const t=node('table'),h=node('tr');for(const text of heads)h.append(node('th',text));const head=node('thead');head.append(h);t.append(head);const body=node('tbody');for(const row of rows){const tr=node('tr');for(const text of row){const td=node('td');td.append(node('pre',text));tr.append(td);}body.append(tr);}t.append(body);return t;}
 function download(bytes,name,mime){const url=URL.createObjectURL(new Blob([bytes],{type:mime})),a=node('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),10000);}
 function detail(entry){selected=entry.id;const root=$('report-detail');root.replaceChildren(node('h2',entry.id),node('p',[entry.status,...entry.tags].join(' · ')));
@@ -37,14 +37,37 @@ function ready(){const {report:r,diff:d}=data;$('report-content').hidden=false;$
   $('report-summary').append(node('p',`${d.counts.changed} changed · ${d.counts.added} added · ${d.counts.removed} removed · ${d.counts.unchanged} unchanged modules`),node('p',`MAC coverage: Before ${r.baseline.cost.unmapped_invocations} / After ${r.candidate.cost.unmapped_invocations} unmapped calls.`));
   $('report-boundary').textContent=d.boundary;offset=0;previousOffsets=[];treePage=0;selected=null;$('report-search').value='';$('report-filter').value='changes';list();trees();
 }
+function invalidate(message){
+  ++loadId;cancelValidation?.();cancelValidation=null;worker?.terminate();worker=null;
+  data=null;currentQuery=null;previousOffsets=[];$('report-content').hidden=true;
+  for(const id of ['report-summary','report-entries','report-detail','before-tree','after-tree'])$(id).replaceChildren();
+  document.querySelector('[data-import-error]')?.remove();
+  $('report-status').dataset.error='false';$('report-status').textContent=message;
+  return loadId;
+}
 $('report-file').onchange=()=>load($('report-file').files[0]);
-$('try-example').onclick=async()=>{try{await load(await reportExample('optimization'));}catch(error){reportImportFailure($('report-status'),error,'optimization report (report.json)');}};
-async function load(file){const id=++loadId;document.querySelector('[data-import-error]')?.remove();worker?.terminate();data=null;$('report-content').hidden=true;const status=$('report-status');status.dataset.error='false';if(!file)return;status.textContent='Checking report schema, identities and common diff…';
-  try{if(file.size>REPORT_MAX_BYTES)throw Error('Report exceeds the 16 MiB import limit');await initializeNumericalWasm();const text=await file.text();if(id!==loadId)return;
+$('try-example').onclick=async()=>{
+  const id=invalidate('Loading the synthetic example…');
+  try{
+    const file=await reportExample('optimization');if(id!==loadId)return;
+    setFilePickerFiles($('report-file'),[file]);
+  }catch(error){if(id===loadId){$('report-status').dataset.error='true';reportImportFailure($('report-status'),error,'optimization report (report.json)');}}
+};
+async function load(file){
+  const id=invalidate(file?'Checking report schema, identities and common diff…':'No report selected. Maximum JSON size: 16 MiB.');
+  const status=$('report-status');if(!file)return;
+  try{if(file.size>REPORT_MAX_BYTES)throw Error('Report exceeds the 16 MiB import limit');await initializeNumericalWasm();if(id!==loadId)return;
+    const text=await file.text();if(id!==loadId)return;
     const w=worker=new Worker(new URL('../workers/optimization-report-worker.js',import.meta.url),{type:'module'});
-    const result=await new Promise((resolve,reject)=>{const t=setTimeout(()=>{w.terminate();reject(Error('Report validation timed out'));},60000);w.onmessage=e=>{clearTimeout(t);resolve(e.data);};w.onerror=()=>{clearTimeout(t);reject(Error('Report worker could not complete validation'));};w.postMessage({text});});w.terminate();if(id!==loadId)return;
+    const result=await new Promise((resolve,reject)=>{
+      const finish=(value,error)=>{clearTimeout(timer);if(cancelValidation===cancel)cancelValidation=null;error?reject(error):resolve(value);};
+      const cancel=()=>finish(null);
+      const timer=setTimeout(()=>{w.terminate();finish(null,Error('Report validation timed out'));},60000);
+      cancelValidation=cancel;w.onmessage=e=>finish(e.data);w.onerror=()=>finish(null,Error('Report worker could not complete validation'));
+      try{w.postMessage({text});}catch(error){finish(null,error);}
+    });w.terminate();if(id!==loadId)return;worker=null;
     if(!result.ok)throw Error(result.error);data=result.data;ready();status.textContent='Report ready. Schema, report digest and internal bindings checked. Original model bytes and producer authenticity are not verified.';
-  }catch(error){if(id!==loadId)return;status.dataset.error='true';reportImportFailure(status,error,'optimization report (report.json)');data=null;$('report-content').hidden=true;}
+  }catch(error){if(id!==loadId)return;worker?.terminate();worker=null;status.dataset.error='true';reportImportFailure(status,error,'optimization report (report.json)');data=null;$('report-content').hidden=true;}
 };
 for(const id of ['report-search','report-filter'])$(id).addEventListener(id==='report-search'?'input':'change',()=>{offset=0;previousOffsets=[];list();});
 $('report-prev').onclick=()=>{offset=previousOffsets.pop()??0;list();};$('report-next').onclick=()=>{if(currentQuery.next_offset!==null){previousOffsets.push(offset);offset=currentQuery.next_offset;list();}};$('tree-prev').onclick=()=>{treePage--;trees();};$('tree-next').onclick=()=>{treePage++;trees();};
