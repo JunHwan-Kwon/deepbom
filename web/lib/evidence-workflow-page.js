@@ -2,9 +2,11 @@ import {reportImportFailure,reportExample,readableStatus,evidenceCheckSummary} f
 import {mountFilePickers} from './file-picker.js';
 if (typeof document !== "undefined") {
 mountFilePickers({onError:text=>document.getElementById('status').textContent=text});
-const $=id=>document.getElementById(id);let state=null,offset=0,worker=null,turn=0;const limit=25;
-$('run').onclick=()=>run($('request-file').files[0],[...$('evidence-files').files]);
-$('try-example').onclick=async()=>{try{await run(await reportExample('evidence'),[]);}catch(error){reportImportFailure($('status'),error,'evidence review');}};
+const $=id=>document.getElementById(id);let state=null,offset=0,worker=null,turn=0,exampleFile=null;const limit=25;
+$('run').disabled=true;
+$('request-file').addEventListener('change',()=>{turn++;worker?.terminate();exampleFile=null;$('run').disabled=!$('request-file').files.length;});
+$('run').onclick=()=>run($('request-file').files[0]||exampleFile,[...$('evidence-files').files]);
+$('try-example').onclick=async()=>{const id=++turn;worker?.terminate();$('run').disabled=true;try{const file=await reportExample('evidence');if(id!==turn)return;exampleFile=file;$('request-file').value='';await run(file,[]);}catch(error){if(id===turn){$('run').disabled=!exampleFile&&!$('request-file').files.length;reportImportFailure($('status'),error,'evidence review');}}};
 function run(request, selected){
   const id=++turn;
   if(!request){$('status').textContent='Select a request or result JSON first.';return;}

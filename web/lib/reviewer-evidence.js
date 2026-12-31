@@ -125,7 +125,8 @@ export function buildReviewerRecord(documents,{declaration}={}){
    add(s,'H','Assessment coverage',d.capabilities,'derived','/capabilities','Partial, unsupported and unassessed capabilities require separate evidence.');
    add(s,'G','Format-specific evidence',d.format_extensions,'derived','/format_extensions','Keep each nested evidence class and limitation; no installed runtime product/version is inferred.');
    disclosure.scan(s,d.metadata,'/metadata');
-   disclosure.scan(s,d.interfaces,'/interfaces');
+   for(const [i,parameter] of (d.interfaces?.parameters||[]).entries())disclosure.scan(s,parameter.tensor_name,`/interfaces/parameters/${i}/tensor_name`);
+   for(const side of ['inputs','outputs'])for(const [i,port]of (d.structured_details?.interface_contracts?.[side]||[]).entries())disclosure.scan(s,port.name,`/structured_details/interface_contracts/${side}/${i}/name`);
   }else if(d.schema==='deepbom.artifact_ir.v2'){
    validateArtifactEvidenceIr(d);identify(s,d.artifact,'/artifact');
    add(s,'C','Serialized graph scope',{status:d.graph.status,operators:d.graph.executable_graph_status==='serialized_artifact_graph'?d.graph.operators.length:null,scopes:d.graph.executable_graph_status==='serialized_artifact_graph'?d.graph.scopes.length:null},'observed','/graph','Not-serialized graphs are not reconstructed from names.');
@@ -180,7 +181,7 @@ export function buildReviewerRecord(documents,{declaration}={}){
    if(context.runtimes.length)add(declarationSource,'G','Declared runtime dependencies',context.runtimes,'declared',`/artifact_contexts/${i}/runtimes`,'Not inferred from format/opset. Confirm against the actual deployment and runtime SBOM before vulnerability assessment.');
   }
  }
- const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.1.4',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
+ const body={schema:REVIEW_RECORD_SCHEMA,renderer:{name:'DEEPBOM evidence reviewer',version:ANALYZER_SEMANTIC_VERSION,projection_version:'1.2.0',role:'projection_only_not_original_analyzer'},sources,artifacts:[...artifacts.values()],facts,changes,policies,disclosure_review:disclosure.result(),declarations:{information_type:'declared',scope:'Review-context annotations only; not verified artifact fields or modifications to source receipts.',values:declared},crosswalk:REVIEW_CROSSWALK,organization_decisions:{applicability:null,medical_device_class:null,soup_status:null,safety_impact:null,udi_decision:null,risk_acceptability:null,release_authorization:null},boundary:REVIEW_BOUNDARY};
  return sealReviewerRecord(body);
 }
 

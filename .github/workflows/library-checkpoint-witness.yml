@@ -1,0 +1,52 @@
+name: Witness public library checkpoints
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: library-checkpoint-witness
+  cancel-in-progress: false
+jobs:
+  witness:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - name: Open independent append-only witness branch
+        run: |
+          if git ls-remote --exit-code --heads origin library-checkpoints; then
+            git fetch origin library-checkpoints
+            git worktree add /tmp/library-checkpoints FETCH_HEAD
+          else
+            mkdir /tmp/library-checkpoints
+            git -C /tmp/library-checkpoints init -b library-checkpoints
+          fi
+      - name: Check registered keys, event roots and existing history
+        run: node scripts/witness-library-checkpoints.mjs /tmp/library-checkpoints/checkpoints
+      - name: Append newly witnessed checkpoints
+        run: |
+          cd /tmp/library-checkpoints
+          git config user.name 'DEEPBOM checkpoint witness'
+          git config user.email 'checkpoint-witness@users.noreply.github.com'
+          if [ ! -f README.md ]; then
+            cat > README.md <<'NOTE'
+          # Public library checkpoint witness
+
+          Checkpoints are retained here after registered-key, signature, event-root and continuity checks. An empty checkpoints directory means no event checkpoint has been issued; it is not evidence of a populated ledger.
+
+          The independently versioned key registry is on the main branch at web/.well-known/deepbom-signing-keys.json. Library checkpoint keys are distinct from official release keys. A valid signature by itself does not establish global append-only behavior.
+          NOTE
+          fi
+          git add --all
+          if ! git diff --cached --quiet; then
+            git commit -m 'Witness verified library checkpoints'
+            git push "$GITHUB_WORKSPACE" HEAD:refs/heads/library-checkpoints
+            git -C "$GITHUB_WORKSPACE" push origin library-checkpoints
+          fi

@@ -7,6 +7,10 @@ try {
  const page=await browser.newPage({viewport:{width:1200,height:630},deviceScaleFactor:1});
  for(const [kind,title,subtitle] of [
   ['model-evidence','What changed between<br>the model you validated<br>and the one you ship?','Interfaces · Structure · Weights · Metadata'],
+  ['compare','Compare two model files.<br>Keep the change receipt.','Interfaces · Structure · Weights · Explicit coverage'],
+  ['lineage','Every model change,<br>linked by evidence.','File identities · Receipt continuity · Declared relationships'],
+  ['receipt','Open the receipt.<br>Check the evidence.','Content digests · Original files · Policies · Review documents'],
+  ['request','Inspect a public model.<br>Contribute with consent.','Browser analysis · Public sources · Reproduction stages'],
   ['regulatory','Technical evidence<br>for regulatory review.','Identity · Change control · AI BOM · Explicit evidence limits'],
   ['review','A reviewable record<br>of what changed.','File hashes · Comparison procedures · Coverage · Provenance'],
  ]) {

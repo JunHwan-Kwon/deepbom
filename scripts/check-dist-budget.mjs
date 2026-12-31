@@ -10,12 +10,14 @@
 // Review projections retain every published compatibility snapshot byte-for-byte.
 // Allow 205 MiB aggregate for the additional on-demand snapshot and reviewer code;
 // initial-load and 16 MiB per-file budgets remain unchanged.
+// 2.10.3 adds the public field-oracle execution record, four social cards and an immutable
+// compatibility snapshot. Allow 206 MiB aggregate; startup and per-file limits remain unchanged.
 import { existsSync } from "node:fs";
 import path from "node:path";
 import { collectFileSizes, formatBytes, mibToBytes } from "./size-utils.mjs";
 
 const dist = path.resolve("dist");
-const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 205);
+const totalBudgetMiB = Number(process.env.DIST_BUDGET_MIB || 206);
 const fileBudgetMiB = Number(process.env.DIST_FILE_BUDGET_MIB || 16);
 
 if (!existsSync(dist)) {

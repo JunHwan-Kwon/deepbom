@@ -28,4 +28,6 @@ records(params.get('view')==='reproduced'?'reproduced':'');if($('hf-input').valu
 const bookmark=document.createElement('a');bookmark.textContent='Inspect with DEEPBOM — drag to bookmarks';bookmark.href="javascript:(()=>{if(location.hostname==='huggingface.co')location.href='https://deepbom.org/request/?hf='+encodeURIComponent(location.href)})()";bookmark.className='brief-button';document.getElementById('mainContent').append(bookmark);const note=document.createElement('p');note.textContent='On a public Hugging Face page, use this bookmark to open its source in the local inspector. No extension installation or model upload is needed.';document.getElementById('mainContent').append(note);
 
 $('prepared-preview').onchange=async()=>{reset();const n=epoch;try{const f=$('prepared-preview').files[0];if(!f||f.size>512*1024)throw Error('Choose a prepared preview up to 512 KiB.');const body=JSON.parse(await f.text());validateLibrarySubmission(body);if(n===epoch)show(body,'submit');}catch(e){status(e.message);}};
+if(params.get('package')){const note=document.createElement('p');note.textContent='Package requested: '+params.get('package').slice(0,2048)+'. Review its component files or inspect the complete local package in the workspace; a directory is not a single downloadable model.';document.getElementById('hf-form').after(note);}
+
 }

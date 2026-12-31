@@ -366,10 +366,42 @@ jobs:
           cargo test --locked --manifest-path channels/cargo/Cargo.toml
           python scripts/check-cargo-tls.py
 
+  verify-public-field-oracles:
+    name: Independently compare every pinned public corpus record
+    needs: release-boundary
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.24.0
+          package-manager-cache: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install independent static field oracles
+        run: |
+          node scripts/sync-version.mjs --release "${{ inputs.expected_version }}"
+          npm ci
+          python -m pip install --disable-pip-version-check -r scripts/requirements-field-oracles.txt
+      - name: Compare the complete pinned public inventory
+        run: |
+          node scripts/prepare-public-field-oracles.mjs /tmp/public-oracle-inventory.json
+          python scripts/run-public-field-oracles.py --inventory /tmp/public-oracle-inventory.json --output public-field-oracles.json
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: deepbom-public-field-oracles
+          path: public-field-oracles.json
+          if-no-files-found: error
+
   publish-github-release:
     name: Publish immutable engine assets
     if: inputs.publish
-    needs: [verify-matrix, verify-engine-release, verify-cargo-trust]
+    needs: [verify-matrix, verify-engine-release, verify-cargo-trust, verify-public-field-oracles]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
@@ -394,6 +426,10 @@ jobs:
       - uses: actions/download-artifact@v6
         with:
           name: deepbom-python-skill-lock
+          path: release
+      - uses: actions/download-artifact@v6
+        with:
+          name: deepbom-public-field-oracles
           path: release
       - name: Create draft, attach all assets, then publish
         env:

@@ -1,3 +1,15 @@
+## 2.10.3 — Disclosure review, readable attachments and durable comparison navigation
+
+Validation impact: partial revalidation of disclosure candidates, human document exports, comparison navigation and public-library checkpoint verification. Rerun positive and negative disclosure cases, redaction checks, source-alias resolution, comparison Back/Forward, substituted-key rejection and controlled export acceptance. Artifact IR, Model IR and numerical receipt schemas and calculations are unchanged.
+
+- Broaden bounded release disclosure candidates to absolute paths and credential-like strings; human CSV/HTML/Office projections withhold matching values and retain value hashes. Original source evidence remains unchanged and may contain sensitive metadata.
+- Add Word headings, a table of contents, source aliases, repeated shaded table headers and compact landscape tables. Full values and blank organization decision fields remain available in CSV/JSON.
+- Preserve comparison results across workspace Back/Forward navigation, protect unsaved comparison results, unify navigation and mobile controls, and progressively draw the model map inside its loading frame.
+- Pin a separately classified library checkpoint key in the versioned public key registry, reject substituted API keys, and add an independently retained GitHub checkpoint witness workflow. A valid signature alone does not prove global append-only behavior.
+- Enforce social preview metadata on public pages. Serve administrator code only after Worker authorization and exclude administrator/test code from public static assets and source distribution.
+- Extend the permission-free Hugging Face helper with declared base-model comparison links and supported file/package paths; repository comparisons require explicit selection of the exact files.
+- Gate installation-channel releases on independent static field comparisons for the pinned ONNX, TFLite, GGUF, SafeTensors and Core ML public corpus. Publish per-format counts and explicit field/format gaps; ExecuTorch is not independently assessed by this runner.
+
 ## 2.10.2 — Review integrity and safe output publication
 
 Validation impact: partial revalidation of review, import, bundle/Office export and CLI output paths. Run representative source-closure, contradictory identity, Unicode archive, input/output alias and exclusive-output cases. Artifact IR, Model IR and numerical receipt schemas and calculations are unchanged.

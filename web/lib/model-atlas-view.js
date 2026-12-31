@@ -19,6 +19,7 @@ export function atlasLocation(hash=location.hash){
  return saved?.hash===hash?{...s,key:saved.key,pose:saved.pose}:s;
 }
 export function writeAtlasLocation(id,state,{replace=false}={}){
+ if(history.state?.deepbomComparison)return; // The parent comparison owns this history entry.
  const url=new URL(location.href);url.hash=atlasHash(state);if(!id){if(state.term)url.searchParams.set('q',state.term);else url.searchParams.delete('q');}const value={...history.state,deepbomAtlas:{key:state.key,pose:state.pose,hash:url.hash}};
  history[replace?'replaceState':'pushState'](value,'',url);
 }

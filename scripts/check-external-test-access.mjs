@@ -109,6 +109,13 @@ const issuedToken = typeof issueBody.access_url === "string"
   : "";
 
 const guestEnv = fixtureEnv(null);
+for(const path of ['/admin/','/admin/app.js','/web/admin.html','/web/admin.js']){
+ const denied=await worker.fetch(new Request('https://deepbom.test'+path),guestEnv);
+ expect([401,403].includes(denied.status),'Private UI requires administrator authentication: '+path);
+ const allowed=await worker.fetch(new Request('https://deepbom.test'+path,{headers:{cookie:'audit_session=admin-session'}}),adminEnv);
+ expectEqual(allowed.status,200,'Administrator can open the separated UI: '+path);
+ expect(allowed.headers.get('cache-control')?.includes('no-store'),'Private UI is not cached');
+}
 const anonymousAccess = await worker.fetch(new Request("https://deepbom.test/api/access/status"), guestEnv);
 const publicCapabilities = await anonymousAccess.json();
 expectEqual(publicCapabilities.allowed.perturbation, true, "Basic local input drift must be public in the API as well as the browser.");

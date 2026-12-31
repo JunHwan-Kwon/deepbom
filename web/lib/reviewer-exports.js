@@ -1,3 +1,5 @@
+import {reviewerWordFiles} from './reviewer-docx.js';
+import {disclosureSafeText} from './release-disclosure.js';
 import {copyCheckedReviewerRecord} from './reviewer-record.js';
 import {artifactContext} from './reviewer-context.js';
 import {reviewerDeliverables,reviewThreatInputs} from './reviewer-deliverables.js';
@@ -14,7 +16,7 @@ const officeText=value=>esc(officeValue(value));
 const officeCell=(value,max)=>esc(compact(officeValue(show(value)),max));
 export function reviewTables(record){
  const decl=record.declarations.values;
- return {
+ const tables={
   file_checks:[['Selected file','Bytes','Observed SHA-256','Identity result','Boundary'],...(record.file_checks||[]).map(c=>[c.filename,c.bytes,c.sha256,c.status,c.boundary])],
   inventory:[['Artifact','Format','SHA-256','Bytes','Supplier (declared)','Revision (declared)','License (declared)','Module (declared)','Evidence source'],...record.artifacts.map(a=>[a.filename||a.sha256.slice(0,12),a.format||'Not recorded',a.sha256,a.byte_length_decimal??'',show(declarationValue(a,'supplier')),show(declarationValue(a,'revision')),show(declarationValue(a,'license')),artifactContext(record,a.sha256)?.module??'',a.evidence_sources.join('; ')])],
   module_mapping:[['Artifact SHA-256','Product (declared)','Module (declared)','Purpose (declared)','MDAI (declared)','Declaration source','Boundary'],...record.artifacts.map(a=>{const c=artifactContext(record,a.sha256);return [a.sha256,c?.product??'',c?.module??'',c?.module_purpose??'not_declared',c?.mdai??'not_declared',c?.source_reference??'','Organization declaration bound to file identity; qualification and product boundaries are not inferred.'];})],
@@ -35,6 +37,11 @@ export function reviewTables(record){
   scope_policy:[['Reference SHA-256','Candidate SHA-256','Policy','Mode','Technical decision','Result SHA-256','Legal assessment (organization)'],...(record.policies||[]).map(p=>[p.baseline_sha256,p.candidate_sha256,p.policy.profile,p.policy.mode,p.decision,p.result_sha256,''])],
   change_record:[['Reference SHA-256','Candidate SHA-256','Procedure','Result','Receipt SHA-256','Change request','Problem report','Hazard / control / verification IDs','Impact assessment','UDI decision','Approval'],...record.changes.map(c=>[c.reference_sha256,c.candidate_sha256,c.method,c.status,c.receipt_sha256,decl.trace_ids.change_request,decl.trace_ids.problem_report,[decl.trace_ids.hazard,decl.trace_ids.risk_control,decl.trace_ids.verification].filter(Boolean).join('; '),decl.impact_assessment,decl.udi_decision,decl.approval_reference])],
  };
+ // Locations remain resolvable; user-controlled display values are withheld.
+ for(const rows of Object.values(tables))for(const row of rows.slice(1))for(let i=0;i<row.length;i++){
+  if(!/^(?:Location|JSON Pointer|Source SHA-256|Evidence source|Evidence source locations|Source locations|Source)$/.test(rows[0][i]))row[i]=disclosureSafeText(show(row[i]));
+ }
+ return tables;
 }
 export function reviewCsv(rows){return '\ufeff'+rows.map(row=>row.map(value=>{let s=show(value);if(/^[\s\u0000-\u001f]*[=+@-]/.test(s))s="'"+s;return '"'+s.replaceAll('"','""')+'"';}).join(',')).join('\r\n')+'\r\n';}
 function compact(value,max=900){const s=show(value);if(s.length<=max)return s;return truncateText(s,max)+'… [abbreviated; exact value in review.json and source]';}
@@ -60,15 +67,7 @@ export function reviewXlsx(record){
  ...tables.map(([,rows],i)=>[`xl/worksheets/sheet${i+1}.xml`,xml(`<worksheet xmlns="${ss}"><sheetData>${rows.map((row,r)=>`<row r="${r+1}">${row.map((v,c)=>`<c r="${col(c)}${r+1}" t="inlineStr"><is><t xml:space="preserve">${officeCell(v,32000)}</t></is></c>`).join('')}</row>`).join('')}</sheetData></worksheet>`)]),
  ]);
 }
-export function reviewDocx(record){
- const p=(s,cell=false)=>`<w:p><w:r><w:t xml:space="preserve">${cell?officeCell(s,4000):officeText(s)}</w:t></w:r></w:p>`;
- const content=[p('DEEPBOM — Model change evidence attachment'),p('Record SHA-256: '+record.record_sha256),p(record.boundary),p(OFFICE_TEXT_BOUNDARY),...Object.entries(reviewTables(record)).flatMap(([name,rows])=>[p(name.replaceAll('_',' ')),`<w:tbl>${rows.map(row=>'<w:tr>'+row.map(v=>`<w:tc>${p(v,true)}</w:tc>`).join('')+'</w:tr>').join('')}</w:tbl>`]),p('Reviewer: __________ Date: __________ Approval reference: __________')].join('');
- return zip([
- ['[Content_Types].xml',xml('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>')],
- ['_rels/.rels',xml('<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>')],
- ['word/document.xml',xml(`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${content}<w:sectPr><w:pgSz w:w="16838" w:h="11906"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>`)],
- ]);
-}
+export function reviewDocx(record){return zip(reviewerWordFiles(record,reviewTables(record),{text:officeText,cell:officeCell,boundary:OFFICE_TEXT_BOUNDARY}));}
 export async function reviewBundle(record,documents){
  // Snapshot and validate before the first asynchronous Office conversion.
  record=copyCheckedReviewerRecord(record);

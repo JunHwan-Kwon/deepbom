@@ -70,6 +70,7 @@ await mkdir(dist, { recursive: true });
 await rm(path.join(root, "pkg", ".gitignore"), { force: true });
 await rm(path.join(root, ...protectedDeepBomPackage, ".gitignore"), { force: true });
 
+if(!publicDistribution)await runNode('scripts/build-private-ui.mjs');
 await copyDir(path.join(root, "web"), path.join(dist, "web"));
 await copyDir(path.join(root, "web", "about"), path.join(dist, "about"));
 await rm(path.join(dist, "web", "about"), { recursive: true, force: true });
@@ -213,7 +214,7 @@ await writeFile(path.join(dist, "verify.html"), await readFile(path.join(dist, "
 
 // Private-link gateway served at /test. It activates an expiring access grant,
 // then redirects into the single canonical Workbench instead of cloning it.
-await writeFile(path.join(dist, "test.html"), await readFile(path.join(dist, "web", "test.html"), "utf8"));
+// The private-link gateway is served by the Worker, not public static assets.
 for (const page of ["privacy", "terms", "support"]) {
   await writeFile(path.join(dist, `${page}.html`), await readFile(path.join(dist, "web", "legal", `${page}.html`), "utf8"));
 }
@@ -432,7 +433,8 @@ await writeFile(path.join(dist, "sitemap.xml"), [
 // invocations. Preserve the response hardening that used to be applied by the
 // catch-all Worker route through Cloudflare Static Assets' `_headers` file.
 for (const file of (await collectFiles(dist)).filter(file=>file.endsWith('.html'))) {
-  const html=await readFile(file,'utf8'), updated=standardizeSocialMetadata(standardizeSiteHeader(html));
+  const html=await readFile(file,'utf8'), updated=standardizeSocialMetadata(standardizeSiteHeader(html),{canonicalFallback:'https://deepbom.org/'+path.relative(dist,file).split(path.sep).join('/').replace(/index\.html$/,'')});
+  if(/<head[\s>]/i.test(updated)&&(!updated.includes('property="og:image"')||!updated.includes('name="twitter:card"')))throw Error('Missing public social metadata: '+file);
   if(updated!==html)await writeFile(file,updated);
 }
 await writeCloudflareStaticAssetHeaders();
@@ -647,6 +649,7 @@ async function copyDir(source, target) {
   const entries = await readdir(source, { withFileTypes: true });
   for (const entry of entries) {
     const sourcePath = path.join(source, entry.name);
+    if(['web/admin.html','web/admin.js','web/test.html','web/test.js','web/lib/admin-elements.js','web/lib/admin-usage.js'].includes(path.relative(root,sourcePath).split(path.sep).join('/')))continue;
     const targetPath = path.join(target, entry.name);
     if (entry.isDirectory()) {
       await copyDir(sourcePath, targetPath);

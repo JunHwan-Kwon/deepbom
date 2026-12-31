@@ -144,6 +144,7 @@ const expectedWorkerFirst = new Set([
   "/get-started*", "/guides/*", "/evaluate/models*", "/search/",
   "/mcp*",
   "/hf/*",
+  "/admin*", "/web/admin*", "/test*", "/web/test*",
   "/api/*",
   "/.well-known/openai-apps-challenge",
   "/web/protected/*",
@@ -157,9 +158,9 @@ expect(!runWorkerFirst.has("/*"), "Uninstrumented static assets must bypass Work
 expect(!runWorkerFirst.has("/medical") && !runWorkerFirst.has("/medical/*"), "/medical should be served as a generated static shell, not Worker-first.");
 expect(!workerSource.includes("routeMedicalWorkspace"), "worker/index.js should not use Worker compute for the static /medical shell.");
 expect(
-  buildSource.includes('path.join(dist, "test.html")')
-    && buildSource.includes('"Disallow: /test"'),
-  "/test must be assembled as a no-index static gateway rather than a duplicate Worker-rendered application.",
+  buildSource.includes("'web/test.html'") && workerSource.includes("TEST_HTML")
+    && buildSource.includes('"Disallow: /test"') && !existsSync("dist/test.html") && !existsSync("dist/web/test.html"),
+  "/test must retain the signed-grant activation gateway without exposing its implementation in public static assets.",
 );
 expect(
   buildSource.includes("writeCloudflareStaticAssetHeaders")

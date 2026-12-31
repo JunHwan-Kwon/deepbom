@@ -1,13 +1,13 @@
 {
   "schema": "deepbom.signing_key_registry.v1",
-  "registry_version": 1,
+  "registry_version": 2,
   "authority": {
     "name": "DEEPBOM",
     "canonical_origin": "https://deepbom.org",
     "registry_url": "https://deepbom.org/.well-known/deepbom-signing-keys.json",
     "zenodo_doi": "https://doi.org/10.5281/zenodo.21834509"
   },
-  "updated_at": "2026-08-15T00:00:00Z",
+  "updated_at": "2026-12-31T14:20:16.665Z",
   "keys": [
     {
       "key_id": "deepbom-official-release-es256-v1",
@@ -32,7 +32,28 @@
       },
       "rfc7638_thumbprint_sha256": "bfdf57d6c3baefc8ca10dc980e012e0f08a578dda7a5696d7776a77b7bc22ad4",
       "purpose": "Signs DEEPBOM-maintained release evidence and hash-pinned verified examples. It does not certify arbitrary browser-generated user reports."
+    },
+    {
+      "key_id": "deepbom-library-checkpoint-es256-v1",
+      "signer_class": "LIBRARY_CHECKPOINT_KEY",
+      "algorithm": "ES256",
+      "curve": "P-256",
+      "status": "active",
+      "valid_from": "2026-12-31T14:20:16.665Z",
+      "valid_until": null,
+      "revoked_at": null,
+      "allowed_scopes": [
+        "library_checkpoint"
+      ],
+      "public_jwk": {
+        "kty": "EC",
+        "x": "1aqUHL7A8sIE_KyFHDPvAtw2Rl13p3CZbw7aiC5Q0F8",
+        "y": "GyIadJ6lCT_o4BA0Iv36NaupJTBvU_-XoCYeKTdpHPI",
+        "crv": "P-256"
+      },
+      "rfc7638_thumbprint_sha256": "dc9effb24bc9e6b882d88fd9743cbac52846d5f83cd606999307607bbb8a4a80",
+      "purpose": "Signs public-library segment checkpoints only. Does not sign user receipts or official release evidence."
     }
   ],
-  "verification_boundary": "The registry binds public keys to the DEEPBOM release authority when retrieved from the fixed HTTPS registry URL. Cryptographic validity, registry authority, allowed scope, key validity interval, and revocation status are separate checks."
+  "verification_boundary": "The registry binds public keys to the DEEPBOM release authority when retrieved from the fixed HTTPS registry URL. Cryptographic validity, registry authority, allowed scope, key validity interval, and revocation status are separate checks. Library checkpoints use a separate signer class. Independently retained repository commits are needed to detect later rewriting; this registry is not a transparency-log consistency proof."
 }

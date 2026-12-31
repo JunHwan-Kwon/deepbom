@@ -33,6 +33,10 @@ const CHECKS = [
   "scripts/check-evaluation-briefs.mjs",
   "scripts/check-reviewer-evidence.mjs",
   "scripts/check-reviewer-deliverables.mjs",
+  "scripts/check-release-disclosure.mjs",
+  "scripts/check-library-trust-anchor.mjs",
+  "scripts/check-review-regression-browser.mjs",
+  "scripts/check-map-loading-touch.mjs",
   "scripts/build-reviewer-crosswalk.mjs --check",
   "scripts/check-reviewer-integrations.mjs",
   "scripts/check-parser-mutations.mjs",
@@ -154,6 +158,8 @@ const selectedChecks = establishObservation
   : CHECKS;
 
 await runNodeChecks(selectedChecks, [
+  // Browser contexts and local servers are isolated; neither test mutates shared fixtures.
+  ["scripts/check-review-regression-browser.mjs", "scripts/check-map-loading-touch.mjs"],
   // These checks read the same immutable inputs; only BOM variants writes its own scratch directory.
   ["scripts/check-spdx-artifact-export.mjs", "scripts/check-bom-variants.mjs"],
   ["scripts/check-artifact-ir.mjs", "scripts/check-numerical-ir.mjs"],

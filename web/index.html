@@ -2,7 +2,7 @@
 <html lang="en" data-analysis-depth="deep">
 <head>
   <meta charset="utf-8" />
-    <meta name="deepbom-release" content="2.10.2" />
+    <meta name="deepbom-release" content="2.10.3" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta id="themeColor" name="theme-color" content="#fffefa" />
 
@@ -53,7 +53,7 @@
       "applicationSubCategory": "Machine Learning Tool",
       "operatingSystem": "Web Browser",
       "url": "https://deepbom.org/",
-      "softwareVersion": "2.10.2",
+      "softwareVersion": "2.10.3",
       "identifier": "https://doi.org/10.5281/zenodo.21834508",
       "sameAs": [
         "https://github.com/JunHwan-Kwon/deepbom",
@@ -219,7 +219,6 @@
             <div class="auth-actions">
               <button id="resendVerify" type="button" hidden>Verify</button>
               <button id="accountOpen" type="button">Account</button>
-              <button id="adminOpen" type="button" hidden>Console</button>
               <button id="authLogout" type="button">Logout</button>
             </div>
           </div>
@@ -382,13 +381,7 @@
             </div>
           </section>
 
-          <section class="account-card admin-card" id="adminPanel" hidden>
-            <div class="account-card-head">
-              <h3>Admin Console</h3>
-              <button id="adminRefresh" type="button">Open Console</button>
-            </div>
-            <div class="request-list admin-list" id="adminRequestList"></div>
-          </section>
+
         </div>
       </section>
     </div>
@@ -2159,7 +2152,7 @@
           </div>
         </div>
       </section>
-        <section id="atlasSection" class="home-atlas" aria-labelledby="atlasTitle"><div class="atlas-section-heading"><h2 id="atlasTitle">A map of model evidence</h2><a href="/models/">Full model library →</a></div><p id="atlasScope" class="note">105 comparison profiles in this map · 134 recorded artifact inspections in the full library. Repositories may include several files.</p><div id="modelAtlas"><p role="status">Loading the model map…</p></div></section>
+        <section id="atlasSection" class="home-atlas" aria-labelledby="atlasTitle"><div class="atlas-section-heading"><h2 id="atlasTitle">A map of model evidence</h2><a href="/models/">Full model library →</a></div><p id="atlasScope" class="note">105 comparison profiles in this map · 134 recorded artifact inspections in the full library. Repositories may include several files.</p><div id="modelAtlas" aria-busy="true"><div class="atlas-loading" aria-label="Loading model evidence map"><div class="atlas-loading-toolbar" aria-hidden="true"></div><div class="atlas-loading-content"><svg viewBox="0 0 700 670" aria-hidden="true"><g fill="none" stroke="currentColor"><ellipse cx="350" cy="345" rx="287" ry="270"/><circle cx="350" cy="345" r="215"/><ellipse cx="350" cy="345" rx="110" ry="215"/><ellipse cx="350" cy="345" rx="215" ry="65"/><path d="M135 345H565M350 130V560"/></g><g class="atlas-loading-points" fill="currentColor"><circle cx="350" cy="130" r="5"/><circle cx="565" cy="345" r="5"/><circle cx="350" cy="560" r="5"/><circle cx="135" cy="345" r="5"/></g></svg><div class="atlas-loading-inspector"><p role="status">Loading the model map…</p><p>Preparing model relationships and evidence.</p></div></div></div></div></section>
 
         <details id="webMcpControls" class="workspace-disclosure"><summary>Advanced: browser agent access (WebMCP)</summary><label><input id="webMcpEnabled" type="checkbox" /> Allow browser agents to use this workspace</label><p>Shares selected-file evidence with your browser agent and allows it to start the selected static analysis. Model bytes stay in this page; the agent provider may process the returned evidence. Access resets when you leave this page.</p><p id="webMcpStatus" role="status" aria-live="polite">Optional. Regular browser analysis, ChatGPT and Claude do not require WebMCP. <a href="/get-started/#webmcp">How it works</a>.</p></details>
         <section class="web-usage-controls" id="webUsageControls" aria-label="Optional usage statistics"></section>

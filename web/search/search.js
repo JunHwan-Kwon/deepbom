@@ -13,6 +13,7 @@ import {searchScore, pairReceipts, comparisonListState} from '/web/lib/search-pr
 const $=id=>document.getElementById(id),fmt=value=>Number(value).toLocaleString('en-US'),pct=value=>value==null?'Not assessed':`${value.toFixed(2)}%`;
 const text=(tag,value,className)=>{const node=document.createElement(tag);if(value!=null)node.textContent=String(value);if(className)node.className=className;return node;};
 const link=(label,url)=>{const node=text('a',label);node.href=url;return node;};
+const embeddedWorkspace=window.parent!==window&&new URLSearchParams(location.search).get('embed')==='workspace';
 let pendingHash=null,drainingHash=false,disposePublicDownload=()=>{};
 let atlasView,relationshipView,answerFacts=new Map(),scoreExamples=[],libraryModels=[],inspectionStore=null;
 let client,models=[],modelMap=new Map(),catalog,query=null,queryId=null,ranked=new Map(),comparison=null,candidateId=null,modelOffset=0,tensorOffset=0,busy=false;
@@ -24,7 +25,7 @@ function libraryUrl(hash=location.hash,{push=false}={}){
  for(const [key,id,fallback]of [['q','filter',''],['publisher','publisher',''],['inspection','inspectionFilter',''],['sort','sort',query?'similarity':'name']]){
   const value=$(id).value;if(value&&value!==fallback)url.searchParams.set(key,value);else url.searchParams.delete(key);
  }
- if(url.href!==location.href)history[push&&!drainingHash?'pushState':'replaceState'](null,'',url);
+ if(url.href!==location.href)history[push&&!drainingHash&&!embeddedWorkspace?'pushState':'replaceState'](null,'',url);
 }
 function restoreFilters(){
  const params=new URLSearchParams(location.search);
@@ -222,7 +223,7 @@ query=null;queryId=null;comparison=null;candidateId=null;ranked.clear();$('query
   restoreFilters();for(const id of ['filter','publisher','sort'])$(id).disabled=false;status('Catalog ready. Select a public model or choose your own local file.');
   setBusy(false);renderCatalog();renderRelationships();
   atlasView=mountModelAtlas($('modelAtlas'),{atlas:result.atlas,request,
-   onSelect:(id,state,options)=>{if(!busy){writeAtlasLocation(id,state,options);if(!id){$('filter').value=state.term;renderCatalog();}}},onTravel:delta=>history.go(delta),
+   onSelect:(id,state,options)=>{if(!busy){writeAtlasLocation(id,state,{...options,replace:embeddedWorkspace||options?.replace});if(!id){$('filter').value=state.term;renderCatalog();}}},onTravel:embeddedWorkspace?null:delta=>history.go(delta),
    searchRecords:term=>[...answerFacts.values()].filter(e=>matchModelEntry(e,parseModelQuery(term))==='match'),onSearch:term=>{$('filter').value=term;$('filter').dispatchEvent(new Event('input'));},
    modelPage:id=>answerFacts.get(id)?.href,onEvidence:id=>openEvidence(id),inspectionSummary:id=>inspectionLabel(inspectionStore?.get(answerFacts.get(id)||{}),true),
    onQuery:id=>openAtlasComparison(id),onCompare:(id,peer)=>openAtlasComparison(id,peer)});

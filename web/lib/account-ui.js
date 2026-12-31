@@ -97,20 +97,3 @@ export function renderRequestList(container, requests, options = {}) {
   }
   container.replaceChildren(...items.map((request) => cardFactory(request)));
 }
-
-export function adminShortcutCard() {
-  const card = document.createElement("article");
-  card.className = "request-card";
-  const head = document.createElement("div");
-  const title = document.createElement("strong");
-  title.textContent = "Admin operations are separated from account requests";
-  const status = document.createElement("span");
-  status.className = "request-status ok";
-  status.textContent = "console";
-  head.append(title, status);
-  const body = document.createElement("p");
-  body.textContent =
-    "Open the admin console to review the request queue, account signups, roles, access scopes, and authorization status in one workspace.";
-  card.append(head, body);
-  return card;
-}

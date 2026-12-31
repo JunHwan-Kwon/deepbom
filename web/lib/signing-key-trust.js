@@ -7,6 +7,7 @@ export const OFFICIAL_RELEASE_AUTHORITY_DOI = "https://doi.org/10.5281/zenodo.21
 export const SIGNER_CLASSES = Object.freeze({
   local: "LOCAL_BROWSER_KEY",
   official: "OFFICIAL_RELEASE_KEY",
+  library: "LIBRARY_CHECKPOINT_KEY",
 });
 
 const KEY_STATUSES = new Set(["active", "retired", "revoked"]);
@@ -23,7 +24,7 @@ function publicJwkIdentity(jwk) {
   return canonicalJson({ crv: jwk.crv, kty: jwk.kty, x: jwk.x, y: jwk.y });
 }
 
-function publicJwkThumbprint(jwk) {
+export function publicJwkThumbprint(jwk) {
   const identity = publicJwkIdentity(jwk);
   return identity ? sha256TextHex(identity) : null;
 }
@@ -44,7 +45,7 @@ export function validateSigningKeyRegistry(registry) {
     if (typeof key?.key_id !== "string" || !key.key_id) errors.push(`${prefix}/key_id_invalid`);
     else if (ids.has(key.key_id)) errors.push(`${prefix}/key_id_duplicate`);
     else ids.add(key.key_id);
-    if (key?.signer_class !== SIGNER_CLASSES.official) errors.push(`${prefix}/signer_class_invalid`);
+    if (![SIGNER_CLASSES.official,SIGNER_CLASSES.library].includes(key?.signer_class)) errors.push(`${prefix}/signer_class_invalid`);
     if (key?.algorithm !== "ES256" || key?.curve !== "P-256") errors.push(`${prefix}/algorithm_invalid`);
     if (!KEY_STATUSES.has(key?.status)) errors.push(`${prefix}/status_invalid`);
     const validFrom = parseTime(key?.valid_from);
@@ -55,7 +56,7 @@ export function validateSigningKeyRegistry(registry) {
     if (key?.revoked_at != null && parseTime(key.revoked_at) == null) errors.push(`${prefix}/revoked_at_invalid`);
     if (key?.status === "revoked" && parseTime(key?.revoked_at) == null) errors.push(`${prefix}/revocation_time_missing`);
     if (key?.status === "retired" && parseTime(key?.valid_until) == null) errors.push(`${prefix}/retired_valid_until_missing`);
-    if (!Array.isArray(key?.allowed_scopes) || !key.allowed_scopes.length || key.allowed_scopes.some((scope) => !OFFICIAL_SCOPES.has(scope))) errors.push(`${prefix}/allowed_scopes_invalid`);
+    if (!Array.isArray(key?.allowed_scopes) || !key.allowed_scopes.length || key.allowed_scopes.some((scope) => !(key.signer_class===SIGNER_CLASSES.library ? new Set(["library_checkpoint"]) : OFFICIAL_SCOPES).has(scope))) errors.push(`${prefix}/allowed_scopes_invalid`);
     if (!publicJwkIdentity(key?.public_jwk)) errors.push(`${prefix}/public_jwk_invalid`);
     if (!/^[a-f0-9]{64}$/.test(String(key?.rfc7638_thumbprint_sha256 || ""))) errors.push(`${prefix}/thumbprint_invalid`);
     else if (publicJwkThumbprint(key.public_jwk) !== key.rfc7638_thumbprint_sha256) errors.push(`${prefix}/thumbprint_jwk_mismatch`);
@@ -99,6 +100,7 @@ export function resolveSignatureTrust(record, registry, { registryUrl = OFFICIAL
   };
   const key = registry.keys.find((candidate) => candidate.key_id === signer.key_id);
   if (!key) return { trusted: false, signer_class: signer.class, status: "key_not_registered", key_id: signer.key_id || null, registry_url: registryUrl };
+  if(key.signer_class!==SIGNER_CLASSES.official)return {trusted:false,signer_class:signer.class,status:"signer_class_mismatch",key_id:key.key_id,registry_url:registryUrl};
   if (key.status === "revoked") return { trusted: false, signer_class: signer.class, status: "key_revoked", key_id: key.key_id, registry_url: registryUrl };
   if (record?.public_key?.rfc7638_thumbprint_sha256 !== key.rfc7638_thumbprint_sha256
     || publicJwkIdentity(record?.public_key?.jwk) !== publicJwkIdentity(key.public_jwk)) {

@@ -10,6 +10,7 @@
 .github/actions/deepbom-audit/action.yml
 .github/workflows/crates-maintenance.yml
 .github/workflows/dependency-watch.yml
+.github/workflows/library-checkpoint-witness.yml
 .github/workflows/library-reproduction.yml
 .github/workflows/model-evidence.yml
 .github/workflows/project-docs.yml
@@ -470,6 +471,7 @@ docs/evidence-ir/compatibility/0.58.69.json
 docs/evidence-ir/compatibility/0.58.7.json
 docs/evidence-ir/compatibility/0.58.70.json
 docs/evidence-ir/compatibility/0.58.71.json
+docs/evidence-ir/compatibility/0.58.72.json
 docs/evidence-ir/compatibility/0.58.8.json
 docs/evidence-ir/compatibility/0.58.9.json
 docs/evidence-ir/compatibility/0.6.0.json
@@ -3977,15 +3979,15 @@ reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebb
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_observed_formulation.cdx.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/deepbom_runtime_requirements.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant-d153be87c3130ff8fdef03452ebbe5dafd4ee18d3c5bc35d2b83a562f94e4309/producer.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_artifact_evidence_envelope.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_artifact_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_cyclonedx_evidence.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_interface_contracts.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_missing_provenance_fields.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_model_ir.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_observed_formulation.cdx.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/deepbom_runtime_requirements.json
-reference/cyclonedx/1.7/examples/mobilenet-v2-quant-deba243de830e4c9fc8879db72575e693e99ff383a63c0524d483e54e4faa6fb/producer.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_artifact_evidence_envelope.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_artifact_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_cyclonedx_evidence.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_interface_contracts.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_missing_provenance_fields.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_model_ir.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_observed_formulation.cdx.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/deepbom_runtime_requirements.json
+reference/cyclonedx/1.7/examples/mobilenet-v2-quant-eceea1eeabb5bf383b57e84764ef046f14b2531e6bf9a9921fb67dd0475ce1cf/producer.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant/README.md
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_evidence_envelope.json
 reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_ir.json
@@ -4273,6 +4275,7 @@ scripts/check-landscape-math.mjs
 scripts/check-library-boms.mjs
 scripts/check-library-browser.mjs
 scripts/check-library-contracts.mjs
+scripts/check-library-trust-anchor.mjs
 scripts/check-lineage-mcp-browser.mjs
 scripts/check-lineage-policy-integration.mjs
 scripts/check-lineage-product-contract.mjs
@@ -4286,6 +4289,7 @@ scripts/check-major-model-evidence-auth.mjs
 scripts/check-major-model-evidence-browser.mjs
 scripts/check-major-model-evidence.mjs
 scripts/check-managed-analysis.py
+scripts/check-map-loading-touch.mjs
 scripts/check-mcp-inspector.mjs
 scripts/check-mcp-registry-metadata.mjs
 scripts/check-mcp-server.mjs
@@ -4422,6 +4426,7 @@ scripts/check-quantization-lattice.mjs
 scripts/check-redesign-codegen.py
 scripts/check-reference-example-retention.mjs
 scripts/check-regulatory-bundle-contract.mjs
+scripts/check-release-disclosure.mjs
 scripts/check-release-supply-chain-evidence.mjs
 scripts/check-remote-artifact-resolver.mjs
 scripts/check-report-diff-browser.mjs
@@ -4434,6 +4439,7 @@ scripts/check-residual-coverage-ledger.mjs
 scripts/check-residual-step-response-viewer.mjs
 scripts/check-residual-step-response.mjs
 scripts/check-review-policy.mjs
+scripts/check-review-regression-browser.mjs
 scripts/check-reviewer-deliverables.mjs
 scripts/check-reviewer-entrypoints.mjs
 scripts/check-reviewer-evidence-browser.mjs
@@ -4632,6 +4638,7 @@ scripts/prepare-instrumented-runtime.mjs
 scripts/prepare-onnx-payload-plan.mjs
 scripts/prepare-pinned-llama-runtime.mjs
 scripts/prepare-pinned-ort-node-runtime.mjs
+scripts/prepare-public-field-oracles.mjs
 scripts/preview-weight-workbench.mjs
 scripts/private-wasm-modules.mjs
 scripts/probe-onnx-contract-reference.py
@@ -4653,6 +4660,7 @@ scripts/report-dist-size.mjs
 scripts/report-source-size.mjs
 scripts/reproduce-library-queue.mjs
 scripts/reproduce-xray-lineage.py
+scripts/requirements-field-oracles.txt
 scripts/run-curated-micro-corpus-sweep.mjs
 scripts/run-google-legacy-corpus-sweep.mjs
 scripts/run-google-modern-comparator-sweep.mjs
@@ -4660,6 +4668,7 @@ scripts/run-huggingface-community-corpus-sweep.mjs
 scripts/run-major-model-evidence.mjs
 scripts/run-major-model-graph-evidence.mjs
 scripts/run-native-capture.mjs
+scripts/run-public-field-oracles.py
 scripts/run-public-model-corpus-sweep.mjs
 scripts/run-quant-policy-boundary-corpus-sweep.mjs
 scripts/run-release-validation.mjs
@@ -4727,6 +4736,7 @@ scripts/verify-xnnpack-source-pin.mjs
 scripts/version-contract.mjs
 scripts/visualizer-parity.mjs
 scripts/wasm-binary-hardening.mjs
+scripts/witness-library-checkpoints.mjs
 scripts/write-build-metadata.mjs
 scripts/write-cloudflare-deploy-config.mjs
 scripts/write-google-corpus-measurement-baseline.mjs
@@ -4880,8 +4890,6 @@ web/.well-known/deepbom-signing-keys.json
 web/NOTICE.txt
 web/about.css
 web/about/index.html
-web/admin.html
-web/admin.js
 web/app-shell.css
 web/app.js
 web/auth-complete.html
@@ -4907,6 +4915,8 @@ web/evaluate/models/inspection-progress.json
 web/evaluate/models/models.css
 web/evaluate/models/models.js
 web/evaluate/quality/index.html
+web/evaluate/quality/public-oracles/2.10.3.json
+web/evaluate/quality/public-oracles/latest.json
 web/evaluate/quality/tool-validation-kit.zip
 web/evaluate/quality/validation-kit/README.md
 web/evaluate/quality/validation-kit/SOURCES.md
@@ -5100,8 +5110,6 @@ web/lib/accumulator-reachability-viewer.js
 web/lib/accumulator-reachability-worker.js
 web/lib/accumulator-reachability.js
 web/lib/activation-ir.js
-web/lib/admin-elements.js
-web/lib/admin-usage.js
 web/lib/analysis-depth-mode.js
 web/lib/analysis-facts.js
 web/lib/analysis-summary-contract.js
@@ -5319,6 +5327,7 @@ web/lib/library-ledger-page.js
 web/lib/library-ledger.js
 web/lib/library-page.js
 web/lib/library-share.js
+web/lib/library-trust-anchor.js
 web/lib/lineage-chat-summary.js
 web/lib/lineage-declaration.js
 web/lib/lineage-payload.js
@@ -5383,6 +5392,7 @@ web/lib/native-evidence.js
 web/lib/native-inspection.js
 web/lib/native-optimization-diff.js
 web/lib/native-optimization-report.js
+web/lib/navigation-protection.js
 web/lib/node-edge-evidence-overlay.js
 web/lib/node-overview.js
 web/lib/node-scroll-viewport.js
@@ -5503,6 +5513,7 @@ web/lib/public-diff-page.js
 web/lib/public-evidence-package.js
 web/lib/public-export.js
 web/lib/public-key-signature.js
+web/lib/public-oracle-summary.js
 web/lib/public-pair-download.js
 web/lib/public-product-contracts.js
 web/lib/public-verification-manifest.js
@@ -5580,6 +5591,7 @@ web/lib/reviewer-bom.js
 web/lib/reviewer-context.js
 web/lib/reviewer-crosswalk.js
 web/lib/reviewer-deliverables.js
+web/lib/reviewer-docx.js
 web/lib/reviewer-download.js
 web/lib/reviewer-evidence.js
 web/lib/reviewer-exports.js
@@ -6129,15 +6141,17 @@ web/search/search-worker.js
 web/search/search.css
 web/search/search.js
 web/service-workspace.css
+web/share-compare.png
+web/share-lineage.png
 web/share-model-evidence.png
+web/share-receipt.png
 web/share-regulatory.png
+web/share-request.png
 web/share-review.png
 web/site-navigation.css
 web/structure-ide.css
 web/styles.css
 web/sw.js
-web/test.html
-web/test.js
 web/verify.html
 web/weight-workspace.css
 web/workers/deepbom-analysis-worker.js

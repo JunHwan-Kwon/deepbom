@@ -46,8 +46,8 @@ try {
  assert.match(await page.locator('#homeSearchStatus').textContent(),/\d+ results/);
  await page.locator('#homeSearchResults article').nth(2).scrollIntoViewIfNeeded();
  const position=await page.evaluate(()=>scrollY);
- const homeURL=page.url();await page.locator('#homeSearchResults article').nth(2).getByRole('button',{name:'Compare',exact:true}).click();await page.frameLocator('#comparisonWorkspace iframe').locator('#queryPanel:not([hidden])').waitFor({timeout:90000});assert.equal(page.url(),homeURL);await page.getByRole('button',{name:'← Back to workspace',exact:true}).click();
- await page.waitForFunction(y=>Math.abs(scrollY-y)<12,position);
+ const homeURL=page.url();await page.locator('#homeSearchResults article').nth(2).getByRole('button',{name:'Compare',exact:true}).click();await page.frameLocator('#comparisonWorkspace iframe').locator('#queryPanel:not([hidden])').waitFor({timeout:90000});assert.equal(page.url(),homeURL+'#compare');await page.getByRole('button',{name:'← Back to workspace',exact:true}).click();
+ await page.waitForFunction(y=>Math.abs(scrollY-y)<12,position);assert.equal(page.url(),homeURL);
  assert.equal(await page.locator('#modelNameSearch').inputValue(),'mobilenet');
  await page.reload();await page.locator('#homeSearchResults article').first().waitFor();
  assert.equal(await page.locator('#modelNameSearch').inputValue(),'mobilenet');

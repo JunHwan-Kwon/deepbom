@@ -1,4 +1,10 @@
 export function mountSiteNavigation(){
+ const header=document.querySelector('body>header');header?.classList.add('site-header');
+ for(const table of document.querySelectorAll('main table')){
+  const heads=[...table.querySelectorAll('tr:first-child th')];if(heads.length<2)continue;
+  table.dataset.mobileLabels='true';for(const row of table.querySelectorAll('tbody tr'))[...row.children].forEach((cell,i)=>{if(cell.tagName==='TD'&&heads[i]&&!cell.hasAttribute('data-label'))cell.dataset.label=heads[i].textContent.trim();});
+ }
+
  const nav=document.querySelector('header nav[aria-label="Main navigation"]');
  if(!nav||nav.dataset.collapsible)return;
  if(!nav.querySelector('a[href="/evaluate/"]')){const a=document.createElement('a');a.href='/evaluate/';a.textContent='For reviewers';nav.append(a);}
@@ -15,3 +21,5 @@ export function mountSiteNavigation(){
  document.addEventListener('click',e=>{if(!nav.contains(e.target)&&!button.contains(e.target))set(false);});
  nav.addEventListener('click',e=>{if(e.target.closest('a'))set(false);});
 }
+
+if(typeof document!=='undefined'){if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mountSiteNavigation,{once:true});else mountSiteNavigation();}

@@ -1,6 +1,10 @@
-const CACHE_NAME = "tflite-wasm-static-audit-v701";
+const CACHE_NAME = "tflite-wasm-static-audit-v702";
 const APP_CACHE_PREFIX = "tflite-wasm-static-audit-v";
 const APP_ASSETS = [
+  "./lib/navigation-protection.js",
+  "./lib/reviewer-docx.js",
+  "./lib/library-trust-anchor.js",
+  "./lib/public-oracle-summary.js",
   "./comparison-workspace.css",
   "./library.css",
   "./lib/huggingface-inventory.js",
@@ -123,11 +127,8 @@ const APP_ASSETS = [
   "./",
   "./index.html",
   "./medical.html",
-  "./admin.html",
   "./auth-complete.html",
   "./auth-complete.js",
-  "./test.html",
-  "./test.js",
   "./styles.css",
   "./research-labs.css",
   "./app-shell.css",
@@ -234,8 +235,6 @@ const APP_ASSETS = [
   "./lib/review-export.js",
   "./onnx.js",
   "./executorch.js",
-  "./lib/admin-elements.js",
-  "./lib/admin-usage.js",
   "./lib/chatgpt-usage.js",
   "./lib/web-usage.js",
   "./lib/app-config.js",
@@ -566,7 +565,6 @@ const APP_ASSETS = [
   "./lib/workflow-continuation.js",
   "./lib/xnnpack-selector-evidence.js",
   "./lib/zip.js",
-  "./admin.js",
   "./manifest.webmanifest",
   "../pkg/gguf_lineage.wasm",
   "../pkg/tflite_wasm_audit.js",

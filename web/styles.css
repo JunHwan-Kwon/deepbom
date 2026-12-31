@@ -11492,3 +11492,4 @@ body.consent-only-modal #accountProfileStatus { display: none; }
 #reportPreview summary { cursor: pointer; font-weight: 600; }
 
 #workflowConsole{min-block-size:100vh;overflow-anchor:none}
+#artifactInputDisclosure>summary{cursor:pointer;color:var(--ink);display:list-item;list-style:disclosure-closed;margin-block:12px;min-height:44px;padding-block:10px}#artifactInputDisclosure[open]>summary{list-style:disclosure-open}

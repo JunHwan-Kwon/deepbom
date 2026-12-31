@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 
 const checks = [
   {
@@ -159,6 +159,7 @@ function checkFullWidthPanel(label, htmlPath, html, childId) {
 }
 
 for (const { label, htmlPath, jsPaths, optionalIds = new Set() } of checks) {
+  if(label==="admin app"&&!existsSync(htmlPath))continue;
   const html = readText(htmlPath);
   const ids = htmlIds(html);
   const classes = classNames(html);

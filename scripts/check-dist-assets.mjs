@@ -451,3 +451,14 @@ function isBlockedDistPath(filePath) {
     || normalized.includes("LOCAL_PRIVATE_ROADMAP")
     || blockedDistExtensions.has(path.extname(normalized).toLowerCase());
 }
+
+// Public HTML must share a card; internal UI is Worker-authenticated, never a CDN asset.
+for(const file of ['web/admin.html','web/admin.js','web/test.html','web/test.js','web/lib/admin-elements.js','web/lib/admin-usage.js','admin.html','test.html'])if(existsSync(path.join(distRoot,file)))throw Error('Private UI leaked into static assets: '+file);
+if(/id="(?:adminOpen|adminPanel)"|Admin Console/.test(homeBuilt))throw Error('Public home contains administrator UI.');
+let socialPages=0;
+for(const file of collectDistPaths(distRoot).filter(f=>f.endsWith('.html'))){
+ const html=readFileSync(file,'utf8');if(!/<head[\s>]/i.test(html))continue;
+ if(!/<meta[^>]+property="og:image"[^>]+content="https:\/\/deepbom\.org\//.test(html)||!/<meta[^>]+name="twitter:card"[^>]+content="summary_large_image"/.test(html))throw Error('Missing public share metadata: '+file);
+ socialPages++;
+}
+console.log(`Share cards checked on ${socialPages} HTML documents; private UI excluded.`);

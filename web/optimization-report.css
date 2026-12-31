@@ -11,3 +11,4 @@ h1{font-family:var(--display-serif);font-weight:400}header.brief-header{max-widt
 .import label.comparison-file-picker{display:inline-flex;max-width:100%}.import .comparison-file-picker input[type=file]{margin:0}
 
 #identity{font-size:.875rem;white-space:pre-wrap;overflow-wrap:anywhere}.import>[id="try-example"]{min-height:44px}.import>a{display:inline-flex;align-items:center;min-height:28px;margin:8px}[data-import-error] pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.import{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px}.import>p{flex-basis:100%}.import .comparison-file-picker{min-height:90px;flex:1 1 260px}.import>button{min-height:44px;margin:0}.import input,.import button{font:inherit}

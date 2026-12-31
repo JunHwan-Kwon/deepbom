@@ -22,7 +22,7 @@ const expected=await read('web/evaluate/quality/validation-kit/expected.json');f
 const artifactIr=await read('reference/cyclonedx/1.7/examples/mobilenet-v2-quant/deepbom_artifact_ir.json');
 const irReview=buildReviewerRecord([artifactIr]);const graphFact=irReview.facts.find(f=>f.label==='Serialized graph scope');
 assert.equal(graphFact.value.operators,artifactIr.graph.operators.length);assert.equal(graphFact.value.scopes,artifactIr.graph.scopes.length);
-assert.equal(irReview.renderer.projection_version,'1.1.4');
+assert.equal(irReview.renderer.projection_version,'1.2.0');
 const original=canonicalJson(session),record=buildReviewerRecord([{name:'comparison.json',document:session},{name:'artifact.json',document:envelope}]);
 assert.equal(canonicalJson(session),original,'source remains untouched');
 const ajv=new Ajv2020({strict:false});const validate=ajv.compile(await read('docs/schemas/deepbom-reviewer-record-v1.schema.json'));assert(validate(record),JSON.stringify(validate.errors));

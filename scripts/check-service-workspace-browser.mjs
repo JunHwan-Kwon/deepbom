@@ -49,9 +49,9 @@ try{
  const publicPair=page.frameLocator('#comparisonWorkspace iframe');
  await publicPair.locator('#comparisonPanel:not([hidden])').waitFor({timeout:90000});
  assert.equal(await publicPair.locator('#lineageCandidate').evaluate(n=>n.files[0].name),localName);
- assert.equal(page.url(),workspaceURL);assert.equal(context.pages().length,1);
+ const expectedComparisonURL=new URL(workspaceURL);expectedComparisonURL.hash='compare';assert.equal(page.url(),expectedComparisonURL.href);assert.equal(context.pages().length,1);
  await page.locator('#workspaceSimilarModels article').first().getByRole('button',{name:'Compare with my file',exact:true}).evaluate(n=>n.remove());
- await page.getByRole('button',{name:'← Back to workspace',exact:true}).click();assert(!await page.locator('#comparisonWorkspace').isVisible());assert(await page.locator('#artifactEntry').evaluate(n=>document.activeElement===n&&n.getBoundingClientRect().bottom>0));
+ await page.getByRole('button',{name:'← Back to workspace',exact:true}).click();await page.waitForFunction(()=>document.querySelector('#comparisonWorkspace').hidden);assert.equal(page.url(),workspaceURL);assert(!await page.locator('#comparisonWorkspace').isVisible());await page.waitForFunction(()=>{const n=document.getElementById('artifactEntry');return document.activeElement===n&&n.getBoundingClientRect().bottom>0;});
  result.inline_structure_comparison=true;
 
  assert.equal(await page.locator('body').getAttribute('data-workspace'),'input');

@@ -201,7 +201,6 @@ import { appendPublicKeySignature } from "./lib/public-key-signature.js";
 import { renderExternalDataStatus } from "./lib/onnx-external-data-status.js";
 import { buildStaticAuditMarkdown } from "./lib/markdown-report.js";
 import {
-  adminShortcutCard,
   renderAccountCapabilityList,
   renderRequestList,
 } from "./lib/account-ui.js";
@@ -453,7 +452,6 @@ const {
   authVerify,
   resendVerify,
   accountOpen,
-  adminOpen,
   authLogout,
   authBackdrop,
   authClose,
@@ -520,9 +518,6 @@ const {
   closeEvidenceWhy,
   downloadComparison,
   closeComparison,
-  adminPanel,
-  adminRefresh,
-  adminRequestList,
   fileInput,
   artifactBundleInput,
   onnxExternalDataControl,
@@ -1573,7 +1568,7 @@ if ("BroadcastChannel" in window) {
 }
 resendVerify.addEventListener("click", resendVerificationEmail);
 accountOpen.addEventListener("click", openAccountPanel);
-adminOpen.addEventListener("click", openAdminConsole);
+
 accountClose.addEventListener("click", closeAccountPanel);
 accountBackdrop.addEventListener("click", (event) => {
   if (event.target === accountBackdrop) closeAccountPanel();
@@ -1584,7 +1579,7 @@ accountRequestProfile.addEventListener("change", () => {
   updateAccessProfileInfo(accountRequestProfile.value);
   accountRequestTitle.value = requestDraftTitle(accountRequestProfile.value);
 });
-adminRefresh.addEventListener("click", openAdminConsole);
+
 authLogout.addEventListener("click", logoutAuth);
 
 const explorerTabs = [...document.querySelectorAll("[data-explorer-tab]")];
@@ -2572,7 +2567,8 @@ async function initAuth() {
   } catch (error) {
     console.warn("Auth init failed", error);
     authWidget.classList.add("auth-unavailable");
-    authOpen.textContent = "Account unavailable";
+    authOpen.textContent = "Account";
+    authOpen.title = "Account service unavailable. Select to retry.";
   }
 }
 
@@ -2607,7 +2603,7 @@ function renderAuthUser(user) {
     authVerify.hidden = true;
     authVerify.textContent = "";
     resendVerify.hidden = true;
-    adminOpen.hidden = true;
+
     syncOfflineTestVisibility(null);
     renderLocalReports().catch(() => {});
     accessGrantState = null;
@@ -2631,7 +2627,7 @@ function renderAuthUser(user) {
   authVerify.hidden = Boolean(user.email_verified);
   authVerify.textContent = user.email_verified ? "" : "Email verification required";
   resendVerify.hidden = Boolean(user.email_verified || user.provider === "google");
-  adminOpen.hidden = user.role !== "admin";
+
   syncOfflineTestVisibility(user);
   renderLocalReports().catch(() => {});
   persistAuditSnapshot().catch(() => {}); // capture the already-run audit right after sign-in
@@ -2859,12 +2855,9 @@ async function loadAccountProfile() {
       : `${profile.user.name || profile.user.email} / ${profile.user.email} / email verification required before submitting requests`;
     accountRequestSubmit.disabled = !profile.user.email_verified || !accountBound;
     accountRequestStatus.textContent = accountBound ? profile.user.email_verified ? "Ready" : "Verify email first" : "Account required";
-    if (profile.user.role === "admin") {
-      adminPanel.hidden = false;
-      renderAdminShortcut();
-    } else {
-      adminPanel.hidden = true;
-      adminRequestList.replaceChildren();
+    document.getElementById('accountAdministrationLink')?.remove();
+    if(profile.user.role==='admin'){
+      const link=document.createElement('a');link.id='accountAdministrationLink';link.href='/admin/';link.textContent='Open administration';link.target='_blank';link.rel='noopener noreferrer';accountProfileStatus.after(link);
     }
   } catch (error) {
     accountProfileStatus.textContent = error.message || "Account workspace failed to load.";
@@ -2912,20 +2905,12 @@ async function submitAccountRequest(event) {
     accountRequestMessage.value = "";
     accountRequestStatus.textContent = "Submitted";
     renderAccountRequests(result.requests || []);
-    if (currentAuthUser.role === "admin") renderAdminShortcut();
+
   } catch (error) {
     accountRequestStatus.textContent = error.message || "Submit failed.";
   } finally {
     accountRequestSubmit.disabled = false;
   }
-}
-
-function openAdminConsole() {
-  window.open("/web/admin", "_blank", "noopener,noreferrer");
-}
-
-function renderAdminShortcut() {
-  adminRequestList.replaceChildren(adminShortcutCard());
 }
 
 async function accountFetch(path, options = {}) {

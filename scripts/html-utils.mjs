@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { normalizePath } from "./path-utils.mjs";
 
-export const HTML_ENTRYPOINTS = ["web/index.html", "web/medical.html", "web/admin.html", "web/auth-complete.html", "web/test.html"];
+export const HTML_ENTRYPOINTS = ["web/index.html", "web/medical.html", "web/auth-complete.html"];
 
 export function readHtmlModuleEntrypoints(htmlPaths = HTML_ENTRYPOINTS) {
   return uniqueSorted(readHtmlLocalAssets(htmlPaths, { moduleScriptsOnly: true }).map((asset) => asset.repoPath));

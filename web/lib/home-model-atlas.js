@@ -9,7 +9,7 @@ export async function mountHomeAtlas({load,searchRecords,reset}) {
  toggle.onclick=()=>{toggle.setAttribute('aria-expanded',String(toggle.getAttribute('aria-expanded')!=='true'));sync();};
  const observer=new MutationObserver(sync);observer.observe(document.getElementById('workflowConsole'),{attributes:true,attributeFilter:['hidden']});sync();
  const explore=document.querySelector('a[href="#atlasSection"]'),expand=()=>{toggle?.setAttribute('aria-expanded','true');sync();};explore?.addEventListener('click',expand);
- const setSelection=(id,state,options)=>{if(!id&&input.value!==state.term){input.value=state.term;input.dispatchEvent(new Event('input'));}writeAtlasLocation(id,state,options);};
+ const setSelection=(id,state,options)=>{if(history.state?.deepbomComparison||location.hash==='#compare')return;if(!id&&input.value!==state.term){input.value=state.term;input.dispatchEvent(new Event('input'));}writeAtlasLocation(id,state,options);};
  const compare=(id,peer)=>import('./workspace-comparison.js').then(m=>m.openCatalogComparison(id,peer,nodes.get(id).graph?'skeleton':'tensor'));
  let nodes;
  function failure(message){

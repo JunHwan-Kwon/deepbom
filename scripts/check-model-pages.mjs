@@ -82,7 +82,8 @@ try{
   await page.goto(origin+row.href);assert.equal(await page.locator('h1').textContent(),row.title+(row.variant?' '+row.variant:''));
   assert.equal(await page.locator('.model-facts').count(),1);
   if(row.selected_files?.length){await page.getByText(row.selected_files.length+' selected '+(row.selected_files.length===1?'file':'files'),{exact:true}).click();await page.locator('details code').filter({hasText:row.selected_files[0]}).first().waitFor({state:'visible'});}
-  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow '+row.title);
+  const overflow=await page.evaluate(()=>[...document.querySelectorAll('body *')].filter(e=>{const r=e.getBoundingClientRect();return r.width&&r.right>innerWidth+1;}).slice(0,12).map(e=>({tag:e.tagName,class:e.className,text:e.textContent.slice(0,100),right:e.getBoundingClientRect().right})));
+  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Mobile overflow '+row.title+' '+JSON.stringify(overflow));
  }
  await page.goto(origin+sample.href);
  assert.equal(await page.locator('.entry-operator-glyph [data-op-family]').count(),modelPresentation(sample).parts.length);

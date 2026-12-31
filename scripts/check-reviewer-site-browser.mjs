@@ -19,6 +19,6 @@ try{
  await page.locator('label:has(#request-file)').evaluate(label=>{const data=new DataTransfer();data.items.add(new File(['{}'],'dropped.json',{type:'application/json'}));label.dispatchEvent(new DragEvent('drop',{bubbles:true,dataTransfer:data}));});assert.match(await page.locator('label:has(#request-file) [data-file-name]').textContent(),/dropped.json/);
  await page.goto(url('/verify'));const chooser=page.waitForEvent('filechooser');await page.locator('#drop').focus();await page.keyboard.press('Enter');await(await chooser).setFiles({name:'report.md',mimeType:'text/markdown',buffer:Buffer.from('example')});
  for(const path of ['/evaluate/quality/tool-validation-kit.zip','/guides/compare-model-artifacts/example/summary.pdf'])assert.equal((await page.request.get(base+path)).status(),200,path);
- await page.goto(base+'/web/admin.html');assert.match(await page.locator('meta[name=robots]').getAttribute('content'),/noindex/);
- assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'passed',pages:paths.length,viewports:[390,1440],themes:['light','dark'],checks:['shared navigation','no overflow','themed uploads','keyboard report chooser','review downloads','admin noindex']}));
+ assert([401,403,404].includes((await page.goto(base+'/web/admin.html')).status()));
+ assert.deepEqual(errors,[]);console.log(JSON.stringify({status:'passed',pages:paths.length,viewports:[390,1440],themes:['light','dark'],checks:['shared navigation','no overflow','themed uploads','keyboard report chooser','review downloads','admin access boundary']}));
 }finally{await browser.close();await new Promise(r=>server.close(r));}

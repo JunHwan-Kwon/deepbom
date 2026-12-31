@@ -1,6 +1,6 @@
 # Claude remote connector: draft portal values
 
-Prepared for engine **2.10.2**, Agent contract **2.1.0**. This is preparation
+Prepared for engine **2.10.3**, Agent contract **2.1.0**. This is preparation
 material, not an Anthropic import schema or proof of approval. Real Claude
 host testing and directory submission remain incomplete.
 

@@ -13,6 +13,9 @@ export const PRIVATE_SOURCE_PREFIXES = [
   "worker/",
 ];
 export const PRIVATE_SOURCE_FILES = new Set([
+  "scripts/build-private-ui.mjs",
+  "web/admin.html", "web/admin.js", "web/test.html", "web/test.js",
+  "web/lib/admin-elements.js", "web/lib/admin-usage.js",
   "docs/evidence-ir/MODEL_CHANGE_EVIDENCE_DEVELOPMENT_PLAN_2026-10-10.md",
   "docs/evidence-ir/SNAPSHOT_IR_CHANNEL_WORKFLOW_AUDIT_2026-10-10.md",
   "docs/evidence-ir/SNAPSHOT_NAMING_RESEARCH_2026-10-10.md",
